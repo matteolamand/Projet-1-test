@@ -1,0 +1,303 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#3b4a43",
+                        "tertiary-container": "#ffa359",
+                        "surface-container-high": "#272b2a",
+                        "secondary": "#c6c6c7",
+                        "primary-container": "#00d1a0",
+                        "primary-fixed": "#58fdc8",
+                        "on-surface-variant": "#bacac1",
+                        "on-primary-fixed": "#002116",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "on-secondary-fixed-variant": "#454747",
+                        "surface-container-lowest": "#0b0f0e",
+                        "surface-container-low": "#181c1b",
+                        "on-primary": "#003829",
+                        "inverse-on-surface": "#2d3130",
+                        "error-container": "#93000a",
+                        "on-primary-fixed-variant": "#00513c",
+                        "primary": "#44eebb",
+                        "inverse-surface": "#e0e3e1",
+                        "on-secondary": "#2f3131",
+                        "on-primary-container": "#00543e",
+                        "on-surface": "#e0e3e1",
+                        "surface-tint": "#2ee0ad",
+                        "on-secondary-container": "#b4b5b5",
+                        "surface-dim": "#101413",
+                        "surface-bright": "#363a39",
+                        "surface": "#101413",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "primary-fixed-dim": "#2ee0ad",
+                        "tertiary-fixed-dim": "#ffb781",
+                        "inverse-primary": "#006c51",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed-variant": "#6f3800",
+                        "secondary-fixed": "#e2e2e2",
+                        "on-tertiary-container": "#733a00",
+                        "on-background": "#e0e3e1",
+                        "on-error": "#690005",
+                        "background": "#101413",
+                        "surface-variant": "#323634",
+                        "on-tertiary": "#4e2600",
+                        "surface-container": "#1c201f",
+                        "tertiary-fixed": "#ffdcc4",
+                        "secondary-container": "#454747",
+                        "on-tertiary-fixed": "#2f1400",
+                        "on-error-container": "#ffdad6",
+                        "tertiary": "#ffc9a3",
+                        "surface-container-highest": "#323634",
+                        "outline": "#85948c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #101413; color: #e0e3e1; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glow-text {
+            text-shadow: 0 0 20px rgba(68, 238, 187, 0.4);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="antialiased min-h-screen pb-32">
+<!-- Top Navigation -->
+<header class="fixed top-0 w-full z-50 bg-[#101413]/80 backdrop-blur-[24px] border-b border-white/10 shadow-2xl shadow-black/50">
+<div class="flex justify-between items-center px-6 h-16 w-full max-w-7xl mx-auto">
+<div class="text-xl font-black text-white tracking-tighter uppercase font-['Plus_Jakarta_Sans']" style="">
+                CardCollector
+            </div>
+<nav class="hidden md:flex gap-8 items-center">
+<a class="text-[#00D1A0] font-bold text-sm tracking-wide" href="#" style="">Marketplace</a>
+<a class="text-[#BACAC1] hover:bg-white/5 transition-all px-3 py-1 rounded-lg text-sm tracking-wide" href="#" style="">Assets</a>
+<a class="text-[#BACAC1] hover:bg-white/5 transition-all px-3 py-1 rounded-lg text-sm tracking-wide" href="#" style="">Packs</a>
+<a class="text-[#BACAC1] hover:bg-white/5 transition-all px-3 py-1 rounded-lg text-sm tracking-wide" href="#" style="">Scouting</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-[#BACAC1] hover:text-white transition-colors" style="">notifications</button>
+<div class="w-10 h-10 rounded-full border-2 border-[#00D1A0] overflow-hidden">
+<img alt="User Avatar" data-alt="close-up portrait of a stylish man with a clean beard against a dark studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsEmT1TJY3K1KHc1G4cY-JAn-t6u2xA2kAJ-Wl2fAPxDLnQMhyOUtJoDM20kSMl9ZV3WwgBz1o0cWUFCMpW-LJuPUs_TgzV4S9Ux-5XS4zPBK3WZT8PY_vB7XwwboHasNKhlGTltC-4L4_0gZIBkPkqg1uh0mIYPbBVOxzT6zLHKSMJVXPlcTBl4krwSdGjhXRC53c06uuPQSxbzkaUy_6zkONMTAoihq5rRSIey4dAKf7mTecbY-A9HYQcsfS61ifIr797yyDWxY" class="" style="">
+</div>
+</div>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-7xl mx-auto space-y-10">
+<!-- Titan Champions Hero -->
+<section class="relative group">
+<div class="w-full h-[500px] rounded-3xl overflow-hidden glass-card relative flex items-end">
+<img alt="Stadium background" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-60" data-alt="cinematic shot of a professional football player in a stadium tunnel under dramatic cool green spotlights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHQLRLybmSSdy8bqXvOkZMYGGRnpYLMs1zOya5sVw3qRCrRORcls-ayMDpqYHUAzXOr4xwVArM2dsXr8aGdHa-hdrjNa1gxViT3dOOwwwo3jBLrdwxOYot-FHhvCk9bTQa1WtBy-6NG9Uc7IgJGG1NIUfk6LS16wUaTxfcU3S9vpDVglk923jDUgRW02wp706fBqs_vRxFDwCLgZ96Z8CK4thRXaQGOlAFxYRKbosXZid4aYmGGY3_dAqklOdcfpOeG4uQXzAneiw" style="">
+<div class="absolute inset-0 bg-gradient-to-t from-[#101413] via-transparent to-transparent"></div>
+<div class="relative z-10 p-10 w-full flex flex-col md:flex-row justify-between items-end gap-6">
+<div class="max-w-2xl">
+<div class="flex items-center gap-2 mb-4">
+<span class="bg-primary-container/20 text-primary-container px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase border border-primary-container/30" style="">Limited Edition</span>
+<span class="text-on-surface-variant text-xs font-medium" style="">Series 01 // 2024</span>
+</div>
+<h1 class="text-6xl md:text-8xl font-black tracking-tighter leading-none mb-4 italic uppercase glow-text" style="">Titan<br><span class="text-primary-container" style="">Champions</span></h1>
+<p class="text-on-surface-variant max-w-md text-lg leading-relaxed mb-8" style="">Secure the most dominant force in world football. Erling Haaland's "Nordic Power" card is now live on the marketplace.</p>
+<div class="flex gap-4">
+<button class="bg-primary-container text-on-primary font-bold px-8 py-4 rounded-full active:scale-95 transition-all flex items-center gap-2" style="">
+<span class="material-symbols-outlined" style="">bolt</span> View Listing
+                            </button>
+<button class="glass-card text-white font-bold px-8 py-4 rounded-full active:scale-95 transition-all border border-white/20" style="">
+                                Trade Now
+                            </button>
+</div>
+</div>
+<div class="hidden lg:block w-72 glass-card p-6 rounded-2xl border border-white/10 rotate-3 shadow-2xl">
+<div class="relative h-96 w-full rounded-xl overflow-hidden mb-4">
+<img alt="Haaland Card" class="w-full h-full object-cover" data-alt="professional football card design of a star striker in a dynamic action pose with vibrant green energy effects" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAmDS8gOdEx476yUEzibtnbSvVB7ZmCLPnsnQ6IvWgayRXp88xWe785YpOwKbJC2TM2IVDliXYdoXnvRmXdXl2C1_CAjO6Rg1rVSnBn8k0BUM8ZKgbyAG1UfLWpewANHaXdl9mSOQ8mJAmOJcJXtg4vCvdSO82VD7qdtblLq5BRA5l8nELyfXvz9UajrNhM64Kqyh1tnLJ9BhnuZ9zEIpRUJIjq1IYRs_hkt1zE9zg5rldYPCfkGPU0IxaS7Ny_YZ1HkibzCaXaKE" style="">
+<div class="absolute top-2 right-2 glass-card px-2 py-1 rounded text-[10px] font-bold" style="">94 OVR</div>
+</div>
+<div class="flex justify-between items-center">
+<div>
+<div class="text-sm font-bold" style="">E. Haaland</div>
+<div class="text-[10px] text-on-surface-variant uppercase tracking-widest" style="">Striker | Man City</div>
+</div>
+<div class="text-right">
+<div class="text-primary text-sm font-black" style="">4.28 ETH</div>
+<div class="text-[10px] text-primary/60" style="">+12.4%</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Daily Drops & Market Stats Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Daily Drops Section -->
+<div class="lg:col-span-2 space-y-6">
+<div class="flex items-center justify-between">
+<h2 class="text-2xl font-extrabold tracking-tight" style="">Daily <span class="text-primary-container underline decoration-primary-container/30 decoration-4 underline-offset-4" style="">Drops</span></h2>
+<button class="text-primary text-sm font-bold hover:underline" style="">View All Drops</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Neymar Drop -->
+<div class="glass-card p-4 rounded-2xl group transition-all duration-300 hover:bg-white/10 active:scale-[0.98]">
+<div class="relative aspect-[4/5] rounded-xl overflow-hidden mb-4">
+<img alt="Neymar Jr" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="dynamic action shot of a soccer player Neymar style dribbling with intense concentration under floodlights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDggjM7y0vyIgg8BL8Fmys7nLNRNC_HD_tznIiSIUA6h9SiIIdUGpFS0WVJJzEk2hsbldbTUMfcHFwe77vPLgLYmvLw6Dkjl71TuJsDamLobOc4tv2tQ8WBUlFMuXxF5IDUugERy7_LIj8NP3Ko48urY9VK0tamqg5w4utDstOoKenekGjOIn8tBEehiXlzpmmEHjNH9UawsDVUCUndGxAnIp8AM33m8hvMVJJUUNR0pKeUTfuUC-Xm7Za3FCyrMHdfl7_9riBpMWE" style="">
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<p class="text-primary font-black text-2xl uppercase italic" style="">Neymar Jr.</p>
+<p class="text-on-surface-variant text-xs tracking-[0.2em]" style="">AL HILAL | FW</p>
+</div>
+<div class="absolute top-4 right-4 bg-tertiary-container text-on-tertiary-container text-[10px] font-bold px-2 py-1 rounded" style="">DROP SOON</div>
+</div>
+<div class="flex justify-between items-center px-2">
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest" style="">Current Bid</p>
+<p class="text-lg font-black" style="">1.15 ETH</p>
+</div>
+<button class="material-symbols-outlined text-primary-container bg-primary-container/10 p-2 rounded-full" style="">add_shopping_cart</button>
+</div>
+</div>
+<!-- Zlatan Drop -->
+<div class="glass-card p-4 rounded-2xl group transition-all duration-300 hover:bg-white/10 active:scale-[0.98]">
+<div class="relative aspect-[4/5] rounded-xl overflow-hidden mb-4">
+<img alt="Zlatan Ibrahimović" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="heroic pose of a veteran football player Zlatan style in a dark atmospheric setting with subtle rim lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCebzUry-SO09xjSasIwGH9tnFSzDXF2CYPRk-6pjclGy4OqqKlcu41G7almwcitEfSECCIOj9SfI4C96rCzpwZz9eq06Gc8MK6Xxicvpp2nxcSrzfAxPmdYVLxha8PKP94K8TimfVlfwTZL9tw5uXdOf_IFdDhMvKynZ8zEQXeljpdDVtO9cmloHUS5c9iUNts30Oo1ti7RXV1QF9gN_SXgvtS0PTisIepyW3dmWmc1Zv_B-bLFOVSDo6p-Im2rBX3j91GS2cb0mA" style="">
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<p class="text-primary font-black text-2xl uppercase italic" style="">Zlatan I.</p>
+<p class="text-on-surface-variant text-xs tracking-[0.2em]" style="">LEGENDS | FW</p>
+</div>
+<div class="absolute top-4 right-4 bg-primary-container text-on-primary-container text-[10px] font-bold px-2 py-1 rounded" style="">LIVE NOW</div>
+</div>
+<div class="flex justify-between items-center px-2">
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest" style="">Starting Price</p>
+<p class="text-lg font-black" style="">2.40 ETH</p>
+</div>
+<button class="material-symbols-outlined text-primary-container bg-primary-container/10 p-2 rounded-full" style="">local_mall</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Scouting Reports Section -->
+<div class="space-y-6">
+<h2 class="text-2xl font-extrabold tracking-tight" style="">Scouting <span class="text-primary-container underline decoration-primary-container/30 decoration-4 underline-offset-4" style="">Reports</span></h2>
+<div class="glass-card p-6 rounded-3xl h-full space-y-8">
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest" style="">Market Index</span>
+<span class="text-primary font-black text-sm tracking-tighter" style="">+4.82% Today</span>
+</div>
+<!-- Mini Chart Visualization -->
+<div class="h-32 w-full flex items-end gap-1 px-2">
+<div class="w-full bg-primary/20 h-[30%] rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-[45%] rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-[35%] rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-[60%] rounded-t-sm"></div>
+<div class="w-full bg-primary/20 h-[55%] rounded-t-sm"></div>
+<div class="w-full bg-primary h-[85%] rounded-t-sm shadow-[0_0_15px_rgba(68,238,187,0.5)]"></div>
+<div class="w-full bg-primary/60 h-[70%] rounded-t-sm"></div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="text-sm font-bold text-white border-b border-white/5 pb-2" style="">Trending Assets</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center overflow-hidden">
+<img alt="Asset" data-alt="minimalist icon of a football with neon green glow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMh3IEt8-A7wG5vIdzvuMP0HU5fMOYvWQW8MXfut0B_afFEkDtrx7QyNw7q0V2o98ugENBHdNHXiCLELaKBwgoHWnOYuaXN6W5S4ale24degsMsiWzW0PnIpkz7qAKsToB-DGFUQVD8u41bPm1PBhceWo8R6OjXetsCIa2N0z-khJgPDfbVuXOqRRw58GDtuBrG1kw8-mz5n9jQwDq_K2-4qKjJdlrMK0smL3PBCvM06BD7XRwb2Si64CGNfA9jqzDgmS8FBxqSiY" class="" style="">
+</div>
+<div>
+<div class="text-xs font-bold" style="">Lamine Yamal</div>
+<div class="text-[9px] text-on-surface-variant uppercase tracking-widest" style="">Rookie Card</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-xs font-black" style="">0.82 ETH</div>
+<div class="text-[9px] text-primary" style="">+22.4%</div>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center overflow-hidden">
+<img alt="Asset" data-alt="close-up of grass on a soccer field under bright lights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACzdxGVn-ZLV-DGHMHkTVfDS_MiJ-_XAZdAmqLNoFCWKhGAFZ6MHpLY3DLzDE_4Dg-DLolUph6RYeB_6WCqoKL-KZqySCWg-oUk5fSWC1FPKDp-ZVQ2DQ0XtN3ZwYFrvD-vdyrRrnbSFg37dZ-i3UMFHi9iiVRwL2SE1JCYHU6jkBjFGdwcfTHUVPEH7FUMme8An9HStf-slHyL783MYu55uFgOreh8LjjIFJD-sLJxdREQ5EIFWPpe4IGDZIqazPMxgfYbrgilKo" class="" style="">
+</div>
+<div>
+<div class="text-xs font-bold" style="">K. De Bruyne</div>
+<div class="text-[9px] text-on-surface-variant uppercase tracking-widest" style="">Legendary</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-xs font-black" style="">1.94 ETH</div>
+<div class="text-[9px] text-error-container/80" style="">-2.1%</div>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center overflow-hidden">
+<img alt="Asset" data-alt="vibrant abstract stadium light blur" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP8-6VPlrBNHoH_5XgLrbD4GNWHfFOPqZSpJV1ciS3b8qv7fk429l75DrthzlcP-PhE9QlYECbK0CpeB-6iMXmwbDnQNxF-gOUfS3sgkrKtUOp6fd2MqE5DJySY6qxxbe1PYQyYMC-96rdHKN62_fZvnR9YogipmsBeI7jbk5iNh87q1Jha8dBjl2hvP7kRSBxjyEvV2Awj6KyeoMqDr9pIe99asXTXmT-zDBLi3ki8OyzGi-0L_p4x3jS0HhgPKl5MrhkyMFN6hI" class="" style="">
+</div>
+<div>
+<div class="text-xs font-bold" style="">Vini Jr.</div>
+<div class="text-[9px] text-on-surface-variant uppercase tracking-widest" style="">Elite Series</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-xs font-black" style="">1.22 ETH</div>
+<div class="text-[9px] text-primary" style="">+8.5%</div>
+</div>
+</div>
+</div>
+<button class="w-full bg-white/5 hover:bg-white/10 text-on-surface-variant font-bold py-3 rounded-xl transition-all border border-white/5 text-xs tracking-widest uppercase" style="">
+                        Download Full Report
+                    </button>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-[#101413]/90 backdrop-blur-[32px] border-t border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.6)] z-50 md:hidden">
+<button class="flex flex-col items-center justify-center text-[#00D1A0] bg-[#00D1A0]/10 rounded-2xl px-4 py-2 active:scale-90 transition-transform duration-150" style="">
+<span class="material-symbols-outlined" style="">storefront</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium tracking-wide" style="">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 transition-colors active:scale-90 transition-transform duration-150" style="">
+<span class="material-symbols-outlined" style="">style</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium tracking-wide" style="">Team</span>
+</button>
+<button class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 transition-colors active:scale-90 transition-transform duration-150" style="">
+<span class="material-symbols-outlined" style="">package_2</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium tracking-wide" style="">Echange</span>
+</button>
+<button class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 transition-colors active:scale-90 transition-transform duration-150" style="">
+<span class="material-symbols-outlined" style="">account_circle</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium tracking-wide" style="">Duel</span>
+</button>
+</nav>
+</body></html>

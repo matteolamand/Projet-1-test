@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CardCollector - Digital Surrealism Home</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error-container": "#93000a",
+                        "on-tertiary-container": "#733a00",
+                        "tertiary": "#ffc9a3",
+                        "surface-dim": "#101413",
+                        "inverse-surface": "#e0e3e1",
+                        "on-primary-fixed-variant": "#00513c",
+                        "surface": "#101413",
+                        "on-surface-variant": "#bacac1",
+                        "inverse-on-surface": "#2d3130",
+                        "on-primary": "#003829",
+                        "inverse-primary": "#006c51",
+                        "secondary-container": "#454747",
+                        "secondary": "#c6c6c7",
+                        "on-surface": "#e0e3e1",
+                        "secondary-fixed": "#e2e2e2",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "surface-variant": "#323634",
+                        "primary-container": "#00d1a0",
+                        "on-secondary-container": "#b4b5b5",
+                        "surface-container-low": "#181c1b",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#4e2600",
+                        "outline": "#85948c",
+                        "tertiary-container": "#ffa359",
+                        "surface-bright": "#363a39",
+                        "on-tertiary-fixed-variant": "#6f3800",
+                        "on-primary-container": "#00543e",
+                        "error": "#ffb4ab",
+                        "on-error": "#690005",
+                        "tertiary-fixed-dim": "#ffb781",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "surface-container-high": "#272b2a",
+                        "outline-variant": "#3b4a43",
+                        "on-background": "#e0e3e1",
+                        "surface-tint": "#2ee0ad",
+                        "surface-container": "#1c201f",
+                        "on-tertiary-fixed": "#2f1400",
+                        "surface-container-lowest": "#0b0f0e",
+                        "background": "#101413",
+                        "primary": "#44eebb",
+                        "on-primary-fixed": "#002116",
+                        "on-secondary": "#2f3131",
+                        "tertiary-fixed": "#ffdcc4",
+                        "primary-fixed-dim": "#2ee0ad",
+                        "primary-fixed": "#58fdc8",
+                        "on-secondary-fixed-variant": "#454747",
+                        "surface-container-highest": "#323634"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .neo-shadow {
+            box-shadow: 0 0 20px rgba(0, 209, 160, 0.15);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-32 overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="bg-[#101413]/70 backdrop-blur-2xl text-[#00D1A0] font-['Plus_Jakarta_Sans'] tracking-tight font-bold docked full-width top-0 z-50 backdrop-filter border-b border-white/10 shadow-[0_20px_40px_rgba(0,0,0,0.4)] flex justify-between items-center w-full px-6 py-4 fixed">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#00D1A0] text-2xl">sports_football</span>
+<h1 class="text-xl font-black tracking-tighter text-[#00D1A0] uppercase">CardCollector</h1>
+</div>
+<div class="flex items-center gap-4">
+<!-- Level & Currency -->
+<div class="flex items-center gap-4 bg-surface-container-low px-4 py-1.5 rounded-full border border-white/5">
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">LVL</span>
+<span class="text-primary text-sm font-extrabold">24</span>
+</div>
+<div class="w-px h-3 bg-white/10"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-tertiary-container" style="font-variation-settings: 'FILL' 1;">monetization_on</span>
+<span class="text-on-surface text-sm font-bold tracking-tight">12,450</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[#BACAC1] hover:opacity-80 transition-opacity cursor-pointer">notifications</span>
+<span class="material-symbols-outlined text-[#BACAC1] hover:opacity-80 transition-opacity cursor-pointer">menu</span>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-lg mx-auto">
+<!-- Main Card Display Section -->
+<section class="mt-8 relative">
+<div class="glass-panel rounded-[40px] p-8 min-h-[420px] flex flex-col items-center justify-between relative overflow-hidden">
+<!-- Decorative Glow Background -->
+<div class="absolute -top-24 -left-24 w-64 h-64 bg-primary/10 rounded-full blur-[80px]"></div>
+<div class="absolute -bottom-24 -right-24 w-64 h-64 bg-primary/5 rounded-full blur-[80px]"></div>
+<!-- Slot Layout -->
+<div class="w-full flex justify-between items-center gap-4 relative z-10">
+<!-- Slot 1: Neymar -->
+<div class="flex-1 aspect-[2/3] glass-panel rounded-2xl flex flex-col items-center justify-center p-2 border-primary/20 relative group">
+<img class="w-full h-full object-cover rounded-xl opacity-80 group-hover:opacity-100 transition-opacity" data-alt="cinematic portrait of a professional soccer player in a vibrant yellow jersey looking intense with lens flare and bokeh stadium lights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCoOoxLlvWpGF6ZZmmgqVfjVsdxq1VhEElNyt1oUVNQL5Hlx2-bicv6qrWDLgRndqH_E_Kr_Wb3VFvXHI12aLJcY5_jInyW7nZHT_LXCHWkpgBW0Z8tNhJ4M7OdOkvE6wYHNAWfqQlSuS08ANyXNrZ-HYeC8jPzr2VIrB9XCcSB3OQ0oSQ949XsICiOf9RlzUJE_HPFs61HDShIyXJwTbETjWlrNslQ4c3T0ccs9mmYBbaQ_QO_QndKyH2xpFpT0rYMxN3ynPBC0c"/>
+<div class="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-md rounded-lg p-1 text-center">
+<span class="text-[10px] font-bold text-primary tracking-tighter">NEYMAR JR</span>
+</div>
+</div>
+<!-- Slot 2: Zlatan -->
+<div class="flex-1 aspect-[2/3] glass-panel rounded-2xl flex flex-col items-center justify-center p-2 border-primary/40 scale-110 shadow-2xl relative z-20 group">
+<img class="w-full h-full object-cover rounded-xl opacity-90 group-hover:opacity-100 transition-opacity" data-alt="striking action shot of an athlete jumping for a header in a black and red kit dramatic high contrast lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBY8BnsoSHplsZnlHNcYO_8IykGMTmcTp6lSSciDvMvXzziyqac0zW7VLa3BfSHZ7TfZI43E0WXeuwcoLjfp9BVv08ZZ1FM_wX0MNWuAi04DriIzfPkASNCDitSQhA1J2hGqrrzcPWmMIKmOTVrfRk9ZsTIusbSt3HgLnTW7ORomk6KIVdhVisMTvTAl-1J5rioqF3hS1EHEyCOblQj_oHFIPBjKq3BYlS7ts4S3kZNVrZ-VfAtTY2NTagsYvPWLMqxv_c5qVPH53g"/>
+<div class="absolute bottom-2 left-2 right-2 bg-primary/90 rounded-lg p-1 text-center">
+<span class="text-[10px] font-black text-on-primary tracking-tighter">IBRAHIMOVIC</span>
+</div>
+</div>
+<!-- Slot 3: Dembele -->
+<div class="flex-1 aspect-[2/3] glass-panel rounded-2xl flex flex-col items-center justify-center p-2 border-white/10 relative group">
+<img class="w-full h-full object-cover rounded-xl opacity-70 group-hover:opacity-100 transition-opacity" data-alt="dynamic close-up of a football player sprinting on a green field at night with sharp artificial lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCY3UUnr6ZPzJzIhmHp8oKRU1KFKsSEO2_OVZoYmztEf6-in8lUALSH4C5GSsxJGXJXi7J0OvuNFM9zq49CkfoFcQG4vhQwzcHdh2pqqgV2PZETJc3pa3YoNAPV1l3n7E5A2Sre6vgWJD6zqDe0H34eou1Amw0qwV-2aDzMPGvB15W1vgdC5UVuMJjiv4JujO_pITbKNc0BE1C61LstPk5OdqMlqPySoqssBVPnG0Asyl0iuiQDf9P5RUd6RrEmeP39NInpc_W18uc"/>
+<div class="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-md rounded-lg p-1 text-center">
+<span class="text-[10px] font-bold text-on-surface-variant tracking-tighter uppercase">Dembele</span>
+</div>
+</div>
+</div>
+<!-- Central Control Button -->
+<button class="mt-8 w-48 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center gap-3 shadow-[0_0_40px_rgba(0,209,160,0.3)] active:scale-95 transition-all duration-200">
+<span class="text-lg font-black tracking-widest uppercase">Start</span>
+<span class="material-symbols-outlined font-bold">play_arrow</span>
+</button>
+</div>
+</section>
+<!-- News/Activity Slider -->
+<section class="mt-8">
+<div class="glass-panel rounded-3xl p-5 flex items-center gap-4 relative overflow-hidden">
+<div class="w-12 h-12 bg-surface-container-highest rounded-2xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">campaign</span>
+</div>
+<div class="flex-1">
+<h4 class="text-[10px] font-bold text-primary uppercase tracking-[0.2em] mb-1">Slider actualité</h4>
+<p class="text-sm text-on-surface font-medium leading-tight">Weekly Challenge: Win rare Diamond Packs now.</p>
+</div>
+<!-- Pagination Dots -->
+<div class="flex flex-col gap-1.5">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-white/20"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-white/20"></div>
+</div>
+</div>
+</section>
+<!-- Bottom Large Buttons -->
+<section class="mt-8 grid grid-cols-3 gap-4">
+<button class="glass-panel rounded-3xl py-8 flex flex-col items-center justify-center gap-3 group active:scale-95 transition-transform">
+<div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">storefront</span>
+</div>
+<span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Boutique</span>
+</button>
+<button class="glass-panel rounded-3xl py-8 flex flex-col items-center justify-center gap-3 group active:scale-95 transition-transform border-tertiary-container/20">
+<div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-tertiary-container/20 transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-tertiary-container transition-colors">auto_awesome</span>
+</div>
+<span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Chance</span>
+</button>
+<button class="glass-panel rounded-3xl py-8 flex flex-col items-center justify-center gap-3 group active:scale-95 transition-transform">
+<div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">checklist</span>
+</div>
+<span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Missions</span>
+</button>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-8 pt-4 bg-[#101413]/80 backdrop-blur-3xl border-t border-white/10 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] rounded-t-[32px]">
+<a class="flex flex-col items-center justify-center bg-[#00D1A0] text-[#101413] rounded-full px-5 py-2 scale-110 transition-all duration-300 ease-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">storefront</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-semibold tracking-wide uppercase mt-0.5">Market</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 rounded-full transition-colors active:scale-90" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-semibold tracking-wide uppercase mt-0.5">Assets</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 rounded-full transition-colors active:scale-90" href="#">
+<span class="material-symbols-outlined">package_2</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-semibold tracking-wide uppercase mt-0.5">Packs</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 rounded-full transition-colors active:scale-90" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-semibold tracking-wide uppercase mt-0.5">Profile</span>
+</a>
+</nav>
+</body></html>

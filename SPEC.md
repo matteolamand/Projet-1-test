@@ -1,0 +1,69 @@
+# CardCollector
+
+## En une phrase
+CardCollector est une marketplace premium de cartes de football à collectionner pour les collectionneurs, afin de découvrir des cartes rares, suivre leur valeur, enchérir ou acheter, puis retrouver ses acquisitions dans un coffre sécurisé.
+
+Slogan de la maquette : « Collect. Analyse. Domine. »
+
+## Utilisateurs
+- Collectionneur : parcourt le catalogue, enchérît, achète (simulation au POC) et gère sa collection personnelle.
+
+## Parcours principaux
+### 1. Découvrir et acheter une carte
+1. Arriver sur l'accueil : carte vedette, drops du jour, tendances.
+2. Parcourir la marketplace et filtrer par rareté.
+3. Ouvrir le détail d'une carte : statistiques, série, prix, provenance.
+4. Acheter, puis finaliser dans le Vault / Checkout.
+5. Retrouver la carte dans sa collection.
+**C'est réussi quand :** un utilisateur connecté peut acheter une carte de bout en bout et la voir dans sa collection.
+
+### 2. Enchérir
+1. Repérer une enchère en cours et son temps restant.
+2. Placer une offre supérieure à l'offre actuelle.
+3. Voir immédiatement si l'on est le meilleur enchérisseur.
+**C'est réussi quand :** l'offre est enregistrée en base et l'état de l'enchère est à jour.
+
+### 3. Analyser le marché
+1. Consulter les tendances et variations de prix.
+2. Lire les rapports / analyses mis en avant.
+**C'est réussi quand :** l'accueil affiche des indicateurs de marché cohérents avec le catalogue.
+
+## Écrans
+| Écran | Maquette | Rôle |
+|---|---|---|
+| Inscription | design/stitch_shopping_cart/sign_up_cardcollector_french_quick_access | Créer un compte |
+| Connexion | design/stitch_shopping_cart/login_cardcollector_animated_jersey_carousel_4 | Se connecter |
+| Accueil | design/stitch_shopping_cart/home_cardcollector_players_2 | Carte vedette, drops, tendances |
+| Marketplace | design/stitch_shopping_cart/marketplace_cardcollector_players | Catalogue filtrable cartes et packs |
+| Détail carte | design/stitch_shopping_cart/card_detail_neymar_jr. | Statistiques, prix, provenance, achat/enchère |
+| Vault / Checkout | design/stitch_shopping_cart/vault_cardcollector_players | Récapitulatif et confirmation |
+
+## Données
+### Utilisateur
+- nom, e-mail (unique), mot de passe haché, date de création
+- liens : collection, enchères, commandes
+
+### Carte
+- joueur, club, poste, rareté, note globale, statistiques, numéro de série, prix, variation, image/visuel, statut
+- liens : propriétaire éventuel, enchères
+
+### Pack
+- nom, rareté, prix, contenu promis
+
+### Enchère
+- carte, utilisateur, montant, date ; l'enchère courante est la plus haute
+
+### Commande
+- utilisateur, cartes, sous-total, assurance, frais, total, statut, date
+
+## Règles métier
+- Interface en français.
+- POC : achats et enchères simulés, aucun paiement réel, aucune cryptomonnaie réelle.
+- Une carte achetée rejoint la collection de l'acheteur et n'est plus achetable.
+- Une enchère doit dépasser l'offre actuelle.
+- Aucun secret dans Git : `.env` local et variables Vercel uniquement.
+
+## Hors périmètre (volontairement)
+- Paiement réel, cryptomonnaie, temps réel, e-mails, envoi de fichiers, IA.
+- Team, Échange et Duel (mentionnés dans la navigation de la maquette, sans écrans).
+- Application native iOS/Android (PWA envisageable plus tard).

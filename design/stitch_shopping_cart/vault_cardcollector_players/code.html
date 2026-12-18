@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#3b4a43",
+                        "tertiary-container": "#ffa359",
+                        "surface-container-high": "#272b2a",
+                        "secondary": "#c6c6c7",
+                        "primary-container": "#00d1a0",
+                        "primary-fixed": "#58fdc8",
+                        "on-surface-variant": "#bacac1",
+                        "on-primary-fixed": "#002116",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "on-secondary-fixed-variant": "#454747",
+                        "surface-container-lowest": "#0b0f0e",
+                        "surface-container-low": "#181c1b",
+                        "on-primary": "#003829",
+                        "inverse-on-surface": "#2d3130",
+                        "error-container": "#93000a",
+                        "on-primary-fixed-variant": "#00513c",
+                        "primary": "#44eebb",
+                        "inverse-surface": "#e0e3e1",
+                        "on-secondary": "#2f3131",
+                        "on-primary-container": "#00543e",
+                        "on-surface": "#e0e3e1",
+                        "surface-tint": "#2ee0ad",
+                        "on-secondary-container": "#b4b5b5",
+                        "surface-dim": "#101413",
+                        "surface-bright": "#363a39",
+                        "surface": "#101413",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "primary-fixed-dim": "#2ee0ad",
+                        "tertiary-fixed-dim": "#ffb781",
+                        "inverse-primary": "#006c51",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed-variant": "#6f3800",
+                        "secondary-fixed": "#e2e2e2",
+                        "on-tertiary-container": "#733a00",
+                        "on-background": "#e0e3e1",
+                        "on-error": "#690005",
+                        "background": "#101413",
+                        "surface-variant": "#323634",
+                        "on-tertiary": "#4e2600",
+                        "surface-container": "#1c201f",
+                        "tertiary-fixed": "#ffdcc4",
+                        "secondary-container": "#454747",
+                        "on-tertiary-fixed": "#2f1400",
+                        "on-error-container": "#ffdad6",
+                        "tertiary": "#ffc9a3",
+                        "surface-container-highest": "#323634",
+                        "outline": "#85948c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #101413;
+            color: #e0e3e1;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="antialiased min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#101413]/80 backdrop-blur-[24px] border-b border-white/10 shadow-2xl shadow-black/50">
+<div class="flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#00D1A0]">arrow_back</span>
+<span class="text-xl font-black text-white tracking-tighter uppercase font-['Plus_Jakarta_Sans']">CardCollector</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#BACAC1] hover:bg-white/5 transition-all p-2 rounded-full cursor-pointer">notifications</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden border border-white/10">
+<img class="w-full h-full object-cover" data-alt="close-up portrait of a professional man with clean lighting and neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZ_Y_pZ5IubGodW5BBp0xDdwR9KFcd3srqjUem0FhrPlwTXyMpFGBCt4mksvlQ-hVHsZdrslo2fkAtpU27j7uCXPVOVpsaeTp2z3kb0I50ZQjHh6wQPfBXVxFfDtEbl9tQKzeDcn46vY4RCQnxs-sYBtXrC857E5MXR9bqLp_kzIkSKSUxeMXTZhiJ0m8GZMbCGgua2r-0prvhh5mXDb9Rpco0CYwudn6MC9gwXuVlEs8-rJdVFt-y2LItgVSCwMaALHWOSSUtPUs"/>
+</div>
+</div>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-7xl mx-auto">
+<!-- Hero Section - Clinical Asymmetry -->
+<section class="mb-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-end">
+<div>
+<span class="text-primary text-sm font-bold tracking-[0.2em] uppercase mb-4 block">Vault/Checkout</span>
+<h1 class="text-5xl md:text-7xl font-extrabold tracking-tighter leading-none text-white mb-2">Secure<br/>Acquisition</h1>
+<p class="text-on-surface-variant max-w-xs mt-4 leading-relaxed">Finalize your high-value asset transfer to the encrypted digital vault.</p>
+</div>
+<div class="flex justify-end">
+<div class="glass-panel p-6 rounded-2xl inline-flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div>
+<div class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Security Status</div>
+<div class="text-white font-bold">Level 4 Encrypted</div>
+</div>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Vault Selection List -->
+<div class="lg:col-span-7 space-y-6">
+<h2 class="text-xl font-bold text-white px-2">Vault Selection</h2>
+<!-- Asset Card 1 -->
+<div class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row gap-6 hover:bg-white/[0.12] transition-colors group cursor-pointer">
+<div class="w-full sm:w-40 aspect-[3/4] rounded-2xl overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="macro close-up of a holographic gold football trading card with shimmering prism textures and metallic details" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqmJ62uCt8NAJrMJtZe9uFq4-9z51S7Htt4NfsM5g770knfanJaA3N_6cT3nxnWqRzVqdLFyLrr0ve24ibs3oa75dV2wAQj1ehEMaIQEeM3kL1S-UZp8-pi5MFad8wsxuqrsB3O8q07ggfeJZsyrcxbIyx4OQ94IHWsaD-zVPgpqBsBBfOlgVjrgbfhzJtOGLJ9h-uApyA9HbnXSNINRxWIWuOBNtfJJhX3lgJOggZP_1ZF-C_3p4rIpJjKz6OOi94sP2fxVhY3vg"/>
+<div class="absolute top-3 left-3 bg-black/40 backdrop-blur-md px-2 py-1 rounded-lg text-[10px] font-bold text-primary border border-white/10 uppercase tracking-tighter">Prism Gold</div>
+</div>
+<div class="flex-1 flex flex-col justify-between py-2">
+<div>
+<div class="flex justify-between items-start">
+<h3 class="text-2xl font-bold text-white leading-tight">Zlatan Ibrahimović</h3>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">more_vert</span>
+</div>
+<p class="text-on-surface-variant text-sm mt-1">2023 Panini Prizm #42 Edition</p>
+</div>
+<div class="mt-6 flex flex-wrap gap-2">
+<span class="bg-surface-container-highest text-on-surface px-3 py-1.5 rounded-full text-[10px] font-bold uppercase border border-white/5 tracking-wider">PSA 10 Gem Mint</span>
+<span class="bg-primary/10 text-primary px-3 py-1.5 rounded-full text-[10px] font-bold uppercase border border-primary/20 tracking-wider">Pop 1 / 25</span>
+</div>
+<div class="mt-6 flex items-baseline gap-2">
+<span class="text-2xl font-black text-white">$12,450.00</span>
+<span class="text-primary text-xs font-bold">+2.4%</span>
+</div>
+</div>
+</div>
+<!-- Asset Card 2 -->
+<div class="glass-panel rounded-3xl p-5 flex flex-col sm:flex-row gap-6 hover:bg-white/[0.12] transition-colors group cursor-pointer">
+<div class="w-full sm:w-40 aspect-[3/4] rounded-2xl overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="sleek professional packaging for sports memorabilia with metallic silver foiling and dark matte finish" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbulfUXCaW7ma736uHKYi_OCGUAV-NFhw7barc0mN8b-fCj7boidF4v57wxX8QbZaasMT4zR6vBVGuIQuntgjj4tqvEftKVvCilbYOWDx_aVF_se4KFdqyXdQRKi2HGDNcGQpTFciwfNmTvJZ2Cg3-twj6oRgr8FOOB6goY3MXba19Ag9T6JfZ3RTWHH62tOJnaUsRbO2aMXtLYeT2WxsO8jLc61vELy8o6ogS0oaTHudf5F3EOfEmvE_y0SHqPJXnOrvUyQo9eXk"/>
+<div class="absolute top-3 left-3 bg-black/40 backdrop-blur-md px-2 py-1 rounded-lg text-[10px] font-bold text-[#FFA359] border border-white/10 uppercase tracking-tighter">Box Set</div>
+</div>
+<div class="flex-1 flex flex-col justify-between py-2">
+<div>
+<div class="flex justify-between items-start">
+<h3 class="text-2xl font-bold text-white leading-tight">Ousmane Dembélé</h3>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">more_vert</span>
+</div>
+<p class="text-on-surface-variant text-sm mt-1">National Treasures Factory Sealed</p>
+</div>
+<div class="mt-6 flex flex-wrap gap-2">
+<span class="bg-surface-container-highest text-on-surface px-3 py-1.5 rounded-full text-[10px] font-bold uppercase border border-white/5 tracking-wider">Unopened</span>
+<span class="bg-tertiary-container/10 text-tertiary-container px-3 py-1.5 rounded-full text-[10px] font-bold uppercase border border-tertiary-container/20 tracking-wider">Refill Soon</span>
+</div>
+<div class="mt-6 flex items-baseline gap-2">
+<span class="text-2xl font-black text-white">$4,820.00</span>
+<span class="text-on-surface-variant text-xs">Market Price</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Investment Summary -->
+<div class="lg:col-span-5">
+<div class="glass-panel rounded-[32px] p-8 sticky top-24 shadow-2xl shadow-black/60">
+<h2 class="text-2xl font-bold text-white mb-8 tracking-tight">Investment Summary</h2>
+<div class="space-y-6">
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant font-medium">Assets Subtotal</span>
+<span class="text-white font-bold font-headline">$17,270.00</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="text-on-surface-variant font-medium">Vault Insurance</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">info</span>
+</div>
+<span class="text-white font-bold font-headline">$345.40</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-on-surface-variant font-medium">Protocol Fees (2%)</span>
+<span class="text-white font-bold font-headline">$34.54</span>
+</div>
+<div class="pt-6 border-t border-white/10 mt-6">
+<div class="flex justify-between items-end mb-8">
+<div>
+<span class="text-[10px] uppercase tracking-widest text-primary font-black">Total Commitment</span>
+<div class="text-4xl font-black text-white tracking-tighter mt-1">$17,649.94</div>
+</div>
+</div>
+<button class="w-full bg-[#00D1A0] text-[#003829] py-5 px-6 rounded-full font-bold flex items-center justify-center gap-3 active:scale-95 transition-transform duration-200 shadow-lg shadow-[#00D1A0]/20">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="uppercase tracking-widest text-sm">Secure Transaction</span>
+</button>
+<div class="mt-6 flex items-center justify-center gap-4">
+<img class="h-5 grayscale opacity-50" data-alt="clean minimalist visa card logo on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCuMfLVlU3Znq8ACKROx2bcHXnghDnSuJJsYi9F0Jr_CztIP_AJsgWS1nDjC4kKo8NGmfOwu00azl1CmVzvb2LkkFXlMYzCdBPUFaSnC6ttTzHN-SzIyvQI2qs8jq8U8QnVA3OH3cBvGgs2mrSRYCUIPBY8ODByUkcAKKA17fOcr_MJjbmszx-nbCMwmhzZaOfhk-AfQMZSFm7uB4el9g8H4hQQaiVeryu0v4GPh-39f_lp8nkWFKfwxdfMvm5tSgmT5qHcC6fJQ5o"/>
+<img class="h-5 grayscale opacity-50" data-alt="clean minimalist mastercard logo on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_m2y-9XxjEEMyju3-AWJ6pzHVXH-d9X6kf5Y8MilLdQmtV8pnDOBEKA8gm5m3YWUUbvLkraxrr9zqj0cz-Gp-1DI4vr7yMDYRk8EF5nP0HejqL-nJX5hL7Dq9wHYEUWSNfILJ55bcKmbXCl-36qu7i1athLdhz9_D-TGu4n5ltqAD10ErbB4I4Wk0ilUF1QPzawS9dQAChWOrIRQKUNvWjVVA6fE3sQZciy1v2ZI694KzvPd0hq1x5PY5zFb2AeLNgpV1PME0uzE"/>
+<img class="h-5 grayscale opacity-50" data-alt="ethereum crypto currency logo stylized" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCW0EbCrTSFSmmbe6AOXYMPr-ZIzAfjxOKm7cuJOPsZ43jddQHWc8cGAVIVjhv-6VPIZYaJalb5STrEDyPaiouKHq_f7mbz0hI_KHriiUlteyBPatNoomupAGHcESNm3DYcfLCxUOCuzaYCATzBhet8K_PId2BQ9UT2aLQqZLCyE3dKevsVzjJe61g4l8Id36pHh8hjNOrEIc0cQtnQFl3cSlwWPwKxnDwYLxa0G7_gyl6LMveXAxr96pq5bMk4I6ilkRepM9GGkb8"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Security Note -->
+<div class="mt-6 flex gap-4 p-6 rounded-3xl bg-surface-container-low border border-white/5">
+<span class="material-symbols-outlined text-primary text-2xl">shield_locked</span>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                        Funds are held in an escrow sub-account until asset physical verification is finalized. You are protected by our <a class="text-primary underline" href="#">Collector Protection Protocol</a>.
+                    </p>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-[#101413]/90 backdrop-blur-[32px] border-t border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.6)] z-50 rounded-t-2xl flex justify-around items-center px-4 pb-6 pt-3">
+<div class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 transition-colors active:scale-90 duration-150">
+<span class="material-symbols-outlined">storefront</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium tracking-wide">Marketplace</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#00D1A0] bg-[#00D1A0]/10 rounded-2xl px-4 py-2 hover:bg-white/5 transition-colors active:scale-90 duration-150">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">style</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium tracking-wide">Assets</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 transition-colors active:scale-90 duration-150">
+<span class="material-symbols-outlined">package_2</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium tracking-wide">Packs</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#BACAC1] px-4 py-2 hover:bg-white/5 transition-colors active:scale-90 duration-150">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium tracking-wide">Profile</span>
+</div>
+</nav>
+</body></html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&amp;family=Manrope:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-on-surface": "#2f3131",
+                    "primary-fixed-dim": "#2ee0ad",
+                    "on-primary-fixed-variant": "#00513c",
+                    "on-secondary-fixed": "#002116",
+                    "surface-container-high": "#282a2a",
+                    "on-primary-container": "#00543e",
+                    "outline-variant": "#3b4a43",
+                    "on-secondary-container": "#89c1a9",
+                    "tertiary-fixed-dim": "#ffb781",
+                    "on-primary": "#003829",
+                    "inverse-primary": "#006c51",
+                    "primary": "#44eebb",
+                    "on-tertiary-fixed": "#2f1400",
+                    "on-tertiary": "#4e2600",
+                    "on-primary-fixed": "#002116",
+                    "on-secondary-fixed-variant": "#16503e",
+                    "secondary-fixed": "#b5efd6",
+                    "surface-dim": "#121414",
+                    "surface-container-highest": "#333535",
+                    "secondary": "#9ad2ba",
+                    "primary-fixed": "#58fdc8",
+                    "error": "#ffb4ab",
+                    "surface-bright": "#383939",
+                    "tertiary-fixed": "#ffdcc4",
+                    "error-container": "#93000a",
+                    "surface-tint": "#2ee0ad",
+                    "inverse-surface": "#e2e2e2",
+                    "primary-container": "#00d1a0",
+                    "background": "#121414",
+                    "tertiary": "#ffc9a3",
+                    "secondary-fixed-dim": "#9ad2ba",
+                    "surface-container": "#1e2020",
+                    "outline": "#85948c",
+                    "secondary-container": "#16503e",
+                    "on-surface": "#e2e2e2",
+                    "surface-container-low": "#1a1c1c",
+                    "on-background": "#e2e2e2",
+                    "surface-container-lowest": "#0d0f0f",
+                    "on-tertiary-container": "#733a00",
+                    "surface-variant": "#333535",
+                    "tertiary-container": "#ffa359",
+                    "on-error-container": "#ffdad6",
+                    "on-surface-variant": "#bacac1",
+                    "on-error": "#690005",
+                    "on-tertiary-fixed-variant": "#6f3800",
+                    "on-secondary": "#003829",
+                    "surface": "#121414"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Lexend"],
+                    "body": ["Manrope"],
+                    "label": ["Space Grotesk"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { background-color: #121414; }
+        .glass-panel {
+            background: rgba(30, 32, 32, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .primary-glow {
+            box-shadow: 0 0 40px -10px rgba(0, 209, 160, 0.15);
+        }
+        .relic-card {
+            background: linear-gradient(135deg, rgba(51, 53, 53, 0.6) 0%, rgba(26, 28, 28, 0.4) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(133, 148, 140, 0.2);
+        }
+        .chart-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 0;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body text-on-surface selection:bg-primary-container selection:text-on-primary">
+<!-- Top Navigation Shell -->
+<header class="fixed top-0 w-full z-50 bg-neutral-900/40 backdrop-blur-xl shadow-[0_0_15px_rgba(0,209,160,0.05)]">
+<div class="flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#00D1A0] active:scale-95 duration-200 cursor-pointer">menu</span>
+<h1 class="font-lexend tracking-tighter uppercase text-xl font-bold tracking-tighter text-[#00D1A0]">CARDCOLLECTOR</h1>
+</div>
+<div class="hidden md:flex gap-8 items-center">
+<a class="font-label text-[10px] uppercase tracking-widest text-[#00D1A0] hover:text-[#00D1A0] transition-colors duration-300" href="#">Market</a>
+<a class="font-label text-[10px] uppercase tracking-widest text-neutral-400 hover:text-[#00D1A0] transition-colors duration-300" href="#">Assets</a>
+<a class="font-label text-[10px] uppercase tracking-widest text-neutral-400 hover:text-[#00D1A0] transition-colors duration-300" href="#">Packs</a>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-neutral-400 hover:text-[#00D1A0] transition-colors duration-300 cursor-pointer">notifications</span>
+<div class="w-8 h-8 rounded-full border border-[#00D1A0]/30 p-0.5">
+<img alt="User Profile" class="w-full h-full rounded-full" data-alt="close up of a professional digital collectible curator profile avatar with futuristic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVoaXVXbh8L1nxZKI-v0fLAoFnhFIBs5CruVCF2VdEznXNMPw7-GOlS8tuRSFeTdaNO4CP2PAxLYhXkPSXGlLpCoouR_lVdiyrZ3_oX3WoyVZhxAGQfGBMKnQ3z9ee60GTmBiUHsvd4wldP0l2ppAWUjR-ElvftDqSXY9EyerCwdqhpLTcXZVjmu8tQP3-Ut4dUhTKB8kJMxHVPF1xSII6yT8andpE6q7kg_9lZK5YDs7_NsVtYulbxi7EvNZHRp9JezXSDABzYuk"/>
+</div>
+</div>
+</div>
+<div class="bg-gradient-to-b from-[#00D1A0]/10 to-transparent h-[1px]"></div>
+</header>
+<main class="pt-24 pb-32 px-4 md:px-8 max-w-7xl mx-auto space-y-12">
+<!-- Hero Section: Titan Champions -->
+<section class="relative group">
+<div class="absolute -inset-1 bg-gradient-to-r from-primary-container/20 to-transparent blur-2xl opacity-30"></div>
+<div class="glass-panel primary-glow rounded-xl overflow-hidden flex flex-col md:flex-row min-h-[500px]">
+<div class="flex-1 p-8 md:p-12 flex flex-col justify-center space-y-6 z-10">
+<span class="font-label text-primary tracking-[0.3em] uppercase text-xs font-bold">Exclusive Drop Series</span>
+<h2 class="font-headline text-5xl md:text-7xl font-extrabold tracking-tighter leading-none">
+                        TITAN<br/><span class="text-primary-container">CHAMPIONS</span>
+</h2>
+<p class="text-on-surface-variant max-w-md text-lg leading-relaxed font-body">
+                        The 2024 pressure-sealed relic collection. Hyper-limited digital cards featuring global icons in a high-fidelity stadium atmosphere.
+                    </p>
+<div class="pt-4 flex gap-4">
+<button class="bg-primary-container text-on-primary font-label text-sm font-bold uppercase tracking-widest px-8 py-4 rounded-lg hover:shadow-[0_0_20px_rgba(0,209,160,0.4)] transition-all active:scale-95">Enter Drop</button>
+<button class="glass-panel text-on-surface font-label text-sm font-bold uppercase tracking-widest px-8 py-4 rounded-lg hover:bg-white/5 transition-all">View Deck</button>
+</div>
+</div>
+<div class="flex-1 relative min-h-[400px] md:min-h-full">
+<img class="absolute inset-0 w-full h-full object-cover grayscale opacity-60 mix-blend-screen" data-alt="dramatic wide shot of a futuristic football stadium interior with neon green lights and cinematic atmospheric fog" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkhsv78i4PDGTk6Tbibc-Ua3M7WDxGhDc8Zowov7YwqoAfwEhXouCaEVtyAeAVFNXdCjRKbWchuY3lAfSRv8QhAxxaA7ThQhv25-kU3mAazmzzs_1u5Eg9YSbZN6SK3KhXU5DRHGGCAvFaCbIcso9DrK8EriL9PpVen08EJD7qFdM4Ve0TK-ZwjXa6t1tFZnTPIw43WKNPE7LMnJJHWPiLnYHmlSlcTNFMeX8aAITNzilGewe3j5xocyQXXjvknXpYG-hjQqIIUO4"/>
+<div class="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-background to-transparent"></div>
+<!-- Floating Relic Card Visualization -->
+<div class="absolute inset-0 flex items-center justify-center p-8">
+<div class="relic-card w-full max-w-sm aspect-[3/4] rounded-2xl rotate-3 transform group-hover:rotate-0 transition-transform duration-700 p-1">
+<div class="w-full h-full rounded-[1.2rem] overflow-hidden relative">
+<img class="w-full h-full object-cover" data-alt="highly detailed athletic portrait of a football champion in motion with glowing energetic outlines and digital glitch effects" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCctApjMgpGHPXQ2cEfiaEPGEAbf5PafdD0bFYa0rlqP6FlmaA1WG9NpK0pqstyokWrn9HnLyK7qmHQ-_kkXf56atybO7t8cVkXpcqPInKbbP_XjHpn_eTdosbUYnc68j939_B5R8Bklzq4tAxiYcRZ04tJNV57IjsPXbewnNKxoQdQVsK6E3F2rxzVhq4pxSJvdm6qRWxJ5HTq1vImZPH57bInk9xr8wzTwbosN97jQEztrhsyd2WYZopx7Bw-CmhzizTHOlfpPU4"/>
+<div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-neutral-900 via-neutral-900/40 to-transparent">
+<div class="font-label text-primary-container text-[10px] tracking-widest uppercase mb-1">Mint 001/100</div>
+<div class="font-headline text-2xl font-bold">ERLING HAALAND</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Daily Drops Grid -->
+<section class="space-y-8">
+<div class="flex justify-between items-end">
+<div class="space-y-1">
+<span class="font-label text-primary tracking-widest uppercase text-xs">Live Auctions</span>
+<h3 class="font-headline text-3xl font-bold uppercase tracking-tight">Daily Drops</h3>
+</div>
+<a class="font-label text-xs uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors" href="#">View All Market</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Drop Card 1 -->
+<div class="glass-panel primary-glow p-4 rounded-xl space-y-4 group">
+<div class="aspect-[4/5] rounded-lg overflow-hidden relative">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="dynamic action shot of Kylian Mbappé sprinting on a football field under cinematic stadium floodlights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCq6tXa2cITDLz1HaPGSFyX2GCA2PkA6KsiKVuV8bJo8a2jAjcXPQgHB48ULMfW3UiAGcUhXV3FuDAghIrWCnHJqxyTRLub537kPLKDXFg_xQIojLr0oPh2gYEqy5yIMzJ_lZNGGnbvKzcIik15KP2Y8LBCRxsejOoRO1ZCw-PSkXwA3PaYHtgsbuKboBvSLYhkCfT5HWT4_vtuiXzTGozjfVr6R1L8CJnMjEfhzG18cetZJBus56Cy38JcoarrvlrO6SOcPQvKswc"/>
+<div class="absolute top-3 right-3 glass-panel px-3 py-1 rounded-full flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+<span class="font-label text-[10px] font-bold">LIVE</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between items-center">
+<h4 class="font-headline text-xl font-bold uppercase">K. Mbappé</h4>
+<span class="font-label text-xs font-bold text-primary">MINT #042</span>
+</div>
+<div class="flex justify-between items-end pt-4 border-t border-white/5">
+<div class="space-y-1">
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Current Bid</span>
+<div class="font-headline text-lg font-bold">12.4 ETH</div>
+</div>
+<div class="text-right space-y-1">
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Ends In</span>
+<div class="font-headline text-lg font-bold">04:12:09</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Drop Card 2 -->
+<div class="glass-panel p-4 rounded-xl space-y-4 group">
+<div class="aspect-[4/5] rounded-lg overflow-hidden relative">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="professional football player celebrating a goal in a surrealist digital stadium environment with glowing particles" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8WdhX9SIATez95T9DNSLW5CHEjos4nBF3BDp9qXqQLxWAdru-JKOQw7NL76UDf7ox6Nb7s6RhqgXqj2R_MuMOBJgfBf_jneoyf_Flc9eDUvlR5xKZkERg-xF6nyGoQfNuxZaNAoMtaXWCTANuQSCfd_3G3yHHmrLVeusQM1Xz-EtTyh0ylHuxogSYUFeBLm5z-ir4_99zyYvnKBBLGXnkbjtdvZkzqg0d7XTHJCvTv6Mhp582Sqb8cf9kQCBVUyQFm_7lJ9bEXyM"/>
+<div class="absolute top-3 right-3 glass-panel px-3 py-1 rounded-full flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+<span class="font-label text-[10px] font-bold">LIVE</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between items-center">
+<h4 class="font-headline text-xl font-bold uppercase">V. Júnior</h4>
+<span class="font-label text-xs font-bold text-primary">MINT #088</span>
+</div>
+<div class="flex justify-between items-end pt-4 border-t border-white/5">
+<div class="space-y-1">
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Current Bid</span>
+<div class="font-headline text-lg font-bold">8.15 ETH</div>
+</div>
+<div class="text-right space-y-1">
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Ends In</span>
+<div class="font-headline text-lg font-bold">01:54:33</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Drop Card 3 -->
+<div class="glass-panel p-4 rounded-xl space-y-4 group">
+<div class="aspect-[4/5] rounded-lg overflow-hidden relative">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="wide view of a high-tech athletic training facility with futuristic equipment and cyan lighting accents" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACN1NobbQmklZ4xpW1XAZEmHBItdoboZc8sDkacOfXfeXeImQJaEV_B8Ngj3kvmkUm_oflblCuX8v45KPou5PRenvw5XB_-5iklMivYhF6NPr_vGpy8jw8VN9rSV4gijdTZIDtRj1tiGbZ6uNaejd1vZ5XYxuVe1Jnl2Fitor-0nWWBycoGCxG5aNxDNQcQ91JnHPFiaPxD7TfLj7qQcqh2mVcrU2snqGdP3AwfBJbjmSVWuDft9x5gFnJhqr6Jg960iu-Nc5PgAQ"/>
+<div class="absolute top-3 right-3 glass-panel px-3 py-1 rounded-full flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+<span class="font-label text-[10px] font-bold">LIVE</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between items-center">
+<h4 class="font-headline text-xl font-bold uppercase">J. Bellingham</h4>
+<span class="font-label text-xs font-bold text-primary">MINT #012</span>
+</div>
+<div class="flex justify-between items-end pt-4 border-t border-white/5">
+<div class="space-y-1">
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Current Bid</span>
+<div class="font-headline text-lg font-bold">15.2 ETH</div>
+</div>
+<div class="text-right space-y-1">
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Ends In</span>
+<div class="font-headline text-lg font-bold">00:45:12</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Drop Card 4 -->
+<div class="glass-panel p-4 rounded-xl space-y-4 group">
+<div class="aspect-[4/5] rounded-lg overflow-hidden relative">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" data-alt="abstract close up of a premium football texture with neon green stitch patterns and futuristic reflective surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFqzkGlH95T6HREcKsQS8DB0h1ud4UFam1JZ831bzPvbf3p7X2d-DBZkG5Puak-NnJpMBdlHmjj6VL8UydX74AUQXuvOtOC6W1nX9ArgKYSIgXc4POXVOM3ue2QKheE5aip2J0WUtwx6Mr9WgkZJbIABwGFdN8aMbwepko8ym5P6OXMt_l4X25iDu2p657iOLmTjYqMvvV5zIdYx8ZP90_C15uSXkt7XYh_kgxHhfv1WfNym2KfbZaRGvltoXoIl7qFuE-vAQNyX0"/>
+<div class="absolute top-3 right-3 glass-panel px-3 py-1 rounded-full flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+<span class="font-label text-[10px] font-bold">LIVE</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between items-center">
+<h4 class="font-headline text-xl font-bold uppercase">L. Yamal</h4>
+<span class="font-label text-xs font-bold text-primary">MINT #005</span>
+</div>
+<div class="flex justify-between items-end pt-4 border-t border-white/5">
+<div class="space-y-1">
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Current Bid</span>
+<div class="font-headline text-lg font-bold">22.0 ETH</div>
+</div>
+<div class="text-right space-y-1">
+<span class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Ends In</span>
+<div class="font-headline text-lg font-bold">12:00:01</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid: Scouting Reports & Analysis -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Scouting Reports: Market Index -->
+<section class="lg:col-span-2 glass-panel primary-glow rounded-xl p-8 space-y-8 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-8">
+<div class="text-right">
+<div class="font-headline text-2xl font-bold text-primary">+14.2%</div>
+<div class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">24H Market Pulse</div>
+</div>
+</div>
+<div class="space-y-1">
+<span class="font-label text-primary tracking-widest uppercase text-xs">Dynamic Data</span>
+<h3 class="font-headline text-3xl font-bold uppercase tracking-tight">Scouting Reports</h3>
+</div>
+<!-- SVG Chart Concept -->
+<div class="h-64 w-full relative pt-4">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 800 200">
+<path class="chart-line" d="M0,150 Q100,160 200,100 T400,120 T600,40 T800,80" fill="none" stroke="url(#gradient)" stroke-width="3"></path>
+<defs>
+<lineargradient id="gradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" style="stop-color:#00D1A0;stop-opacity:0.2"></stop>
+<stop offset="100%" style="stop-color:#00D1A0;stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+<!-- Grid Lines -->
+<line stroke="white" stroke-opacity="0.05" x1="0" x2="800" y1="0" y2="0"></line>
+<line stroke="white" stroke-opacity="0.05" x1="0" x2="800" y1="50" y2="50"></line>
+<line stroke="white" stroke-opacity="0.05" x1="0" x2="800" y1="100" y2="100"></line>
+<line stroke="white" stroke-opacity="0.05" x1="0" x2="800" y1="150" y2="150"></line>
+</svg>
+<div class="absolute inset-0 flex justify-between items-end pb-2 opacity-50">
+<span class="font-label text-[10px] uppercase tracking-widest">Mon</span>
+<span class="font-label text-[10px] uppercase tracking-widest">Tue</span>
+<span class="font-label text-[10px] uppercase tracking-widest">Wed</span>
+<span class="font-label text-[10px] uppercase tracking-widest">Thu</span>
+<span class="font-label text-[10px] uppercase tracking-widest">Fri</span>
+<span class="font-label text-[10px] uppercase tracking-widest">Sat</span>
+<span class="font-label text-[10px] uppercase tracking-widest text-primary">Sun</span>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
+<div class="glass-panel p-4 rounded-lg">
+<div class="font-label text-[10px] text-on-surface-variant uppercase mb-1">Volume</div>
+<div class="font-headline font-bold">1.2K ETH</div>
+</div>
+<div class="glass-panel p-4 rounded-lg">
+<div class="font-label text-[10px] text-on-surface-variant uppercase mb-1">Active Bids</div>
+<div class="font-headline font-bold">45.8K</div>
+</div>
+<div class="glass-panel p-4 rounded-lg">
+<div class="font-label text-[10px] text-on-surface-variant uppercase mb-1">New Drops</div>
+<div class="font-headline font-bold">28</div>
+</div>
+<div class="glass-panel p-4 rounded-lg border-primary/30">
+<div class="font-label text-[10px] text-primary-container uppercase mb-1">Volatility</div>
+<div class="font-headline font-bold text-primary">Low</div>
+</div>
+</div>
+</section>
+<!-- Insider Analysis Card -->
+<section class="glass-panel rounded-xl p-8 flex flex-col justify-between space-y-6">
+<div class="space-y-4">
+<div class="flex items-center gap-4">
+<img class="w-12 h-12 rounded-full border border-primary/40" data-alt="professional portrait of a senior football market analyst with high tech overlay effects" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZ26faGXRgWKhuezbflWm-GOYmY_H7ZT-L8JTGy2Qim_-QP4jK8CrT4qX929KnnIe8Uw4AWitGKsz7n179lEiWd4nHfh-JWkFVR7Av80HVJBfn_4utXKVhQGykOnsm7dqDD-2dabIf_HpC-w8UQKJ6iegYBkM65S_xpJOXREAHMqqAWSM8meQZxGmxmEHJg3IRzr1GYIfxhEi8Su5EsOkL6Y30Dvz7Yq8g8OEhmRdZjEKCg10hGrsD08lNCZaFu2S2NFokDhj1Ib8"/>
+<div>
+<h4 class="font-headline font-bold">Marcus Thorne</h4>
+<p class="font-label text-[10px] text-primary uppercase tracking-widest">Chief Market Analyst</p>
+</div>
+</div>
+<h3 class="font-headline text-2xl font-bold leading-tight">Insider Analysis: The "Blue-Chip" Midfielder Surge</h3>
+<p class="text-on-surface-variant leading-relaxed text-sm">
+                        "Market liquidity is shifting toward under-21 playmakers. We're seeing a 20% premium on 1st edition mints from the Continental Series. Watch the Bellingham floor price closely over the next 72 hours."
+                    </p>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center text-xs font-label uppercase tracking-widest">
+<span>Read Time: 5 min</span>
+<span class="text-primary cursor-pointer hover:underline">Full Report</span>
+</div>
+<div class="h-1 bg-white/5 rounded-full overflow-hidden">
+<div class="w-3/4 h-full bg-primary-container"></div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-2xl border-t border-white/10 bg-neutral-900/60 backdrop-blur-2xl shadow-[0_-10px_30px_rgba(0,0,0,0.5)] md:hidden">
+<div class="flex justify-around items-center h-20 w-full px-4 pb-2">
+<div class="flex flex-col items-center justify-center text-[#00D1A0] drop-shadow-[0_0_8px_rgba(0,209,160,0.6)] active:scale-90 transition-transform">
+<span class="material-symbols-outlined">storefront</span>
+<span class="font-space-grotesk text-[10px] uppercase tracking-widest mt-1">Market</span>
+</div>
+<div class="flex flex-col items-center justify-center text-neutral-500 hover:text-[#00D1A0]/80 active:scale-90 transition-transform">
+<span class="material-symbols-outlined">layers</span>
+<span class="font-space-grotesk text-[10px] uppercase tracking-widest mt-1">Assets</span>
+</div>
+<div class="flex flex-col items-center justify-center text-neutral-500 hover:text-[#00D1A0]/80 active:scale-90 transition-transform">
+<span class="material-symbols-outlined">package_2</span>
+<span class="font-space-grotesk text-[10px] uppercase tracking-widest mt-1">Packs</span>
+</div>
+<div class="flex flex-col items-center justify-center text-neutral-500 hover:text-[#00D1A0]/80 active:scale-90 transition-transform">
+<span class="material-symbols-outlined">person</span>
+<span class="font-space-grotesk text-[10px] uppercase tracking-widest mt-1">Profile</span>
+</div>
+</div>
+</nav>
+</body></html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700;800&amp;family=Public+Sans:wght@300;400;600;700&amp;family=Space+Grotesk:wght@300;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#00D1A0",
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        headline: ["Lexend", "sans-serif"],
+                        body: ["Public Sans", "sans-serif"],
+                        label: ["Space Grotesk", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #000000; color: #ffffff; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-shadow {
+            box-shadow: 0 0 20px rgba(0, 209, 160, 0.15);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body selection:bg-primary selection:text-black">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-neutral-900/40 backdrop-blur-xl shadow-[0_0_15px_rgba(0,209,160,0.05)]">
+<div class="flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#00D1A0] active:scale-95 duration-200 cursor-pointer">menu</span>
+<h1 class="font-lexend tracking-tighter uppercase text-xl font-bold tracking-tighter text-[#00D1A0]">CARDCOLLECTOR</h1>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#00D1A0] active:scale-95 duration-200 cursor-pointer">notifications</span>
+</div>
+</div>
+<div class="bg-gradient-to-b from-[#00D1A0]/10 to-transparent h-[1px]"></div>
+</header>
+<main class="pt-24 pb-32 px-4 max-w-7xl mx-auto">
+<!-- Hero Section / Filter Row -->
+<section class="mb-8">
+<div class="flex items-center justify-between mb-6">
+<h2 class="font-headline text-2xl font-extrabold tracking-tight">MARKETPLACE</h2>
+<div class="flex gap-2">
+<div class="glass-card px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm">tune</span>
+<span class="font-label text-xs uppercase tracking-widest text-neutral-300">Filters</span>
+</div>
+</div>
+</div>
+<!-- Quick Categories -->
+<div class="flex gap-3 overflow-x-auto pb-4 no-scrollbar">
+<button class="flex-shrink-0 px-6 py-2 rounded-full bg-[#00D1A0] text-black font-label text-xs font-bold uppercase tracking-widest">All Packs</button>
+<button class="flex-shrink-0 px-6 py-2 rounded-full glass-card text-neutral-300 font-label text-xs uppercase tracking-widest hover:border-[#00D1A0]/50 transition-colors">Elite</button>
+<button class="flex-shrink-0 px-6 py-2 rounded-full glass-card text-neutral-300 font-label text-xs uppercase tracking-widest hover:border-[#00D1A0]/50 transition-colors">Rare</button>
+<button class="flex-shrink-0 px-6 py-2 rounded-full glass-card text-neutral-300 font-label text-xs uppercase tracking-widest hover:border-[#00D1A0]/50 transition-colors">Legendary</button>
+</div>
+</section>
+<!-- Grid Layout -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+<!-- Card 1: Legends Pack -->
+<div class="glass-card rounded-2xl overflow-hidden glow-shadow group border-[#00D1A0]/10 hover:border-[#00D1A0]/40 transition-all duration-500">
+<div class="relative aspect-[3/4] w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="Dynamic close-up of a high-tech holographic trading card featuring a legendary football player in action with emerald neon highlights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLnnnbuoiec_1hIBbEXm1VyY7lbK462BYBGTrkRYesmzblKMZHz7opWs0TD8G-IvwDYorH0uJKcRW_3QRjV9nGLBsKZ4pfaT8T-J01mj54QIAusv0H1-3sR-kcM7B3w6oAl-_PFQvGlvnqlqxBsVXyTocgx5Hr9ZM0rCIppzKuINEZUSW3U6c5sxnzPhWMLFpPOgbc-bC-uZHRF7CggLTOGStt-BgGsgApEaQBCBVP98SChjgrMc3gkf8zPuCjF-11SAYccjS-nxo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded text-[10px] font-label font-bold text-[#00D1A0] uppercase tracking-widest border border-[#00D1A0]/30">
+                        LEGENDARY
+                    </div>
+</div>
+<div class="p-4 space-y-3">
+<div>
+<h3 class="font-headline font-bold text-base leading-tight">Legends Pack</h3>
+<p class="text-neutral-500 text-[10px] font-label uppercase tracking-wider mt-1">Series 01 • Ltd Ed.</p>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<p class="text-neutral-400 text-[10px] uppercase">Current Bid</p>
+<p class="text-white font-headline font-bold">2.45 ETH</p>
+</div>
+<button class="bg-[#00D1A0] text-black px-4 py-2 rounded-lg font-label text-[10px] font-extrabold uppercase tracking-widest active:scale-95 transition-transform">Bid Now</button>
+</div>
+</div>
+</div>
+<!-- Card 2: Defensive Wall -->
+<div class="glass-card rounded-2xl overflow-hidden glow-shadow group border-[#00D1A0]/10 hover:border-[#00D1A0]/40 transition-all duration-500">
+<div class="relative aspect-[3/4] w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="Athletic defensive football player in a low stance on a pitch, stylized with green energy sparks and dark cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD62yiexAV_ADsgn96gMprHgVUlo2Znxxa77MxJxVZ6Om-y5n3fDnqKdWnWbYGGP-a7fMy3VMcz1-Cc4NTF2RKFi6MGsKFNkUnrLIvOAZ-_fDLOVsZk8dfXsorAjwp7SSiInrSdYUzlkJ0kNWoSuY0KVkQ_r6PO6LqdrNPJlpx3xWeC4FBfUxTpxtWETwhTi63lFCn5PL6RvnuISwabHpvVYJeERWz1VpeNs7HfjBB_K1BDpufD_31FLWnhqDOatGRORaXfvDcsZig"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded text-[10px] font-label font-bold text-neutral-300 uppercase tracking-widest border border-white/20">
+                        RARE
+                    </div>
+</div>
+<div class="p-4 space-y-3">
+<div>
+<h3 class="font-headline font-bold text-base leading-tight">Defensive Wall</h3>
+<p class="text-neutral-500 text-[10px] font-label uppercase tracking-wider mt-1">Series 04 • 500 Minted</p>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<p class="text-neutral-400 text-[10px] uppercase">Current Bid</p>
+<p class="text-white font-headline font-bold">0.85 ETH</p>
+</div>
+<button class="bg-[#00D1A0] text-black px-4 py-2 rounded-lg font-label text-[10px] font-extrabold uppercase tracking-widest active:scale-95 transition-transform">Bid Now</button>
+</div>
+</div>
+</div>
+<!-- Card 3: Speedsters -->
+<div class="glass-card rounded-2xl overflow-hidden glow-shadow group border-[#00D1A0]/10 hover:border-[#00D1A0]/40 transition-all duration-500">
+<div class="relative aspect-[3/4] w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="Fast soccer player running with motion blur effects and glowing green trail in a dark stadium atmosphere" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChgcHlMS1NlGJ31iHzWv0QVHeT-m84o7R71PdBeeKqwxtdfh5UyQqiybHt4Gv7bYwDlBanSRTzPVdEmC6jvyduCmLXxyctEUv-srHhGAj5LmuVJOA1FQLcbyRJrRA7_dQHuSkIO0G1H-ulmaCxadhjA4riW3JC_NQ9546qxkwBlSjdiEIyvVeepRVDlEWQB7dcdKBiSIYD3Q7r01Qhdriwpahh8ZX-RJFj6gg8ISiO2jmA-D-XbwCVrybifyt3ScjbrYvcnxKT1L0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded text-[10px] font-label font-bold text-[#00D1A0] uppercase tracking-widest border border-[#00D1A0]/30">
+                        EPIC
+                    </div>
+</div>
+<div class="p-4 space-y-3">
+<div>
+<h3 class="font-headline font-bold text-base leading-tight">Speedsters</h3>
+<p class="text-neutral-500 text-[10px] font-label uppercase tracking-wider mt-1">Series 02 • Flash Edition</p>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<p class="text-neutral-400 text-[10px] uppercase">Current Bid</p>
+<p class="text-white font-headline font-bold">1.20 ETH</p>
+</div>
+<button class="bg-[#00D1A0] text-black px-4 py-2 rounded-lg font-label text-[10px] font-extrabold uppercase tracking-widest active:scale-95 transition-transform">Bid Now</button>
+</div>
+</div>
+</div>
+<!-- Card 4: Golden Boot -->
+<div class="glass-card rounded-2xl overflow-hidden glow-shadow group border-[#00D1A0]/10 hover:border-[#00D1A0]/40 transition-all duration-500">
+<div class="relative aspect-[3/4] w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A football boot glowing with golden light on a dark emerald background with floating dust particles" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoDXBO5kbob9jz0utUqX6Kjbv37ns9T5usqTy6Wt-YWiT49209a0wbZpVAJbOA6FpgtQ46QxOGRG2AWhMu-Wrv2B7ufzS73fGyZ1oQ8jKppitfB-eWsITOVGdQkXvCC6uKEhCQltG4Fzrd6CXAa3HfH0SRFldM9dUx5clHfGNFj43liMwBF5w_2EwhCd8M5DJnTUkg2xhfSLGtiGcRmgbQGH1MA9dFxx6Hzfz31HaO1MUWjsvHm_BVo8o6b0e-Jt5BTAbXgxb0PF8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded text-[10px] font-label font-bold text-neutral-300 uppercase tracking-widest border border-white/20">
+                        UNCOMMON
+                    </div>
+</div>
+<div class="p-4 space-y-3">
+<div>
+<h3 class="font-headline font-bold text-base leading-tight">Golden Boot</h3>
+<p class="text-neutral-500 text-[10px] font-label uppercase tracking-wider mt-1">Series 05 • Skill Pack</p>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<p class="text-neutral-400 text-[10px] uppercase">Current Bid</p>
+<p class="text-white font-headline font-bold">0.32 ETH</p>
+</div>
+<button class="bg-[#00D1A0] text-black px-4 py-2 rounded-lg font-label text-[10px] font-extrabold uppercase tracking-widest active:scale-95 transition-transform">Bid Now</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-2xl border-t border-white/10 bg-neutral-900/60 backdrop-blur-2xl shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+<div class="flex justify-around items-center h-20 w-full px-4 pb-2">
+<!-- Active: Market -->
+<div class="flex flex-col items-center justify-center text-[#00D1A0] drop-shadow-[0_0_8px_rgba(0,209,160,0.6)] cursor-pointer">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">storefront</span>
+<span class="font-space-grotesk text-[10px] uppercase tracking-widest">Market</span>
+</div>
+<div class="flex flex-col items-center justify-center text-neutral-500 hover:text-[#00D1A0]/80 active:scale-90 transition-transform cursor-pointer">
+<span class="material-symbols-outlined mb-1">layers</span>
+<span class="font-space-grotesk text-[10px] uppercase tracking-widest">Assets</span>
+</div>
+<div class="flex flex-col items-center justify-center text-neutral-500 hover:text-[#00D1A0]/80 active:scale-90 transition-transform cursor-pointer">
+<span class="material-symbols-outlined mb-1">package_2</span>
+<span class="font-space-grotesk text-[10px] uppercase tracking-widest">Packs</span>
+</div>
+<div class="flex flex-col items-center justify-center text-neutral-500 hover:text-[#00D1A0]/80 active:scale-90 transition-transform cursor-pointer">
+<span class="material-symbols-outlined mb-1">person</span>
+<span class="font-space-grotesk text-[10px] uppercase tracking-widest">Profile</span>
+</div>
+</div>
+</nav>
+</body></html>

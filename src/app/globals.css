@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Design tokens extraits de la maquette Stitch (Ether Pitch).
+   Fichier de thème unique : jamais de valeurs en dur dans les composants. */
+:root {
+  --background: #121414;
+  --surface: #181c1b;
+  --surface-high: #222826;
+  --foreground: #eef4f1;
+  --muted: #bacac1;
+  --primary: #00d1a0;
+  --primary-bright: #44eebb;
+  --on-primary: #04241a;
+  --border: rgba(255, 255, 255, 0.08);
+  --radius-card: 1.25rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-high: var(--surface-high);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-bright: var(--primary-bright);
+  --color-on-primary: var(--on-primary);
+  --font-display: var(--font-lexend);
+  --font-sans: var(--font-manrope);
+  --font-label: var(--font-space-grotesk);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}

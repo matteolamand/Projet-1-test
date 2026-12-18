@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#363a39",
+                        "on-primary-fixed-variant": "#00513c",
+                        "inverse-primary": "#006c51",
+                        "tertiary-fixed": "#ffdcc4",
+                        "outline-variant": "#3b4a43",
+                        "error": "#ffb4ab",
+                        "on-tertiary-container": "#733a00",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "on-secondary-container": "#b4b5b5",
+                        "on-surface": "#e0e3e1",
+                        "on-secondary-fixed-variant": "#454747",
+                        "outline": "#85948c",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-container": "#00543e",
+                        "background": "#101413",
+                        "inverse-surface": "#e0e3e1",
+                        "secondary-fixed": "#e2e2e2",
+                        "on-tertiary-fixed": "#2f1400",
+                        "on-surface-variant": "#bacac1",
+                        "surface": "#101413",
+                        "surface-tint": "#2ee0ad",
+                        "on-secondary": "#2f3131",
+                        "surface-variant": "#323634",
+                        "surface-container-lowest": "#0b0f0e",
+                        "surface-container-low": "#181c1b",
+                        "on-primary": "#003829",
+                        "surface-container": "#1c201f",
+                        "secondary-container": "#454747",
+                        "secondary": "#c6c6c7",
+                        "primary-container": "#00d1a0",
+                        "on-tertiary-fixed-variant": "#6f3800",
+                        "tertiary-fixed-dim": "#ffb781",
+                        "primary-fixed-dim": "#2ee0ad",
+                        "tertiary": "#ffc9a3",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "error-container": "#93000a",
+                        "surface-container-highest": "#323634",
+                        "on-background": "#e0e3e1",
+                        "surface-dim": "#101413",
+                        "on-tertiary": "#4e2600",
+                        "primary-fixed": "#58fdc8",
+                        "inverse-on-surface": "#2d3130",
+                        "primary": "#44eebb",
+                        "on-primary-fixed": "#002116",
+                        "surface-container-high": "#272b2a",
+                        "on-error": "#690005",
+                        "tertiary-container": "#ffa359"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #000000;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-input {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .clinical-shadow {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+        
+        @keyframes rotate-carousel {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .jersey-carousel {
+            display: flex;
+            width: 200%;
+            animation: rotate-carousel 15s linear infinite;
+        }
+
+        @keyframes scanner-sweep {
+            0% { transform: translateY(-100%); opacity: 0; }
+            10% { opacity: 0.5; }
+            50% { opacity: 1; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(200%); opacity: 0; }
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00D1A0, transparent);
+            box-shadow: 0 0 15px #00D1A0;
+            z-index: 20;
+            animation: scanner-sweep 4s ease-in-out infinite;
+        }
+    
+        @keyframes slow-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-slow-rotate {
+            animation: slow-rotate 8s linear infinite;
+        }
+        </style>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-on-surface overflow-hidden">
+<!-- Top AppBar -->
+<header class="w-full top-0 left-0 flex items-center justify-between px-8 py-10 z-50">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00D1A0]" style="font-variation-settings: 'FILL' 0;">grid_view</span>
+</div>
+<h1 class="text-2xl font-black text-white italic tracking-tighter uppercase">CardCollector</h1>
+<div class="w-6"></div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex flex-col items-center px-8 relative">
+<!-- Welcome Header -->
+<div class="w-full mb-12">
+<h2 class="text-5xl font-extrabold tracking-tighter text-white mb-2">Bienvenue</h2>
+<p class="text-on-surface-variant text-sm font-medium tracking-wide uppercase">Connectez-vous pour continuer</p>
+</div>
+<!-- Central Container with Carousel -->
+<div class="relative w-48 h-48 mb-16 flex items-center justify-center">
+<!-- Glow Effect -->
+<div class="absolute inset-0 bg-[#00D1A0]/20 rounded-full blur-3xl"></div>
+<!-- Glass Circle Logo Container -->
+<div class="w-full h-full rounded-full bg-white/5 backdrop-blur-3xl border border-white/10 flex items-center justify-center clinical-shadow overflow-hidden relative"><!-- Dark/Green Gradient Overlay for Blending -->
+<div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-black/40 via-transparent to-[#00513c]/30"></div>
+<div class="absolute inset-0 z-10 pointer-events-none rounded-full border border-white/5"></div>
+<!-- Centered Rotating Emoji -->
+<div class="flex items-center justify-center w-full h-full">
+<span class="text-8xl animate-slow-rotate select-none">⚽️</span>
+</div></div>
+<!-- Abstract Floating Accent -->
+<div class="absolute -bottom-2 -right-2 w-12 h-12 bg-primary-container rounded-full flex items-center justify-center clinical-shadow z-30"><!-- Dark/Green Gradient Overlay for Blending -->
+<div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-black/40 via-transparent to-[#00513c]/30"></div>
+<div class="absolute inset-0 z-10 pointer-events-none rounded-full border border-white/5"></div>
+<!-- Centered Rotating Emoji -->
+<div class="flex items-center justify-center w-full h-full">
+<span class="text-8xl animate-slow-rotate select-none">⚽️</span>
+</div></div>
+</div>
+<!-- Login Form -->
+<div class="w-full max-w-sm space-y-4">
+<div class="relative">
+<input class="glass-input w-full px-6 py-5 rounded-2xl text-white placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all" placeholder="Identifiant" type="text"/>
+</div>
+<div class="relative">
+<input class="glass-input w-full px-6 py-5 rounded-2xl text-white placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all" placeholder="Mot de passe" type="password"/>
+</div>
+<div class="flex justify-end pt-2">
+<button class="text-xs font-bold uppercase tracking-widest text-[#00D1A0] opacity-80 hover:opacity-100 transition-opacity">
+                Mot de passe oublié ?
+            </button>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex flex-col gap-4 px-8 pb-12">
+<!-- Main Primary Action -->
+<button class="w-full bg-primary-container py-5 rounded-full flex items-center justify-center gap-3 active:scale-95 duration-200 clinical-shadow group">
+<span class="text-on-primary font-bold tracking-tight text-lg">Connexion</span>
+<span class="material-symbols-outlined text-on-primary group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<!-- Secondary Navigation Toggle -->
+<div class="w-full flex justify-center items-center py-2">
+<button class="flex items-center gap-2 text-on-surface-variant/80 hover:text-white transition-colors">
+<span class="text-[10px] font-medium uppercase tracking-[0.2em]">Pas encore de compte ?</span>
+<span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00D1A0]">Inscription</span>
+</button>
+</div>
+</footer>
+<!-- Aesthetic Floating Elements -->
+<div class="fixed top-1/4 -left-20 w-64 h-64 bg-[#00D1A0]/5 rounded-full blur-[100px] pointer-events-none"></div>
+<div class="fixed bottom-1/4 -right-20 w-64 h-64 bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
+</body></html>
