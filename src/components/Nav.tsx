@@ -16,7 +16,7 @@ export default function Nav() {
           <Link href="/collection" className="hover:text-primary">Profile</Link>
         </nav>
         {email ? (
-          <button onClick={() => { deconnecter(); location.href = "/"; }} className="rounded-full bg-surface-high px-4 py-2 text-sm">
+          <button onClick={async () => { await deconnecter(); location.href = "/"; }} className="rounded-full bg-surface-high px-4 py-2 text-sm">
             {email.split("@")[0]} · Déconnexion
           </button>
         ) : (

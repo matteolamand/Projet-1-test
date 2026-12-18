@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import CarteTile from "@/components/CarteTile";
 import { CARTES, eur } from "@/lib/cartes";
-import { collection, session } from "@/lib/store";
+import { maCollection } from "@/lib/store";
 export default function Collection() {
   const [slugs, setSlugs] = useState<string[]>([]);
   const [connecte, setConnecte] = useState(false);
-  useEffect(() => { setSlugs(collection()); setConnecte(!!session()); }, []);
+  useEffect(() => { maCollection().then(d => { setSlugs(d.cartes); setConnecte(d.connecte); }).catch(() => {}); }, []);
   const cartes = CARTES.filter(c => slugs.includes(c.slug));
   const valeur = cartes.reduce((s, c) => s + c.prix, 0);
   return (

@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import CarteTile from "@/components/CarteTile";
 import { CARTES, Rarete } from "@/lib/cartes";
-import { collection } from "@/lib/store";
+import { maCollection } from "@/lib/store";
 const FILTRES: ("Toutes" | Rarete)[] = ["Toutes", "Elite", "Rare", "Common", "Historical", "Mythic"];
 export default function Marketplace() {
   const [filtre, setFiltre] = useState<(typeof FILTRES)[number]>("Toutes");
   const [possedees, setPossedees] = useState<string[]>([]);
-  useEffect(() => { setPossedees(collection()); }, []);
+  useEffect(() => { maCollection().then(d => setPossedees(d.cartes)).catch(() => {}); }, []);
   const cartes = CARTES.filter(c => filtre === "Toutes" || c.rarete === filtre);
   return (
     <>

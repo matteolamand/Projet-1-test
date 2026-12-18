@@ -3,41 +3,26 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import CompteRebours from "./CompteRebours";
 import { eur } from "@/lib/cartes";
-import { ENCHERES, PAS_MINIMUM } from "@/lib/encheres";
-import { ajouterCollection, debutEncheres, offres, placerOffre, session } from "@/lib/store";
-
-export function etatEnchere(slug: string) {
-  const seed = ENCHERES.find(e => e.slug === slug);
-  if (!seed) return null;
-  const fin = debutEncheres() + seed.dureeMinutes * 60000;
-  const miennes = offres().filter(o => o.slug === slug);
-  const meilleureMienne = miennes.length ? Math.max(...miennes.map(o => o.montant)) : 0;
-  const offreActuelle = Math.max(seed.offreDepart, meilleureMienne);
-  return { seed, fin, offreActuelle, nbOffres: seed.nbOffres + miennes.length,
-           jeMene: meilleureMienne > seed.offreDepart, terminee: Date.now() >= fin };
-}
+import { etatEncheres, placerOffre, session, type EtatEnchere } from "@/lib/store";
 
 export default function EnchereBloc({ slug }: { slug: string }) {
-  const [etat, setEtat] = useState<ReturnType<typeof etatEnchere>>(null);
+  const [etat, setEtat] = useState<EtatEnchere | null>(null);
   const [montant, setMontant] = useState("");
   const [message, setMessage] = useState("");
   const [connecte, setConnecte] = useState(false);
-  const rafraichir = () => setEtat(etatEnchere(slug));
+  const rafraichir = () => etatEncheres()
+    .then(d => setEtat(d.encheres.find((e: EtatEnchere) => e.slug === slug) ?? null))
+    .catch(() => {});
   useEffect(() => { rafraichir(); setConnecte(!!session());
-    const t = setInterval(rafraichir, 5000); return () => clearInterval(t); }, [slug]);
-  useEffect(() => {
-    if (etat?.terminee && etat.jeMene) ajouterCollection(slug);
-  }, [etat?.terminee, etat?.jeMene, slug]);
+    const t = setInterval(rafraichir, 10000); return () => clearInterval(t); }, [slug]);
   if (!etat) return null;
-  function enchérir(e: React.FormEvent) {
+  async function enchérir(e: React.FormEvent) {
     e.preventDefault();
-    const m = Number(montant);
-    if (!m || m < etat!.offreActuelle + PAS_MINIMUM) {
-      setMessage(`Ton offre doit dépasser ${eur(etat!.offreActuelle)} d'au moins ${PAS_MINIMUM} €.`);
-      return;
-    }
-    placerOffre({ slug, montant: m, email: session()!, date: Date.now() });
-    setMontant(""); setMessage("🎉 Tu es le meilleur enchérisseur !"); rafraichir();
+    try {
+      const d = await placerOffre(slug, Number(montant));
+      setEtat(d.encheres.find((x: EtatEnchere) => x.slug === slug));
+      setMontant(""); setMessage("🎉 Tu es le meilleur enchérisseur !");
+    } catch (err) { setMessage(err instanceof Error ? err.message : "Erreur."); }
   }
   return (
     <div className="mt-6 rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/40">
@@ -56,9 +41,9 @@ export default function EnchereBloc({ slug }: { slug: string }) {
           : "Cette enchère est terminée."}</p>
       ) : connecte ? (
         <form onSubmit={enchérir} className="mt-4 flex gap-2">
-          <input type="number" min={etat.offreActuelle + PAS_MINIMUM} step={PAS_MINIMUM}
+          <input type="number" min={etat.offreActuelle + etat.pasMinimum} step={etat.pasMinimum}
             value={montant} onChange={e => setMontant(e.target.value)}
-            placeholder={`Min. ${eur(etat.offreActuelle + PAS_MINIMUM)}`}
+            placeholder={`Min. ${eur(etat.offreActuelle + etat.pasMinimum)}`}
             className="w-full rounded-full bg-background px-4 py-3 ring-1 ring-white/10" />
           <button className="shrink-0 rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Bid Now</button>
         </form>

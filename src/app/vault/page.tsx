@@ -4,14 +4,15 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Nav from "@/components/Nav";
 import { CARTES, eur } from "@/lib/cartes";
-import { session, collection, ajouterCollection } from "@/lib/store";
+import { acheter, maCollection, session } from "@/lib/store";
 function Vault() {
   const slug = useSearchParams().get("carte");
   const carte = CARTES.find(c => c.slug === slug);
   const [etat, setEtat] = useState<"pret" | "non-connecte" | "deja" | "confirme">("pret");
+  const [erreur, setErreur] = useState("");
   useEffect(() => {
-    if (!session()) setEtat("non-connecte");
-    else if (carte && collection().includes(carte.slug)) setEtat("deja");
+    if (!session()) { setEtat("non-connecte"); return; }
+    maCollection().then(d => { if (carte && d.cartes.includes(carte.slug)) setEtat("deja"); }).catch(() => {});
   }, [carte]);
   if (!carte) return <p className="p-8 text-muted">Aucune carte sélectionnée. <Link className="text-primary" href="/marketplace">Retour à la marketplace</Link></p>;
   const assurance = Math.round(carte.prix * 0.02);
@@ -41,11 +42,12 @@ function Vault() {
           </Link>
         )}
         {etat === "pret" && (
-          <button onClick={() => { ajouterCollection(carte.slug); setEtat("confirme"); }}
+          <button onClick={async () => { try { await acheter(carte.slug); setEtat("confirme"); } catch (e) { setErreur(e instanceof Error ? e.message : "Erreur."); } }}
             className="mt-6 w-full rounded-full bg-primary py-3 font-semibold text-on-primary">
             🔒 Confirmer la transaction sécurisée
           </button>
         )}
+        {erreur && <p className="mt-4 text-center text-sm text-red-400">{erreur}</p>}
         {etat === "deja" && <p className="mt-6 text-center font-semibold text-primary-bright">✓ Cette carte est déjà dans ta collection.</p>}
         {etat === "confirme" && (
           <div className="mt-6 text-center">

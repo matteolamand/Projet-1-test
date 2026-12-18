@@ -1,30 +1,32 @@
 "use client";
-// Stockage local du POC : compte, session et collection.
-// Sera remplacé par MongoDB Atlas dès que MONGODB_URI est branchée.
-export interface Utilisateur { nom: string; email: string; hash: string }
-const lire = <T,>(cle: string, defaut: T): T => {
-  try { const v = localStorage.getItem(cle); return v ? JSON.parse(v) as T : defaut; } catch { return defaut; }
-};
-const ecrire = (cle: string, v: unknown) => localStorage.setItem(cle, JSON.stringify(v));
-export async function hacher(motDePasse: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(motDePasse));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+// Client API : toutes les données vivent dans MongoDB Atlas via /api.
+// localStorage ne garde qu'un miroir de l'e-mail pour l'affichage.
+export const session = () => { try { return JSON.parse(localStorage.getItem("cc-session") ?? "null") as string | null; } catch { return null; } };
+export function memoriserSession(email: string | null) {
+  if (email) localStorage.setItem("cc-session", JSON.stringify(email));
+  else localStorage.removeItem("cc-session");
 }
-export const utilisateurs = () => lire<Utilisateur[]>("cc-utilisateurs", []);
-export function inscrire(u: Utilisateur) { ecrire("cc-utilisateurs", [...utilisateurs(), u]); ecrire("cc-session", u.email); }
-export function connecter(email: string) { ecrire("cc-session", email); }
-export function deconnecter() { localStorage.removeItem("cc-session"); }
-export const session = () => lire<string | null>("cc-session", null);
-export const collection = () => lire<string[]>("cc-collection", []);
-export function ajouterCollection(slug: string) {
-  const c = collection(); if (!c.includes(slug)) ecrire("cc-collection", [...c, slug]);
+async function api(chemin: string, options?: RequestInit) {
+  const r = await fetch(chemin, { headers: { "Content-Type": "application/json" }, ...options });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.erreur ?? "Une erreur est survenue.");
+  return data;
 }
-
-export interface Offre { slug: string; montant: number; email: string; date: number }
-export const offres = () => lire<Offre[]>("cc-offres", []);
-export function placerOffre(o: Offre) { ecrire("cc-offres", [...offres(), o]); }
-export function debutEncheres(): number {
-  const existant = lire<number | null>("cc-encheres-debut", null);
-  if (existant) return existant;
-  const maintenant = Date.now(); ecrire("cc-encheres-debut", maintenant); return maintenant;
+export async function inscrire(nom: string, email: string, motDePasse: string) {
+  const d = await api("/api/auth/inscription", { method: "POST", body: JSON.stringify({ nom, email, motDePasse }) });
+  memoriserSession(d.email); return d;
 }
+export async function connecter(email: string, motDePasse: string) {
+  const d = await api("/api/auth/connexion", { method: "POST", body: JSON.stringify({ email, motDePasse }) });
+  memoriserSession(d.email); return d;
+}
+export async function deconnecter() {
+  await api("/api/auth/deconnexion", { method: "POST" }).catch(() => {});
+  memoriserSession(null);
+}
+export const acheter = (slug: string) => api("/api/commandes", { method: "POST", body: JSON.stringify({ slug }) });
+export const maCollection = () => api("/api/collection");
+export const etatEncheres = () => api("/api/encheres");
+export const placerOffre = (slug: string, montant: number) =>
+  api("/api/encheres", { method: "POST", body: JSON.stringify({ slug, montant }) });
+export interface EtatEnchere { slug: string; fin: number; terminee: boolean; offreActuelle: number; nbOffres: number; jeMene: boolean; jaiEncheri: boolean; pasMinimum: number }

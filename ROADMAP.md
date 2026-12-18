@@ -17,7 +17,7 @@
 - [ ] Parcours 3 : tendances de marché sur l'accueil
 - [x] Comptes utilisateurs (inscription / connexion, stockage local au POC)
 - [x] MongoDB Atlas branché en production (MONGODB_URI dans Vercel, utilisateur dédié cardcollector-app)
-- [ ] Migrer comptes, commandes, collections et enchères du navigateur vers MongoDB
+- [x] Comptes, commandes, collections et enchères migrés dans MongoDB (auth serveur, sessions, offres persistantes)
 - [x] Déployé en ligne sur Vercel
 - [x] Passerelle automatique GitHub → Vercel : chaque push sur `main` déploie en production
 

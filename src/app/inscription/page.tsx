@@ -2,16 +2,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import Nav from "@/components/Nav";
-import { hacher, inscrire, utilisateurs } from "@/lib/store";
+import { inscrire } from "@/lib/store";
 export default function Inscription() {
   const [erreur, setErreur] = useState("");
   async function soumettre(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const nom = String(f.get("nom")), email = String(f.get("email")).toLowerCase(), mdp = String(f.get("mdp"));
-    if (utilisateurs().some(u => u.email === email)) { setErreur("Un compte existe déjà avec cet e-mail."); return; }
-    inscrire({ nom, email, hash: await hacher(mdp) });
-    location.href = "/collection";
+    const nom = String(f.get("nom")), email = String(f.get("email")), mdp = String(f.get("mdp"));
+    try { await inscrire(nom, email, mdp); location.href = "/collection"; }
+    catch (err) { setErreur(err instanceof Error ? err.message : "Erreur."); }
   }
   return (
     <><Nav />

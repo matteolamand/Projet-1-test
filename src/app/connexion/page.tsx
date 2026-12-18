@@ -2,16 +2,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import Nav from "@/components/Nav";
-import { connecter, hacher, utilisateurs } from "@/lib/store";
+import { connecter } from "@/lib/store";
 export default function Connexion() {
   const [erreur, setErreur] = useState("");
   async function soumettre(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const email = String(f.get("email")).toLowerCase(), mdp = String(f.get("mdp"));
-    const u = utilisateurs().find(u => u.email === email);
-    if (!u || u.hash !== await hacher(mdp)) { setErreur("E-mail ou mot de passe incorrect."); return; }
-    connecter(email); location.href = "/collection";
+    const email = String(f.get("email")), mdp = String(f.get("mdp"));
+    try { await connecter(email, mdp); location.href = "/collection"; }
+    catch (err) { setErreur(err instanceof Error ? err.message : "Erreur."); }
   }
   return (
     <><Nav />

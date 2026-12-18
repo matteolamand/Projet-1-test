@@ -3,30 +3,26 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import CompteRebours from "@/components/CompteRebours";
-import { etatEnchere } from "@/components/EnchereBloc";
 import { CARTES, eur } from "@/lib/cartes";
-import { ENCHERES } from "@/lib/encheres";
-import { ajouterCollection, offres, session } from "@/lib/store";
+import { etatEncheres, type EtatEnchere } from "@/lib/store";
 export default function MesEncheres() {
-  const [pret, setPret] = useState(false);
+  const [connecte, setConnecte] = useState<boolean | null>(null);
+  const [miennes, setMiennes] = useState<EtatEnchere[]>([]);
   useEffect(() => {
-    setPret(true);
-    for (const seed of ENCHERES) {
-      const etat = etatEnchere(seed.slug);
-      if (etat?.terminee && etat.jeMene) ajouterCollection(seed.slug);
-    }
+    etatEncheres().then(d => {
+      setConnecte(d.connecte);
+      setMiennes(d.encheres.filter((e: EtatEnchere) => e.jaiEncheri));
+    }).catch(() => setConnecte(false));
   }, []);
-  const email = pret ? session() : null;
-  const mesSlugs = pret ? [...new Set(offres().filter(o => o.email === email).map(o => o.slug))] : [];
   return (
     <>
       <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">Live Auctions</p>
         <h1 className="mt-2 font-display text-4xl font-black">Mes enchères</h1>
-        {!email ? (
+        {connecte === false ? (
           <p className="mt-6 text-muted">Connecte-toi pour suivre tes enchères. <Link className="text-primary" href="/connexion">Connexion →</Link></p>
-        ) : mesSlugs.length === 0 ? (
+        ) : miennes.length === 0 ? (
           <div className="mt-10 rounded-[var(--radius-card)] bg-surface p-10 text-center ring-1 ring-white/10">
             <p className="text-4xl">🔨</p>
             <p className="mt-3 font-display text-xl font-bold">Aucune enchère pour le moment</p>
@@ -35,14 +31,13 @@ export default function MesEncheres() {
           </div>
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {mesSlugs.map(slug => {
-              const carte = CARTES.find(c => c.slug === slug)!;
-              const etat = etatEnchere(slug)!;
+            {miennes.map(etat => {
+              const carte = CARTES.find(c => c.slug === etat.slug)!;
               const statut = etat.terminee
                 ? (etat.jeMene ? "🏆 Gagnée — dans ta collection" : "Terminée")
                 : (etat.jeMene ? "✓ Tu mènes" : "Dépassé");
               return (
-                <Link key={slug} href={`/cartes/${slug}`} className="rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-white/10 hover:ring-primary/60">
+                <Link key={etat.slug} href={`/cartes/${etat.slug}`} className="rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-white/10 hover:ring-primary/60">
                   <div className="flex items-center justify-between">
                     <span className="font-label text-[11px] font-bold uppercase tracking-widest text-primary">{statut}</span>
                     <CompteRebours fin={etat.fin} />
