@@ -29,7 +29,7 @@
 - [x] Classement des collectionneurs : points par carte, bonus de palier, album complété, meilleur score de jeu
 - [x] Mini-jeu Morpion foot : grille club × nationalité contre l'ordinateur, pack bonus en cas de victoire
 - [ ] Quiz éclair
-- [ ] Duels quiz entre joueurs
+- [x] Duels quiz asynchrones entre collectionneurs : mêmes 5 questions, pack bonus au vainqueur, historique
 - [ ] Pièces gagnées en jeu pour acheter des packs
 - [ ] Recherche et filtres avancés
 - [ ] Profil collectionneur et valeur de collection

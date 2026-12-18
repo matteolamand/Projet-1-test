@@ -12,6 +12,7 @@ export default function Nav() {
         <nav className="hidden gap-6 text-sm text-muted sm:flex">
           <Link href="/albums" className="hover:text-primary">Albums</Link>
           <Link href="/jeu" className="hover:text-primary">Jeu</Link>
+          <Link href="/duels" className="hover:text-primary">Duels</Link>
           <Link href="/classement" className="hover:text-primary">Classement</Link>
           <Link href="/marketplace" className="hover:text-primary">Marketplace</Link>
           <Link href="/collection" className="hover:text-primary">Assets</Link>
@@ -27,7 +28,7 @@ export default function Nav() {
         )}
       </div>
       <nav className="flex justify-around border-t border-white/5 py-2 text-xs text-muted sm:hidden">
-        <Link href="/">Accueil</Link><Link href="/albums">Albums</Link><Link href="/jeu">Jeu</Link><Link href="/classement">Classement</Link><Link href="/marketplace">Marketplace</Link>
+        <Link href="/">Accueil</Link><Link href="/albums">Albums</Link><Link href="/jeu">Jeu</Link><Link href="/duels">Duels</Link><Link href="/classement">Classement</Link><Link href="/marketplace">Marketplace</Link>
         <Link href="/collection">Assets</Link><Link href="/connexion">Profile</Link>
       </nav>
     </header>
