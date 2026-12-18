@@ -12,10 +12,11 @@
 - [x] Étape 3 : stack validée (Next.js, TypeScript, Tailwind, MongoDB Atlas, Vercel)
 - [x] Étape 4 : fondations et premier déploiement Vercel (https://cardcollector-theta.vercel.app)
 - [x] Étape 4 (suite) : code poussé sur GitHub (matteolamand/Projet-1-test, branche main)
-- [ ] Parcours 1 : découvrir et acheter une carte de bout en bout
+- [x] Parcours 1 : découvrir et acheter une carte de bout en bout (accueil, marketplace, détail, vault, collection)
 - [ ] Parcours 2 : enchérir
 - [ ] Parcours 3 : tendances de marché sur l'accueil
-- [ ] Comptes utilisateurs (inscription / connexion)
+- [x] Comptes utilisateurs (inscription / connexion, stockage local au POC)
+- [ ] Brancher MongoDB Atlas en production (MONGODB_URI dans Vercel) pour comptes, commandes et collections persistants
 - [x] Déployé en ligne sur Vercel
 - [x] Passerelle automatique GitHub → Vercel : chaque push sur `main` déploie en production
 
