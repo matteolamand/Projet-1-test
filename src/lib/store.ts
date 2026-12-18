@@ -47,3 +47,6 @@ export const repondreDuel = (duelId: string, reponses: number[]) =>
 export const nouvellePartieIndices = () => api("/api/jeu/indices/nouvelle", { method: "POST" });
 export const repondreIndices = (partieId: string, manche: number, choix: string, indices: number) =>
   api("/api/jeu/indices/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices }) });
+export const nouvellePartieQuiz = () => api("/api/jeu/quiz/nouvelle", { method: "POST" });
+export const repondreQuiz = (partieId: string, choix: number) =>
+  api("/api/jeu/quiz/repondre", { method: "POST", body: JSON.stringify({ partieId, choix }) });

@@ -3,7 +3,7 @@ import Nav from "@/components/Nav";
 const JEUX = [
   { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Retrouve le joueur à partir des clubs de sa carrière, dans l'ordre. 5 manches, indices progressifs, packs bonus dès 300 points." },
   { href: "/jeu/morpion", icone: "❌⭕", nom: "Morpion foot", desc: "Club × nationalité : nomme le joueur qui correspond aux deux critères pour placer ta croix. Victoire = 1 pack bonus." },
-  { href: "#", icone: "⚡", nom: "Quiz éclair", desc: "Bientôt : 10 questions foot en rafale, chronomètre et séries." },
+  { href: "/jeu/quiz-eclair", icone: "⚡", nom: "Quiz éclair", desc: "10 questions foot en rafale, 10 secondes chacune, bonus de rapidité et séries. Packs bonus dès 600 points." },
   { href: "/jeu/4-indices", icone: "🖼️", nom: "4 indices 1 joueur", desc: "Club, nationalité, poste, fait marquant : 4 indices révélés un par un, un joueur à retrouver. Packs bonus dès 300 points." },
 ];
 export default function MiniJeux() {
