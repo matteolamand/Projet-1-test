@@ -38,6 +38,6 @@ export async function POST(req: Request) {
     correct, bonneReponse: ordre.indexOf(QUESTIONS[qi].bonne), points, bonusRapidite, score, serie,
     index, terminee, packsBonus,
     meilleurScore: Math.max(score, meilleur[0]?.score ?? 0),
-    question: suivante ? { question: suivante.question, reponses: ordreSuivant!.map(i => suivante.reponses[i]) } : null,
+    question: suivante ? { question: suivante.question, reponses: ordreSuivant!.map((i: number) => suivante.reponses[i]) } : null,
   });
 }
