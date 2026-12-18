@@ -28,7 +28,7 @@
 
 ## V1
 - [x] Mini-jeu « Qui suis-je ? » : 5 manches, indices progressifs, packs bonus dès 300 points, meilleur score en base
-- [ ] Photos licenciées des joueurs (API foot / droits d'image) pour remplir la zone photo des cartes
+- [ ] Photos licenciées des joueurs : page /comparaison-photos en ligne (TheSportsDB détourée vs API-Football portrait, 6 stars vérifiées visuellement), en attente du choix de Matteo avant de brancher tout l'album
 - [ ] Albums Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde
 - [x] Classement des collectionneurs : points par carte, bonus de palier, album complété, meilleur score de jeu
 - [x] Mini-jeu Morpion foot : grille club × nationalité contre l'ordinateur, pack bonus en cas de victoire

@@ -8,9 +8,9 @@ import { palier } from "@/lib/albums";
 // Verte → Bleue → Violette → Noire → Dorée → Diamant.
 // Zone photo : photo licenciée si `photo` est fourni, sinon silhouette + initiales
 // (en attendant une source de photos avec droits d'image).
-export default function CarteAlbum({ numero, joueur, club, poste, photo, exemplaires, mention, grand }: {
+export default function CarteAlbum({ numero, joueur, club, poste, photo, exemplaires, mention, grand, photoContain }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string;
-  exemplaires: number; mention?: string; grand?: boolean;
+  exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean;
 }) {
   const { actuel, suivant } = palier(exemplaires);
   const initiales = joueur.split(/[\s-]+/).map(m => m[0]).slice(0, 2).join("").toUpperCase();
@@ -36,7 +36,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
           style={{ background: actuel ? actuel.fond : "linear-gradient(160deg,#3a3a3a,#161616)" }}>
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={joueur} className="absolute inset-0 h-full w-full object-cover" />
+            <img src={photo} alt={joueur} className={`absolute inset-0 h-full w-full ${photoContain ? "object-contain object-bottom pt-2" : "object-cover"}`} />
           ) : actuel ? (
             <>
               <svg viewBox="0 0 100 100" className="absolute inset-x-0 bottom-0 mx-auto h-[92%]" aria-hidden>
