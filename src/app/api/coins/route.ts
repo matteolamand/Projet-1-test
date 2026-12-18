@@ -9,9 +9,8 @@ export async function GET() {
   if (!email) return NextResponse.json({ connecte: false, solde: 0, prixPack: PRIX_PACK_COINS, historique: [] });
   const db = await getDb();
   if (!db) return NextResponse.json({ erreur: "Base de données indisponible." }, { status: 503 });
-  const [solde, historique, packs] = await Promise.all([
-    assurerPortefeuille(db, email), historiqueCoins(db, email), etatPacks(db, email),
-  ]);
+  const solde = await assurerPortefeuille(db, email);
+  const [historique, packs] = await Promise.all([historiqueCoins(db, email), etatPacks(db, email)]);
   return NextResponse.json({ connecte: true, solde, prixPack: PRIX_PACK_COINS, historique, packs });
 }
 
