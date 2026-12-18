@@ -16,7 +16,8 @@
 - [x] Parcours 2 : enchérir (live auctions, compte à rebours, mes enchères, gain vers la collection)
 - [ ] Parcours 3 : tendances de marché sur l'accueil
 - [x] Comptes utilisateurs (inscription / connexion, stockage local au POC)
-- [ ] Brancher MongoDB Atlas en production (MONGODB_URI dans Vercel) pour comptes, commandes et collections persistants
+- [x] MongoDB Atlas branché en production (MONGODB_URI dans Vercel, utilisateur dédié cardcollector-app)
+- [ ] Migrer comptes, commandes, collections et enchères du navigateur vers MongoDB
 - [x] Déployé en ligne sur Vercel
 - [x] Passerelle automatique GitHub → Vercel : chaque push sur `main` déploie en production
 
