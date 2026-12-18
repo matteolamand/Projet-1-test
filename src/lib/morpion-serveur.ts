@@ -8,9 +8,15 @@ export function correspond(joueur: string, a: Critere, b: Critere) {
   return ok(a) && ok(b);
 }
 export function genererGrille() {
-  const clubs = [...new Set(CARRIERES.flatMap(c => c.clubs))];
-  const nationalites = [...new Set(CARRIERES.map(c => c.nationalite))];
-  for (let essai = 0; essai < 500; essai++) {
+  const compter = (valeurs: string[]) => {
+    const m = new Map<string, number>();
+    for (const v of valeurs) m.set(v, (m.get(v) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([v]) => v);
+  };
+  // Clubs et nationalités les plus représentés : grilles jouables beaucoup plus fréquentes.
+  const clubs = compter(CARRIERES.flatMap(c => [...new Set(c.clubs)])).slice(0, 22);
+  const nationalites = compter(CARRIERES.map(c => c.nationalite)).slice(0, 12);
+  for (let essai = 0; essai < 20000; essai++) {
     const lignes: Critere[] = melanger(clubs).slice(0, 3).map(v => ({ type: "club", valeur: v }));
     const colonnes: Critere[] = melanger(nationalites).slice(0, 3).map(v => ({ type: "nationalite", valeur: v }));
     const cases = lignes.flatMap(l => colonnes.map(col => ({ ligne: l, colonne: col })));
