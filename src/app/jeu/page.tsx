@@ -13,7 +13,7 @@ export default function MiniJeux() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">Mode jeu</p>
         <h1 className="mt-2 font-display text-4xl font-black">Mini-jeux</h1>
-        <p className="mt-2 text-muted">Joue, marque des points, gagne des packs bonus pour tes albums.</p>
+        <p className="mt-2 text-muted">Joue, marque des points, gagne des Coins 🪙 et des packs bonus pour tes albums.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {JEUX.map(j => j.href === "#" ? (
             <div key={j.nom} className="rounded-[var(--radius-card)] bg-surface p-6 opacity-60 ring-1 ring-white/10">

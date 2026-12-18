@@ -50,3 +50,6 @@ export const repondreIndices = (partieId: string, manche: number, choix: string,
 export const nouvellePartieQuiz = () => api("/api/jeu/quiz/nouvelle", { method: "POST" });
 export const repondreQuiz = (partieId: string, choix: number) =>
   api("/api/jeu/quiz/repondre", { method: "POST", body: JSON.stringify({ partieId, choix }) });
+export const mesCoins = () => api("/api/coins");
+export const acheterPackCoins = (quantite: number) =>
+  api("/api/coins", { method: "POST", body: JSON.stringify({ quantite }) });

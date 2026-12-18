@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
+import { crediterCoins } from "@/lib/coins-serveur";
 import { QUESTIONS } from "@/lib/questions";
 export async function POST(req: Request) {
   const email = await emailSession();
@@ -23,20 +24,23 @@ export async function POST(req: Request) {
   const index = partie.index + 1;
   const terminee = index >= partie.questions.length;
   let packsBonus = 0;
+  let coinsGagnes = 0;
   if (terminee) {
     packsBonus = score >= 850 ? 2 : score >= 600 ? 1 : 0;
     if (packsBonus)
       await db.collection("bonus_packs").insertOne({ email, nombre: packsBonus, source: "quiz-eclair", date: new Date() });
+    coinsGagnes = Math.round(score / 10);
+    if (coinsGagnes) await crediterCoins(db, email, coinsGagnes, "quiz-eclair", "Quiz éclair");
   }
   await db.collection("parties").updateOne({ _id: partie._id },
-    { $set: { index, score, serie, terminee, packsBonus, debutQuestion: Date.now() } });
+    { $set: { index, score, serie, terminee, packsBonus, coinsGagnes, debutQuestion: Date.now() } });
   const meilleur = await db.collection("parties").find({ email, jeu: "quiz-eclair", terminee: true })
     .sort({ score: -1 }).limit(1).toArray();
   const suivante = terminee ? null : QUESTIONS[partie.questions[index]];
   const ordreSuivant = terminee ? null : (partie.ordres?.[index] ?? [0,1,2,3]);
   return NextResponse.json({
     correct, bonneReponse: ordre.indexOf(QUESTIONS[qi].bonne), points, bonusRapidite, score, serie,
-    index, terminee, packsBonus,
+    index, terminee, packsBonus, coinsGagnes,
     meilleurScore: Math.max(score, meilleur[0]?.score ?? 0),
     question: suivante ? { question: suivante.question, reponses: ordreSuivant!.map((i: number) => suivante.reponses[i]) } : null,
   });

@@ -12,7 +12,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "CardCollector — Collect. Analyse. Domine.",
   description:
-    "Marketplace premium de cartes de football à collectionner : découvrir, analyser, enchérir et acheter des cartes rares.",
+    "Jeu de collection de cartes de football : complète tes albums par compétition, joue aux mini-jeux, gagne des Coins et grimpe au classement.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

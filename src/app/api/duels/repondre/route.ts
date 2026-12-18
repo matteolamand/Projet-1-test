@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { QUESTIONS } from "@/lib/questions";
+import { crediterCoins } from "@/lib/coins-serveur";
 
 export async function GET(req: Request) {
   const email = await emailSession();
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
   const score = duel.questions.reduce((s: number, qi: number, i: number) =>
     s + (reponses[i] === QUESTIONS[qi].bonne ? 20 : 0), 0);
   if (jeSuisDefiateur) duel.scoreDefiateur = score; else duel.scoreDefie = score;
-  let statut = "en-cours", gagnant: string | null = null, packsBonus = 0;
+  let statut = "en-cours", gagnant: string | null = null, packsBonus = 0, coinsGagnes = 0;
   if (duel.scoreDefiateur !== null && duel.scoreDefie !== null) {
     statut = "termine";
     gagnant = duel.scoreDefiateur === duel.scoreDefie ? null
@@ -43,6 +44,12 @@ export async function POST(req: Request) {
     if (gagnant) {
       await db.collection("bonus_packs").insertOne({ email: gagnant, nombre: 1, source: "duel", date: new Date() });
       if (gagnant === email) packsBonus = 1;
+    }
+    // Coins : victoire 80, match nul 30 chacun, défaite 20 (on récompense la participation)
+    for (const joueur of [duel.defiateur, duel.defie]) {
+      const gain = gagnant === null ? 30 : gagnant === joueur ? 80 : 20;
+      await crediterCoins(db, joueur, gain, "duel", "Duel quiz");
+      if (joueur === email) coinsGagnes = gain;
     }
     // Points de duel pour le classement
     for (const [joueur, pts] of [[duel.defiateur, duel.scoreDefiateur], [duel.defie, duel.scoreDefie]] as const)
@@ -55,7 +62,7 @@ export async function POST(req: Request) {
     scoreAdversaire: jeSuisDefiateur ? duel.scoreDefie : duel.scoreDefiateur,
     termine: statut === "termine",
     resultat: statut === "termine" ? (gagnant === null ? "nul" : gagnant === email ? "victoire" : "defaite") : null,
-    packsBonus,
+    packsBonus, coinsGagnes,
     bonnesReponses: duel.questions.map((qi: number) => QUESTIONS[qi].bonne),
   });
 }

@@ -18,7 +18,7 @@ export default function Duels() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [index, setIndex] = useState(0);
   const [reponses, setReponses] = useState<number[]>([]);
-  const [fin, setFin] = useState<{ monScore: number; scoreAdversaire: number | null; termine: boolean; resultat: string | null; packsBonus: number } | null>(null);
+  const [fin, setFin] = useState<{ monScore: number; scoreAdversaire: number | null; termine: boolean; resultat: string | null; packsBonus: number; coinsGagnes?: number } | null>(null);
 
   const charger = () => mesDuels().then(d => {
     setConnecte(d.connecte); setAdversaires(d.adversaires); setDuels(d.duels);
@@ -98,6 +98,7 @@ export default function Duels() {
               {fin.scoreAdversaire !== null && ` · Adversaire : ${fin.scoreAdversaire} / 100`}
             </p>
             {fin.packsBonus > 0 && <p className="mt-3 font-semibold text-primary-bright">🎴 +1 pack bonus Ligue des champions !</p>}
+            {!!fin.coinsGagnes && <p className="mt-2 font-semibold text-primary-bright">🪙 +{fin.coinsGagnes} Coins gagnés !</p>}
             <button onClick={() => { setDuelActif(null); setFin(null); charger(); }}
               className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Retour aux duels</button>
           </div>

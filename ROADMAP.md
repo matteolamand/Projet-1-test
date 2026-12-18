@@ -16,7 +16,8 @@
 - [x] Parcours 2 : enchérir (live auctions, compte à rebours, mes enchères, gain vers la collection)
 - [ ] Parcours 3 : tendances de marché sur l'accueil (en pause, recadrage collection)
 - [x] Recadrage 2026-12-18 : le cœur est la collection par compétition + mini-jeux (document de Matteo dans design/Copie_de_Cards_collector.pdf)
-- [x] Albums par compétition : page Albums, album Ligue des champions (36 clubs, 432 cartes, effectifs principaux à enrichir), packs de 5 cartes, paliers de rareté par doublons, progression par album et par club
+- [x] Albums par compétition : page Albums, album Ligue des champions (36 clubs, 432 cartes, effectifs principaux à enrichir), packs de 5 cartes, progression par album et par club
+- [x] Design des cartes (document de Matteo) : design de base identique, couleur qui évolue avec les doublons — Verte 1+, Bleue 3+, Violette 6+, Noire 10+, Dorée 20+, Diamant 35+ (palette noir/vert #2d4d31/crème #fadfb5/bleu #122e76/violet #4F1C51), bonus classement 0/20/50/100/250/500
 - [x] Comptes utilisateurs (inscription / connexion, stockage local au POC)
 - [x] MongoDB Atlas branché en production (MONGODB_URI dans Vercel, utilisateur dédié cardcollector-app)
 - [x] Comptes, commandes, collections et enchères migrés dans MongoDB (auth serveur, sessions, offres persistantes)
@@ -31,13 +32,15 @@
 - [x] Mini-jeu 4 indices 1 joueur : club, nationalité, poste, fait marquant, packs bonus dès 300 points
 - [x] Quiz éclair solo : 10 questions chronométrées, bonus de rapidité, packs bonus dès 600 points
 - [x] Duels quiz asynchrones entre collectionneurs : mêmes 5 questions, pack bonus au vainqueur, historique
-- [ ] Pièces gagnées en jeu pour acheter des packs
+- [x] Monnaie du jeu « Coins » 🪙 : 500 de bienvenue, gagnés aux mini-jeux (score/5 ou /10, morpion 60/30/10) et duels (80/30/20), historique en base
+- [x] Boutique /boutique : pack Ligue des champions à 200 Coins (packs achetés sans péremption), offres de Coins en argent réel affichées « Bientôt »
+- [x] Nouvel accueil tableau de bord collectionneur (solde, progression album, packs, duels, rang) ; enchères/marketplace retirés de l'accueil et de la navigation (code conservé, en pause)
 - [ ] Recherche et filtres avancés
 - [ ] Profil collectionneur et valeur de collection
 - [ ] PWA installable
 
 ## Plus tard
-- [ ] Paiement réel
+- [ ] Paiement réel (achat de Coins en argent réel, prestataire à valider avec Matteo)
 - [ ] Temps réel pour les enchères
 - [ ] E-mails transactionnels
 - [ ] Team, Échange, Duel

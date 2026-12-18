@@ -17,12 +17,16 @@ export const ALBUMS: Album[] = [
   { id: "heros-legendes", nom: "Héros & Légendes", icone: "⭐", actif: false, cartes: [] },
   { id: "ballon-dor", nom: "Ballon d'Or", icone: "🥇", actif: false, cartes: [] },
 ];
+// Échelle de rareté par doublons (design de Matteo) : toutes les cartes ont le
+// même design de base, seule la couleur évolue avec les exemplaires.
+// Palette de son document : noir, vert foncé #2d4d31, crème #fadfb5, bleu #122e76, violet #4F1C51.
 export const PALIERS = [
-  { nom: "Bronze", seuil: 1, couleur: "#cd7f32" },
-  { nom: "Argent", seuil: 3, couleur: "#c0c0c0" },
-  { nom: "Or", seuil: 6, couleur: "#ffd700" },
-  { nom: "Élite", seuil: 10, couleur: "#44eebb" },
-  { nom: "Légende", seuil: 20, couleur: "#b388ff" },
+  { nom: "Verte", seuil: 1, couleur: "#7bc47f", fond: "linear-gradient(150deg, #2d4d31 0%, #1c3520 100%)", texte: "#fadfb5", reflet: false },
+  { nom: "Bleue", seuil: 3, couleur: "#6ea8ff", fond: "linear-gradient(150deg, #122e76 0%, #0b1d4d 100%)", texte: "#eaf1ff", reflet: false },
+  { nom: "Violette", seuil: 6, couleur: "#d18be0", fond: "linear-gradient(150deg, #4F1C51 0%, #2e0f30 100%)", texte: "#f7e8ff", reflet: true },
+  { nom: "Noire", seuil: 10, couleur: "#fadfb5", fond: "linear-gradient(150deg, #333333 0%, #000000 100%)", texte: "#fadfb5", reflet: true },
+  { nom: "Dorée", seuil: 20, couleur: "#ffd700", fond: "linear-gradient(150deg, #8a6414 0%, #d4af37 55%, #f6e27a 100%)", texte: "#2a1f00", reflet: true },
+  { nom: "Diamant", seuil: 35, couleur: "#7fe7ff", fond: "linear-gradient(150deg, #a5c8ff 0%, #e8fbff 45%, #b9f2ff 70%, #d9c8ff 100%)", texte: "#0b2a3a", reflet: true },
 ];
 export function palier(exemplaires: number) {
   let actuel = null as null | typeof PALIERS[number];

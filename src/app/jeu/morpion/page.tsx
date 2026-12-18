@@ -14,7 +14,7 @@ export default function Morpion() {
   const [cases, setCases] = useState<Case[]>([]);
   const [selection, setSelection] = useState<number | null>(null);
   const [message, setMessage] = useState("");
-  const [fin, setFin] = useState<{ resultat: string; score: number; packsBonus: number; meilleurScore: number } | null>(null);
+  const [fin, setFin] = useState<{ resultat: string; score: number; packsBonus: number; coinsGagnes?: number; meilleurScore: number } | null>(null);
   const connecte = typeof window !== "undefined" && !!session();
 
   async function demarrer() {
@@ -128,6 +128,7 @@ export default function Morpion() {
                 </h2>
                 <p className="mt-2 text-muted">{fin.score} points · meilleur score {fin.meilleurScore}</p>
                 {fin.packsBonus > 0 && <p className="mt-3 font-semibold text-primary-bright">🎴 +1 pack bonus Ligue des champions !</p>}
+                {!!fin.coinsGagnes && <p className="mt-2 font-semibold text-primary-bright">🪙 +{fin.coinsGagnes} Coins gagnés !</p>}
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <button onClick={demarrer} className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Rejouer</button>
                   <Link href="/albums/ligue-des-champions" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Ouvrir mes packs</Link>

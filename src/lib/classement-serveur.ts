@@ -1,6 +1,6 @@
 import type { Db } from "mongodb";
 import { ALBUMS, palier } from "./albums";
-const BONUS_PALIER: Record<string, number> = { Bronze: 0, Argent: 20, Or: 50, "Élite": 100, "Légende": 250 };
+const BONUS_PALIER: Record<string, number> = { Verte: 0, Bleue: 20, Violette: 50, Noire: 100, "Dorée": 250, Diamant: 500 };
 export async function calculerClassement(db: Db) {
   const [utilisateurs, exemplaires, parties] = await Promise.all([
     db.collection("utilisateurs").find({}, { projection: { email: 1, nom: 1 } }).toArray(),

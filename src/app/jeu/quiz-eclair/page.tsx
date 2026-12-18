@@ -14,7 +14,7 @@ export default function QuizEclair() {
   const [serie, setSerie] = useState(0);
   const [temps, setTemps] = useState(10);
   const [feedback, setFeedback] = useState<{ correct: boolean; bonneReponse: number; points: number } | null>(null);
-  const [fin, setFin] = useState<{ score: number; packsBonus: number; meilleurScore: number } | null>(null);
+  const [fin, setFin] = useState<{ score: number; packsBonus: number; coinsGagnes?: number; meilleurScore: number } | null>(null);
   const [erreur, setErreur] = useState("");
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const connecte = typeof window !== "undefined" && !!session();
@@ -80,6 +80,7 @@ export default function QuizEclair() {
             <p className="text-5xl">🏁</p>
             <h2 className="mt-3 font-display text-3xl font-black">{fin.score} / 1000 points</h2>
             <p className="mt-2 text-muted">Meilleur score : {fin.meilleurScore}</p>
+            {!!fin.coinsGagnes && <p className="mt-2 font-semibold text-primary-bright">🪙 +{fin.coinsGagnes} Coins gagnés !</p>}
             {fin.packsBonus > 0
               ? <p className="mt-4 font-semibold text-primary-bright">🎴 +{fin.packsBonus} pack{fin.packsBonus > 1 ? "s" : ""} bonus Ligue des champions !</p>
               : <p className="mt-4 text-muted">Encore un effort : 600 points pour gagner un pack bonus.</p>}

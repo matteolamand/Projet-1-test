@@ -5,7 +5,7 @@ import Nav from "@/components/Nav";
 import { nouvellePartie, repondreJeu, session } from "@/lib/store";
 
 interface Manche { clubs: string[]; poste: string; nationalite: string; choix: string[] }
-interface Resultat { correct: boolean; reponse: string; points: number; score: number; terminee: boolean; packsBonus: number; meilleurScore: number }
+interface Resultat { correct: boolean; reponse: string; points: number; score: number; terminee: boolean; packsBonus: number; coinsGagnes?: number; meilleurScore: number }
 
 export default function Jeu() {
   const [partieId, setPartieId] = useState<string | null>(null);
@@ -67,6 +67,7 @@ export default function Jeu() {
             <p className="text-5xl">🏁</p>
             <h2 className="mt-3 font-display text-3xl font-black">{resultat.score} / 500 points</h2>
             <p className="mt-2 text-muted">Meilleur score : {resultat.meilleurScore}</p>
+            {!!resultat.coinsGagnes && <p className="mt-2 font-semibold text-primary-bright">🪙 +{resultat.coinsGagnes} Coins gagnés !</p>}
             {resultat.packsBonus > 0 ? (
               <p className="mt-4 font-semibold text-primary-bright">
                 🎴 +{resultat.packsBonus} pack{resultat.packsBonus > 1 ? "s" : ""} bonus Ligue des champions !
