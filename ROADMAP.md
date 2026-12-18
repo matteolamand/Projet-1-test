@@ -16,7 +16,8 @@
 - [ ] Parcours 2 : enchérir
 - [ ] Parcours 3 : tendances de marché sur l'accueil
 - [ ] Comptes utilisateurs (inscription / connexion)
-- [x] Déployé en ligne : https://cardcollector-theta.vercel.app
+- [x] Déployé en ligne sur Vercel
+- [x] Passerelle automatique GitHub → Vercel : chaque push sur `main` déploie en production
 
 ## V1
 - [ ] Ouverture de packs
