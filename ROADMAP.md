@@ -27,6 +27,8 @@
 - [x] Mini-jeu « Qui suis-je ? » : 5 manches, indices progressifs, packs bonus dès 300 points, meilleur score en base
 - [ ] Albums Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde
 - [x] Classement des collectionneurs : points par carte, bonus de palier, album complété, meilleur score de jeu
+- [x] Mini-jeu Morpion foot : grille club × nationalité contre l'ordinateur, pack bonus en cas de victoire
+- [ ] Quiz éclair
 - [ ] Duels quiz entre joueurs
 - [ ] Pièces gagnées en jeu pour acheter des packs
 - [ ] Recherche et filtres avancés

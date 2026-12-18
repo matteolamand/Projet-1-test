@@ -27,10 +27,17 @@ export async function calculerClassement(db: Db) {
       if ((parAlbum.get(album.id)?.size ?? 0) >= album.cartes.length && album.cartes.length > 0)
         ligne.albumsCompletes += 1;
   }
+  const meilleurParJeu = new Map<string, Map<string, number>>();
   for (const p of parties) {
     const ligne = parEmail.get(p.email); if (!ligne) continue;
     ligne.parties += 1;
-    ligne.meilleurScore = Math.max(ligne.meilleurScore, p.score ?? 0);
+    if (!meilleurParJeu.has(p.email)) meilleurParJeu.set(p.email, new Map());
+    const parJeu = meilleurParJeu.get(p.email)!;
+    parJeu.set(p.jeu, Math.max(parJeu.get(p.jeu) ?? 0, p.score ?? 0));
+  }
+  for (const [email, parJeu] of meilleurParJeu) {
+    const ligne = parEmail.get(email); if (!ligne) continue;
+    ligne.meilleurScore = [...parJeu.values()].reduce((s, v) => s + v, 0);
   }
   return [...parEmail.entries()]
     .map(([email, l]) => ({

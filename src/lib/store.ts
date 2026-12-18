@@ -36,3 +36,6 @@ export const nouvellePartie = () => api("/api/jeu/nouvelle", { method: "POST" })
 export const repondreJeu = (partieId: string, manche: number, choix: string, indices: number) =>
   api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices }) });
 export const classement = () => api("/api/classement");
+export const nouvellePartieMorpion = () => api("/api/jeu/morpion/nouvelle", { method: "POST" });
+export const repondreMorpion = (partieId: string, caseIndex: number, choix: string) =>
+  api("/api/jeu/morpion/repondre", { method: "POST", body: JSON.stringify({ partieId, caseIndex, choix }) });
