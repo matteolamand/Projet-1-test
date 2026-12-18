@@ -1,42 +1,58 @@
-import { palier } from "@/lib/albums";
+import { PALIERS, palier } from "@/lib/albums";
+import Logo from "@/components/Logo";
 
-// Carte Cards Collector, design repris du document de Matteo :
-// cadre extérieur à la couleur du palier, panneau crème #fadfb5, bandeau haut
-// (numéro + palier), grande zone photo, bandeau bas vert foncé #2d4d31 / noir
-// avec le nom du joueur, club et poste. Design de base identique pour toutes,
-// seule la couleur du cadre évolue avec les doublons :
-// Verte → Bleue → Violette → Noire → Dorée → Diamant.
-// Zone photo : photo licenciée si `photo` est fourni, sinon silhouette + initiales
-// (en attendant une source de photos avec droits d'image).
+// Carte Cards Collector — échelons de rareté inspirés des visuels de Matteo :
+// Verte moderne géométrique → Bleue renforcée → Violette étoilée ornements dorés
+// → Noire premium signature → Dorée paillettes trophées → Diamant holographique.
+// Photo détourée TheSportsDB si `photo`, sinon silhouette + initiales.
 export default function CarteAlbum({ numero, joueur, club, poste, photo, exemplaires, mention, grand, photoContain }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string;
   exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean;
 }) {
   const { actuel, suivant } = palier(exemplaires);
+  const niveau = actuel ? PALIERS.indexOf(actuel) : -1;
   const initiales = joueur.split(/[\s-]+/).map(m => m[0]).slice(0, 2).join("").toUpperCase();
-  const cadre = actuel
-    ? { background: actuel.fond, boxShadow: actuel.reflet ? `0 0 26px ${actuel.couleur}66` : "0 6px 18px rgba(0,0,0,.45)" }
-    : { background: "linear-gradient(150deg,#333333,#000000)" };
+  const cadre = !actuel
+    ? { background: "linear-gradient(150deg,#333333,#000000)" }
+    : niveau === 5
+      ? { boxShadow: "0 0 34px rgba(127,231,255,.55)" }
+      : { background: actuel.fond, boxShadow: actuel.reflet ? `0 0 26px ${actuel.couleur}66` : "0 6px 18px rgba(0,0,0,.5)" };
   return (
-    <div className={`relative overflow-hidden rounded-2xl p-[6px] ${grand ? "w-64 sm:w-72" : "w-full"}`} style={cadre}>
-      {actuel?.reflet && (
+    <div className={`relative overflow-hidden rounded-2xl ${niveau >= 4 ? "p-[7px]" : "p-[5px]"} ${grand ? "w-64 sm:w-72" : "w-full"} ${niveau === 5 ? "cc-holo" : ""}`} style={cadre}>
+      {niveau === 4 && <div aria-hidden className="cc-paillettes pointer-events-none absolute inset-0" />}
+      {actuel?.reflet && niveau < 5 && (
         <div aria-hidden className="cc-brillance pointer-events-none absolute inset-y-0 w-1/3 bg-white/25 blur-md" />
       )}
-      <div className="relative flex aspect-[3/4.1] flex-col overflow-hidden rounded-xl" style={{ background: "#fadfb5", color: "#1a1a1a" }}>
+      <div className="relative flex aspect-[3/4.1] flex-col overflow-hidden rounded-xl"
+        style={{ background: niveau >= 3 ? "#0d0b08" : "#fadfb5", color: niveau >= 3 ? "#f7ecd2" : "#1a1a1a" }}>
         {/* Bandeau haut */}
-        <div className="flex items-center justify-between px-3 py-1.5 text-white" style={{ background: "#000000" }}>
-          <span className="font-label text-[11px] font-bold tracking-widest">{numero !== undefined ? `#${numero}` : "CC"}</span>
-          <span className="font-label text-[10px] uppercase tracking-[0.2em] opacity-80">Cards Collector</span>
+        <div className="relative z-10 flex items-center justify-between px-3 py-1.5 text-white" style={{ background: "#000000" }}>
+          <span className={`font-label font-bold tracking-widest ${niveau >= 1 ? "text-sm text-[#f6e27a]" : "text-[11px]"}`}>
+            {numero !== undefined ? `#${numero}` : "CC"}
+          </span>
+          <span className="font-label text-[10px] uppercase tracking-[0.2em] text-[#d4af37]">Cards Collector</span>
           {actuel
             ? <span className="rounded-full px-2 py-0.5 text-[10px] font-black text-black" style={{ background: actuel.couleur }}>{actuel.nom}</span>
             : <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold">?</span>}
         </div>
         {/* Zone photo */}
-        <div className="relative flex-1 overflow-hidden"
+        <div className={`relative flex-1 overflow-hidden ${niveau === 2 || niveau >= 4 ? "cc-etoiles" : ""}`}
           style={{ background: actuel ? actuel.fond : "linear-gradient(160deg,#3a3a3a,#161616)" }}>
-          {photo ? (
+          {/* Coins géométriques (base moderne) / ornements dorés (violette et +) */}
+          {actuel && niveau <= 1 && (<>
+            <span aria-hidden className="absolute left-0 top-0 h-8 w-8" style={{ background: actuel.couleur, clipPath: "polygon(0 0,100% 0,0 100%)", opacity: .85 }} />
+            <span aria-hidden className="absolute bottom-0 right-0 h-8 w-8" style={{ background: actuel.couleur, clipPath: "polygon(100% 0,100% 100%,0 100%)", opacity: .85 }} />
+          </>)}
+          {actuel && niveau >= 2 && (<>
+            <span aria-hidden className="absolute left-1.5 top-1 text-[#f6e27a]">✦</span>
+            <span aria-hidden className="absolute right-1.5 top-1 text-[#f6e27a]">✦</span>
+            <span aria-hidden className="absolute bottom-1 left-1.5 text-[#f6e27a]">✦</span>
+            <span aria-hidden className="absolute bottom-1 right-1.5 text-[#f6e27a]">✦</span>
+          </>)}
+          {photo && actuel ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={joueur} className={`absolute inset-0 h-full w-full ${photoContain ? "object-contain object-bottom pt-2" : "object-cover"}`} />
+            <img src={photo} alt={joueur} loading="lazy"
+              className={`absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "object-contain object-bottom pt-2"}`} />
           ) : actuel ? (
             <>
               <svg viewBox="0 0 100 100" className="absolute inset-x-0 bottom-0 mx-auto h-[92%]" aria-hidden>
@@ -45,18 +61,28 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
               </svg>
               <span className={`absolute left-1/2 top-[16%] -translate-x-1/2 font-display font-black ${grand ? "text-5xl" : "text-3xl"}`}
                 style={{ color: actuel.texte, textShadow: "0 2px 10px rgba(0,0,0,.6)" }}>{initiales}</span>
-              <span className="absolute bottom-1.5 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black font-display text-[10px] font-black text-white ring-2 ring-white/80">CC</span>
             </>
           ) : (
             <span className="absolute inset-0 flex items-center justify-center font-display text-5xl font-black text-white/40">?</span>
           )}
+          {niveau === 5 && <div aria-hidden className="cc-holo-voile pointer-events-none absolute inset-0" />}
+          {actuel && niveau >= 1 && poste && (
+            <span className="absolute bottom-1.5 left-2 rounded bg-black/70 px-1.5 py-0.5 font-label text-[10px] font-bold uppercase tracking-wider text-[#f6e27a]">{poste}</span>
+          )}
+          {actuel && niveau >= 4 && (
+            <span aria-hidden className="absolute right-2 top-6 text-lg drop-shadow">🏆</span>
+          )}
         </div>
-        {/* Bandeau bas : nom, club, poste */}
-        <div className="px-3 py-2 text-white" style={{ background: "#2d4d31" }}>
-          <p className={`truncate font-display font-black uppercase leading-tight ${grand ? "text-2xl" : "text-base"}`}>
+        {/* Bandeau bas : nom, club, signature (noire et +), mention */}
+        <div className="relative px-3 py-2 text-white"
+          style={{ background: niveau >= 3 ? "linear-gradient(90deg,#000,#241a08,#000)" : "#2d4d31" }}>
+          {actuel && niveau >= 3 && (
+            <p aria-hidden className={`font-signature leading-none text-[#f6e27a] ${grand ? "text-3xl" : "text-xl"}`}>{joueur}</p>
+          )}
+          <p className={`truncate font-display font-black uppercase leading-tight ${grand ? "text-2xl" : "text-base"} ${niveau >= 3 ? "text-[#f7ecd2]" : ""}`}>
             {actuel ? joueur : "À découvrir"}
           </p>
-          <p className="truncate text-xs opacity-90">{club}{poste ? ` · ${poste}` : ""}</p>
+          <p className="truncate text-xs opacity-90">{club}{poste && niveau < 1 ? ` · ${poste}` : ""}</p>
           <p className="mt-0.5 truncate text-[11px] font-semibold" style={{ color: "#fadfb5" }}>
             {mention ?? (actuel
               ? `${exemplaires} exemplaire${exemplaires > 1 ? "s" : ""}${suivant ? ` · +${suivant.seuil - exemplaires} pour ${suivant.nom}` : " · palier max !"}`
@@ -68,16 +94,14 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
   );
 }
 
-// Dos de carte : logo CC de Matteo (cercle crème sur noir, ruban Cards Collector).
+// Dos de carte : logo de Matteo sur noir et doré.
 export function DosCarte({ grand }: { grand?: boolean }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl bg-black p-[6px] ${grand ? "w-64 sm:w-72" : "w-full"}`}>
-      <div className="flex aspect-[3/4.1] flex-col items-center justify-center gap-3 rounded-xl ring-1 ring-white/25"
-        style={{ background: "radial-gradient(circle at 50% 42%, #2d4d31 0%, #000000 72%)" }}>
-        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-white ring-4 ring-black">
-          <span className="font-display text-4xl font-black text-black">CC</span>
-        </div>
-        <span className="rounded-sm bg-black px-3 py-1 font-label text-[10px] font-bold uppercase tracking-[0.25em] text-white ring-1 ring-white/40">
+    <div className={`cc-holo relative overflow-hidden rounded-2xl p-[5px] ${grand ? "w-64 sm:w-72" : "w-full"}`}>
+      <div className="flex aspect-[3/4.1] flex-col items-center justify-center gap-3 rounded-xl ring-1 ring-[#d4af37]/60"
+        style={{ background: "radial-gradient(circle at 50% 42%, #241a08 0%, #000000 74%)" }}>
+        <Logo taille={grand ? 112 : 80} />
+        <span className="rounded-sm bg-black px-3 py-1 font-label text-[10px] font-bold uppercase tracking-[0.25em] text-[#f6e27a] ring-1 ring-[#d4af37]/60">
           Cards Collector
         </span>
       </div>

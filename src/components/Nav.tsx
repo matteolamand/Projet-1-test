@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { session, deconnecter, mesCoins } from "@/lib/store";
+import Logo from "@/components/Logo";
 export default function Nav() {
   const [email, setEmail] = useState<string | null>(null);
   const [solde, setSolde] = useState<number | null>(null);
@@ -12,7 +13,7 @@ export default function Nav() {
   return (
     <header className="sticky top-0 z-10 border-b border-white/10 bg-background/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="font-display text-lg font-bold">⚽ CardCollector</Link>
+        <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold text-primary-bright"><Logo taille={34} /> CardCollector</Link>
         <nav className="hidden gap-6 text-sm text-muted lg:flex">
           <Link href="/albums" className="hover:text-primary">Albums</Link>
           <Link href="/jeu" className="hover:text-primary">Mini-jeux</Link>

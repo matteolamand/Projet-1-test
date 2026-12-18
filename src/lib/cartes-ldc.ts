@@ -1,7 +1,7 @@
 // Album Ligue des champions : une carte par joueur participant (effectifs principaux, à enrichir).
 // photo : URL d'une photo licenciée du joueur, à brancher plus tard (API foot / droits d'image).
 // Sans photo, la carte affiche une silhouette + initiales dans la zone photo.
-export interface CarteAlbum { id: string; album: string; club: string; joueur: string; numero: number; poste?: string; photo?: string }
+export interface CarteAlbum { id: string; album: string; club: string; joueur: string; numero: number; poste?: string; photo?: string; photoContain?: boolean }
 export const CARTES_LDC: CarteAlbum[] = [
  {
   "id": "ldc-paris-saint-germain-donnarumma",

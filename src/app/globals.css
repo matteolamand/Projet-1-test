@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
-/* Design tokens extraits de la maquette Stitch (Ether Pitch).
+/* Thème NOIR ET DORÉ premium (choix de Matteo, inspirations Pinterest).
    Fichier de thème unique : jamais de valeurs en dur dans les composants. */
 :root {
-  --background: #121414;
-  --surface: #181c1b;
-  --surface-high: #222826;
-  --foreground: #eef4f1;
-  --muted: #bacac1;
-  --primary: #00d1a0;
-  --primary-bright: #44eebb;
-  --on-primary: #04241a;
-  --border: rgba(255, 255, 255, 0.08);
+  --background: #070605;
+  --surface: #15110b;
+  --surface-high: #211a10;
+  --foreground: #f7ecd2;
+  --muted: #c9b896;
+  --primary: #d4af37;
+  --primary-bright: #f6e27a;
+  --on-primary: #1a1400;
+  --border: rgba(212, 175, 55, 0.22);
   --radius-card: 1.25rem;
 }
 
@@ -27,25 +27,62 @@
   --font-display: var(--font-lexend);
   --font-sans: var(--font-manrope);
   --font-label: var(--font-space-grotesk);
+  --font-signature: var(--font-great-vibes);
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1100px 500px at 50% -10%, rgba(212,175,55,.14), transparent 60%),
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-manrope), system-ui, sans-serif;
 }
 
-/* Ouverture de pack : déchirure du sachet, retournement 3D, brillance */
+/* Ouverture de pack : déchirure, carte qui sort du sachet, flip 3D, brillance */
 @keyframes cc-dechire { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-70px) rotate(-8deg); opacity: 0; } }
 @keyframes cc-sachet { 0% { transform: scale(1); } 30% { transform: scale(1.04) rotate(-1deg); } 60% { transform: scale(1.02) rotate(1deg); } 100% { transform: scale(1); } }
 @keyframes cc-apparition { from { opacity: 0; transform: translateY(24px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes cc-brillance { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
+@keyframes cc-sortie-pack { 0% { transform: translateY(46%) scale(.92); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes cc-holo { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 .cc-dechire { animation: cc-dechire .55s ease-in forwards; }
 .cc-sachet-pret { animation: cc-sachet 1.6s ease-in-out infinite; }
 .cc-apparition { animation: cc-apparition .45s ease-out both; }
 .cc-brillance { animation: cc-brillance 1.4s ease-in-out infinite; }
+.cc-sortie-pack { animation: cc-sortie-pack .8s cubic-bezier(.2,.8,.3,1.1) both; }
 .cc-flip { perspective: 1200px; }
 .cc-flip-inner { transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.7,.3,1.2); position: relative; }
 .cc-flip-retourne .cc-flip-inner { transform: rotateY(180deg); }
 .cc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .cc-face-dos { transform: rotateY(180deg); position: absolute; inset: 0; }
+
+/* Effets de rareté des cartes (CSS pur, légers) */
+.cc-etoiles {
+  background-image:
+    radial-gradient(1.5px 1.5px at 18% 22%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 14%, #fff9 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 86% 38%, #ffe9a8aa 50%, transparent 51%),
+    radial-gradient(1px 1px at 34% 58%, #fff7 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 58% 78%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 10% 84%, #ffe9a899 50%, transparent 51%);
+}
+.cc-paillettes {
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, #fffbe6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 8%, #ffe97a 50%, transparent 51%),
+    radial-gradient(2px 2px at 64% 22%, #fff3b0 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 12%, #fffbe6 50%, transparent 51%),
+    radial-gradient(2px 2px at 24% 88%, #ffe97a 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 76% 92%, #fffbe6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 50% 96%, #ffd700 50%, transparent 51%);
+}
+.cc-holo {
+  background: linear-gradient(115deg,#f6e27a,#ff9de2,#7fe7ff,#a8ffb0,#f6e27a,#c9a8ff,#f6e27a);
+  background-size: 300% 300%;
+  animation: cc-holo 4s ease-in-out infinite;
+}
+.cc-holo-voile {
+  background: linear-gradient(115deg,transparent 20%,rgba(255,157,226,.28) 38%,rgba(127,231,255,.32) 50%,rgba(246,226,122,.28) 62%,transparent 80%);
+  background-size: 300% 300%;
+  animation: cc-holo 3.2s ease-in-out infinite;
+}

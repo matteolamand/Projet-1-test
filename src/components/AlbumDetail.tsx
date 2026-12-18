@@ -98,6 +98,7 @@ export default function AlbumPage({ id }: { id: string }) {
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {visibles.map(carte => (
             <CarteAlbum key={carte.id} numero={carte.numero} joueur={carte.joueur} club={carte.club}
+              poste={carte.poste} photo={carte.photo} photoContain={carte.photoContain}
               exemplaires={exemplaires[carte.id] ?? 0} />
           ))}
         </div>

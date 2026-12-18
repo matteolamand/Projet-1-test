@@ -5,6 +5,9 @@ Cards Collector est un jeu de collection de cartes de football : un album par co
 
 Slogan de la maquette : « Collect. Analyse. Domine. »
 
+## Identité visuelle (2026-12-18, inspirations Pinterest de Matteo)
+Thème site noir et doré premium. Cartes par échelon : Verte moderne géométrique, Bleue renforcée, Violette étoilée à ornements dorés, Noire premium avec signature stylisée, Dorée à paillettes, Diamant holographique animé. Pack noir/doré à reflet holographique, la carte sort du sachet en glissant. Photos joueurs : TheSportsDB (images détourées, choix de Matteo), URLs en cache, silhouette en secours ; droits des photos tierces à vérifier avant lancement commercial. Logo centralisé dans `src/components/Logo.tsx`, à remplacer par le nouveau logo de Matteo.
+
 ## Utilisateurs
 - Collectionneur : parcourt le catalogue, enchérît, achète (simulation au POC) et gère sa collection personnelle.
 

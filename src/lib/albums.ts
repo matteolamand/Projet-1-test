@@ -1,4 +1,11 @@
-import { CARTES_LDC, type CarteAlbum } from "./cartes-ldc";
+import { CARTES_LDC as CARTES_LDC_BRUTES, type CarteAlbum } from "./cartes-ldc";
+import { PHOTOS_LDC } from "./photos-ldc";
+
+// Album enrichi des photos TheSportsDB mises en cache (silhouette si absente).
+const CARTES_LDC: CarteAlbum[] = CARTES_LDC_BRUTES.map(c => {
+  const p = PHOTOS_LDC[c.id];
+  return p ? { ...c, photo: p.photo, photoContain: p.cutout, poste: c.poste ?? p.poste } : c;
+});
 export interface Album { id: string; nom: string; icone: string; actif: boolean; cartes: CarteAlbum[] }
 export const ALBUMS: Album[] = [
   { id: "ligue-des-champions", nom: "Ligue des champions", icone: "🏆", actif: true, cartes: CARTES_LDC },

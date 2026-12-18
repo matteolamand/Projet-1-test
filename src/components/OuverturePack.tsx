@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import CarteAlbum, { DosCarte } from "@/components/CarteAlbum";
+import Logo from "@/components/Logo";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
@@ -35,18 +36,17 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
         {(phase === "sachet" || phase === "dechirure") && (
           <>
             <button onClick={dechirer} disabled={phase === "dechirure"} className="relative block" aria-label="Déchirer le sachet">
-              <div className={`${phase === "sachet" ? "cc-sachet-pret" : ""} relative w-60 overflow-hidden rounded-2xl shadow-2xl ring-2 ring-[#fadfb5]/60 sm:w-64`}>
+              <div className={`${phase === "sachet" ? "cc-sachet-pret" : ""} relative w-60 overflow-hidden rounded-2xl shadow-2xl ring-2 ring-[#d4af37]/80 sm:w-64`}>
                 <div className={`${phase === "dechirure" ? "cc-dechire" : ""} flex items-center justify-between px-4 py-2 text-white`}
                   style={{ background: "#000000" }}>
                   <span className="font-label text-[10px] font-bold uppercase tracking-[0.25em]">✂ Déchire ici</span>
                   <span className="font-label text-[10px] uppercase tracking-widest opacity-70">5 cartes</span>
                 </div>
-                <div className="flex aspect-[3/3.4] flex-col items-center justify-center gap-3 px-4 text-center"
-                  style={{ background: "linear-gradient(160deg, #2d4d31 0%, #122e76 70%, #4F1C51 130%)" }}>
-                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white ring-4 ring-black">
-                    <span className="font-display text-3xl font-black text-black">CC</span>
-                  </div>
-                  <p className="font-display text-2xl font-black uppercase leading-tight text-white">{albumNom}</p>
+                <div className="relative flex aspect-[3/3.4] flex-col items-center justify-center gap-3 overflow-hidden px-4 text-center"
+                  style={{ background: "linear-gradient(160deg, #000000 0%, #171208 55%, #000000 100%)" }}>
+                  <div className="cc-holo-voile pointer-events-none absolute inset-0" aria-hidden />
+                  <Logo taille={96} />
+                  <p className="relative font-display text-2xl font-black uppercase leading-tight text-[#f6e27a]">{albumNom}</p>
                   <p className="rounded-sm bg-black px-3 py-1 font-label text-[10px] font-bold uppercase tracking-[0.25em] text-[#fadfb5]">
                     Cards Collector
                   </p>
@@ -63,7 +63,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
         {phase === "cartes" && carte && (
           <>
             <p className="font-label text-xs uppercase tracking-[0.3em] text-white/70">Carte {index + 1} / {cartes.length}</p>
-            <button onClick={() => setRetournee(true)} className={`cc-flip mt-4 ${retournee ? "cc-flip-retourne" : ""}`}
+            <button onClick={() => setRetournee(true)} className={`cc-flip cc-sortie-pack mt-4 ${retournee ? "cc-flip-retourne" : ""}`}
               aria-label={retournee ? carte.joueur : "Retourner la carte"}>
               <div className="cc-flip-inner">
                 <div className="cc-face"><DosCarte grand /></div>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lexend, Manrope, Space_Grotesk } from "next/font/google";
+import { Lexend, Manrope, Space_Grotesk, Great_Vibes } from "next/font/google";
 import "./globals.css";
 
 const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"] });
@@ -8,6 +8,7 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
+const greatVibes = Great_Vibes({ variable: "--font-great-vibes", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: "CardCollector — Collect. Analyse. Domine.",
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${lexend.variable} ${manrope.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      className={`${lexend.variable} ${manrope.variable} ${spaceGrotesk.variable} ${greatVibes.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
