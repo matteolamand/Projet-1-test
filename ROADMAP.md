@@ -11,7 +11,7 @@
 - [x] Étape 2 : application expliquée et validée (« c'est bien mon app »)
 - [x] Étape 3 : stack validée (Next.js, TypeScript, Tailwind, MongoDB Atlas, Vercel)
 - [x] Étape 4 : fondations et premier déploiement Vercel (https://cardcollector-theta.vercel.app)
-- [ ] Étape 4 (reste) : pousser le code sur GitHub dès que l'application Muse est autorisée sur un dépôt
+- [x] Étape 4 (suite) : code poussé sur GitHub (matteolamand/Projet-1-test, branche main)
 - [ ] Parcours 1 : découvrir et acheter une carte de bout en bout
 - [ ] Parcours 2 : enchérir
 - [ ] Parcours 3 : tendances de marché sur l'accueil
