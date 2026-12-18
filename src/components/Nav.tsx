@@ -12,7 +12,7 @@ export default function Nav() {
         <nav className="hidden gap-6 text-sm text-muted sm:flex">
           <Link href="/marketplace" className="hover:text-primary">Marketplace</Link>
           <Link href="/collection" className="hover:text-primary">Assets</Link>
-          <Link href="/marketplace" className="hover:text-primary">Packs</Link>
+          <Link href="/encheres" className="hover:text-primary">Enchères</Link>
           <Link href="/collection" className="hover:text-primary">Profile</Link>
         </nav>
         {email ? (

@@ -13,7 +13,7 @@
 - [x] Étape 4 : fondations et premier déploiement Vercel (https://cardcollector-theta.vercel.app)
 - [x] Étape 4 (suite) : code poussé sur GitHub (matteolamand/Projet-1-test, branche main)
 - [x] Parcours 1 : découvrir et acheter une carte de bout en bout (accueil, marketplace, détail, vault, collection)
-- [ ] Parcours 2 : enchérir
+- [x] Parcours 2 : enchérir (live auctions, compte à rebours, mes enchères, gain vers la collection)
 - [ ] Parcours 3 : tendances de marché sur l'accueil
 - [x] Comptes utilisateurs (inscription / connexion, stockage local au POC)
 - [ ] Brancher MongoDB Atlas en production (MONGODB_URI dans Vercel) pour comptes, commandes et collections persistants

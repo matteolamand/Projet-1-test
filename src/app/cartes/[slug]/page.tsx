@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Nav from "@/components/Nav";
+import EnchereBloc from "@/components/EnchereBloc";
 import { CARTES, eur } from "@/lib/cartes";
 export function generateStaticParams() { return CARTES.map(c => ({ slug: c.slug })); }
 export default async function Detail({ params }: { params: Promise<{ slug: string }> }) {
@@ -50,6 +51,7 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
               </Link>
               <p className="mt-3 text-center text-xs text-muted">Achat simulé au POC — aucun paiement réel.</p>
             </div>
+            <EnchereBloc slug={carte.slug} />
             <h2 className="mt-8 font-display text-lg font-bold">Historique & provenance</h2>
             <p className="mt-2 text-sm leading-6 text-muted">{carte.provenance}. Carte stockée dans un coffre sécurisé, assurance active, expédition sous 24 h.</p>
           </div>

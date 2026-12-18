@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import CarteTile from "@/components/CarteTile";
+import LiveAuctions from "@/components/LiveAuctions";
 import { CARTES, eur } from "@/lib/cartes";
 export default function Home() {
   const vedette = CARTES[0];
@@ -22,6 +23,8 @@ export default function Home() {
             <span className="font-display text-xl">{eur(vedette.prix)} <span className="text-sm text-primary-bright">+{vedette.variation}%</span></span>
           </div>
         </section>
+
+        <LiveAuctions />
 
         <section className="mt-10">
           <div className="flex items-end justify-between">

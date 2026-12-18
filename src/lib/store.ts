@@ -19,3 +19,12 @@ export const collection = () => lire<string[]>("cc-collection", []);
 export function ajouterCollection(slug: string) {
   const c = collection(); if (!c.includes(slug)) ecrire("cc-collection", [...c, slug]);
 }
+
+export interface Offre { slug: string; montant: number; email: string; date: number }
+export const offres = () => lire<Offre[]>("cc-offres", []);
+export function placerOffre(o: Offre) { ecrire("cc-offres", [...offres(), o]); }
+export function debutEncheres(): number {
+  const existant = lire<number | null>("cc-encheres-debut", null);
+  if (existant) return existant;
+  const maintenant = Date.now(); ecrire("cc-encheres-debut", maintenant); return maintenant;
+}
