@@ -14,7 +14,8 @@ export async function POST(req: Request) {
   if (!partie || partie.terminee) return NextResponse.json({ erreur: "Partie terminée." }, { status: 409 });
   const qi = partie.questions[partie.index];
   const secondes = (Date.now() - partie.debutQuestion) / 1000;
-  const correct = choix === QUESTIONS[qi].bonne && secondes <= 11;
+  const ordre = partie.ordres?.[partie.index] ?? [0,1,2,3];
+  const correct = ordre[choix] === QUESTIONS[qi].bonne && secondes <= 11;
   const bonusRapidite = correct ? Math.max(0, Math.round(50 * (1 - secondes / 10))) : 0;
   const points = correct ? 50 + bonusRapidite : 0;
   const score = partie.score + points;
@@ -32,10 +33,11 @@ export async function POST(req: Request) {
   const meilleur = await db.collection("parties").find({ email, jeu: "quiz-eclair", terminee: true })
     .sort({ score: -1 }).limit(1).toArray();
   const suivante = terminee ? null : QUESTIONS[partie.questions[index]];
+  const ordreSuivant = terminee ? null : (partie.ordres?.[index] ?? [0,1,2,3]);
   return NextResponse.json({
-    correct, bonneReponse: QUESTIONS[qi].bonne, points, bonusRapidite, score, serie,
+    correct, bonneReponse: ordre.indexOf(QUESTIONS[qi].bonne), points, bonusRapidite, score, serie,
     index, terminee, packsBonus,
     meilleurScore: Math.max(score, meilleur[0]?.score ?? 0),
-    question: suivante ? { question: suivante.question, reponses: suivante.reponses } : null,
+    question: suivante ? { question: suivante.question, reponses: ordreSuivant!.map(i => suivante.reponses[i]) } : null,
   });
 }

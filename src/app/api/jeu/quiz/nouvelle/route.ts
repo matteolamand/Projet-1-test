@@ -9,11 +9,12 @@ export async function POST() {
   const db = await getDb();
   if (!db) return NextResponse.json({ erreur: "Base de données indisponible." }, { status: 503 });
   const questions = melanger(QUESTIONS.map((_, i) => i)).slice(0, 10);
+  const ordres = questions.map(() => melanger([0, 1, 2, 3]));
   const r = await db.collection("parties").insertOne({
-    email, jeu: "quiz-eclair", questions, index: 0, score: 0, serie: 0,
+    email, jeu: "quiz-eclair", questions, ordres, index: 0, score: 0, serie: 0,
     debutQuestion: Date.now(), terminee: false, date: new Date(),
   });
   const q = QUESTIONS[questions[0]];
   return NextResponse.json({ partieId: r.insertedId.toString(), total: 10,
-    question: { question: q.question, reponses: q.reponses } });
+    question: { question: q.question, reponses: ordres[0].map(i => q.reponses[i]) } });
 }
