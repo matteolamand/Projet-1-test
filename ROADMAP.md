@@ -28,6 +28,7 @@
 - [ ] Albums Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde
 - [x] Classement des collectionneurs : points par carte, bonus de palier, album complété, meilleur score de jeu
 - [x] Mini-jeu Morpion foot : grille club × nationalité contre l'ordinateur, pack bonus en cas de victoire
+- [x] Mini-jeu 4 indices 1 joueur : club, nationalité, poste, fait marquant, packs bonus dès 300 points
 - [ ] Quiz éclair
 - [x] Duels quiz asynchrones entre collectionneurs : mêmes 5 questions, pack bonus au vainqueur, historique
 - [ ] Pièces gagnées en jeu pour acheter des packs

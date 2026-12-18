@@ -1,0 +1,133 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import Nav from "@/components/Nav";
+import { nouvellePartieIndices, repondreIndices, session } from "@/lib/store";
+
+interface Manche { indices: { icone: string; texte: string }[]; choix: string[] }
+interface Resultat { correct: boolean; reponse: string; points: number; score: number; terminee: boolean; packsBonus: number; meilleurScore: number }
+
+export default function QuatreIndices() {
+  const [partieId, setPartieId] = useState<string | null>(null);
+  const [manches, setManches] = useState<Manche[]>([]);
+  const [index, setIndex] = useState(0);
+  const [indices, setIndices] = useState(1);
+  const [resultat, setResultat] = useState<Resultat | null>(null);
+  const [score, setScore] = useState(0);
+  const [erreur, setErreur] = useState("");
+  const connecte = typeof window !== "undefined" && !!session();
+
+  async function demarrer() {
+    setErreur("");
+    try {
+      const d = await nouvellePartieIndices();
+      setPartieId(d.partieId); setManches(d.manches); setIndex(0);
+      setIndices(1); setResultat(null); setScore(0);
+    } catch (e) { setErreur(e instanceof Error ? e.message : "Erreur."); }
+  }
+  async function repondre(choix: string) {
+    if (!partieId || resultat) return;
+    try {
+      const r = await repondreIndices(partieId, index, choix, indices);
+      setResultat(r); setScore(r.score);
+    } catch (e) { setErreur(e instanceof Error ? e.message : "Erreur."); }
+  }
+  const manche = manches[index];
+
+  return (
+    <>
+      <Nav />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+        <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
+        <h1 className="mt-2 font-display text-4xl font-black">🖼️ 4 indices 1 joueur</h1>
+        <p className="mt-2 text-muted">
+          Club, nationalité, poste, fait marquant : 4 indices révélés un par un.
+          Réponds tôt pour marquer 100 points, chaque indice supplémentaire en coûte 20.
+          300 points = 1 pack bonus, 450 = 2 packs !
+        </p>
+
+        {!partieId ? (
+          <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-10 text-center ring-1 ring-white/10">
+            <p className="text-5xl">🖼️</p>
+            <p className="mt-3 font-display text-xl font-bold">5 manches, 4 indices par joueur</p>
+            {connecte ? (
+              <button onClick={demarrer} className="mt-5 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">Commencer la partie</button>
+            ) : (
+              <Link href="/inscription" className="mt-5 inline-block rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">Créer un compte pour jouer</Link>
+            )}
+            {erreur && <p className="mt-3 text-sm text-red-400">{erreur}</p>}
+          </div>
+        ) : resultat?.terminee ? (
+          <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-10 text-center ring-1 ring-primary/40">
+            <p className="text-5xl">🏁</p>
+            <h2 className="mt-3 font-display text-3xl font-black">{resultat.score} / 500 points</h2>
+            <p className="mt-2 text-muted">Meilleur score : {resultat.meilleurScore}</p>
+            {resultat.packsBonus > 0
+              ? <p className="mt-4 font-semibold text-primary-bright">🎴 +{resultat.packsBonus} pack{resultat.packsBonus > 1 ? "s" : ""} bonus Ligue des champions !</p>
+              : <p className="mt-4 text-muted">Encore un effort : 300 points pour gagner un pack bonus.</p>}
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button onClick={demarrer} className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Rejouer</button>
+              <Link href="/albums/ligue-des-champions" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Ouvrir mes packs</Link>
+            </div>
+          </div>
+        ) : manche && (
+          <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-white/10">
+            <div className="flex items-center justify-between text-sm text-muted">
+              <span>Manche {index + 1} / {manches.length}</span>
+              <span>Score : <strong className="text-foreground">{score}</strong></span>
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              {manche.indices.map((indice, i) => (
+                <div key={i} className={`rounded-xl p-5 text-center ring-1 ${i < indices || resultat ? "bg-background ring-primary/40" : "bg-background/50 ring-white/10"}`}>
+                  {i < indices || resultat ? (
+                    <>
+                      <p className="text-3xl">{indice.icone}</p>
+                      <p className="mt-2 font-semibold">{indice.texte}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-3xl text-muted">❓</p>
+                      <p className="mt-2 text-sm text-muted">Indice {i + 1}</p>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+            {!resultat && indices < 4 && (
+              <button onClick={() => setIndices(i => i + 1)} className="mx-auto mt-5 block text-sm text-primary">
+                💡 Révéler l'indice suivant (−20 points)
+              </button>
+            )}
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              {manche.choix.map(choix => {
+                const estReponse = resultat && choix === resultat.reponse;
+                const estFaux = resultat && !resultat.correct && choix !== resultat.reponse;
+                return (
+                  <button key={choix} onClick={() => repondre(choix)} disabled={!!resultat}
+                    className={`rounded-full px-5 py-3 font-semibold ring-1 transition ${
+                      estReponse ? "bg-primary text-on-primary ring-primary"
+                      : estFaux ? "bg-background text-muted opacity-50 ring-white/10"
+                      : "bg-background ring-white/10 hover:ring-primary/60"}`}>
+                    {choix}
+                  </button>
+                );
+              })}
+            </div>
+            {resultat && (
+              <div className="mt-6 text-center">
+                <p className="font-display text-xl font-bold">
+                  {resultat.correct ? `✅ Bravo ! +${resultat.points} points` : `❌ C'était ${resultat.reponse}`}
+                </p>
+                <button onClick={() => { setIndex(i => i + 1); setIndices(1); setResultat(null); }}
+                  className="mt-4 rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">
+                  Manche suivante →
+                </button>
+              </div>
+            )}
+            {erreur && <p className="mt-3 text-center text-sm text-red-400">{erreur}</p>}
+          </div>
+        )}
+      </main>
+    </>
+  );
+}
