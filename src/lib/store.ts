@@ -32,3 +32,6 @@ export const placerOffre = (slug: string, montant: number) =>
 export interface EtatEnchere { slug: string; fin: number; terminee: boolean; offreActuelle: number; nbOffres: number; jeMene: boolean; jaiEncheri: boolean; pasMinimum: number }
 export const mesAlbums = () => api("/api/albums");
 export const ouvrirPack = (album: string) => api("/api/packs", { method: "POST", body: JSON.stringify({ album }) });
+export const nouvellePartie = () => api("/api/jeu/nouvelle", { method: "POST" });
+export const repondreJeu = (partieId: string, manche: number, choix: string, indices: number) =>
+  api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices }) });

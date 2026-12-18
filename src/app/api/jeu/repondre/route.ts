@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+import { emailSession } from "@/lib/auth";
+import { getDb } from "@/lib/mongodb";
+export async function POST(req: Request) {
+  const email = await emailSession();
+  if (!email) return NextResponse.json({ erreur: "Connecte-toi pour jouer." }, { status: 401 });
+  const { partieId, manche, choix, indices } = await req.json().catch(() => ({}));
+  const db = await getDb();
+  if (!db || !ObjectId.isValid(partieId ?? ""))
+    return NextResponse.json({ erreur: "Partie introuvable." }, { status: 404 });
+  const partie = await db.collection("parties").findOne({ _id: new ObjectId(partieId), email });
+  if (!partie || partie.terminee) return NextResponse.json({ erreur: "Partie terminée." }, { status: 409 });
+  const m = partie.manches[manche];
+  if (!m || m.repondu) return NextResponse.json({ erreur: "Manche déjà jouée." }, { status: 409 });
+  const correct = choix === m.joueur;
+  const points = correct ? Math.max(20, 100 - 20 * Math.max(0, (indices ?? 1) - 1)) : 0;
+  m.repondu = true; m.points = points;
+  const score = partie.manches.reduce((s: number, x: { points: number }) => s + x.points, 0);
+  const terminee = partie.manches.every((x: { repondu: boolean }) => x.repondu);
+  let packsBonus = 0;
+  if (terminee) {
+    packsBonus = score >= 450 ? 2 : score >= 300 ? 1 : 0;
+    if (packsBonus)
+      await db.collection("bonus_packs").insertOne({ email, nombre: packsBonus, source: "qui-suis-je", date: new Date() });
+  }
+  await db.collection("parties").updateOne({ _id: partie._id }, { $set: { manches: partie.manches, score, terminee, packsBonus } });
+  const meilleur = await db.collection("parties").find({ email, jeu: "qui-suis-je", terminee: true })
+    .sort({ score: -1 }).limit(1).toArray();
+  return NextResponse.json({ correct, reponse: m.joueur, points, score, terminee, packsBonus,
+    meilleurScore: Math.max(score, meilleur[0]?.score ?? 0) });
+}

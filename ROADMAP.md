@@ -24,7 +24,7 @@
 - [x] Passerelle automatique GitHub → Vercel : chaque push sur `main` déploie en production
 
 ## V1
-- [ ] Mini-jeu « Qui suis-je ? » (joueur à retrouver via les logos des clubs de sa carrière)
+- [x] Mini-jeu « Qui suis-je ? » : 5 manches, indices progressifs, packs bonus dès 300 points, meilleur score en base
 - [ ] Albums Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde
 - [ ] Classement des collectionneurs
 - [ ] Duels quiz entre joueurs
