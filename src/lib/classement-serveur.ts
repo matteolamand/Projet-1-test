@@ -1,0 +1,44 @@
+import type { Db } from "mongodb";
+import { ALBUMS, palier } from "./albums";
+const BONUS_PALIER: Record<string, number> = { Bronze: 0, Argent: 20, Or: 50, "Élite": 100, "Légende": 250 };
+export async function calculerClassement(db: Db) {
+  const [utilisateurs, exemplaires, parties] = await Promise.all([
+    db.collection("utilisateurs").find({}, { projection: { email: 1, nom: 1 } }).toArray(),
+    db.collection("exemplaires").find({}).toArray(),
+    db.collection("parties").find({ terminee: true }).toArray(),
+  ]);
+  const parEmail = new Map<string, { nom: string; cartes: number; pointsCartes: number; albumsCompletes: number; meilleurScore: number; parties: number }>();
+  for (const u of utilisateurs)
+    parEmail.set(u.email, { nom: u.nom, cartes: 0, pointsCartes: 0, albumsCompletes: 0, meilleurScore: 0, parties: 0 });
+  const cartesParAlbum = new Map<string, Map<string, Set<string>>>();
+  for (const e of exemplaires) {
+    const ligne = parEmail.get(e.email); if (!ligne) continue;
+    ligne.cartes += 1;
+    const p = palier(e.nombre).actuel;
+    ligne.pointsCartes += 10 + (p ? BONUS_PALIER[p.nom] ?? 0 : 0);
+    if (!cartesParAlbum.has(e.email)) cartesParAlbum.set(e.email, new Map());
+    const parAlbum = cartesParAlbum.get(e.email)!;
+    if (!parAlbum.has(e.album)) parAlbum.set(e.album, new Set());
+    parAlbum.get(e.album)!.add(e.carteId);
+  }
+  for (const [email, parAlbum] of cartesParAlbum) {
+    const ligne = parEmail.get(email); if (!ligne) continue;
+    for (const album of ALBUMS.filter(a => a.actif))
+      if ((parAlbum.get(album.id)?.size ?? 0) >= album.cartes.length && album.cartes.length > 0)
+        ligne.albumsCompletes += 1;
+  }
+  for (const p of parties) {
+    const ligne = parEmail.get(p.email); if (!ligne) continue;
+    ligne.parties += 1;
+    ligne.meilleurScore = Math.max(ligne.meilleurScore, p.score ?? 0);
+  }
+  return [...parEmail.entries()]
+    .map(([email, l]) => ({
+      email, nom: l.nom, cartes: l.cartes, albumsCompletes: l.albumsCompletes,
+      meilleurScore: l.meilleurScore, parties: l.parties,
+      points: l.pointsCartes + l.albumsCompletes * 500 + l.meilleurScore,
+    }))
+    .filter(l => l.cartes > 0 || l.parties > 0)
+    .sort((a, b) => b.points - a.points)
+    .map((l, i) => ({ ...l, rang: i + 1 }));
+}

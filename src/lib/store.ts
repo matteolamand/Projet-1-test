@@ -35,3 +35,4 @@ export const ouvrirPack = (album: string) => api("/api/packs", { method: "POST",
 export const nouvellePartie = () => api("/api/jeu/nouvelle", { method: "POST" });
 export const repondreJeu = (partieId: string, manche: number, choix: string, indices: number) =>
   api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices }) });
+export const classement = () => api("/api/classement");

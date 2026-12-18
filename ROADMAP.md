@@ -26,7 +26,7 @@
 ## V1
 - [x] Mini-jeu « Qui suis-je ? » : 5 manches, indices progressifs, packs bonus dès 300 points, meilleur score en base
 - [ ] Albums Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde
-- [ ] Classement des collectionneurs
+- [x] Classement des collectionneurs : points par carte, bonus de palier, album complété, meilleur score de jeu
 - [ ] Duels quiz entre joueurs
 - [ ] Pièces gagnées en jeu pour acheter des packs
 - [ ] Recherche et filtres avancés

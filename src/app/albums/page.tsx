@@ -2,12 +2,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
-import { mesAlbums } from "@/lib/store";
+import { classement, mesAlbums } from "@/lib/store";
 interface AlbumInfo { id: string; nom: string; icone: string; actif: boolean; total: number; possedees: number }
 export default function Albums() {
   const [albums, setAlbums] = useState<AlbumInfo[]>([]);
   const [connecte, setConnecte] = useState<boolean | null>(null);
-  useEffect(() => { mesAlbums().then(d => { setAlbums(d.albums); setConnecte(d.connecte); }).catch(() => {}); }, []);
+  const [moi, setMoi] = useState<{ rang: number; points: number } | null>(null);
+  useEffect(() => {
+    mesAlbums().then(d => { setAlbums(d.albums); setConnecte(d.connecte); }).catch(() => {});
+    classement().then(d => setMoi(d.moi)).catch(() => {});
+  }, []);
   return (
     <>
       <Nav />
@@ -15,6 +19,11 @@ export default function Albums() {
         <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">Mode collection</p>
         <h1 className="mt-2 font-display text-4xl font-black">Mes albums</h1>
         <p className="mt-2 text-muted">Une carte par joueur participant, un album par compétition. Complète-les à 100 % !</p>
+        {moi && (
+          <p className="mt-4 inline-block rounded-full bg-primary/15 px-4 py-2 text-sm font-semibold text-primary-bright">
+            🏆 Tu es #{moi.rang} au classement avec {moi.points} points
+          </p>
+        )}
         {connecte === false && (
           <p className="mt-4 text-muted">Connecte-toi pour suivre ta progression. <Link className="text-primary" href="/connexion">Connexion →</Link></p>
         )}
