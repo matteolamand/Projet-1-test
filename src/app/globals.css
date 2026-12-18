@@ -34,3 +34,18 @@ body {
   color: var(--foreground);
   font-family: var(--font-manrope), system-ui, sans-serif;
 }
+
+/* Ouverture de pack : déchirure du sachet, retournement 3D, brillance */
+@keyframes cc-dechire { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-70px) rotate(-8deg); opacity: 0; } }
+@keyframes cc-sachet { 0% { transform: scale(1); } 30% { transform: scale(1.04) rotate(-1deg); } 60% { transform: scale(1.02) rotate(1deg); } 100% { transform: scale(1); } }
+@keyframes cc-apparition { from { opacity: 0; transform: translateY(24px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes cc-brillance { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
+.cc-dechire { animation: cc-dechire .55s ease-in forwards; }
+.cc-sachet-pret { animation: cc-sachet 1.6s ease-in-out infinite; }
+.cc-apparition { animation: cc-apparition .45s ease-out both; }
+.cc-brillance { animation: cc-brillance 1.4s ease-in-out infinite; }
+.cc-flip { perspective: 1200px; }
+.cc-flip-inner { transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.7,.3,1.2); position: relative; }
+.cc-flip-retourne .cc-flip-inner { transform: rotateY(180deg); }
+.cc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cc-face-dos { transform: rotateY(180deg); position: absolute; inset: 0; }

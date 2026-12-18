@@ -18,6 +18,8 @@
 - [x] Recadrage 2026-12-18 : le cœur est la collection par compétition + mini-jeux (document de Matteo dans design/Copie_de_Cards_collector.pdf)
 - [x] Albums par compétition : page Albums, album Ligue des champions (36 clubs, 432 cartes, effectifs principaux à enrichir), packs de 5 cartes, progression par album et par club
 - [x] Design des cartes (document de Matteo) : design de base identique, couleur qui évolue avec les doublons — Verte 1+, Bleue 3+, Violette 6+, Noire 10+, Dorée 20+, Diamant 35+ (palette noir/vert #2d4d31/crème #fadfb5/bleu #122e76/violet #4F1C51), bonus classement 0/20/50/100/250/500
+- [x] Carte complète : cadre couleur du palier, panneau crème, bandeaux noir (numéro/palier) et vert foncé (nom/club/poste), grande zone photo (silhouette + initiales en attendant des photos licenciées, champ `photo` prêt à brancher), dos de carte logo CC
+- [x] Ouverture de pack animée façon sachet Panini : déchirure, cartes une par une en grand avec retournement 3D, brillance selon palier, tout révéler, récap du pack
 - [x] Comptes utilisateurs (inscription / connexion, stockage local au POC)
 - [x] MongoDB Atlas branché en production (MONGODB_URI dans Vercel, utilisateur dédié cardcollector-app)
 - [x] Comptes, commandes, collections et enchères migrés dans MongoDB (auth serveur, sessions, offres persistantes)
@@ -26,6 +28,7 @@
 
 ## V1
 - [x] Mini-jeu « Qui suis-je ? » : 5 manches, indices progressifs, packs bonus dès 300 points, meilleur score en base
+- [ ] Photos licenciées des joueurs (API foot / droits d'image) pour remplir la zone photo des cartes
 - [ ] Albums Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde
 - [x] Classement des collectionneurs : points par carte, bonus de palier, album complété, meilleur score de jeu
 - [x] Mini-jeu Morpion foot : grille club × nationalité contre l'ordinateur, pack bonus en cas de victoire

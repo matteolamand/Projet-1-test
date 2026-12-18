@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import { ALBUMS, PALIERS } from "@/lib/albums";
 import CarteAlbum from "@/components/CarteAlbum";
+import OuverturePack, { type CarteTiree } from "@/components/OuverturePack";
 import { mesAlbums, ouvrirPack } from "@/lib/store";
 
-interface CarteTiree { id: string; club: string; joueur: string; numero: number; exemplaires: number; nouveau: boolean; palier: string | null; palierMonte: boolean }
 
 export default function AlbumPage({ id }: { id: string }) {
   const album = ALBUMS.find(a => a.id === id);
@@ -14,7 +14,6 @@ export default function AlbumPage({ id }: { id: string }) {
   const [connecte, setConnecte] = useState<boolean | null>(null);
   const [packsRestants, setPacksRestants] = useState(0);
   const [tirage, setTirage] = useState<CarteTiree[] | null>(null);
-  const [revelees, setRevelees] = useState(0);
   const [message, setMessage] = useState("");
   const [clubFiltre, setClubFiltre] = useState<string | null>(null);
 
@@ -34,7 +33,7 @@ export default function AlbumPage({ id }: { id: string }) {
     setMessage("");
     try {
       const d = await ouvrirPack(album!.id);
-      setTirage(d.cartes); setRevelees(0); setPacksRestants(d.packsRestants);
+      setTirage(d.cartes); setPacksRestants(d.packsRestants);
       charger();
     } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); }
   }
@@ -65,26 +64,9 @@ export default function AlbumPage({ id }: { id: string }) {
             </Link>
           )}
           {message && <p className="mt-3 text-sm text-red-400">{message}</p>}
-          {tirage && (
-            <div className="mt-6">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {tirage.map((c, i) => (
-                  <button key={i} onClick={() => setRevelees(r => Math.max(r, i + 1))} className="text-left">
-                    {i < revelees ? (
-                      <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} exemplaires={c.exemplaires}
-                        mention={c.nouveau ? "✨ Nouveau !" : c.palierMonte ? `⬆️ Carte ${c.palier} !` : `Doublon ×${c.exemplaires}`} />
-                    ) : (
-                      <div className="rounded-xl bg-background p-4 text-center ring-1 ring-white/10"><p className="py-6 text-3xl">❓</p></div>
-                    )}
-                  </button>
-                ))}
-              </div>
-              {revelees < tirage.length
-                ? <button onClick={() => setRevelees(tirage.length)} className="mt-4 text-sm text-primary">Tout révéler</button>
-                : <p className="mt-4 text-sm text-muted">Cartes ajoutées à ton album !</p>}
-            </div>
-          )}
         </div>
+
+        {tirage && <OuverturePack cartes={tirage} albumNom={album.nom} onFermer={() => setTirage(null)} />}
 
         <div className="mt-8 flex flex-wrap items-center gap-2 text-xs">
           <span className="font-semibold text-muted">Rareté par doublons :</span>
