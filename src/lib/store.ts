@@ -30,3 +30,5 @@ export const etatEncheres = () => api("/api/encheres");
 export const placerOffre = (slug: string, montant: number) =>
   api("/api/encheres", { method: "POST", body: JSON.stringify({ slug, montant }) });
 export interface EtatEnchere { slug: string; fin: number; terminee: boolean; offreActuelle: number; nbOffres: number; jeMene: boolean; jaiEncheri: boolean; pasMinimum: number }
+export const mesAlbums = () => api("/api/albums");
+export const ouvrirPack = (album: string) => api("/api/packs", { method: "POST", body: JSON.stringify({ album }) });

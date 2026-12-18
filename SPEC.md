@@ -1,7 +1,7 @@
 # CardCollector
 
 ## En une phrase
-CardCollector est une marketplace premium de cartes de football à collectionner pour les collectionneurs, afin de découvrir des cartes rares, suivre leur valeur, enchérir ou acheter, puis retrouver ses acquisitions dans un coffre sécurisé.
+Cards Collector est un jeu de collection de cartes de football : un album par compétition (Ligue des champions, Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde, CAN, Copa América, stades, héros/légendes, Ballon d'Or), une carte par joueur participant, avec stats et carrière. Le but : compléter les albums à 100 %, faire monter la rareté des cartes grâce aux doublons (Bronze, Argent, Or, Élite, Légende), monter dans un classement et affronter d'autres joueurs en quiz et mini-jeux. Les cartes s'obtiennent en ouvrant des packs et en gagnant des mini-jeux. La marketplace et les enchères construites au POC sont secondaires, en pause.
 
 Slogan de la maquette : « Collect. Analyse. Domine. »
 

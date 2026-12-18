@@ -10,6 +10,7 @@ export default function Nav() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" className="font-display text-lg font-bold">⚽ CardCollector</Link>
         <nav className="hidden gap-6 text-sm text-muted sm:flex">
+          <Link href="/albums" className="hover:text-primary">Albums</Link>
           <Link href="/marketplace" className="hover:text-primary">Marketplace</Link>
           <Link href="/collection" className="hover:text-primary">Assets</Link>
           <Link href="/encheres" className="hover:text-primary">Enchères</Link>
@@ -24,7 +25,7 @@ export default function Nav() {
         )}
       </div>
       <nav className="flex justify-around border-t border-white/5 py-2 text-xs text-muted sm:hidden">
-        <Link href="/">Accueil</Link><Link href="/marketplace">Marketplace</Link>
+        <Link href="/">Accueil</Link><Link href="/albums">Albums</Link><Link href="/marketplace">Marketplace</Link>
         <Link href="/collection">Assets</Link><Link href="/connexion">Profile</Link>
       </nav>
     </header>
