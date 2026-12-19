@@ -3,8 +3,8 @@
 // carrieres.ts et faits-marquants.ts pour les stars. Aucun chiffre inventé :
 // matchs/buts = totaux connus par ancien club quand la source les fournit
 // (pas de stats de saison en cours : non fournies par la source gratuite).
-// Couverture : identité 305/432, carrière 276/432,
-// matchs/buts par club 185/432, fait marquant 43/432.
+// Couverture : identité 422/432, carrière 370/432,
+// matchs/buts par club 247/432, fait marquant 139/432, taille 195/432.
 export interface EtapeCarriere {
   club: string;
   annees?: string;
@@ -53,6 +53,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Maroc",
   "poste": "Défenseur droit",
   "dateNaissance": "1998-11-04",
+  "taille": "1,80 m",
   "carriere": [
    {
     "club": "Real Madrid",
@@ -77,6 +78,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Brésil",
   "poste": "Défenseur central",
   "dateNaissance": "1994-05-14",
+  "taille": "1,83 m",
   "carriere": [
    {
     "club": "Corinthians",
@@ -96,13 +98,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 335,
     "buts": 29
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine du PSG, champion olympique avec le Brésil en 2016"
  },
  "ldc-paris-saint-germain-pacho": {
   "nomComplet": "Willian Pacho",
   "nationalite": "Équateur",
   "poste": "Défenseur central",
   "dateNaissance": "2001-10-16",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Independiente del Valle",
@@ -126,6 +130,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Portugal",
   "poste": "Défenseur gauche",
   "dateNaissance": "2002-06-19",
+  "taille": "1,76 m",
   "carriere": [
    {
     "club": "Sporting CP",
@@ -138,13 +143,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Paris Saint-Germain"
    }
-  ]
+  ],
+  "faitMarquant": "Champion d'Europe avec le PSG en 2025, vainqueur de la Ligue des nations 2025"
  },
  "ldc-paris-saint-germain-vitinha": {
   "nomComplet": "Vitinha",
   "nationalite": "Portugal",
   "poste": "Milieu central",
   "dateNaissance": "2000-02-13",
+  "taille": "1,72 m",
   "carriere": [
    {
     "club": "FC Porto",
@@ -157,13 +164,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Paris Saint-Germain"
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Ligue des champions avec le PSG en 2025"
  },
  "ldc-paris-saint-germain-fabian-ruiz": {
   "nomComplet": "Fabián Ruiz",
   "nationalite": "Espagne",
   "poste": "Milieu central",
   "dateNaissance": "1996-04-03",
+  "taille": "1,89 m",
   "carriere": [
    {
     "club": "Betis",
@@ -187,6 +196,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Portugal",
   "poste": "Milieu défensif",
   "dateNaissance": "2004-09-27",
+  "taille": "1,74 m",
   "carriere": [
    {
     "club": "Benfica",
@@ -202,6 +212,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "France",
   "poste": "Ailier droit",
   "dateNaissance": "1997-05-15",
+  "taille": "1,78 m",
   "carriere": [
    {
     "club": "Rennes",
@@ -226,6 +237,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Géorgie",
   "poste": "Left Wing",
   "dateNaissance": "2001-02-12",
+  "taille": "1,83 m",
   "carriere": [
    {
     "club": "Dinamo Tbilisi",
@@ -258,6 +270,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "France",
   "poste": "Milieu gauche",
   "dateNaissance": "2005-06-03",
+  "taille": "1,81 m",
   "carriere": [
    {
     "club": "Rennes",
@@ -266,13 +279,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Paris Saint-Germain"
    }
-  ]
+  ],
+  "faitMarquant": "Doublé en finale de Ligue des champions 2025 avec le PSG"
  },
  "ldc-paris-saint-germain-barcola": {
   "nomComplet": "Bradley Barcola",
   "nationalite": "France",
   "poste": "Left Wing",
   "dateNaissance": "2002-09-02",
+  "taille": "1,82 m",
   "carriere": [
    {
     "club": "Lyon",
@@ -299,6 +314,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Belgique",
   "poste": "Gardien",
   "dateNaissance": "1992-05-11",
+  "taille": "2,00 m",
   "carriere": [
    {
     "club": "Genk",
@@ -353,6 +369,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Allemagne",
   "poste": "Défenseur central",
   "dateNaissance": "1993-03-03",
+  "taille": "1,91 m",
   "carriere": [
    {
     "club": "Stuttgart",
@@ -375,13 +392,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Real Madrid"
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Ligue des champions avec Chelsea et le Real Madrid"
  },
  "ldc-real-madrid-huijsen": {
   "nomComplet": "Dean Huijsen",
   "nationalite": "Espagne",
   "poste": "Défenseur central",
   "dateNaissance": "2005-04-14",
+  "taille": "1,95 m",
   "carriere": [
    {
     "club": "Juventus",
@@ -400,11 +419,27 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-real-madrid-carreras": {
+  "nomComplet": "Álvaro Carreras",
+  "nationalite": "Espagne",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2003-03-23",
+  "taille": "1,86 m",
+  "carriere": [
+   {
+    "club": "Manchester United",
+    "annees": "2022–2024",
+    "matchs": 0,
+    "buts": 0
+   }
+  ]
+ },
  "ldc-real-madrid-valverde": {
   "nomComplet": "Federico Valverde",
   "nationalite": "Uruguay",
   "poste": "Milieu central",
   "dateNaissance": "1998-07-22",
+  "taille": "1,82 m",
   "carriere": [
    {
     "club": "Peñarol",
@@ -430,6 +465,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "France",
   "poste": "Milieu défensif",
   "dateNaissance": "2000-01-27",
+  "taille": "1,85 m",
   "carriere": [
    {
     "club": "Bordeaux",
@@ -450,13 +486,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Real Madrid"
    }
-  ]
+  ],
+  "faitMarquant": "Champion d'Europe avec le Real Madrid, finaliste de la Coupe du Monde 2022"
  },
  "ldc-real-madrid-bellingham": {
   "nomComplet": "Jude Bellingham",
   "nationalite": "Angleterre",
   "poste": "Milieu offensif",
   "dateNaissance": "2003-06-29",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Birmingham",
@@ -484,6 +522,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Turquie",
   "poste": "Milieu offensif",
   "dateNaissance": "2005-02-25",
+  "taille": "1,75 m",
   "carriere": [
    {
     "club": "Fenerbahce",
@@ -497,7 +536,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 71,
     "buts": 13
    }
-  ]
+  ],
+  "faitMarquant": "Surnommé le « Messi turc », champion d'Europe avec le Real Madrid"
  },
  "ldc-real-madrid-vinicius-junior": {
   "nomComplet": "Vinícius Júnior",
@@ -531,6 +571,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "France",
   "poste": "Avant-centre",
   "dateNaissance": "1998-12-20",
+  "taille": "1,78 m",
   "carriere": [
    {
     "club": "Monaco",
@@ -553,6 +594,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Brésil",
   "poste": "Ailier droit",
   "dateNaissance": "2001-01-09",
+  "taille": "1,73 m",
   "carriere": [
    {
     "club": "Santos FC",
@@ -572,13 +614,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 191,
     "buts": 33
    }
-  ]
+  ],
+  "faitMarquant": "Doublé décisif en demi-finale de Ligue des champions 2022 contre Manchester City"
  },
  "ldc-fc-barcelone-joan-garcia": {
   "nomComplet": "Joan Garcia",
   "nationalite": "Espagne",
   "poste": "Gardien",
   "dateNaissance": "2001-05-04",
+  "taille": "1,91 m",
   "carriere": [
    {
     "club": "Espanyol",
@@ -596,6 +640,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "France",
   "poste": "Défenseur droit",
   "dateNaissance": "1998-11-12",
+  "taille": "1,78 m",
   "carriere": [
    {
     "club": "Bordeaux",
@@ -615,13 +660,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 126,
     "buts": 5
    }
-  ]
+  ],
+  "faitMarquant": "Champion du monde 2018 avec la France"
  },
  "ldc-fc-barcelone-cubarsi": {
   "nomComplet": "Pau Cubarsí",
   "nationalite": "Espagne",
   "poste": "Défenseur central",
   "dateNaissance": "2007-01-22",
+  "taille": "1,82 m",
   "carriere": [
    {
     "club": "Barcelona Atlètic",
@@ -631,6 +678,58 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "club": "Barcelona",
     "annees": "2024–",
     "matchs": 85,
+    "buts": 1
+   }
+  ]
+ },
+ "ldc-fc-barcelone-araujo": {
+  "nomComplet": "Ronald Araújo",
+  "nationalite": "Uruguay",
+  "poste": "Défenseur central",
+  "dateNaissance": "1999-03-07",
+  "taille": "1,91 m",
+  "carriere": [
+   {
+    "club": "Rentistas",
+    "annees": "2016–2017",
+    "matchs": 17,
+    "buts": 7
+   },
+   {
+    "club": "Boston River",
+    "annees": "2017–2018",
+    "matchs": 27,
+    "buts": 0
+   },
+   {
+    "club": "Barcelona Atlètic",
+    "annees": "2018–2020",
+    "matchs": 42,
+    "buts": 6
+   },
+   {
+    "club": "Barcelona",
+    "annees": "2019–",
+    "matchs": 143,
+    "buts": 11
+   }
+  ]
+ },
+ "ldc-fc-barcelone-balde": {
+  "nomComplet": "Alejandro Balde",
+  "nationalite": "Espagne",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2003-03-18",
+  "taille": "1,75 m",
+  "carriere": [
+   {
+    "club": "Barcelona Atlètic",
+    "annees": "2021–"
+   },
+   {
+    "club": "Barcelona",
+    "annees": "2021–",
+    "matchs": 116,
     "buts": 1
    }
   ]
@@ -654,6 +753,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "The Netherlands",
   "poste": "Milieu central",
   "dateNaissance": "1997-05-12",
+  "taille": "1,81 m",
   "carriere": [
    {
     "club": "Ajax",
@@ -672,6 +772,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Espagne",
   "poste": "Milieu offensif",
   "dateNaissance": "1998-05-07",
+  "taille": "1,79 m",
   "carriere": [
    {
     "club": "Dinamo Zagreb",
@@ -688,13 +789,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "FC Barcelone"
    }
-  ]
+  ],
+  "faitMarquant": "Champion d'Europe 2024 avec l'Espagne, co-meilleur buteur du tournoi"
  },
  "ldc-fc-barcelone-lamine-yamal": {
   "nomComplet": "Lamine Yamal",
   "nationalite": "Espagne",
   "poste": "Ailier droit",
   "dateNaissance": "2007-07-13",
+  "taille": "1,80 m",
   "carriere": [
    {
     "club": "Barcelona Atlètic",
@@ -744,6 +847,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Brésil",
   "poste": "Avant-centre",
   "dateNaissance": "1996-12-14",
+  "taille": "1,76 m",
   "carriere": [
    {
     "club": "Avai FC",
@@ -768,13 +872,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "FC Barcelone"
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine du FC Barcelone, ailier brésilien passé par Rennes et Leeds"
  },
  "ldc-fc-barcelone-ferran-torres": {
   "nomComplet": "Ferran Torres",
   "nationalite": "Espagne",
   "poste": "Avant-centre",
   "dateNaissance": "2000-02-29",
+  "taille": "1,84 m",
   "carriere": [
    {
     "club": "Valencia Mestalla",
@@ -803,7 +909,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "FC Barcelone"
    }
-  ]
+  ],
+  "faitMarquant": "But vainqueur de la Ligue Europa 2021 avec Manchester City, surnommé « El Tiburón »"
  },
  "ldc-bayern-munich-neuer": {
   "nomComplet": "Manuel Neuer",
@@ -908,7 +1015,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Bayern Munich"
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Ligue des champions 2020 avec le Bayern, parmi les joueurs les plus rapides du monde"
  },
  "ldc-bayern-munich-kimmich": {
   "nomComplet": "Joshua Kimmich",
@@ -923,13 +1031,21 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Bayern Munich"
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Ligue des champions 2020, capitaine de l'Allemagne"
+ },
+ "ldc-bayern-munich-pavlovic": {
+  "nomComplet": "Aleksandar Pavlović",
+  "nationalite": "Allemagne",
+  "poste": "Milieu défensif",
+  "dateNaissance": "2004-05-03"
  },
  "ldc-bayern-munich-olise": {
   "nomComplet": "Michael Olise",
   "nationalite": "France",
   "poste": "Ailier droit",
   "dateNaissance": "2001-12-12",
+  "taille": "1,84 m",
   "carriere": [
    {
     "club": "Reading",
@@ -946,7 +1062,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Bayern Munich"
    }
-  ]
+  ],
+  "faitMarquant": "Champion olympique d'argent avec la France en 2024, formé en Angleterre"
  },
  "ldc-bayern-munich-musiala": {
   "nomComplet": "Jamal Musiala",
@@ -965,6 +1082,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Colombie",
   "poste": "Left Wing",
   "dateNaissance": "1997-01-13",
+  "taille": "1,80 m",
   "carriere": [
    {
     "club": "Barranquilla FC",
@@ -985,7 +1103,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Bayern Munich"
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Copa América, ailier colombien passé par Liverpool"
  },
  "ldc-bayern-munich-kane": {
   "nomComplet": "Harry Kane",
@@ -1028,6 +1147,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Allemagne",
   "poste": "Ailier droit",
   "dateNaissance": "1995-07-14",
+  "taille": "1,75 m",
   "carriere": [
    {
     "club": "Arsenal",
@@ -1044,7 +1164,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Bayern Munich"
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Ligue des champions 2020, auteur d'un quadruplé à Tottenham en 2019"
  },
  "ldc-liverpool-alisson": {
   "nomComplet": "Alisson Becker",
@@ -1073,11 +1194,66 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   ],
   "faitMarquant": "Gardien buteur d'une tête en 2021"
  },
+ "ldc-liverpool-frimpong": {
+  "nomComplet": "Jeremie Frimpong",
+  "nationalite": "Pays-Bas",
+  "poste": "Défenseur",
+  "dateNaissance": "2000-12-10",
+  "taille": "1,75 m",
+  "carriere": [
+   {
+    "club": "Celtic",
+    "annees": "2019–2021",
+    "matchs": 36,
+    "buts": 3
+   },
+   {
+    "club": "Bayer Leverkusen",
+    "annees": "2021–2025",
+    "matchs": 133,
+    "buts": 23
+   },
+   {
+    "club": "Liverpool",
+    "annees": "2025–",
+    "matchs": 21,
+    "buts": 0
+   }
+  ],
+  "faitMarquant": "Latéral néerlandais, champion invaincu avec Leverkusen en 2024"
+ },
+ "ldc-liverpool-konate": {
+  "nomComplet": "Ibrahima Konaté",
+  "nationalite": "France",
+  "poste": "Défenseur central",
+  "dateNaissance": "1999-05-25",
+  "taille": "1,92 m",
+  "carriere": [
+   {
+    "club": "Sochaux",
+    "annees": "2016–2017"
+   },
+   {
+    "club": "RasenBallsport Leipzig",
+    "annees": "2017–2021",
+    "matchs": 66,
+    "buts": 2
+   },
+   {
+    "club": "Liverpool",
+    "annees": "2021–2026",
+    "matchs": 118,
+    "buts": 2
+   }
+  ],
+  "faitMarquant": "Défenseur français, finaliste de la Coupe du Monde 2022"
+ },
  "ldc-liverpool-van-dijk": {
   "nomComplet": "Virgil van Dijk",
   "nationalite": "The Netherlands",
   "poste": "Défenseur central",
   "dateNaissance": "1991-07-08",
+  "taille": "1,95 m",
   "carriere": [
    {
     "club": "FC Groningen",
@@ -1100,6 +1276,65 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ],
   "faitMarquant": "Capitaine de Liverpool, élu joueur de Premier League en 2019"
+ },
+ "ldc-liverpool-kerkez": {
+  "nomComplet": "Milos Kerkez",
+  "nationalite": "Hongrie",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2003-11-07",
+  "taille": "1,80 m",
+  "carriere": [
+   {
+    "club": "Gyor",
+    "annees": "2020–2021",
+    "matchs": 16,
+    "buts": 0
+   },
+   {
+    "club": "Milan",
+    "annees": "2021–2022",
+    "matchs": 0,
+    "buts": 0
+   },
+   {
+    "club": "AZ Alkmaar",
+    "annees": "2022–2023"
+   }
+  ]
+ },
+ "ldc-liverpool-gravenberch": {
+  "nomComplet": "Ryan Gravenberch",
+  "nationalite": "Pays-Bas",
+  "poste": "Milieu central",
+  "dateNaissance": "2002-05-16",
+  "taille": "1,90 m",
+  "carriere": [
+   {
+    "club": "Jong Ajax",
+    "annees": "2018–2020",
+    "matchs": 44,
+    "buts": 8
+   },
+   {
+    "club": "Ajax",
+    "annees": "2018–2022",
+    "matchs": 72,
+    "buts": 7
+   },
+   {
+    "club": "Bayern Munich",
+    "annees": "2022–2023",
+    "matchs": 25,
+    "buts": 0
+   },
+   {
+    "club": "Liverpool",
+    "annees": "2023–",
+    "matchs": 99,
+    "buts": 6
+   }
+  ],
+  "faitMarquant": "Milieu néerlandais formé à l'Ajax, passé par le Bayern"
  },
  "ldc-liverpool-mac-allister": {
   "nomComplet": "Alexis Mac Allister",
@@ -1135,13 +1370,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 105,
     "buts": 12
    }
-  ]
+  ],
+  "faitMarquant": "Champion du monde 2022 avec l'Argentine"
  },
  "ldc-liverpool-szoboszlai": {
   "nomComplet": "Dominik Szoboszlai",
   "nationalite": "Hongrie",
   "poste": "Milieu central",
   "dateNaissance": "2000-10-25",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "FC Liefering",
@@ -1152,7 +1389,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Liverpool"
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine de la Hongrie, champion d'Angleterre avec Liverpool"
  },
  "ldc-liverpool-salah": {
   "nomComplet": "Mohamed Salah",
@@ -1193,6 +1431,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Suède",
   "poste": "Avant-centre",
   "dateNaissance": "1999-09-21",
+  "taille": "1,92 m",
   "carriere": [
    {
     "club": "AIK",
@@ -1223,6 +1462,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Allemagne",
   "poste": "Milieu offensif",
   "dateNaissance": "2003-05-03",
+  "taille": "1,77 m",
   "carriere": [
    {
     "club": "Bayer Leverkusen",
@@ -1244,6 +1484,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "The Netherlands",
   "poste": "Left Wing",
   "dateNaissance": "1999-05-07",
+  "taille": "1,87 m",
   "carriere": [
    {
     "club": "Jong PSV",
@@ -1291,6 +1532,38 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   ],
   "faitMarquant": "Héros de l'Italie à l'Euro 2020 aux tirs au but"
  },
+ "ldc-manchester-city-nunes": {
+  "nomComplet": "Matheus Nunes",
+  "nationalite": "Portugal",
+  "poste": "Défenseur droit",
+  "dateNaissance": "1998-08-27",
+  "carriere": [
+   {
+    "club": "Estoril-Praia",
+    "annees": "2018–2019",
+    "matchs": 6,
+    "buts": 0
+   },
+   {
+    "club": "Sporting CP",
+    "annees": "2019–2022",
+    "matchs": 76,
+    "buts": 7
+   },
+   {
+    "club": "Wolves",
+    "annees": "2022–2023",
+    "matchs": 36,
+    "buts": 1
+   },
+   {
+    "club": "Manchester City",
+    "annees": "2023–",
+    "matchs": 77,
+    "buts": 2
+   }
+  ]
+ },
  "ldc-manchester-city-dias": {
   "nomComplet": "Rúben Dias",
   "nationalite": "Portugal",
@@ -1330,6 +1603,21 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Manchester City"
+   }
+  ],
+  "faitMarquant": "Défenseur croate, troisième de la Coupe du Monde 2022"
+ },
+ "ldc-manchester-city-o-reilly": {
+  "nomComplet": "Nico O'Reilly",
+  "nationalite": "Angleterre",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2005-03-21",
+  "carriere": [
+   {
+    "club": "Manchester City",
+    "annees": "2024–",
+    "matchs": 43,
+    "buts": 7
    }
   ]
  },
@@ -1386,6 +1674,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Portugal",
   "poste": "Milieu offensif",
   "dateNaissance": "1994-08-10",
+  "taille": "1,73 m",
   "carriere": [
    {
     "club": "Benfica",
@@ -1425,6 +1714,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Norvège",
   "poste": "Avant-centre",
   "dateNaissance": "2000-07-21",
+  "taille": "1,95 m",
   "carriere": [
    {
     "club": "Bryne",
@@ -1478,7 +1768,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 88,
     "buts": 11
    }
-  ]
+  ],
+  "faitMarquant": "Ailier belge réputé pour ses dribbles, passé par Rennes"
  },
  "ldc-manchester-city-marmoush": {
   "nomComplet": "Omar Marmoush",
@@ -1513,7 +1804,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Manchester City"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant égyptien révélé à Francfort avant Manchester City"
  },
  "ldc-arsenal-raya": {
   "nomComplet": "David Raya",
@@ -1602,6 +1894,38 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ],
   "faitMarquant": "Défenseur formé à Saint-Étienne, pilier d'Arsenal"
+ },
+ "ldc-arsenal-gabriel": {
+  "nomComplet": "Gabriel Magalhães",
+  "nationalite": "Brésil",
+  "poste": "Défenseur central",
+  "dateNaissance": "1997-12-19",
+  "carriere": [
+   {
+    "club": "Avaí",
+    "annees": "2016–2017",
+    "matchs": 34,
+    "buts": 2
+   },
+   {
+    "club": "Troyes",
+    "annees": "2017–2018",
+    "matchs": 1,
+    "buts": 0
+   },
+   {
+    "club": "Lille",
+    "annees": "2017–2020",
+    "matchs": 39,
+    "buts": 2
+   },
+   {
+    "club": "Dinamo Zagreb",
+    "annees": "2018–2018",
+    "matchs": 1,
+    "buts": 0
+   }
+  ]
  },
  "ldc-arsenal-calafiori": {
   "nomComplet": "Riccardo Calafiori",
@@ -1712,7 +2036,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Arsenal"
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine d'Arsenal, débuts en équipe de Norvège à 15 ans"
  },
  "ldc-arsenal-saka": {
   "nomComplet": "Bukayo Saka",
@@ -1758,6 +2083,148 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Arsenal"
    }
+  ],
+  "faitMarquant": "Meilleur buteur du championnat portugais avec le Sporting avant Arsenal"
+ },
+ "ldc-arsenal-eze": {
+  "nomComplet": "Eberechi Eze",
+  "nationalite": "Angleterre",
+  "poste": "Milieu offensif",
+  "dateNaissance": "1998-06-29",
+  "carriere": [
+   {
+    "club": "QPR",
+    "annees": "2016–2020",
+    "matchs": 104,
+    "buts": 20
+   },
+   {
+    "club": "Wycombe",
+    "annees": "2017–2018",
+    "matchs": 20,
+    "buts": 5
+   },
+   {
+    "club": "Crystal Palace",
+    "annees": "2020–2025",
+    "matchs": 147,
+    "buts": 34
+   },
+   {
+    "club": "Arsenal",
+    "annees": "2025–",
+    "matchs": 32,
+    "buts": 7
+   }
+  ]
+ },
+ "ldc-arsenal-martinelli": {
+  "nomComplet": "Gabriel Martinelli",
+  "nationalite": "Brésil",
+  "poste": "Ailier gauche",
+  "dateNaissance": "2001-06-18",
+  "carriere": [
+   {
+    "club": "Ituano",
+    "annees": "2018–2019",
+    "matchs": 17,
+    "buts": 6
+   },
+   {
+    "club": "Arsenal",
+    "annees": "2019–",
+    "matchs": 191,
+    "buts": 41
+   }
+  ],
+  "faitMarquant": "Ailier brésilien d'Arsenal, champion olympique en 2020"
+ },
+ "ldc-chelsea-sanchez": {
+  "nomComplet": "Robert Sánchez",
+  "nationalite": "Espagne",
+  "poste": "Gardien",
+  "dateNaissance": "1997-11-18",
+  "carriere": [
+   {
+    "club": "Forest Green Rovers",
+    "annees": "2018–2019",
+    "matchs": 17,
+    "buts": 0
+   },
+   {
+    "club": "Brighton",
+    "annees": "2018–2023"
+   },
+   {
+    "club": "Rochdale",
+    "annees": "2019–2020",
+    "matchs": 26,
+    "buts": 0
+   },
+   {
+    "club": "Chelsea",
+    "annees": "2023–",
+    "matchs": 83,
+    "buts": 0
+   }
+  ]
+ },
+ "ldc-chelsea-chalobah": {
+  "nomComplet": "Trevoh Chalobah",
+  "nationalite": "Angleterre",
+  "poste": "Défenseur central",
+  "dateNaissance": "1999-07-05",
+  "taille": "1,90 m",
+  "carriere": [
+   {
+    "club": "Ipswich",
+    "annees": "2018–2019",
+    "matchs": 43,
+    "buts": 2
+   },
+   {
+    "club": "Huddersfield Town",
+    "annees": "2019–2020",
+    "matchs": 36,
+    "buts": 1
+   },
+   {
+    "club": "Lorient",
+    "annees": "2020–2021",
+    "matchs": 29,
+    "buts": 2
+   },
+   {
+    "club": "Crystal Palace",
+    "annees": "2024–2025",
+    "matchs": 12,
+    "buts": 3
+   }
+  ]
+ },
+ "ldc-chelsea-colwill": {
+  "nomComplet": "Levi Colwill",
+  "nationalite": "Angleterre",
+  "poste": "Défenseur central",
+  "dateNaissance": "2003-02-26",
+  "taille": "1,87 m",
+  "carriere": [
+   {
+    "club": "Chelsea",
+    "annees": "2021–",
+    "matchs": 61,
+    "buts": 3
+   },
+   {
+    "club": "Huddersfield Town",
+    "annees": "2021–2022",
+    "matchs": 29,
+    "buts": 2
+   },
+   {
+    "club": "Brighton",
+    "annees": "2022–2023"
+   }
   ]
  },
  "ldc-chelsea-cucurella": {
@@ -1765,6 +2232,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Espagne",
   "poste": "Défenseur gauche",
   "dateNaissance": "1998-07-22",
+  "taille": "1,72 m",
   "carriere": [
    {
     "club": "Getafe",
@@ -1775,13 +2243,46 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Chelsea"
    }
-  ]
+  ],
+  "faitMarquant": "Champion d'Europe 2024 avec l'Espagne"
+ },
+ "ldc-chelsea-caicedo": {
+  "nomComplet": "Moisés Caicedo",
+  "nationalite": "Équateur",
+  "poste": "Milieu défensif",
+  "dateNaissance": "2001-11-02",
+  "carriere": [
+   {
+    "club": "Independiente del Valle",
+    "annees": "2019–2021",
+    "matchs": 25,
+    "buts": 4
+   },
+   {
+    "club": "Beerschot VA",
+    "annees": "2021–2022",
+    "matchs": 12,
+    "buts": 1
+   },
+   {
+    "club": "Brighton",
+    "annees": "2021–2023"
+   },
+   {
+    "club": "Chelsea",
+    "annees": "2023–",
+    "matchs": 106,
+    "buts": 5
+   }
+  ],
+  "faitMarquant": "Milieu équatorien, transfert record de Chelsea en 2023"
  },
  "ldc-chelsea-enzo-fernandez": {
   "nomComplet": "Enzo Fernández",
   "nationalite": "Argentine",
   "poste": "Milieu central",
   "dateNaissance": "2001-01-17",
+  "taille": "1,78 m",
   "carriere": [
    {
     "club": "River Plate",
@@ -1804,7 +2305,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Chelsea"
    }
-  ]
+  ],
+  "faitMarquant": "Champion du monde 2022 avec l'Argentine, meilleur jeune du tournoi"
  },
  "ldc-chelsea-palmer": {
   "nomComplet": "Cole Palmer",
@@ -1827,6 +2329,72 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   ],
   "faitMarquant": "Surnommé « Cold Palmer » pour sa célébration"
  },
+ "ldc-chelsea-neto": {
+  "nomComplet": "Pedro Neto",
+  "nationalite": "Portugal",
+  "poste": "Right Winger",
+  "dateNaissance": "2000-03-09",
+  "taille": "1,72 m",
+  "carriere": [
+   {
+    "club": "Braga B",
+    "annees": "2017–2017",
+    "matchs": 1,
+    "buts": 0
+   },
+   {
+    "club": "Braga",
+    "annees": "2017–2019",
+    "matchs": 3,
+    "buts": 1
+   },
+   {
+    "club": "Lazio",
+    "annees": "2017–2019",
+    "matchs": 4,
+    "buts": 0
+   },
+   {
+    "club": "Wolverhampton Wanderers",
+    "annees": "2019–2024",
+    "matchs": 111,
+    "buts": 11
+   },
+   {
+    "club": "Chelsea",
+    "annees": "2024–",
+    "matchs": 69,
+    "buts": 9
+   }
+  ]
+ },
+ "ldc-chelsea-joao-pedro": {
+  "nomComplet": "João Pedro",
+  "nationalite": "Brésil",
+  "poste": "Avant-centre",
+  "dateNaissance": "2001-09-26",
+  "taille": "1,86 m",
+  "carriere": [
+   {
+    "club": "Fluminense",
+    "annees": "2019–2020",
+    "matchs": 29,
+    "buts": 5
+   },
+   {
+    "club": "Watford",
+    "annees": "2020–2023",
+    "matchs": 104,
+    "buts": 23
+   },
+   {
+    "club": "Chelsea",
+    "annees": "2025–",
+    "matchs": 35,
+    "buts": 15
+   }
+  ]
+ },
  "ldc-chelsea-estevao": {
   "nomComplet": "Estêvão",
   "nationalite": "Brésil",
@@ -1845,13 +2413,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 22,
     "buts": 2
    }
-  ]
+  ],
+  "faitMarquant": "Prodige brésilien surnommé « Messinho »"
  },
  "ldc-chelsea-garnacho": {
   "nomComplet": "Alejandro Garnacho",
   "nationalite": "Argentine",
   "poste": "Left Wing",
   "dateNaissance": "2004-07-01",
+  "taille": "1,80 m",
   "carriere": [
    {
     "club": "Manchester United",
@@ -1871,7 +2441,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 0,
     "buts": 0
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Coupe d'Angleterre 2024 avec Manchester United"
  },
  "ldc-inter-milan-sommer": {
   "nomComplet": "Yann Sommer",
@@ -1910,13 +2481,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Inter Milan"
    }
-  ]
+  ],
+  "faitMarquant": "Héros suisse de l'Euro 2020 contre la France aux tirs au but"
  },
  "ldc-inter-milan-pavard": {
   "nomComplet": "Benjamin Pavard",
   "nationalite": "France",
   "poste": "Défenseur central",
   "dateNaissance": "1996-03-28",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Lille",
@@ -1946,6 +2519,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Défenseur central",
   "dateNaissance": "1988-02-10",
+  "taille": "1,92 m",
   "carriere": [
    {
     "club": "Pavia",
@@ -1987,6 +2561,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Défenseur central",
   "dateNaissance": "1999-04-13",
+  "taille": "1,91 m",
   "carriere": [
    {
     "club": "Atalanta",
@@ -2009,13 +2584,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Inter Milan"
    }
-  ]
+  ],
+  "faitMarquant": "Champion d'Europe 2020 avec l'Italie"
  },
  "ldc-inter-milan-dumfries": {
   "nomComplet": "Denzel Dumfries",
   "nationalite": "The Netherlands",
   "poste": "Défenseur droit",
   "dateNaissance": "1996-04-18",
+  "taille": "1,89 m",
   "carriere": [
    {
     "club": "Sparta",
@@ -2039,7 +2616,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 147,
     "buts": 20
    }
-  ]
+  ],
+  "faitMarquant": "Latéral néerlandais, finaliste de la Ligue des champions avec l'Inter"
  },
  "ldc-inter-milan-barella": {
   "nomComplet": "Nicolo Barella",
@@ -2066,7 +2644,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Inter Milan"
    }
-  ]
+  ],
+  "faitMarquant": "Champion d'Europe 2020 avec l'Italie, milieu de l'Inter"
  },
  "ldc-inter-milan-calhanoglu": {
   "nomComplet": "Hakan Çalhanoğlu",
@@ -2095,13 +2674,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Inter Milan"
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine de la Turquie, spécialiste des coups francs"
  },
  "ldc-inter-milan-mkhitaryan": {
   "nomComplet": "Henrikh Mkhitaryan",
   "nationalite": "Arménie",
   "poste": "Milieu central",
   "dateNaissance": "1989-01-21",
+  "taille": "1,77 m",
   "carriere": [
    {
     "club": "Metalurg Donetsk",
@@ -2130,13 +2711,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Inter Milan"
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Ligue Europa avec Manchester United et la Roma"
  },
  "ldc-inter-milan-dimarco": {
   "nomComplet": "Federico Dimarco",
   "nationalite": "Italie",
   "poste": "Défenseur gauche",
   "dateNaissance": "1997-11-10",
+  "taille": "1,74 m",
   "carriere": [
    {
     "club": "Inter",
@@ -2175,6 +2758,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Argentine",
   "poste": "Avant-centre",
   "dateNaissance": "1997-08-22",
+  "taille": "1,74 m",
   "carriere": [
    {
     "club": "Racing Club",
@@ -2191,6 +2775,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "France",
   "poste": "Avant-centre",
   "dateNaissance": "1997-08-06",
+  "taille": "1,92 m",
   "carriere": [
    {
     "club": "Sochaux",
@@ -2211,7 +2796,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Inter Milan"
    }
-  ]
+  ],
+  "faitMarquant": "Finaliste de la Coupe du Monde 2022, fils de Lilian Thuram"
  },
  "ldc-inter-milan-bonny": {
   "nomComplet": "Ange-Yoan Bonny",
@@ -2249,7 +2835,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Borussia Dortmund"
    }
-  ]
+  ],
+  "faitMarquant": "Gardien suisse de Dortmund, finaliste de la Ligue des champions 2024"
  },
  "ldc-borussia-dortmund-ryerson": {
   "nomComplet": "Julian Ryerson",
@@ -2270,11 +2857,25 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-borussia-dortmund-anton": {
+  "nomComplet": "Waldemar Anton",
+  "nationalite": "Allemagne",
+  "poste": "Défenseur central",
+  "dateNaissance": "1996-07-20",
+  "taille": "1,89 m",
+  "carriere": [
+   {
+    "club": "Hannover",
+    "annees": "2016–2020"
+   }
+  ]
+ },
  "ldc-borussia-dortmund-schlotterbeck": {
   "nomComplet": "Nico Schlotterbeck",
   "nationalite": "Allemagne",
   "poste": "Défenseur central",
   "dateNaissance": "1999-12-01",
+  "taille": "1,91 m",
   "carriere": [
    {
     "club": "Freiburg",
@@ -2284,6 +2885,39 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "club": "Borussia Dortmund"
    }
   ]
+ },
+ "ldc-borussia-dortmund-svensson": {
+  "nomComplet": "Daniel Svensson",
+  "nationalite": "Suède",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2002-02-12",
+  "taille": "1,83 m",
+  "carriere": [
+   {
+    "club": "Brommapojkarna",
+    "annees": "2020–2020",
+    "matchs": 6,
+    "buts": 1
+   },
+   {
+    "club": "FC Nordsjælland",
+    "annees": "2020–2025",
+    "matchs": 127,
+    "buts": 5
+   },
+   {
+    "club": "Borussia Dortmund",
+    "annees": "2025–2025",
+    "matchs": 12,
+    "buts": 1
+   }
+  ]
+ },
+ "ldc-borussia-dortmund-nmecha": {
+  "nomComplet": "Felix Nmecha",
+  "nationalite": "Allemagne",
+  "poste": "Milieu central",
+  "dateNaissance": "2000-10-10"
  },
  "ldc-borussia-dortmund-sabitzer": {
   "nomComplet": "Marcel Sabitzer",
@@ -2302,7 +2936,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Borussia Dortmund"
    }
-  ]
+  ],
+  "faitMarquant": "Milieu autrichien passé par Leipzig, le Bayern et Manchester United"
  },
  "ldc-borussia-dortmund-brandt": {
   "nomComplet": "Julian Brandt",
@@ -2319,13 +2954,43 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Borussia Dortmund"
    }
-  ]
+  ],
+  "faitMarquant": "Champion du monde 2014 avec l'Allemagne"
+ },
+ "ldc-borussia-dortmund-adeyemi": {
+  "nomComplet": "Karim Adeyemi",
+  "nationalite": "Allemagne",
+  "poste": "Left Winger",
+  "dateNaissance": "2002-01-18",
+  "taille": "1,77 m",
+  "carriere": [
+   {
+    "club": "Red Bull Salzburg",
+    "annees": "2018–2022",
+    "matchs": 68,
+    "buts": 27
+   },
+   {
+    "club": "Borussia Dortmund",
+    "annees": "2022–2026",
+    "matchs": 98,
+    "buts": 23
+   },
+   {
+    "club": "Barcelona",
+    "annees": "2026–",
+    "matchs": 0,
+    "buts": 0
+   }
+  ],
+  "faitMarquant": "Ailier allemand, finaliste de la Ligue des champions 2024 avec Dortmund"
  },
  "ldc-borussia-dortmund-guirassy": {
   "nomComplet": "Serhou Guirassy",
   "nationalite": "Guinée",
   "poste": "Attaquant",
   "dateNaissance": "1996-03-12",
+  "taille": "1,87 m",
   "carriere": [
    {
     "club": "Laval",
@@ -2354,13 +3019,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Borussia Dortmund"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant guinéen, meilleur buteur de Bundesliga sur une saison à Stuttgart"
  },
  "ldc-borussia-dortmund-beier": {
   "nomComplet": "Maximilian Beier",
   "nationalite": "Allemagne",
   "poste": "Avant-centre",
   "dateNaissance": "2002-10-17",
+  "taille": "1,83 m",
   "carriere": [
    {
     "club": "Hoffenheim",
@@ -2384,6 +3051,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Angleterre",
   "poste": "Milieu offensif",
   "dateNaissance": "2003-06-29",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Birmingham",
@@ -2445,13 +3113,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Atlético de Madrid"
    }
-  ]
+  ],
+  "faitMarquant": "Gardien slovène de l'Atlético, multiple Trophée Zamora"
  },
  "ldc-atletico-de-madrid-llorente": {
   "nomComplet": "Marcos Llorente",
   "nationalite": "Espagne",
   "poste": "Milieu défensif",
   "dateNaissance": "1995-01-30",
+  "taille": "1,84 m",
   "carriere": [
    {
     "club": "Real Madrid",
@@ -2471,13 +3141,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 216,
     "buts": 24
    }
-  ]
+  ],
+  "faitMarquant": "Doublé en prolongation à Anfield en Ligue des champions 2020"
  },
  "ldc-atletico-de-madrid-le-normand": {
   "nomComplet": "Robin Le Normand",
   "nationalite": "Espagne",
   "poste": "Défenseur central",
   "dateNaissance": "1996-11-11",
+  "taille": "1,87 m",
   "carriere": [
    {
     "club": "Brest",
@@ -2530,6 +3202,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Milieu gauche",
   "dateNaissance": "2002-07-11",
+  "taille": "1,87 m",
   "carriere": [
    {
     "club": "Atalanta",
@@ -2554,11 +3227,37 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-atletico-de-madrid-barrios": {
+  "nomComplet": "Pablo Barrios",
+  "nationalite": "Espagne",
+  "poste": "Milieu central",
+  "dateNaissance": "2003-06-15",
+  "taille": "1,81 m",
+  "carriere": [
+   {
+    "club": "Atlético Madrid",
+    "annees": "2022–",
+    "matchs": 99,
+    "buts": 2
+   },
+   {
+    "club": "Atlético Madrileño",
+    "annees": "2022–2022",
+    "matchs": 12,
+    "buts": 1
+   },
+   {
+    "club": "Atlético Madrid B",
+    "annees": "2022–2023"
+   }
+  ]
+ },
  "ldc-atletico-de-madrid-koke": {
   "nomComplet": "Koke",
   "nationalite": "Espagne",
   "poste": "Milieu central",
   "dateNaissance": "1992-01-08",
+  "taille": "1,76 m",
   "carriere": [
    {
     "club": "Atlético Madrileño",
@@ -2572,7 +3271,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 519,
     "buts": 40
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine de l'Atlético, joueur le plus capé de l'histoire du club"
  },
  "ldc-atletico-de-madrid-giuliano-simeone": {
   "nomComplet": "Giuliano Simeone",
@@ -2631,6 +3331,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Argentine",
   "poste": "Avant-centre",
   "dateNaissance": "2000-01-31",
+  "taille": "1,70 m",
   "carriere": [
    {
     "club": "River Plate",
@@ -2661,6 +3362,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Norvège",
   "poste": "Avant-centre",
   "dateNaissance": "1995-12-05",
+  "taille": "1,94 m",
   "carriere": [
    {
     "club": "Rosenborg",
@@ -2689,13 +3391,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Atlético de Madrid"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant norvégien, quadruplé contre le Real Madrid avec Villarreal"
  },
  "ldc-atletico-de-madrid-griezmann": {
   "nomComplet": "Antoine Griezmann",
   "nationalite": "France",
   "poste": "Attaquant",
   "dateNaissance": "1991-03-21",
+  "taille": "1,74 m",
   "carriere": [
    {
     "club": "Sociedad",
@@ -2726,6 +3430,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "The Netherlands",
   "poste": "Gardien",
   "dateNaissance": "1993-06-13",
+  "taille": "1,89 m",
   "carriere": [
    {
     "club": "Aachen",
@@ -2763,6 +3468,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Burkina Faso",
   "poste": "Défenseur central",
   "dateNaissance": "1999-02-02",
+  "taille": "1,90 m",
   "carriere": [
    {
     "club": "Leixoes",
@@ -2777,11 +3483,33 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-bayer-leverkusen-bade": {
+  "nomComplet": "Loïc Badé",
+  "nationalite": "France",
+  "poste": "Défenseur central",
+  "dateNaissance": "2000-04-11",
+  "taille": "1,91 m",
+  "carriere": [
+   {
+    "club": "Le Havre",
+    "annees": "2019–2020"
+   },
+   {
+    "club": "Lens",
+    "annees": "2020–2021"
+   },
+   {
+    "club": "Nottingham Forest",
+    "annees": "2022–2022"
+   }
+  ]
+ },
  "ldc-bayer-leverkusen-grimaldo": {
   "nomComplet": "Álex Grimaldo",
   "nationalite": "Espagne",
   "poste": "Défenseur gauche",
   "dateNaissance": "1995-09-20",
+  "taille": "1,71 m",
   "carriere": [
    {
     "club": "Barcelona Atlètic",
@@ -2807,7 +3535,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 0,
     "buts": 0
    }
-  ]
+  ],
+  "faitMarquant": "Latéral espagnol, champion invaincu avec Leverkusen en 2024"
  },
  "ldc-bayer-leverkusen-andrich": {
   "nomComplet": "Robert Andrich",
@@ -2841,6 +3570,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Espagne",
   "poste": "Milieu central",
   "dateNaissance": "1997-06-28",
+  "taille": "1,73 m",
   "carriere": [
    {
     "club": "Villarreal",
@@ -2863,11 +3593,37 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-bayer-leverkusen-tillman": {
+  "nomComplet": "Malik Tillman",
+  "nationalite": "États-Unis",
+  "poste": "Milieu offensif",
+  "dateNaissance": "2002-05-28",
+  "taille": "1,87 m",
+  "carriere": [
+   {
+    "club": "PSV Eindhoven",
+    "annees": "2023–2024"
+   }
+  ]
+ },
+ "ldc-bayer-leverkusen-maza": {
+  "nomComplet": "Ibrahim Maza",
+  "nationalite": "Algérie",
+  "poste": "Milieu offensif",
+  "dateNaissance": "2005-11-24",
+  "carriere": [
+   {
+    "club": "Hertha",
+    "annees": "2023–2025"
+   }
+  ]
+ },
  "ldc-bayer-leverkusen-schick": {
   "nomComplet": "Patrik Schick",
   "nationalite": "Czechia",
   "poste": "Avant-centre",
   "dateNaissance": "1996-01-24",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Sparta Prague",
@@ -2892,19 +3648,22 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Bayer Leverkusen"
    }
-  ]
+  ],
+  "faitMarquant": "But du milieu de terrain à l'Euro 2020 avec la Tchéquie"
  },
  "ldc-bayer-leverkusen-kofane": {
   "nomComplet": "Christian Kofane",
   "nationalite": "Cameroun",
   "poste": "Attaquant",
-  "dateNaissance": "2006-07-26"
+  "dateNaissance": "2006-07-26",
+  "taille": "1,89 m"
  },
  "ldc-bayer-leverkusen-tella": {
   "nomComplet": "Nathan Tella",
   "nationalite": "Nigéria",
   "poste": "Attaquant",
   "dateNaissance": "1999-07-05",
+  "taille": "1,73 m",
   "carriere": [
    {
     "club": "Southampton",
@@ -2931,6 +3690,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Gardien",
   "dateNaissance": "2000-07-01",
+  "taille": "1,93 m",
   "carriere": [
    {
     "club": "Trapani 1905",
@@ -2970,6 +3730,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Suède",
   "poste": "Défenseur",
   "dateNaissance": "1999-01-13",
+  "taille": "1,91 m",
   "carriere": [
    {
     "club": "Vasalunds",
@@ -3001,6 +3762,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Albanie",
   "poste": "Défenseur central",
   "dateNaissance": "1993-02-19",
+  "taille": "1,91 m",
   "carriere": [
    {
     "club": "Zurich",
@@ -3016,6 +3778,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Défenseur",
   "dateNaissance": "2000-05-17",
+  "taille": "1,88 m",
   "carriere": [
    {
     "club": "Bordeaux",
@@ -3044,11 +3807,68 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-atalanta-ederson": {
+  "nomComplet": "Éderson",
+  "nationalite": "Brésil",
+  "poste": "Milieu central",
+  "dateNaissance": "1999-07-07",
+  "taille": "1,82 m",
+  "carriere": [
+   {
+    "club": "Cruzeiro",
+    "annees": "2018–2019",
+    "matchs": 5,
+    "buts": 0
+   },
+   {
+    "club": "Corinthians",
+    "annees": "2020–2021"
+   },
+   {
+    "club": "Fortaleza",
+    "annees": "2021–2022"
+   },
+   {
+    "club": "Salernitana",
+    "annees": "2022–2022",
+    "matchs": 15,
+    "buts": 2
+   }
+  ]
+ },
+ "ldc-atalanta-de-roon": {
+  "nomComplet": "Marten de Roon",
+  "nationalite": "Pays-Bas",
+  "poste": "Milieu défensif",
+  "dateNaissance": "1991-03-29",
+  "taille": "1,85 m",
+  "carriere": [
+   {
+    "club": "SC Heerenveen",
+    "annees": "2012–2015",
+    "matchs": 94,
+    "buts": 5
+   },
+   {
+    "club": "Atalanta",
+    "annees": "2015–2016",
+    "matchs": 36,
+    "buts": 1
+   },
+   {
+    "club": "Middlesbrough",
+    "annees": "2016–2017",
+    "matchs": 34,
+    "buts": 4
+   }
+  ]
+ },
  "ldc-atalanta-zalewski": {
   "nomComplet": "Nicola Zalewski",
   "nationalite": "Pologne",
   "poste": "Milieu gauche",
   "dateNaissance": "2002-01-23",
+  "taille": "1,75 m",
   "carriere": [
    {
     "club": "Roma",
@@ -3094,7 +3914,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 114,
     "buts": 23
    }
-  ]
+  ],
+  "faitMarquant": "Vainqueur de la Ligue Europa 2024 avec l'Atalanta"
  },
  "ldc-atalanta-lookman": {
   "nomComplet": "Ademola Lookman",
@@ -3127,13 +3948,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Atalanta"
    }
-  ]
+  ],
+  "faitMarquant": "Triplé en finale de Ligue Europa 2024 avec l'Atalanta"
  },
  "ldc-atalanta-scamacca": {
   "nomComplet": "Gianluca Scamacca",
   "nationalite": "Italie",
   "poste": "Avant-centre",
   "dateNaissance": "1999-01-01",
+  "taille": "1,95 m",
   "carriere": [
    {
     "club": "Jong PSV",
@@ -3157,6 +3980,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Monténégro",
   "poste": "Attaquant",
   "dateNaissance": "2000-04-05",
+  "taille": "1,85 m",
   "carriere": [
    {
     "club": "Zeta",
@@ -3190,6 +4014,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Gardien",
   "dateNaissance": "1997-07-27",
+  "taille": "1,87 m",
   "carriere": [
    {
     "club": "Inter Milan",
@@ -3251,6 +4076,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Brésil",
   "poste": "Défenseur central",
   "dateNaissance": "1997-03-18",
+  "taille": "1,88 m",
   "carriere": [
    {
     "club": "Atletico MG",
@@ -3270,6 +4096,39 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 111,
     "buts": 14
    }
+  ],
+  "faitMarquant": "Défenseur brésilien de la Juventus, élu meilleur défenseur de Serie A"
+ },
+ "ldc-juventus-kelly": {
+  "nomComplet": "Lloyd Kelly",
+  "nationalite": "Angleterre",
+  "poste": "Défenseur central",
+  "dateNaissance": "1998-10-01",
+  "carriere": [
+   {
+    "club": "Bristol City",
+    "annees": "2017–2019",
+    "matchs": 43,
+    "buts": 2
+   },
+   {
+    "club": "Bournemouth",
+    "annees": "2019–2024",
+    "matchs": 131,
+    "buts": 2
+   },
+   {
+    "club": "Newcastle United",
+    "annees": "2024–2025",
+    "matchs": 10,
+    "buts": 0
+   },
+   {
+    "club": "Juventus",
+    "annees": "2025–2025",
+    "matchs": 12,
+    "buts": 0
+   }
   ]
  },
  "ldc-juventus-cambiaso": {
@@ -3277,6 +4136,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Défenseur",
   "dateNaissance": "2000-02-20",
+  "taille": "1,81 m",
   "carriere": [
    {
     "club": "Genoa",
@@ -3312,6 +4172,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Milieu",
   "dateNaissance": "1998-01-08",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Milan",
@@ -3331,13 +4192,97 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 63,
     "buts": 3
    }
+  ],
+  "faitMarquant": "Champion d'Europe 2020 avec l'Italie"
+ },
+ "ldc-juventus-thuram": {
+  "nomComplet": "Khéphren Thuram",
+  "nationalite": "France",
+  "poste": "Milieu",
+  "dateNaissance": "2001-03-26",
+  "taille": "1,92 m",
+  "carriere": [
+   {
+    "club": "Monaco",
+    "annees": "2018–2019",
+    "matchs": 0,
+    "buts": 0
+   },
+   {
+    "club": "Nice",
+    "annees": "2019–2024",
+    "matchs": 141,
+    "buts": 9
+   },
+   {
+    "club": "Juventus",
+    "annees": "2024–",
+    "matchs": 70,
+    "buts": 7
+   }
   ]
+ },
+ "ldc-juventus-conceicao": {
+  "nomComplet": "Francisco Conceição",
+  "nationalite": "Portugal",
+  "poste": "Milieu droit",
+  "dateNaissance": "2002-12-14",
+  "taille": "1,68 m",
+  "carriere": [
+   {
+    "club": "FC Porto B",
+    "annees": "2020–2022"
+   },
+   {
+    "club": "Ajax",
+    "annees": "2022–2024",
+    "matchs": 19,
+    "buts": 0
+   },
+   {
+    "club": "FC Porto",
+    "annees": "2023–2024",
+    "matchs": 27,
+    "buts": 5
+   },
+   {
+    "club": "FC Porto",
+    "annees": "2024–2025",
+    "matchs": 0,
+    "buts": 0
+   }
+  ]
+ },
+ "ldc-juventus-yldz": {
+  "nomComplet": "Kenan Yildiz",
+  "nationalite": "Turquie",
+  "poste": "Attaquant",
+  "dateNaissance": "2005-05-04",
+  "faitMarquant": "Prodige turc de la Juventus, numéro 10 du club"
+ },
+ "ldc-juventus-david": {
+  "nomComplet": "Jonathan David",
+  "nationalite": "Canada",
+  "poste": "Avant-centre",
+  "dateNaissance": "2000-01-04",
+  "carriere": [
+   {
+    "club": "Gent",
+    "annees": "2018–2020"
+   },
+   {
+    "club": "Lille",
+    "annees": "2020–2025"
+   }
+  ],
+  "faitMarquant": "Attaquant canadien, champion de France avec Lille en 2021"
  },
  "ldc-juventus-vlahovic": {
   "nomComplet": "Dušan Vlahović",
   "nationalite": "Serbie",
   "poste": "Avant-centre",
   "dateNaissance": "2000-01-28",
+  "taille": "1,90 m",
   "carriere": [
    {
     "club": "Partizan Belgrade",
@@ -3363,7 +4308,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 0,
     "buts": 0
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant serbe de la Juventus, passé par la Fiorentina"
  },
  "ldc-juventus-openda": {
   "nomComplet": "Loïs Openda",
@@ -3388,11 +4334,74 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-naples-milinkovic-savic": {
+  "nomComplet": "Vanja Milinković-Savić",
+  "nationalite": "Serbie",
+  "poste": "Gardien",
+  "dateNaissance": "1997-02-20",
+  "taille": "2,03 m",
+  "carriere": [
+   {
+    "club": "Lechia Gdańsk",
+    "annees": "2016–2017"
+   },
+   {
+    "club": "Torino",
+    "annees": "2017–2018"
+   },
+   {
+    "club": "SPAL 2013",
+    "annees": "2018–2019"
+   },
+   {
+    "club": "Ascoli",
+    "annees": "2019–2019"
+   },
+   {
+    "club": "Standard",
+    "annees": "2019–2020"
+   }
+  ]
+ },
+ "ldc-naples-di-lorenzo": {
+  "nomComplet": "Giovanni Di Lorenzo",
+  "nationalite": "Italie",
+  "poste": "Défenseur droit",
+  "dateNaissance": "1993-08-04",
+  "taille": "1,87 m",
+  "carriere": [
+   {
+    "club": "Reggina",
+    "annees": "2010–2015",
+    "matchs": 58,
+    "buts": 0
+   },
+   {
+    "club": "Cuneo",
+    "annees": "2012–2013",
+    "matchs": 27,
+    "buts": 0
+   },
+   {
+    "club": "Matera",
+    "annees": "2015–2017",
+    "matchs": 58,
+    "buts": 3
+   },
+   {
+    "club": "Empoli",
+    "annees": "2017–2019",
+    "matchs": 73,
+    "buts": 6
+   }
+  ]
+ },
  "ldc-naples-rrahmani": {
   "nomComplet": "Amir Rrahmani",
   "nationalite": "Kosovo",
   "poste": "Défenseur",
   "dateNaissance": "1994-02-24",
+  "taille": "1,92 m",
   "carriere": [
    {
     "club": "Drenica",
@@ -3432,6 +4441,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Défenseur central",
   "dateNaissance": "1999-06-06",
+  "taille": "1,91 m",
   "carriere": [
    {
     "club": "Torino",
@@ -3461,6 +4471,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Ailier droit",
   "dateNaissance": "1993-08-03",
+  "taille": "1,71 m",
   "carriere": [
    {
     "club": "Roma",
@@ -3496,6 +4507,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Slovaquie",
   "poste": "Milieu défensif",
   "dateNaissance": "1994-11-25",
+  "taille": "1,70 m",
   "carriere": [
    {
     "club": "Trencin",
@@ -3547,13 +4559,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 77,
     "buts": 25
    }
-  ]
+  ],
+  "faitMarquant": "Milieu écossais, champion d'Italie avec Naples"
  },
  "ldc-naples-de-bruyne": {
   "nomComplet": "Kevin De Bruyne",
   "nationalite": "Belgique",
   "poste": "Milieu offensif",
   "dateNaissance": "1991-06-28",
+  "taille": "1,81 m",
   "carriere": [
    {
     "club": "Genk",
@@ -3584,6 +4598,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Défenseur gauche",
   "dateNaissance": "1993-03-25",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Juventus",
@@ -3629,13 +4644,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Naples"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant danois passé par Manchester United"
  },
  "ldc-naples-neres": {
   "nomComplet": "David Neres",
   "nationalite": "Brésil",
   "poste": "Attaquant",
   "dateNaissance": "1997-03-03",
+  "taille": "1,76 m",
   "carriere": [
    {
     "club": "Sao Paulo",
@@ -3672,11 +4689,68 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-naples-lang": {
+  "nomComplet": "Noa Lang",
+  "nationalite": "Pays-Bas",
+  "poste": "Ailier gauche",
+  "dateNaissance": "1999-06-17",
+  "carriere": [
+   {
+    "club": "Ajax",
+    "annees": "2019–2021",
+    "matchs": 9,
+    "buts": 4
+   },
+   {
+    "club": "FC Twente",
+    "annees": "2020–2020"
+   },
+   {
+    "club": "Club Brugge",
+    "annees": "2020–2021",
+    "matchs": 29,
+    "buts": 16
+   }
+  ]
+ },
+ "ldc-tottenham-vicario": {
+  "nomComplet": "Guglielmo Vicario",
+  "nationalite": "Italie",
+  "poste": "Gardien",
+  "dateNaissance": "1996-10-07",
+  "carriere": [
+   {
+    "club": "Perugia",
+    "annees": "2019–2020",
+    "matchs": 37,
+    "buts": 0
+   },
+   {
+    "club": "Cagliari",
+    "annees": "2019–2022",
+    "matchs": 4,
+    "buts": 0
+   },
+   {
+    "club": "Empoli",
+    "annees": "2021–2022",
+    "matchs": 38,
+    "buts": 0
+   },
+   {
+    "club": "Empoli",
+    "annees": "2022–2023",
+    "matchs": 31,
+    "buts": 0
+   }
+  ]
+ },
  "ldc-tottenham-porro": {
   "nomComplet": "Pedro Porro",
   "nationalite": "Espagne",
   "poste": "Défenseur droit",
   "dateNaissance": "1999-09-13",
+  "taille": "1,76 m",
   "carriere": [
    {
     "club": "Manchester City",
@@ -3702,6 +4776,106 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 15,
     "buts": 3
    }
+  ],
+  "faitMarquant": "Latéral espagnol de Tottenham, passé par le Sporting"
+ },
+ "ldc-tottenham-romero": {
+  "nomComplet": "Cristian Romero",
+  "nationalite": "Argentine",
+  "poste": "Défenseur central",
+  "dateNaissance": "1998-04-27",
+  "carriere": [
+   {
+    "club": "Belgrano",
+    "annees": "2016–2018",
+    "matchs": 16,
+    "buts": 0
+   },
+   {
+    "club": "Genoa",
+    "annees": "2018–2019",
+    "matchs": 27,
+    "buts": 2
+   },
+   {
+    "club": "Genoa",
+    "annees": "2019–2020",
+    "matchs": 30,
+    "buts": 1
+   },
+   {
+    "club": "Juventus",
+    "annees": "2019–2021",
+    "matchs": 0,
+    "buts": 0
+   },
+   {
+    "club": "Atalanta",
+    "annees": "2021–2022",
+    "matchs": 0,
+    "buts": 0
+   }
+  ],
+  "faitMarquant": "Champion du monde 2022 avec l'Argentine"
+ },
+ "ldc-tottenham-van-de-ven": {
+  "nomComplet": "Micky van de Ven",
+  "nationalite": "Pays-Bas",
+  "poste": "Défenseur central",
+  "dateNaissance": "2001-04-19",
+  "taille": "1,93 m",
+  "carriere": [
+   {
+    "club": "FC Volendam",
+    "annees": "2019–2021",
+    "matchs": 45,
+    "buts": 2
+   },
+   {
+    "club": "Wolfsburg",
+    "annees": "2021–2023",
+    "matchs": 38,
+    "buts": 1
+   },
+   {
+    "club": "Tottenham Hotspur",
+    "annees": "2023–",
+    "matchs": 75,
+    "buts": 7
+   }
+  ]
+ },
+ "ldc-tottenham-spence": {
+  "nomComplet": "Djed Spence",
+  "nationalite": "Angleterre",
+  "poste": "Défenseur droit",
+  "dateNaissance": "2000-08-09",
+  "taille": "1,84 m",
+  "carriere": [
+   {
+    "club": "Middlesbrough",
+    "annees": "2018–2022",
+    "matchs": 63,
+    "buts": 2
+   },
+   {
+    "club": "Nottingham Forest",
+    "annees": "2021–2022",
+    "matchs": 39,
+    "buts": 2
+   },
+   {
+    "club": "Rennes",
+    "annees": "2023–2023",
+    "matchs": 8,
+    "buts": 0
+   },
+   {
+    "club": "Leeds",
+    "annees": "2023–2024",
+    "matchs": 7,
+    "buts": 0
+   }
   ]
  },
  "ldc-tottenham-palhinha": {
@@ -3709,6 +4883,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Portugal",
   "poste": "Milieu défensif",
   "dateNaissance": "1995-07-09",
+  "taille": "1,90 m",
   "carriere": [
    {
     "club": "Moreirense",
@@ -3731,13 +4906,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Tottenham"
    }
-  ]
+  ],
+  "faitMarquant": "Milieu défensif portugais, passé par Fulham et le Bayern"
  },
  "ldc-tottenham-bentancur": {
   "nomComplet": "Rodrigo Bentancur",
   "nationalite": "Uruguay",
   "poste": "Milieu défensif",
   "dateNaissance": "1997-06-05",
+  "taille": "1,87 m",
   "carriere": [
    {
     "club": "Boca Juniors",
@@ -3764,6 +4941,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Suède",
   "poste": "Milieu central",
   "dateNaissance": "2006-02-02",
+  "taille": "1,87 m",
   "carriere": [
    {
     "club": "Brommapojkarna",
@@ -3790,6 +4968,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Ghana",
   "poste": "Milieu offensif",
   "dateNaissance": "2000-08-02",
+  "taille": "1,77 m",
   "carriere": [
    {
     "club": "FC Nordsjælland",
@@ -3815,13 +4994,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 19,
     "buts": 2
    }
-  ]
+  ],
+  "faitMarquant": "Milieu ghanéen passé par l'Ajax et West Ham"
  },
  "ldc-tottenham-richarlison": {
   "nomComplet": "Richarlison",
   "nationalite": "Brésil",
   "poste": "Avant-centre",
   "dateNaissance": "1997-05-10",
+  "taille": "1,84 m",
   "carriere": [
    {
     "club": "America MG",
@@ -3849,6 +5030,94 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Tottenham"
+   }
+  ],
+  "faitMarquant": "But en retourné acrobatique à la Coupe du Monde 2022 avec le Brésil"
+ },
+ "ldc-tottenham-simons": {
+  "nomComplet": "Xavi Simons",
+  "nationalite": "Pays-Bas",
+  "poste": "Milieu offensif",
+  "dateNaissance": "2003-04-21",
+  "taille": "1,79 m",
+  "carriere": [
+   {
+    "club": "Paris SG",
+    "annees": "2021–2022",
+    "matchs": 7,
+    "buts": 0
+   },
+   {
+    "club": "PSV Eindhoven",
+    "annees": "2022–2023"
+   },
+   {
+    "club": "Paris SG",
+    "annees": "2023–2025",
+    "matchs": 0,
+    "buts": 0
+   }
+  ],
+  "faitMarquant": "Milieu néerlandais formé au FC Barcelone, passé par le PSG"
+ },
+ "ldc-tottenham-johnson": {
+  "nomComplet": "Brennan Johnson",
+  "nationalite": "Pays de Galles",
+  "poste": "Right Winger",
+  "dateNaissance": "2001-05-23",
+  "taille": "1,79 m",
+  "carriere": [
+   {
+    "club": "Nottingham Forest",
+    "annees": "2019–2023",
+    "matchs": 91,
+    "buts": 24
+   },
+   {
+    "club": "Lincoln",
+    "annees": "2020–2021",
+    "matchs": 40,
+    "buts": 10
+   },
+   {
+    "club": "Tottenham Hotspur",
+    "annees": "2023–2026",
+    "matchs": 81,
+    "buts": 18
+   },
+   {
+    "club": "Crystal Palace",
+    "annees": "2026–2026",
+    "matchs": 18,
+    "buts": 0
+   }
+  ]
+ },
+ "ldc-newcastle-pope": {
+  "nomComplet": "Nick Pope",
+  "nationalite": "Angleterre",
+  "poste": "Gardien",
+  "dateNaissance": "1992-04-19",
+  "carriere": [
+   {
+    "club": "Harrow Borough",
+    "annees": "2011–"
+   },
+   {
+    "club": "Welling United",
+    "annees": "2011–2012",
+    "matchs": 2,
+    "buts": 0
+   },
+   {
+    "club": "Charlton",
+    "annees": "2011–2016",
+    "matchs": 33,
+    "buts": 0
+   },
+   {
+    "club": "Welling United",
+    "annees": "2012–"
    }
   ]
  },
@@ -3881,7 +5150,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Newcastle"
    }
-  ]
+  ],
+  "faitMarquant": "Latéral anglais, finaliste de l'Euro 2020 et 2024"
  },
  "ldc-newcastle-thiaw": {
   "nomComplet": "Malick Thiaw",
@@ -3905,6 +5175,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "The Netherlands",
   "poste": "Défenseur central",
   "dateNaissance": "2000-01-12",
+  "taille": "1,93 m",
   "carriere": [
    {
     "club": "Jong Ajax",
@@ -3932,6 +5203,40 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-newcastle-burn": {
+  "nomComplet": "Dan Burn",
+  "nationalite": "Angleterre",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "1992-05-09",
+  "carriere": [
+   {
+    "club": "Blyth Spartans",
+    "annees": "2007–2009"
+   },
+   {
+    "club": "Darlington F.C.",
+    "annees": "2009–2011",
+    "matchs": 14,
+    "buts": 0
+   },
+   {
+    "club": "Fulham",
+    "annees": "2011–2016",
+    "matchs": 61,
+    "buts": 1
+   },
+   {
+    "club": "Wigan",
+    "annees": "2016–2018",
+    "matchs": 87,
+    "buts": 6
+   },
+   {
+    "club": "Brighton",
+    "annees": "2018–2022"
+   }
+  ]
+ },
  "ldc-newcastle-tonali": {
   "nomComplet": "Sandro Tonali",
   "nationalite": "Italie",
@@ -3953,13 +5258,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Newcastle"
    }
-  ]
+  ],
+  "faitMarquant": "Milieu italien de Newcastle, champion d'Italie avec Milan"
  },
  "ldc-newcastle-guimaraes": {
   "nomComplet": "Bruno Guimarães",
   "nationalite": "Brésil",
   "poste": "Milieu défensif",
   "dateNaissance": "1997-11-16",
+  "taille": "1,82 m",
   "carriere": [
    {
     "club": "Athletico Paranaense",
@@ -3982,7 +5289,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Newcastle"
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine de Newcastle, milieu brésilien passé par Lyon"
  },
  "ldc-newcastle-joelinton": {
   "nomComplet": "Joelinton",
@@ -4041,6 +5349,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Allemagne",
   "poste": "Avant-centre",
   "dateNaissance": "2002-02-14",
+  "taille": "1,98 m",
   "carriere": [
    {
     "club": "Werder Bremen",
@@ -4065,11 +5374,78 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-newcastle-gordon": {
+  "nomComplet": "Anthony Gordon",
+  "nationalite": "Angleterre",
+  "poste": "Left Winger",
+  "dateNaissance": "2001-02-24",
+  "carriere": [
+   {
+    "club": "Everton",
+    "annees": "2017–2023",
+    "matchs": 65,
+    "buts": 7
+   },
+   {
+    "club": "Preston",
+    "annees": "2021–2021",
+    "matchs": 11,
+    "buts": 0
+   },
+   {
+    "club": "Newcastle United",
+    "annees": "2023–2026",
+    "matchs": 111,
+    "buts": 24
+   }
+  ],
+  "faitMarquant": "Ailier anglais de Newcastle, passé par Everton"
+ },
+ "ldc-newcastle-barnes": {
+  "nomComplet": "Harvey Barnes",
+  "nationalite": "Angleterre",
+  "poste": "Ailier gauche",
+  "dateNaissance": "1997-12-09",
+  "carriere": [
+   {
+    "club": "Leicester",
+    "annees": "2016–2023",
+    "matchs": 146,
+    "buts": 35
+   },
+   {
+    "club": "Milton Keynes Dons",
+    "annees": "2017–2017",
+    "matchs": 21,
+    "buts": 6
+   },
+   {
+    "club": "Barnsley",
+    "annees": "2017–2018",
+    "matchs": 23,
+    "buts": 5
+   },
+   {
+    "club": "West Brom",
+    "annees": "2018–2019",
+    "matchs": 26,
+    "buts": 9
+   },
+   {
+    "club": "Newcastle United",
+    "annees": "2023–",
+    "matchs": 91,
+    "buts": 21
+   }
+  ],
+  "faitMarquant": "Ailier anglais de Newcastle, passé par Leicester"
+ },
  "ldc-sporting-cp-rui-silva": {
   "nomComplet": "Rui Silva",
   "nationalite": "Portugal",
   "poste": "Gardien",
   "dateNaissance": "1994-02-07",
+  "taille": "1,89 m",
   "carriere": [
    {
     "club": "CD Nacional de Madeira",
@@ -4103,6 +5479,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Espagne",
   "poste": "Défenseur droit",
   "dateNaissance": "2004-09-28",
+  "taille": "1,62 m",
   "carriere": [
    {
     "club": "Valladolid Promesas",
@@ -4117,11 +5494,71 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-sporting-cp-diomande": {
+  "nomComplet": "Ousmane Diomande",
+  "nationalite": "Ivory Coast",
+  "poste": "Défenseur central",
+  "dateNaissance": "2003-12-04",
+  "carriere": [
+   {
+    "club": "FC Midtjylland",
+    "annees": "2022–2023",
+    "matchs": 0,
+    "buts": 0
+   },
+   {
+    "club": "Mafra",
+    "annees": "2022–2023",
+    "matchs": 13,
+    "buts": 0
+   },
+   {
+    "club": "Sporting CP",
+    "annees": "2023–2026",
+    "matchs": 87,
+    "buts": 5
+   },
+   {
+    "club": "Nottingham Forest",
+    "annees": "2026–",
+    "matchs": 5,
+    "buts": 0
+   }
+  ]
+ },
+ "ldc-sporting-cp-inacio": {
+  "nomComplet": "Gonçalo Inácio",
+  "nationalite": "Portugal",
+  "poste": "Défenseur central",
+  "dateNaissance": "2001-08-25",
+  "taille": "1,86 m"
+ },
+ "ldc-sporting-cp-araujo": {
+  "nomComplet": "Maximiliano Araújo",
+  "nationalite": "Uruguay",
+  "poste": "Ailier gauche",
+  "dateNaissance": "2000-02-15",
+  "carriere": [
+   {
+    "club": "Wanderers",
+    "annees": "2018–2019"
+   },
+   {
+    "club": "Puebla",
+    "annees": "2020–2022"
+   },
+   {
+    "club": "Toluca",
+    "annees": "2023–2024"
+   }
+  ]
+ },
  "ldc-sporting-cp-hjulmand": {
   "nomComplet": "Morten Hjulmand",
   "nationalite": "Danemark",
   "poste": "Milieu défensif",
   "dateNaissance": "1999-06-25",
+  "taille": "1,85 m",
   "carriere": [
    {
     "club": "FC Trenkwalder Admira",
@@ -4137,6 +5574,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Japon",
   "poste": "Milieu",
   "dateNaissance": "1995-05-10",
+  "taille": "1,77 m",
   "carriere": [
    {
     "club": "Kawasaki Frontale",
@@ -4189,6 +5627,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Portugal",
   "poste": "Milieu offensif",
   "dateNaissance": "1999-12-29",
+  "taille": "1,83 m",
   "carriere": [
    {
     "club": "Braga",
@@ -4207,6 +5646,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nomComplet": "Luis Suárez",
   "nationalite": "Uruguay",
   "poste": "Attaquant",
+  "taille": "1,82 m",
   "carriere": [
    {
     "club": "Nacional"
@@ -4273,17 +5713,71 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-sporting-cp-ioannidis": {
+  "nomComplet": "Fotis Ioannidis",
+  "nationalite": "Grèce",
+  "poste": "Attaquant",
+  "dateNaissance": "2000-01-10",
+  "taille": "1,87 m",
+  "carriere": [
+   {
+    "club": "Levadeiakos",
+    "annees": "2017–2020",
+    "matchs": 41,
+    "buts": 7
+   },
+   {
+    "club": "Panathinaikos",
+    "annees": "2020–2025",
+    "matchs": 139,
+    "buts": 36
+   },
+   {
+    "club": "Sporting CP",
+    "annees": "2025–",
+    "matchs": 22,
+    "buts": 5
+   }
+  ]
+ },
  "ldc-benfica-trubin": {
   "nomComplet": "Anatoliy Trubin",
   "nationalite": "Ukraine",
   "poste": "Gardien",
-  "dateNaissance": "2001-08-01"
+  "dateNaissance": "2001-08-01",
+  "taille": "1,99 m"
+ },
+ "ldc-benfica-dedic": {
+  "nomComplet": "Amar Dedić",
+  "nationalite": "Bosnie-Herzégovine",
+  "poste": "Défenseur droit",
+  "dateNaissance": "2002-08-18",
+  "taille": "1,80 m",
+  "carriere": [
+   {
+    "club": "FC Liefering",
+    "annees": "2019–2021"
+   },
+   {
+    "club": "Red Bull Salzburg",
+    "annees": "2019–2025",
+    "matchs": 60,
+    "buts": 4
+   },
+   {
+    "club": "Wolfsberger AC",
+    "annees": "2021–2022",
+    "matchs": 32,
+    "buts": 2
+   }
+  ]
  },
  "ldc-benfica-otamendi": {
   "nomComplet": "Nicolás Otamendi",
   "nationalite": "Argentine",
   "poste": "Défenseur central",
   "dateNaissance": "1988-02-12",
+  "taille": "1,83 m",
   "carriere": [
    {
     "club": "Velez Sarsfield",
@@ -4304,6 +5798,36 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Benfica"
    }
+  ],
+  "faitMarquant": "Champion du monde 2022 avec l'Argentine"
+ },
+ "ldc-benfica-dahl": {
+  "nomComplet": "Samuel Dahl",
+  "nationalite": "Suède",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2003-03-04",
+  "taille": "1,70 m",
+  "carriere": [
+   {
+    "club": "Vaesteraas SK",
+    "annees": "2019–2019"
+   },
+   {
+    "club": "Oerebro",
+    "annees": "2021–2023"
+   },
+   {
+    "club": "Djurgaarden",
+    "annees": "2023–2024"
+   },
+   {
+    "club": "Roma",
+    "annees": "2024–2025"
+   },
+   {
+    "club": "Benfica",
+    "annees": "2025–2025"
+   }
   ]
  },
  "ldc-benfica-barrenechea": {
@@ -4311,6 +5835,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Argentine",
   "poste": "Milieu défensif",
   "dateNaissance": "2001-05-11",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Juventus",
@@ -4325,11 +5850,32 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-benfica-rios": {
+  "nomComplet": "Richard Ríos",
+  "nationalite": "Colombie",
+  "poste": "Milieu défensif",
+  "dateNaissance": "2000-06-02",
+  "carriere": [
+   {
+    "club": "Flamengo",
+    "annees": "2020–2022"
+   },
+   {
+    "club": "Mazatlán",
+    "annees": "2021–2022"
+   },
+   {
+    "club": "Guarani",
+    "annees": "2022–2023"
+   }
+  ]
+ },
  "ldc-benfica-aursnes": {
   "nomComplet": "Fredrik Aursnes",
   "nationalite": "Norvège",
   "poste": "Milieu central",
   "dateNaissance": "1995-12-10",
+  "taille": "1,79 m",
   "carriere": [
    {
     "club": "Hoedd",
@@ -4367,7 +5913,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Benfica"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant grec, meilleur buteur du championnat néerlandais avec Alkmaar"
  },
  "ldc-benfica-lukebakio": {
   "nomComplet": "Dodi Lukébakio",
@@ -4396,6 +5943,33 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-benfica-ivanovic": {
+  "nomComplet": "Franjo Ivanović",
+  "nationalite": "Croatie",
+  "poste": "Attaquant",
+  "dateNaissance": "2003-10-01",
+  "taille": "1,85 m",
+  "carriere": [
+   {
+    "club": "Rijeka",
+    "annees": "2023–2024",
+    "matchs": 34,
+    "buts": 8
+   },
+   {
+    "club": "Union Saint-Gilloise",
+    "annees": "2024–2025",
+    "matchs": 34,
+    "buts": 16
+   },
+   {
+    "club": "Benfica",
+    "annees": "2025–",
+    "matchs": 23,
+    "buts": 6
+   }
+  ]
+ },
  "ldc-marseille-rulli": {
   "nomComplet": "Gerónimo Rulli",
   "nationalite": "Argentine",
@@ -4418,13 +5992,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "club": "Manchester City",
     "annees": "2016–2017"
    }
-  ]
+  ],
+  "faitMarquant": "Champion du monde 2022 avec l'Argentine, vainqueur de la Ligue Europa avec Villarreal"
  },
  "ldc-marseille-pavard": {
   "nomComplet": "Benjamin Pavard",
   "nationalite": "France",
   "poste": "Défenseur central",
   "dateNaissance": "1996-03-28",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Lille",
@@ -4454,6 +6030,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Argentine",
   "poste": "Défenseur central",
   "dateNaissance": "1999-01-26",
+  "taille": "1,88 m",
   "carriere": [
    {
     "club": "Boca Juniors",
@@ -4498,6 +6075,38 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-marseille-emerson": {
+  "nomComplet": "Emerson Palmieri",
+  "nationalite": "Italie",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "1994-08-03",
+  "taille": "1,76 m",
+  "carriere": [
+   {
+    "club": "Santos FC",
+    "annees": "2012–2017"
+   },
+   {
+    "club": "Roma",
+    "annees": "2017–2018"
+   },
+   {
+    "club": "Chelsea",
+    "annees": "2018–2022"
+   },
+   {
+    "club": "Lyon",
+    "annees": "2021–2022"
+   }
+  ]
+ },
+ "ldc-marseille-hjbjerg": {
+  "nomComplet": "Pierre-Emile Højbjerg",
+  "nationalite": "Danemark",
+  "poste": "Milieu défensif",
+  "dateNaissance": "1995-08-05",
+  "faitMarquant": "Milieu danois passé par Tottenham, surnommé « le Viking »"
+ },
  "ldc-marseille-kondogbia": {
   "nomComplet": "Geoffrey Kondogbia",
   "nationalite": "Central African Republic",
@@ -4526,6 +6135,71 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Marseille"
+   }
+  ]
+ },
+ "ldc-marseille-greenwood": {
+  "nomComplet": "Mason Greenwood",
+  "nationalite": "Angleterre",
+  "poste": "Milieu droit",
+  "dateNaissance": "2001-10-01",
+  "taille": "1,81 m",
+  "carriere": [
+   {
+    "club": "Manchester United",
+    "annees": "2018–2024",
+    "matchs": 83,
+    "buts": 22
+   },
+   {
+    "club": "Getafe",
+    "annees": "2023–2024",
+    "matchs": 33,
+    "buts": 8
+   },
+   {
+    "club": "Marseille",
+    "annees": "2024–2026",
+    "matchs": 66,
+    "buts": 37
+   }
+  ],
+  "faitMarquant": "Attaquant anglais formé à Manchester United"
+ },
+ "ldc-marseille-gomes": {
+  "nomComplet": "Angel Gomes",
+  "nationalite": "Angleterre",
+  "poste": "Milieu offensif",
+  "dateNaissance": "2000-08-31",
+  "carriere": [
+   {
+    "club": "Manchester United",
+    "annees": "2017–2020"
+   },
+   {
+    "club": "Boavista",
+    "annees": "2020–2021"
+   },
+   {
+    "club": "Lille",
+    "annees": "2020–2025"
+   },
+   {
+    "club": "Marseille",
+    "annees": "2025–2025"
+   }
+  ],
+  "faitMarquant": "Milieu anglais formé à Manchester United, passé par Lille"
+ },
+ "ldc-marseille-paixao": {
+  "nomComplet": "Igor Paixão",
+  "nationalite": "Brésil",
+  "poste": "Ailier gauche",
+  "dateNaissance": "2000-06-28",
+  "carriere": [
+   {
+    "club": "Coritiba",
+    "annees": "2021–2022"
    }
   ]
  },
@@ -4597,6 +6271,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Finlande",
   "poste": "Gardien",
   "dateNaissance": "1989-11-24",
+  "taille": "1,92 m",
   "carriere": [
    {
     "club": "TPS",
@@ -4639,6 +6314,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Allemagne",
   "poste": "Défenseur central",
   "dateNaissance": "1996-09-21",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Schalke 04",
@@ -4683,6 +6359,70 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "club": "Monaco"
    }
   ]
+ },
+ "ldc-monaco-henrique": {
+  "nomComplet": "Caio Henrique",
+  "nationalite": "Brésil",
+  "poste": "Milieu",
+  "dateNaissance": "1997-07-31",
+  "taille": "1,78 m",
+  "carriere": [
+   {
+    "club": "Atlético Madrileño",
+    "annees": "2016–2018",
+    "matchs": 20,
+    "buts": 1
+   },
+   {
+    "club": "Fluminense",
+    "annees": "2019–2019",
+    "matchs": 49,
+    "buts": 2
+   },
+   {
+    "club": "Ath Madrid",
+    "annees": "2019–2020"
+   },
+   {
+    "club": "Gremio",
+    "annees": "2020–2020",
+    "matchs": 3,
+    "buts": 0
+   }
+  ]
+ },
+ "ldc-monaco-camara": {
+  "nomComplet": "Lamine Camara",
+  "nationalite": "Sénégal",
+  "poste": "Milieu central",
+  "dateNaissance": "2004-01-01",
+  "taille": "1,73 m"
+ },
+ "ldc-monaco-zakaria": {
+  "nomComplet": "Denis Zakaria",
+  "nationalite": "Suisse",
+  "poste": "Milieu défensif",
+  "dateNaissance": "1996-11-20",
+  "taille": "1,89 m",
+  "carriere": [
+   {
+    "club": "Servette",
+    "annees": "2014–2015"
+   },
+   {
+    "club": "Young Boys",
+    "annees": "2015–2017"
+   },
+   {
+    "club": "Mönchengladbach",
+    "annees": "2017–2022"
+   },
+   {
+    "club": "Juventus",
+    "annees": "2022–2023"
+   }
+  ],
+  "faitMarquant": "Milieu suisse passé par Mönchengladbach, la Juventus et Chelsea"
  },
  "ldc-monaco-akliouche": {
   "nomComplet": "Maghnes Akliouche",
@@ -4729,7 +6469,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Monaco"
    }
-  ]
+  ],
+  "faitMarquant": "Premier Japonais à jouer pour Liverpool"
  },
  "ldc-monaco-balogun": {
   "nomComplet": "Folarin Balogun",
@@ -4752,7 +6493,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Monaco"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant américain formé à Arsenal, révélé à Reims"
  },
  "ldc-monaco-biereth": {
   "nomComplet": "Mika Biereth",
@@ -4778,6 +6520,61 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Monaco"
+   }
+  ]
+ },
+ "ldc-monaco-fati": {
+  "nomComplet": "Ansu Fati",
+  "nationalite": "Espagne",
+  "poste": "Ailier gauche",
+  "dateNaissance": "2002-10-31",
+  "taille": "1,72 m",
+  "carriere": [
+   {
+    "club": "Brighton",
+    "annees": "2023–2024"
+   }
+  ],
+  "faitMarquant": "Plus jeune buteur de l'histoire du FC Barcelone en Liga"
+ },
+ "ldc-psv-eindhoven-kovar": {
+  "nomComplet": "Matěj Kovář",
+  "nationalite": "Tchéquie",
+  "poste": "Gardien",
+  "dateNaissance": "2000-05-17",
+  "carriere": [
+   {
+    "club": "Swindon",
+    "annees": "2020–2021"
+   },
+   {
+    "club": "Manchester United",
+    "annees": "2020–2023"
+   },
+   {
+    "club": "Burton",
+    "annees": "2022–2022"
+   }
+  ]
+ },
+ "ldc-psv-eindhoven-dest": {
+  "nomComplet": "Sergiño Dest",
+  "nationalite": "États-Unis",
+  "poste": "Défenseur droit",
+  "dateNaissance": "2000-11-03",
+  "taille": "1,73 m",
+  "carriere": [
+   {
+    "club": "Ajax",
+    "annees": "2019–2020"
+   },
+   {
+    "club": "Milan",
+    "annees": "2022–"
+   },
+   {
+    "club": "PSV Eindhoven",
+    "annees": "2023–2024"
    }
   ]
  },
@@ -4881,6 +6678,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "The Netherlands",
   "poste": "Milieu central",
   "dateNaissance": "1998-11-19",
+  "taille": "1,85 m",
   "carriere": [
    {
     "club": "FC Volendam",
@@ -4929,6 +6727,26 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-psv-eindhoven-man": {
+  "nomComplet": "Dennis Man",
+  "nationalite": "Roumanie",
+  "poste": "Right Winger",
+  "dateNaissance": "1998-08-26",
+  "carriere": [
+   {
+    "club": "Uta Arad",
+    "annees": "2015–2016"
+   },
+   {
+    "club": "Steaua Bucuresti",
+    "annees": "2016–2021"
+   },
+   {
+    "club": "Romania",
+    "annees": "2018–2024"
+   }
+  ]
+ },
  "ldc-psv-eindhoven-pepi": {
   "nomComplet": "Ricardo Pepi",
   "nationalite": "United States",
@@ -4972,6 +6790,52 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "PSV Eindhoven"
+   }
+  ],
+  "faitMarquant": "Finaliste de la Coupe du Monde 2018, vainqueur de la Ligue des champions avec le Bayern"
+ },
+ "ldc-psv-eindhoven-til": {
+  "nomComplet": "Guus Til",
+  "nationalite": "Pays-Bas",
+  "poste": "Milieu offensif",
+  "dateNaissance": "1997-12-22",
+  "carriere": [
+   {
+    "club": "AZ Alkmaar",
+    "annees": "2016–2019"
+   },
+   {
+    "club": "Spartak Moscow",
+    "annees": "2019–2022"
+   },
+   {
+    "club": "Freiburg",
+    "annees": "2020–2021"
+   },
+   {
+    "club": "Feyenoord",
+    "annees": "2021–2022"
+   }
+  ]
+ },
+ "ldc-ajax-jaros": {
+  "nomComplet": "Vítězslav Jaroš",
+  "nationalite": "Tchéquie",
+  "poste": "Gardien",
+  "dateNaissance": "2001-07-23",
+  "taille": "1,90 m",
+  "carriere": [
+   {
+    "club": "St Patricks",
+    "annees": "2021–2021",
+    "matchs": 34,
+    "buts": 0
+   },
+   {
+    "club": "Notts County",
+    "annees": "2022–2022",
+    "matchs": 15,
+    "buts": 0
    }
   ]
  },
@@ -5039,6 +6903,31 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-ajax-baas": {
+  "nomComplet": "Youri Baas",
+  "nationalite": "Pays-Bas",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2003-03-17",
+  "taille": "1,82 m",
+  "carriere": [
+   {
+    "club": "Jong Ajax",
+    "annees": "2020–"
+   },
+   {
+    "club": "Jong Ajax",
+    "annees": "2020–2023",
+    "matchs": 50,
+    "buts": 2
+   },
+   {
+    "club": "Ajax",
+    "annees": "2022–",
+    "matchs": 69,
+    "buts": 6
+   }
+  ]
+ },
  "ldc-ajax-wijndal": {
   "nomComplet": "Owen Wijndal",
   "nationalite": "The Netherlands",
@@ -5071,6 +6960,70 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Ajax"
+   }
+  ]
+ },
+ "ldc-ajax-regeer": {
+  "nomComplet": "Youri Regeer",
+  "nationalite": "Pays-Bas",
+  "poste": "Milieu",
+  "dateNaissance": "2003-08-18",
+  "carriere": [
+   {
+    "club": "Jong Ajax",
+    "annees": "2020–2023",
+    "matchs": 91,
+    "buts": 6
+   },
+   {
+    "club": "Ajax",
+    "annees": "2021–2023",
+    "matchs": 6,
+    "buts": 0
+   },
+   {
+    "club": "Twente",
+    "annees": "2023–2025",
+    "matchs": 51,
+    "buts": 2
+   },
+   {
+    "club": "Ajax",
+    "annees": "2025–",
+    "matchs": 31,
+    "buts": 1
+   },
+   {
+    "club": "Werder Bremen",
+    "annees": "2026–",
+    "matchs": 7,
+    "buts": 0
+   }
+  ]
+ },
+ "ldc-ajax-taylor": {
+  "nomComplet": "Kenneth Taylor",
+  "nationalite": "Pays-Bas",
+  "poste": "Milieu central",
+  "dateNaissance": "2002-05-16",
+  "carriere": [
+   {
+    "club": "Jong Ajax",
+    "annees": "2018–2022",
+    "matchs": 60,
+    "buts": 14
+   },
+   {
+    "club": "Ajax",
+    "annees": "2020–2026",
+    "matchs": 130,
+    "buts": 25
+   },
+   {
+    "club": "Lazio",
+    "annees": "2026–",
+    "matchs": 29,
+    "buts": 5
    }
   ]
  },
@@ -5192,11 +7145,28 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-ajax-moro": {
+  "nomComplet": "Raul Moro",
+  "nationalite": "Espagne",
+  "poste": "Attaquant",
+  "dateNaissance": "2002-12-05",
+  "carriere": [
+   {
+    "club": "Ternana",
+    "annees": "2022–2023"
+   },
+   {
+    "club": "Real Oviedo",
+    "annees": "2023–2023"
+   }
+  ]
+ },
  "ldc-club-bruges-mignolet": {
   "nomComplet": "Simon Mignolet",
   "nationalite": "Belgique",
   "poste": "Gardien",
   "dateNaissance": "1988-03-06",
+  "taille": "1,93 m",
   "carriere": [
    {
     "club": "St.Truiden",
@@ -5225,6 +7195,47 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Club Bruges"
    }
+  ],
+  "faitMarquant": "Gardien belge passé par Liverpool, champion de Belgique avec Bruges"
+ },
+ "ldc-club-bruges-seys": {
+  "nomComplet": "Joaquin Seys",
+  "nationalite": "Belgique",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2005-03-28",
+  "carriere": [
+   {
+    "club": "Club NXT",
+    "annees": "2022–2024",
+    "matchs": 51,
+    "buts": 1
+   },
+   {
+    "club": "Club Brugge",
+    "annees": "2024–",
+    "matchs": 76,
+    "buts": 4
+   }
+  ]
+ },
+ "ldc-club-bruges-ordonez": {
+  "nomComplet": "Joel Ordóñez",
+  "nationalite": "Équateur",
+  "poste": "Défenseur central",
+  "dateNaissance": "2004-04-21",
+  "carriere": [
+   {
+    "club": "Independiente del Valle",
+    "annees": "2022–2022",
+    "matchs": 8,
+    "buts": 0
+   },
+   {
+    "club": "Club Brugge",
+    "annees": "2023–",
+    "matchs": 83,
+    "buts": 4
+   }
   ]
  },
  "ldc-club-bruges-mechele": {
@@ -5248,11 +7259,29 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-club-bruges-meijer": {
+  "nomComplet": "Bjorn Meijer",
+  "nationalite": "Pays-Bas",
+  "poste": "Défenseur",
+  "dateNaissance": "2003-03-18",
+  "taille": "1,82 m",
+  "carriere": [
+   {
+    "club": "FC Groningen",
+    "annees": "2021–2022"
+   },
+   {
+    "club": "Club Brugge",
+    "annees": "2022–"
+   }
+  ]
+ },
  "ldc-club-bruges-onyedika": {
   "nomComplet": "Raphael Onyedika",
   "nationalite": "Nigéria",
   "poste": "Milieu défensif",
   "dateNaissance": "2001-04-19",
+  "taille": "1,84 m",
   "carriere": [
    {
     "club": "FC Midtjylland",
@@ -5282,6 +7311,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Belgique",
   "poste": "Milieu offensif",
   "dateNaissance": "1992-08-24",
+  "taille": "1,95 m",
   "carriere": [
    {
     "club": "Lommel",
@@ -5460,6 +7490,42 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-galatasaray-sanchez": {
+  "nomComplet": "Davinson Sánchez",
+  "nationalite": "Colombie",
+  "poste": "Défenseur central",
+  "dateNaissance": "1996-06-12",
+  "carriere": [
+   {
+    "club": "Atlético Nacional",
+    "annees": "2013–2016",
+    "matchs": 26,
+    "buts": 0
+   },
+   {
+    "club": "Ajax",
+    "annees": "2016–2017",
+    "matchs": 32,
+    "buts": 6
+   },
+   {
+    "club": "Colombia",
+    "annees": "2016–2024"
+   },
+   {
+    "club": "Tottenham",
+    "annees": "2017–2023",
+    "matchs": 143,
+    "buts": 3
+   },
+   {
+    "club": "Galatasaray",
+    "annees": "2023–",
+    "matchs": 90,
+    "buts": 7
+   }
+  ]
+ },
  "ldc-galatasaray-bardakc": {
   "nomComplet": "Abdülkerim Bardakcı",
   "nationalite": "Turquie",
@@ -5499,6 +7565,19 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-galatasaray-jakobs": {
+  "nomComplet": "Ismail Jakobs",
+  "nationalite": "Sénégal",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "1999-08-17",
+  "taille": "1,84 m",
+  "carriere": [
+   {
+    "club": "FC Koln",
+    "annees": "2019–2021"
+   }
+  ]
+ },
  "ldc-galatasaray-torreira": {
   "nomComplet": "Lucas Torreira",
   "nationalite": "Uruguay",
@@ -5526,13 +7605,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Galatasaray"
    }
-  ]
+  ],
+  "faitMarquant": "Milieu uruguayen passé par Arsenal et l'Atlético"
  },
  "ldc-galatasaray-lemina": {
   "nomComplet": "Mario Lemina",
   "nationalite": "Gabon",
   "poste": "Milieu défensif",
   "dateNaissance": "1993-09-01",
+  "taille": "1,84 m",
   "carriere": [
    {
     "club": "Lorient",
@@ -5559,6 +7640,20 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-galatasaray-sane": {
+  "nomComplet": "Leroy Sané",
+  "nationalite": "Allemagne",
+  "poste": "Ailier gauche",
+  "dateNaissance": "1996-01-11",
+  "taille": "1,84 m",
+  "carriere": [
+   {
+    "club": "Schalke 04",
+    "annees": "2014–2016"
+   }
+  ],
+  "faitMarquant": "Ailier allemand passé par Manchester City et le Bayern"
+ },
  "ldc-galatasaray-gundogan": {
   "nomComplet": "İlkay Gündoğan",
   "nationalite": "Allemagne",
@@ -5580,7 +7675,14 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Galatasaray"
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine du triplé de Manchester City en 2023"
+ },
+ "ldc-galatasaray-ylmaz": {
+  "nomComplet": "Baris Alper Yilmaz",
+  "nationalite": "Turquie",
+  "poste": "Attaquant",
+  "dateNaissance": "2000-05-23"
  },
  "ldc-galatasaray-osimhen": {
   "nomComplet": "Victor Osimhen",
@@ -5636,7 +7738,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 24,
     "buts": 22
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant argentin, ancien capitaine de l'Inter"
  },
  "ldc-slavia-prague-stanek": {
   "nomComplet": "Jindřich Staněk",
@@ -5662,6 +7765,31 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Slavia Prague"
+   }
+  ]
+ },
+ "ldc-slavia-prague-doudera": {
+  "nomComplet": "David Douděra",
+  "nationalite": "Tchéquie",
+  "poste": "Milieu droit",
+  "dateNaissance": "1998-05-31",
+  "taille": "1,75 m",
+  "carriere": [
+   {
+    "club": "Dukla Praha",
+    "annees": "2017–2019"
+   },
+   {
+    "club": "FK Dukla Praha",
+    "annees": "2017–2019",
+    "matchs": 51,
+    "buts": 2
+   },
+   {
+    "club": "Mlada Boleslav",
+    "annees": "2020–2022",
+    "matchs": 76,
+    "buts": 12
    }
   ]
  },
@@ -5699,6 +7827,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Czechia",
   "poste": "Défenseur",
   "dateNaissance": "1991-01-11",
+  "taille": "1,75 m",
   "carriere": [
    {
     "club": "Mlada Boleslav",
@@ -5793,6 +7922,23 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-slavia-prague-chytil": {
+  "nomComplet": "Mojmír Chytil",
+  "nationalite": "Tchéquie",
+  "poste": "Avant-centre",
+  "dateNaissance": "1999-04-29",
+  "taille": "1,87 m",
+  "carriere": [
+   {
+    "club": "Sigma Olomouc",
+    "annees": "2018–2023"
+   },
+   {
+    "club": "Pardubice",
+    "annees": "2021–2021"
+   }
+  ]
+ },
  "ldc-slavia-prague-chory": {
   "nomComplet": "Tomáš Chorý",
   "nationalite": "Czechia",
@@ -5828,6 +7974,12 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "buts": 36
    }
   ]
+ },
+ "ldc-slavia-prague-kusej": {
+  "nomComplet": "Vasil Kušej",
+  "nationalite": "Tchéquie",
+  "poste": "Milieu",
+  "dateNaissance": "2000-05-24"
  },
  "ldc-slavia-prague-schranz": {
   "nomComplet": "Ivan Schranz",
@@ -5895,6 +8047,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Portugal",
   "poste": "Défenseur droit",
   "dateNaissance": "2000-03-26",
+  "taille": "1,81 m",
   "carriere": [
    {
     "club": "Rio Ave",
@@ -5948,6 +8101,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Défenseur central",
   "dateNaissance": "2002-02-20",
+  "taille": "1,85 m",
   "carriere": [
    {
     "club": "Monza",
@@ -6012,6 +8166,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Portugal",
   "poste": "Milieu offensif",
   "dateNaissance": "1995-07-19",
+  "taille": "1,75 m",
   "carriere": [
    {
     "club": "Leixoes",
@@ -6096,7 +8251,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Olympiacos"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant iranien, meilleur buteur du championnat portugais avec Porto"
  },
  "ldc-fc-copenhague-kotarski": {
   "nomComplet": "Dominik Kotarski",
@@ -6146,6 +8302,36 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "poste": "Milieu",
   "dateNaissance": "2001-08-01"
  },
+ "ldc-fc-copenhague-hatzidiakos": {
+  "nomComplet": "Pantelis Hatzidiakos",
+  "nationalite": "Grèce",
+  "poste": "Défenseur central",
+  "dateNaissance": "1997-01-18"
+ },
+ "ldc-fc-copenhague-lopez": {
+  "nomComplet": "Marcos López",
+  "nationalite": "Peru",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "1999-11-20",
+  "carriere": [
+   {
+    "club": "Universidad de San Martín de Porres",
+    "annees": "2016–2017"
+   },
+   {
+    "club": "Sporting Cristal",
+    "annees": "2017–2019"
+   },
+   {
+    "club": "San Jose Earthquakes",
+    "annees": "2019–2022"
+   },
+   {
+    "club": "FC Copenhagen",
+    "annees": "2024–2025"
+   }
+  ]
+ },
  "ldc-fc-copenhague-lerager": {
   "nomComplet": "Lukas Lerager",
   "nationalite": "Danemark",
@@ -6181,7 +8367,13 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nomComplet": "Rasmus Falk",
   "nationalite": "Danemark",
   "poste": "Milieu central",
-  "dateNaissance": "1992-01-15"
+  "dateNaissance": "1992-01-15",
+  "carriere": [
+   {
+    "club": "Odense BK",
+    "annees": "2010–2016"
+   }
+  ]
  },
  "ldc-fc-copenhague-elyounoussi": {
   "nomComplet": "Tarik Elyounoussi",
@@ -6274,13 +8466,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nomComplet": "Youssoufa Moukoko",
   "nationalite": "Allemagne",
   "poste": "Attaquant",
-  "dateNaissance": "2004-11-20"
+  "dateNaissance": "2004-11-20",
+  "faitMarquant": "Plus jeune joueur de l'histoire de la Bundesliga à ses débuts"
  },
  "ldc-bod-glimt-haikin": {
   "nomComplet": "Nikita Haikin",
   "nationalite": "Russia",
   "poste": "Gardien",
-  "dateNaissance": "1995-07-11"
+  "dateNaissance": "1995-07-11",
+  "taille": "1,85 m"
  },
  "ldc-bod-glimt-sjvold": {
   "nomComplet": "Fredrik Sjøvold",
@@ -6306,6 +8500,13 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "poste": "Défenseur gauche",
   "dateNaissance": "1998-08-21"
  },
+ "ldc-bod-glimt-berg": {
+  "nomComplet": "Patrick Berg",
+  "nationalite": "Norvège",
+  "poste": "Milieu défensif",
+  "dateNaissance": "1997-11-24",
+  "taille": "1,80 m"
+ },
  "ldc-bod-glimt-evjen": {
   "nomComplet": "Håkon Evjen",
   "nationalite": "Norvège",
@@ -6325,11 +8526,18 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-bod-glimt-fet": {
+  "nomComplet": "Sondre Brunstad Fet",
+  "nationalite": "Norvège",
+  "poste": "Milieu central",
+  "dateNaissance": "1997-01-17"
+ },
  "ldc-bod-glimt-blomberg": {
   "nomComplet": "Johan Blomberg",
   "nationalite": "Suède",
   "poste": "Milieu",
-  "dateNaissance": "1987-06-14"
+  "dateNaissance": "1987-06-14",
+  "taille": "1,77 m"
  },
  "ldc-bod-glimt-hgh": {
   "nomComplet": "Kasper Høgh",
@@ -6369,6 +8577,35 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Bodø/Glimt"
+   }
+  ]
+ },
+ "ldc-bod-glimt-hauge": {
+  "nomComplet": "Jens Petter Hauge",
+  "nationalite": "Norvège",
+  "poste": "Ailier gauche",
+  "dateNaissance": "1999-10-12",
+  "taille": "1,84 m",
+  "carriere": [
+   {
+    "club": "Aalesund",
+    "annees": "2018–2018"
+   },
+   {
+    "club": "Bodoe/Glimt",
+    "annees": "2018–2020"
+   },
+   {
+    "club": "Milan",
+    "annees": "2020–2022"
+   },
+   {
+    "club": "Ein Frankfurt",
+    "annees": "2021–2022"
+   },
+   {
+    "club": "Ein Frankfurt",
+    "annees": "2022–"
    }
   ]
  },
@@ -6413,11 +8650,42 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-union-saint-gilloise-mac-allister": {
+  "nomComplet": "Kevin Mac Allister",
+  "nationalite": "Argentine",
+  "poste": "Défenseur central",
+  "dateNaissance": "1997-11-07",
+  "carriere": [
+   {
+    "club": "Argentinos Juniors",
+    "annees": "2015–2023"
+   },
+   {
+    "club": "Argentinos Juniors",
+    "annees": "2016–2023",
+    "matchs": 136,
+    "buts": 12
+   },
+   {
+    "club": "Boca Juniors",
+    "annees": "2019–2019",
+    "matchs": 2,
+    "buts": 0
+   },
+   {
+    "club": "Union Saint-Gilloise",
+    "annees": "2023–",
+    "matchs": 105,
+    "buts": 5
+   }
+  ]
+ },
  "ldc-union-saint-gilloise-burgess": {
   "nomComplet": "Cameron Burgess",
   "nationalite": "Australie",
   "poste": "Défenseur central",
   "dateNaissance": "1995-10-21",
+  "taille": "1,94 m",
   "carriere": [
    {
     "club": "Fulham",
@@ -6456,7 +8724,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nomComplet": "Tobe Leysen",
   "nationalite": "Belgique",
   "poste": "Gardien",
-  "dateNaissance": "2002-03-09"
+  "dateNaissance": "2002-03-09",
+  "taille": "1,89 m"
  },
  "ldc-union-saint-gilloise-khalaili": {
   "nomComplet": "Anan Khalaili",
@@ -6489,6 +8758,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "RD Congo",
   "poste": "Milieu central",
   "dateNaissance": "2004-12-17",
+  "taille": "1,73 m",
   "carriere": [
    {
     "club": "Anderlecht",
@@ -6530,11 +8800,56 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-union-saint-gilloise-niang": {
+  "nomComplet": "Ousseynou Niang",
+  "nationalite": "Sénégal",
+  "poste": "Milieu",
+  "dateNaissance": "2001-10-12"
+ },
+ "ldc-union-saint-gilloise-ait-el-hadj": {
+  "nomComplet": "Anouar Ait El Hadj",
+  "nationalite": "Belgique",
+  "poste": "Milieu offensif",
+  "dateNaissance": "2002-04-20"
+ },
+ "ldc-union-saint-gilloise-david": {
+  "nomComplet": "Promise David",
+  "nationalite": "Canada",
+  "poste": "Avant-centre",
+  "dateNaissance": "2001-07-03",
+  "carriere": [
+   {
+    "club": "Trnje Zagreb",
+    "annees": "2019–2021",
+    "matchs": 5,
+    "buts": 1
+   },
+   {
+    "club": "FC Tulsa",
+    "annees": "2021–2022",
+    "matchs": 0,
+    "buts": 0
+   },
+   {
+    "club": "Valletta",
+    "annees": "2022–2022",
+    "matchs": 9,
+    "buts": 2
+   },
+   {
+    "club": "Sirens",
+    "annees": "2022–2023",
+    "matchs": 7,
+    "buts": 0
+   }
+  ]
+ },
  "ldc-union-saint-gilloise-florucz": {
   "nomComplet": "Raul Florucz",
   "nationalite": "Autriche",
   "poste": "Attacker",
   "dateNaissance": "2001-06-10",
+  "taille": "1,82 m",
   "carriere": [
    {
     "club": "Lokomotiva Zagreb",
@@ -6575,6 +8890,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nomComplet": "Bernardo Silva",
   "nationalite": "Portugal",
   "poste": "Milieu offensif",
+  "taille": "1,73 m",
   "carriere": [
    {
     "club": "Benfica"
@@ -6594,6 +8910,12 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "poste": "Défenseur central",
   "dateNaissance": "1997-02-27"
  },
+ "ldc-qarabag-medina": {
+  "nomComplet": "Kevin Medina",
+  "nationalite": "Colombie",
+  "poste": "Défenseur central",
+  "dateNaissance": "1993-03-09"
+ },
  "ldc-qarabag-cfrquliyev": {
   "nomComplet": "Elvin Cəfərquliyev",
   "nationalite": "Azerbaïdjan",
@@ -6605,6 +8927,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Brésil",
   "poste": "Milieu défensif",
   "dateNaissance": "2001-04-23",
+  "taille": "1,80 m",
   "carriere": [
    {
     "club": "Cruzeiro",
@@ -6631,17 +8954,60 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-qarabag-jankovic": {
+  "nomComplet": "Marko Janković",
+  "nationalite": "Monténégro",
+  "poste": "Milieu central",
+  "dateNaissance": "1995-07-09",
+  "taille": "1,72 m",
+  "carriere": [
+   {
+    "club": "Partizan Belgrade",
+    "annees": "2012–2013"
+   },
+   {
+    "club": "Olympiakos",
+    "annees": "2013–2017"
+   },
+   {
+    "club": "Partizan Belgrade",
+    "annees": "2017–2019"
+   },
+   {
+    "club": "Crotone",
+    "annees": "2020–2020"
+   }
+  ]
+ },
+ "ldc-qarabag-leandro-andrade": {
+  "nomComplet": "Leandro Andrade",
+  "nationalite": "Cape Verde",
+  "poste": "Right Winger",
+  "dateNaissance": "1999-09-24"
+ },
  "ldc-qarabag-zoubir": {
   "nomComplet": "Abdellah Zoubir",
   "nationalite": "France",
   "poste": "Left Wing",
   "dateNaissance": "1991-12-05"
  },
+ "ldc-qarabag-kady": {
+  "nomComplet": "Kady Borges",
+  "nationalite": "Brésil",
+  "poste": "Right Winger",
+  "dateNaissance": "1996-05-02"
+ },
  "ldc-qarabag-axundzad": {
   "nomComplet": "Nəriman Axundzadə",
   "nationalite": "Azerbaïdjan",
   "poste": "Ailier droit",
   "dateNaissance": "2004-04-23"
+ },
+ "ldc-kairat-almaty-mata": {
+  "nomComplet": "Luís Mata",
+  "nationalite": "Portugal",
+  "poste": "Défenseur",
+  "dateNaissance": "1997-07-06"
  },
  "ldc-kairat-almaty-martynovich": {
   "nomComplet": "Aleksandr Martynovich",
@@ -6695,6 +9061,13 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "poste": "Milieu",
   "dateNaissance": "1993-09-03"
  },
+ "ldc-kairat-almaty-arad": {
+  "nomComplet": "Ofri Arad",
+  "nationalite": "Israël",
+  "poste": "Défenseur",
+  "dateNaissance": "1998-09-11",
+  "taille": "1,82 m"
+ },
  "ldc-kairat-almaty-mrynskiy": {
   "nomComplet": "Alexander Mrynskiy",
   "nationalite": "Kazakhstan",
@@ -6706,6 +9079,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Italie",
   "poste": "Milieu défensif",
   "dateNaissance": "1991-12-20",
+  "taille": "1,80 m",
   "carriere": [
    {
     "club": "Verona",
@@ -6721,6 +9095,38 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Kairat Almaty"
+   }
+  ]
+ },
+ "ldc-kairat-almaty-satpayev": {
+  "nomComplet": "Dastan Satpaev",
+  "nationalite": "Kazakhstan",
+  "poste": "Attaquant",
+  "dateNaissance": "2008-08-12",
+  "carriere": [
+   {
+    "club": "Kairat-Zhastar",
+    "annees": "2024–2024",
+    "matchs": 5,
+    "buts": 1
+   },
+   {
+    "club": "Kairat Almaty",
+    "annees": "2024–2026",
+    "matchs": 41,
+    "buts": 21
+   },
+   {
+    "club": "Chelsea",
+    "annees": "2026–",
+    "matchs": 0,
+    "buts": 0
+   },
+   {
+    "club": "Burnley",
+    "annees": "2026–",
+    "matchs": 0,
+    "buts": 0
    }
   ]
  },
@@ -6743,11 +9149,24 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-pafos-fc-michail": {
+  "nomComplet": "Neofytos Michail",
+  "nationalite": "Chypre",
+  "poste": "Gardien",
+  "dateNaissance": "1993-12-16"
+ },
+ "ldc-pafos-fc-correia": {
+  "nomComplet": "João Correia",
+  "nationalite": "Cape Verde",
+  "poste": "Right Winger",
+  "dateNaissance": "1996-09-05"
+ },
  "ldc-pafos-fc-luckassen": {
   "nomComplet": "Derrick Luckassen",
   "nationalite": "Ghana",
   "poste": "Défenseur central",
   "dateNaissance": "1995-07-03",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "AZ Alkmaar",
@@ -6776,6 +9195,12 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "poste": "Défenseur central",
   "dateNaissance": "1994-09-15"
  },
+ "ldc-pafos-fc-pileas": {
+  "nomComplet": "Kostas Pileas",
+  "nationalite": "Chypre",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "1998-12-11"
+ },
  "ldc-pafos-fc-sunjic": {
   "nomComplet": "Toni Šunjić",
   "nationalite": "United States",
@@ -6803,11 +9228,43 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-pafos-fc-dragomir": {
+  "nomComplet": "Vlad Dragomir",
+  "nationalite": "Roumanie",
+  "poste": "Milieu offensif",
+  "dateNaissance": "1999-04-24"
+ },
  "ldc-pafos-fc-orsic": {
   "nomComplet": "Mislav Oršić",
   "nationalite": "Croatie",
   "poste": "Left Wing",
-  "dateNaissance": "1992-12-29"
+  "dateNaissance": "1992-12-29",
+  "taille": "1,79 m"
+ },
+ "ldc-pafos-fc-anderson": {
+  "nomComplet": "Anderson Silva",
+  "nationalite": "Brésil",
+  "poste": "Avant-centre",
+  "dateNaissance": "1997-11-21",
+  "taille": "1,86 m",
+  "carriere": [
+   {
+    "club": "Guarani",
+    "annees": "2017–2017"
+   },
+   {
+    "club": "Famalicao",
+    "annees": "2017–2021"
+   },
+   {
+    "club": "Beijing Guoan",
+    "annees": "2021–2022"
+   },
+   {
+    "club": "Guimaraes",
+    "annees": "2022–2023"
+   }
+  ]
  },
  "ldc-pafos-fc-dimata": {
   "nomComplet": "Landry Dimata",
@@ -6829,6 +9286,39 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Pafos FC"
+   }
+  ]
+ },
+ "ldc-pafos-fc-bassouamina": {
+  "nomComplet": "Mons Bassouamina",
+  "nationalite": "Congo",
+  "poste": "Avant-centre",
+  "dateNaissance": "1998-05-28"
+ },
+ "ldc-athletic-bilbao-simon": {
+  "nomComplet": "Unai Simón",
+  "nationalite": "Espagne",
+  "poste": "Gardien",
+  "dateNaissance": "1997-06-11",
+  "taille": "1,90 m",
+  "carriere": [
+   {
+    "club": "Basconia",
+    "annees": "2014–2016",
+    "matchs": 36,
+    "buts": 0
+   },
+   {
+    "club": "Athletic Bilbao B",
+    "annees": "2016–2018",
+    "matchs": 58,
+    "buts": 0
+   },
+   {
+    "club": "Athletic Bilbao",
+    "annees": "2018–",
+    "matchs": 237,
+    "buts": 0
    }
   ]
  },
@@ -6855,6 +9345,39 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "annees": "2025–",
     "matchs": 26,
     "buts": 0
+   }
+  ]
+ },
+ "ldc-athletic-bilbao-vivian": {
+  "nomComplet": "Dani Vivian",
+  "nationalite": "Espagne",
+  "poste": "Défenseur central",
+  "dateNaissance": "1999-07-05",
+  "taille": "1,83 m",
+  "carriere": [
+   {
+    "club": "Basconia",
+    "annees": "2016–2018",
+    "matchs": 47,
+    "buts": 0
+   },
+   {
+    "club": "Athletic Bilbao B",
+    "annees": "2017–2020",
+    "matchs": 48,
+    "buts": 4
+   },
+   {
+    "club": "Athletic Bilbao",
+    "annees": "2020–",
+    "matchs": 149,
+    "buts": 8
+   },
+   {
+    "club": "Mirandés",
+    "annees": "2020–2021",
+    "matchs": 32,
+    "buts": 2
    }
   ]
  },
@@ -6885,7 +9408,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Athletic Bilbao"
    }
-  ]
+  ],
+  "faitMarquant": "Champion d'Europe 2024 avec l'Espagne"
  },
  "ldc-athletic-bilbao-berchiche": {
   "nomComplet": "Yuri Berchiche",
@@ -6947,6 +9471,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Espagne",
   "poste": "Milieu central",
   "dateNaissance": "1993-08-06",
+  "taille": "1,75 m",
   "carriere": [
    {
     "club": "Ath Bilbao",
@@ -7005,7 +9530,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 407,
     "buts": 85
    }
-  ]
+  ],
+  "faitMarquant": "Plus longue série de matchs consécutifs en Liga avec l'Athletic"
  },
  "ldc-athletic-bilbao-guruzeta": {
   "nomComplet": "Gorka Guruzeta",
@@ -7054,13 +9580,15 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "matchs": 157,
     "buts": 22
    }
-  ]
+  ],
+  "faitMarquant": "But en finale de l'Euro 2024 avec l'Espagne"
  },
  "ldc-athletic-bilbao-berenguer": {
   "nomComplet": "Álex Berenguer",
   "nationalite": "Espagne",
   "poste": "Milieu offensif",
   "dateNaissance": "1995-07-04",
+  "taille": "1,75 m",
   "carriere": [
    {
     "club": "Osasuna",
@@ -7101,6 +9629,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
   "nationalite": "Uruguay",
   "poste": "Défenseur central",
   "dateNaissance": "2002-02-13",
+  "taille": "1,86 m",
   "carriere": [
    {
     "club": "Racing Montevideo",
@@ -7181,6 +9710,37 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-villarreal-cardona": {
+  "nomComplet": "Sergi Cardona",
+  "nationalite": "Espagne",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "1999-07-08",
+  "taille": "1,85 m",
+  "carriere": [
+   {
+    "club": "Gimnastic",
+    "annees": "2019–2020",
+    "matchs": 1,
+    "buts": 0
+   },
+   {
+    "club": "Las Palmas Atlético",
+    "annees": "2020–2021"
+   },
+   {
+    "club": "Las Palmas",
+    "annees": "2021–2024",
+    "matchs": 112,
+    "buts": 2
+   },
+   {
+    "club": "Villarreal",
+    "annees": "2024–",
+    "matchs": 66,
+    "buts": 2
+   }
+  ]
+ },
  "ldc-villarreal-parejo": {
   "nomComplet": "Daniel Parejo",
   "nationalite": "Espagne",
@@ -7214,7 +9774,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Villarreal"
    }
-  ]
+  ],
+  "faitMarquant": "Capitaine de Villarreal, vainqueur de la Ligue Europa 2021"
  },
  "ldc-villarreal-comesana": {
   "nomComplet": "Santi Comesaña",
@@ -7242,11 +9803,51 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-villarreal-buchanan": {
+  "nomComplet": "Tajon Buchanan",
+  "nationalite": "Canada",
+  "poste": "Right Winger",
+  "dateNaissance": "1999-02-08",
+  "taille": "1,83 m",
+  "carriere": [
+   {
+    "club": "New England Rev.",
+    "annees": "2019–2021",
+    "matchs": 50,
+    "buts": 8
+   },
+   {
+    "club": "New England Revolution",
+    "annees": "2021–2021",
+    "matchs": 10,
+    "buts": 2
+   },
+   {
+    "club": "Club Brugge",
+    "annees": "2021–2024",
+    "matchs": 50,
+    "buts": 4
+   },
+   {
+    "club": "Inter Milan",
+    "annees": "2024–2025",
+    "matchs": 16,
+    "buts": 1
+   },
+   {
+    "club": "Villarreal",
+    "annees": "2025–2025",
+    "matchs": 13,
+    "buts": 1
+   }
+  ]
+ },
  "ldc-villarreal-moleiro": {
   "nomComplet": "Alberto Moleiro",
   "nationalite": "Espagne",
   "poste": "Milieu offensif",
   "dateNaissance": "2003-09-30",
+  "taille": "1,72 m",
   "carriere": [
    {
     "club": "Las Palmas Atlético",
@@ -7269,6 +9870,78 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "annees": "2025–",
     "matchs": 50,
     "buts": 12
+   }
+  ]
+ },
+ "ldc-villarreal-pepe": {
+  "nomComplet": "Nicolas Pépé",
+  "nationalite": "Ivory Coast",
+  "poste": "Right Winger",
+  "dateNaissance": "1995-05-29",
+  "taille": "1,83 m",
+  "carriere": [
+   {
+    "club": "Stade Poitevin FC",
+    "annees": "2012–2013"
+   },
+   {
+    "club": "Angers",
+    "annees": "2013–2017",
+    "matchs": 40,
+    "buts": 3
+   },
+   {
+    "club": "Orleans",
+    "annees": "2015–2016",
+    "matchs": 29,
+    "buts": 7
+   },
+   {
+    "club": "Ivory Coast",
+    "annees": "2016–"
+   },
+   {
+    "club": "Lille",
+    "annees": "2017–2019",
+    "matchs": 74,
+    "buts": 35
+   }
+  ]
+ },
+ "ldc-villarreal-mikautadze": {
+  "nomComplet": "Georges Mikautadze",
+  "nationalite": "Géorgie",
+  "poste": "Avant-centre",
+  "dateNaissance": "2000-10-31",
+  "taille": "1,76 m",
+  "carriere": [
+   {
+    "club": "Metz",
+    "annees": "2018–2023"
+   },
+   {
+    "club": "Metz",
+    "annees": "2019–2023",
+    "matchs": 42,
+    "buts": 25
+   },
+   {
+    "club": "RFC Seraing",
+    "annees": "2020–2022",
+    "matchs": 49,
+    "buts": 28
+   },
+   {
+    "club": "Ajax",
+    "annees": "2023–2024",
+    "matchs": 5,
+    "buts": 0
+   },
+   {
+    "club": "Metz",
+    "annees": "2024–2024",
+    "matchs": 20,
+    "buts": 13
    }
   ]
  },
@@ -7305,7 +9978,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Villarreal"
    }
-  ]
+  ],
+  "faitMarquant": "Champion d'Europe 2024 avec l'Espagne"
  },
  "ldc-eintracht-francfort-zetterer": {
   "nomComplet": "Michael Zetterer",
@@ -7342,6 +10016,56 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    }
   ]
  },
+ "ldc-eintracht-francfort-kristensen": {
+  "nomComplet": "Rasmus Kristensen",
+  "nationalite": "Danemark",
+  "poste": "Défenseur droit",
+  "dateNaissance": "1997-07-11",
+  "taille": "1,87 m",
+  "carriere": [
+   {
+    "club": "FC Midtjylland ",
+    "annees": "2016–2018",
+    "matchs": 63,
+    "buts": 6
+   },
+   {
+    "club": "Ajax",
+    "annees": "2018–2019",
+    "matchs": 20,
+    "buts": 1
+   },
+   {
+    "club": "SV Salzburg",
+    "annees": "2019–2022",
+    "matchs": 72,
+    "buts": 10
+   },
+   {
+    "club": "Leeds",
+    "annees": "2022–2023"
+   },
+   {
+    "club": "Roma",
+    "annees": "2023–2024",
+    "matchs": 29,
+    "buts": 1
+   }
+  ]
+ },
+ "ldc-eintracht-francfort-koch": {
+  "nomComplet": "Robin Koch",
+  "nationalite": "Allemagne",
+  "poste": "Défenseur",
+  "dateNaissance": "1996-07-17",
+  "taille": "1,90 m",
+  "carriere": [
+   {
+    "club": "Kaiserslautern",
+    "annees": "2015–2017"
+   }
+  ]
+ },
  "ldc-eintracht-francfort-theate": {
   "nomComplet": "Arthur Theate",
   "nationalite": "Belgique",
@@ -7368,6 +10092,23 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    },
    {
     "club": "Eintracht Francfort"
+   }
+  ]
+ },
+ "ldc-eintracht-francfort-brown": {
+  "nomComplet": "Nathaniel Brown",
+  "nationalite": "Allemagne",
+  "poste": "Défenseur gauche",
+  "dateNaissance": "2003-06-16",
+  "taille": "1,76 m",
+  "carriere": [
+   {
+    "club": "FC Nürnberg",
+    "annees": "2023–2024"
+   },
+   {
+    "club": "FC Nürnberg",
+    "annees": "2024–2024"
    }
   ]
  },
@@ -7403,6 +10144,54 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
     "club": "Eintracht Francfort"
    }
   ]
+ },
+ "ldc-eintracht-francfort-larsson": {
+  "nomComplet": "Hugo Larsson",
+  "nationalite": "Suède",
+  "poste": "Milieu",
+  "dateNaissance": "2004-06-27",
+  "taille": "1,87 m",
+  "carriere": [
+   {
+    "club": "Malmo FF",
+    "annees": "2021–2023"
+   },
+   {
+    "club": "Ein Frankfurt",
+    "annees": "2023–2023"
+   }
+  ]
+ },
+ "ldc-eintracht-francfort-doan": {
+  "nomComplet": "Ritsu Dōan",
+  "nationalite": "Japon",
+  "poste": "Right Winger",
+  "dateNaissance": "1998-06-16",
+  "taille": "1,72 m",
+  "carriere": [
+   {
+    "club": "Gamba Osaka",
+    "annees": "2015–2018"
+   },
+   {
+    "club": "FC Groningen",
+    "annees": "2017–2018"
+   },
+   {
+    "club": "FC Groningen",
+    "annees": "2018–2019"
+   },
+   {
+    "club": "PSV Eindhoven",
+    "annees": "2019–2022"
+   }
+  ]
+ },
+ "ldc-eintracht-francfort-uzun": {
+  "nomComplet": "Can Uzun",
+  "nationalite": "Turquie",
+  "poste": "Milieu offensif",
+  "dateNaissance": "2005-11-11"
  },
  "ldc-eintracht-francfort-bahoya": {
   "nomComplet": "Jean-Mattéo Bahoya",
@@ -7443,7 +10232,8 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Eintracht Francfort"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant allemand révélé à Mayence avant Francfort"
  },
  "ldc-eintracht-francfort-wahi": {
   "nomComplet": "Elye Wahi",
@@ -7462,6 +10252,7 @@ export const INFOS_JOUEURS: Record<string, InfoJoueur> = {
    {
     "club": "Eintracht Francfort"
    }
-  ]
+  ],
+  "faitMarquant": "Attaquant français passé par Montpellier, Lens et Marseille"
  }
 };
