@@ -29,7 +29,7 @@
 ## V1
 - [x] Mini-jeu « Qui suis-je ? » : 5 manches, indices progressifs, packs bonus dès 300 points, meilleur score en base
 - [x] Thème site noir et doré premium (inspirations Pinterest de Matteo), cartes par échelon : Verte géométrique, Bleue renforcée, Violette étoilée ornements dorés, Noire signature, Dorée paillettes trophée, Diamant holographique ; pack noir/doré holographique façon Neymar, carte qui sort du sachet ; logo centralisé dans src/components/Logo.tsx en attendant le nouveau logo de Matteo
-- [x] Photos joueurs TheSportsDB (choix de Matteo après /comparaison-photos) branchées sur l'album LDC, URLs en cache dans src/lib/photos-ldc.ts, silhouette en secours (couverture : voir commit)
+- [x] Photos joueurs TheSportsDB (choix de Matteo après /comparaison-photos) branchées sur l'album LDC, URLs en cache dans src/lib/photos-ldc.ts, silhouette en secours, couverture 349/432 après audit des homonymes
 - [ ] Albums Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde
 - [x] Classement des collectionneurs : points par carte, bonus de palier, album complété, meilleur score de jeu
 - [x] Mini-jeu Morpion foot : grille club × nationalité contre l'ordinateur, pack bonus en cas de victoire

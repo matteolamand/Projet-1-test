@@ -45,3 +45,4 @@ next-env.d.ts
 # Captures de maquette (référence locale, trop lourdes pour Git)
 design/**/*.png
 src/app/favicon.ico
+.photos-cache.json
