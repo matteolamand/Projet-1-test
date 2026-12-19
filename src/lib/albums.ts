@@ -1,10 +1,16 @@
 import { CARTES_LDC as CARTES_LDC_BRUTES, type CarteAlbum } from "./cartes-ldc";
 import { PHOTOS_LDC } from "./photos-ldc";
+import { INFOS_JOUEURS } from "./infos-joueurs";
 
 // Album enrichi des photos TheSportsDB mises en cache (silhouette si absente).
 const CARTES_LDC: CarteAlbum[] = CARTES_LDC_BRUTES.map(c => {
   const p = PHOTOS_LDC[c.id];
-  return p ? { ...c, photo: p.photo, photoContain: p.cutout, poste: c.poste ?? p.poste } : c;
+  const info = INFOS_JOUEURS[c.id];
+  return {
+    ...c,
+    ...(p ? { photo: p.photo, photoContain: p.cutout, poste: c.poste ?? p.poste } : {}),
+    ...(info ? { info, poste: c.poste ?? p?.poste ?? info.poste } : {}),
+  };
 });
 export interface Album { id: string; nom: string; icone: string; actif: boolean; cartes: CarteAlbum[] }
 export const ALBUMS: Album[] = [

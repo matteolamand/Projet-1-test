@@ -1,13 +1,14 @@
 import { PALIERS, palier } from "@/lib/albums";
 import Logo from "@/components/Logo";
+import type { InfoJoueur } from "@/lib/infos-joueurs";
 
 // Carte Cards Collector — échelons de rareté inspirés des visuels de Matteo :
 // Verte moderne géométrique → Bleue renforcée → Violette étoilée ornements dorés
 // → Noire premium signature → Dorée paillettes trophées → Diamant holographique.
 // Photo détourée TheSportsDB si `photo`, sinon silhouette + initiales.
-export default function CarteAlbum({ numero, joueur, club, poste, photo, exemplaires, mention, grand, photoContain }: {
+export default function CarteAlbum({ numero, joueur, club, poste, photo, exemplaires, mention, grand, photoContain, info }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string;
-  exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean;
+  exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; info?: InfoJoueur;
 }) {
   const { actuel, suivant } = palier(exemplaires);
   const niveau = actuel ? PALIERS.indexOf(actuel) : -1;
@@ -72,6 +73,11 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
           {actuel && niveau >= 4 && (
             <span aria-hidden className="absolute right-2 top-6 text-lg drop-shadow">🏆</span>
           )}
+          {actuel && niveau >= 4 && info?.faitMarquant && (
+            <span className="absolute inset-x-2 bottom-1.5 rounded bg-black/75 px-2 py-1 text-center text-[10px] font-bold leading-tight text-[#f6e27a]">
+              🏆 {info.faitMarquant}
+            </span>
+          )}
         </div>
         {/* Bandeau bas : nom, club, signature (noire et +), mention */}
         <div className="relative px-3 py-2 text-white"
@@ -104,6 +110,84 @@ export function DosCarte({ grand }: { grand?: boolean }) {
         <span className="rounded-sm bg-black px-3 py-1 font-label text-[10px] font-bold uppercase tracking-[0.25em] text-[#f6e27a] ring-1 ring-[#d4af37]/60">
           Cards Collector
         </span>
+      </div>
+    </div>
+  );
+}
+
+// Dos de carte possédée : identité, carrière, fait marquant (données réelles
+// uniquement, voir infos-joueurs.ts). Logo CC en filigrane, noir et doré.
+export function DosInfos({ joueur, club, info, grand }: {
+  joueur: string; club: string; info?: InfoJoueur; grand?: boolean;
+}) {
+  const age = info?.dateNaissance
+    ? Math.floor((Date.now() - new Date(info.dateNaissance).getTime()) / 31557600000)
+    : null;
+  const identite = [
+    info?.nationalite && ["Nationalité", info.nationalite],
+    info?.poste && ["Poste", info.poste],
+    age !== null && age > 10 && age < 60 && ["Âge", `${age} ans`],
+    info?.taille && ["Taille", info.taille],
+  ].filter(Boolean) as [string, string][];
+  const carriere = info?.carriere ?? [];
+  const t = grand ? "text-sm" : "text-[10px]";
+  return (
+    <div className="relative h-full overflow-hidden rounded-2xl p-[5px]"
+      style={{ background: "linear-gradient(150deg,#8a6414,#d4af37 55%,#f6e27a)" }}>
+      <div className="relative flex h-full flex-col overflow-hidden rounded-xl px-3 py-2.5 text-[#f7ecd2] ring-1 ring-[#d4af37]/60"
+        style={{ background: "radial-gradient(circle at 50% 30%, #241a08 0%, #000000 78%)" }}>
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.13]">
+          <Logo taille={grand ? 170 : 120} />
+        </div>
+        <div className="relative">
+          <p className={`truncate font-display font-black uppercase leading-tight text-[#f6e27a] ${grand ? "text-2xl" : "text-sm"}`}>
+            {info?.nomComplet ?? joueur}
+          </p>
+          <p className={`${t} opacity-80`}>{club}</p>
+        </div>
+        {identite.length > 0 && (
+          <dl className={`relative mt-2 grid grid-cols-2 gap-x-2 gap-y-1 ${t}`}>
+            {identite.map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-label uppercase tracking-wider text-[#d4af37]">{k}</dt>
+                <dd className="font-semibold leading-tight">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {carriere.length > 0 && (
+          <div className="relative mt-2 min-h-0 flex-1 overflow-hidden">
+            <p className={`font-label font-bold uppercase tracking-wider text-[#d4af37] ${t}`}>Carrière</p>
+            <ol className={`mt-0.5 space-y-0.5 ${t} leading-tight`}>
+              {carriere.slice(-8).map((e, i) => (
+                <li key={i} className="flex items-baseline justify-between gap-2">
+                  <span className="truncate">
+                    {e.club}
+                    {e.annees && <span className="opacity-60"> · {e.annees}</span>}
+                  </span>
+                  {(e.matchs !== undefined || e.buts !== undefined) && (
+                    <span className="shrink-0 font-semibold text-[#f6e27a]">
+                      {e.matchs !== undefined ? `${e.matchs} m.` : ""}{e.buts !== undefined ? ` ${e.buts} b.` : ""}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {info?.faitMarquant && (
+          <p className={`relative mt-2 rounded bg-[#d4af37]/15 px-2 py-1 font-semibold leading-tight text-[#f6e27a] ${t}`}>
+            🏆 {info.faitMarquant}
+          </p>
+        )}
+        {!info && (
+          <p className={`relative mt-3 ${t} opacity-80`}>
+            Fiche en cours de remplissage pour ce joueur.
+          </p>
+        )}
+        <p className={`relative mt-auto pt-1 text-center font-label uppercase tracking-[0.2em] text-[#d4af37] ${grand ? "text-[10px]" : "text-[8px]"}`}>
+          ↩ Touche pour revenir
+        </p>
       </div>
     </div>
   );
