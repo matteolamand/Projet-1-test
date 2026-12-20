@@ -54,3 +54,4 @@
 - [ ] Application native
 
 - [x] Niveaux nommés Recrue/Titulaire/Star/Icône/Légende/GOAT, joueurs plus vivants par niveau (stade flouté, halo, débordement, inclinaison 3D GOAT), pack offert toutes les 12 h stock max 2 avec compte à rebours (remplace les 10 packs gratuits/jour)
+- [x] Déchirure réaliste du pack noir mat/doré, joueurs en action (lignes de vitesse, fantôme de mouvement), numéro d'album retiré des cartes, tap sur la carte pour passer à la suivante

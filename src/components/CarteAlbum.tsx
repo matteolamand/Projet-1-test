@@ -57,7 +57,8 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
       )}
       <div className="relative aspect-[3/4.2] overflow-hidden rounded-[0.85rem] text-white" style={{ background: fond }}>
         {niveau >= 2 && <div aria-hidden className="cc-etoiles absolute inset-0" />}
-        {(niveau === 1 || niveau === 2) && <div aria-hidden className="cc-stade absolute inset-0" />}
+        <div aria-hidden className={`cc-stade absolute inset-0 ${niveau === 0 ? "opacity-40" : ""}`} />
+        {actuel && <div aria-hidden className="cc-vitesse absolute inset-0" style={{ opacity: [0.25,0.45,0.6,0.75,0.9,1][Math.max(0,niveau)] }} />}
         {niveau >= 3 && <div aria-hidden className="cc-halo-joueur absolute inset-0" />}
         {/* Filigrane géant : initiales du joueur */}
         <span aria-hidden className="absolute -right-2 top-6 select-none font-display font-black leading-none text-white/[0.13]"
@@ -69,10 +70,18 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
           style={{ background: `linear-gradient(180deg, ${cc.accent2} 0%, transparent 130%)`, clipPath: "polygon(100% 0,0 6%,45% 50%,0 94%,100% 100%)", opacity: niveau >= 3 ? .35 : .8 }} />
         {/* Photo plein cadre */}
         {photo && actuel ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt={joueur} loading="lazy"
-            className={`absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "object-contain object-bottom"} ${niveau === 1 ? "scale-[1.22]" : niveau === 2 ? "scale-[1.3]" : niveau === 3 ? "scale-[1.34]" : niveau >= 4 ? "scale-[1.42] -translate-y-[3%]" : "scale-[1.12]"}`}
-            style={{ filter: niveau >= 3 ? "drop-shadow(0 0 22px rgba(246,226,122,.75)) brightness(1.08)" : niveau >= 1 ? "drop-shadow(0 12px 20px rgba(0,0,0,.7)) brightness(1.06) saturate(1.12)" : "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
+          <>
+            {photoContain !== false && niveau >= 1 && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photo} alt="" aria-hidden loading="lazy"
+                className="absolute inset-0 h-full w-full -translate-x-[7%] scale-[1.28] -rotate-3 object-contain object-bottom opacity-30 blur-[3px]"
+                style={{ filter: "saturate(1.4) brightness(1.15)" }} />
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo} alt={joueur} loading="lazy"
+              className={`absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "object-contain object-bottom"} ${niveau === 0 ? "scale-[1.18] -rotate-1" : niveau === 1 ? "scale-[1.26] -rotate-2" : niveau === 2 ? "scale-[1.34] -rotate-2" : niveau === 3 ? "scale-[1.38] -rotate-3" : "scale-[1.46] -translate-y-[3%] -rotate-3"}`}
+              style={{ filter: niveau >= 3 ? "drop-shadow(0 0 22px rgba(246,226,122,.75)) brightness(1.08)" : niveau >= 1 ? "drop-shadow(0 12px 20px rgba(0,0,0,.7)) brightness(1.06) saturate(1.12)" : "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
+          </>
         ) : actuel ? (
           <>
             <svg viewBox="0 0 100 100" className="absolute inset-x-0 bottom-[13%] mx-auto h-[80%]" aria-hidden>
@@ -103,15 +112,9 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
               style={{ clipPath: "polygon(0 0,100% 0,88% 100%,12% 100%)" }} title={info?.nationalite}>{drapeau}</span>
           )}
           <span className="rounded bg-black/55 px-1.5 py-0.5 font-label text-[9px] font-bold uppercase tracking-[0.18em] text-white/85">
-            {numero !== undefined ? `#${numero}` : "CC"}
+            "CC"
           </span>
         </div>
-        {/* Numéro sur le côté, façon Saliba/Nuno */}
-        {actuel && numero !== undefined && (
-          <span aria-hidden className={`absolute left-[3%] top-[38%] z-10 font-display font-black leading-none text-white drop-shadow-[0_2px_6px_rgba(0,0,0,.8)] ${grand ? "text-5xl" : "text-3xl"}`}>
-            {numero}
-          </span>
-        )}
         {niveau >= 4 && <span aria-hidden className="absolute right-[5%] top-[24%] z-10 text-xl drop-shadow">🏆</span>}
         {/* Bas : signature, badge poste, nom, club, stats premium */}
         <div className="absolute inset-x-0 bottom-0 z-10">
