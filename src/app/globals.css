@@ -12,7 +12,7 @@
   --primary-bright: #f6e27a;
   --on-primary: #1a1400;
   --border: rgba(212, 175, 55, 0.22);
-  --radius-card: 1.25rem;
+  --radius-card: 1.75rem;
 }
 
 @theme inline {
@@ -86,3 +86,8 @@ body {
   background-size: 300% 300%;
   animation: cc-holo 3.2s ease-in-out infinite;
 }
+
+/* Dashboard : place pour la sidebar desktop et la nav basse mobile */
+@media (min-width: 1024px) { body { padding-left: 5.5rem; } }
+@media (max-width: 1023.5px) { body { padding-bottom: 5.5rem; } }
+.cc-panel { box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(246,226,122,.08); }

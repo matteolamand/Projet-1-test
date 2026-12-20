@@ -39,6 +39,7 @@
 - [x] Duels quiz asynchrones entre collectionneurs : mêmes 5 questions, pack bonus au vainqueur, historique
 - [x] Monnaie du jeu « Coins » 🪙 : 500 de bienvenue, gagnés aux mini-jeux (score/5 ou /10, morpion 60/30/10) et duels (80/30/20), historique en base
 - [x] Boutique /boutique : pack Ligue des champions à 200 Coins (packs achetés sans péremption), offres de Coins Stripe (1 000/4,99 €, 2 500/9,99 €, 6 000/19,99 €, 15 000/39,99 €) en mode test, webhook signé idempotent
+- [x] Accueil dashboard façon jeu (inspiration Matteo 2026-12-20) : sidebar d'icônes desktop + navigation basse mobile app-wide, carte héros album LDC avec photo joueur et progression, colonne droite duels + statistiques (anneau de progression, Coins, packs, rang), mini-jeux en grandes tuiles, bandeau dernière activité réelle
 - [x] Nouvel accueil tableau de bord collectionneur (solde, progression album, packs, duels, rang) ; enchères/marketplace retirés de l'accueil et de la navigation (code conservé, en pause)
 - [ ] Recherche et filtres avancés
 - [ ] Profil collectionneur et valeur de collection
