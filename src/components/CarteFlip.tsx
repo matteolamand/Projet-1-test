@@ -20,7 +20,7 @@ export default function CarteFlip({ numero, joueur, club, poste, photo, photoCon
       <span className="cc-flip-inner block">
         <span className="cc-face block" aria-hidden={retournee}>
           <CarteAlbum numero={numero} joueur={joueur} club={club} poste={poste}
-            photo={photo} photoContain={photoContain} exemplaires={exemplaires} info={info} />
+            photo={photo} photoContain={photoContain} exemplaires={exemplaires} info={info} tiltActif={!retournee} />
         </span>
         <span className="cc-face cc-face-dos block" aria-hidden={!retournee}>
           <DosInfos joueur={joueur} club={club} info={info} />

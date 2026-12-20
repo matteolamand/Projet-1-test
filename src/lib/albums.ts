@@ -30,16 +30,15 @@ export const ALBUMS: Album[] = [
   { id: "heros-legendes", nom: "Héros & Légendes", icone: "⭐", actif: false, cartes: [] },
   { id: "ballon-dor", nom: "Ballon d'Or", icone: "🥇", actif: false, cartes: [] },
 ];
-// Échelle de rareté par doublons (design de Matteo) : toutes les cartes ont le
-// même design de base, seule la couleur évolue avec les exemplaires.
-// Palette de son document : noir, vert foncé #2d4d31, crème #fadfb5, bleu #122e76, violet #4F1C51.
+// Niveaux de rareté par doublons (noms validés par Matteo) : même design de
+// base, le joueur devient plus vivant et la couleur évolue avec les exemplaires.
 export const PALIERS = [
-  { nom: "Verte", seuil: 1, couleur: "#7bc47f", fond: "linear-gradient(150deg, #2d4d31 0%, #1c3520 100%)", texte: "#fadfb5", reflet: false },
-  { nom: "Bleue", seuil: 3, couleur: "#6ea8ff", fond: "linear-gradient(150deg, #122e76 0%, #0b1d4d 100%)", texte: "#eaf1ff", reflet: false },
-  { nom: "Violette", seuil: 6, couleur: "#d18be0", fond: "linear-gradient(150deg, #4F1C51 0%, #2e0f30 100%)", texte: "#f7e8ff", reflet: true },
-  { nom: "Noire", seuil: 10, couleur: "#fadfb5", fond: "linear-gradient(150deg, #333333 0%, #000000 100%)", texte: "#fadfb5", reflet: true },
-  { nom: "Dorée", seuil: 20, couleur: "#ffd700", fond: "linear-gradient(150deg, #8a6414 0%, #d4af37 55%, #f6e27a 100%)", texte: "#2a1f00", reflet: true },
-  { nom: "Diamant", seuil: 35, couleur: "#7fe7ff", fond: "linear-gradient(150deg, #a5c8ff 0%, #e8fbff 45%, #b9f2ff 70%, #d9c8ff 100%)", texte: "#0b2a3a", reflet: true },
+  { niveau: 1, nom: "Recrue", seuil: 1, couleur: "#7bc47f", fond: "linear-gradient(150deg, #2d4d31 0%, #1c3520 100%)", texte: "#fadfb5", reflet: false },
+  { niveau: 2, nom: "Titulaire", seuil: 3, couleur: "#6ea8ff", fond: "linear-gradient(150deg, #122e76 0%, #0b1d4d 100%)", texte: "#eaf1ff", reflet: false },
+  { niveau: 3, nom: "Star", seuil: 6, couleur: "#d18be0", fond: "linear-gradient(150deg, #4F1C51 0%, #2e0f30 100%)", texte: "#f7e8ff", reflet: true },
+  { niveau: 4, nom: "Icône", seuil: 10, couleur: "#fadfb5", fond: "linear-gradient(150deg, #333333 0%, #000000 100%)", texte: "#fadfb5", reflet: true },
+  { niveau: 5, nom: "Légende", seuil: 20, couleur: "#ffd700", fond: "linear-gradient(150deg, #8a6414 0%, #d4af37 55%, #f6e27a 100%)", texte: "#2a1f00", reflet: true },
+  { niveau: 6, nom: "GOAT", seuil: 35, couleur: "#7fe7ff", fond: "linear-gradient(150deg, #a5c8ff 0%, #e8fbff 45%, #b9f2ff 70%, #d9c8ff 100%)", texte: "#0b2a3a", reflet: true },
 ];
 export function palier(exemplaires: number) {
   let actuel = null as null | typeof PALIERS[number];
@@ -48,4 +47,5 @@ export function palier(exemplaires: number) {
   return { actuel, suivant };
 }
 export const PACK_TAILLE = 5;
-export const PACKS_PAR_JOUR = 10;
+export const PACK_OFFERT_HEURES = 12;
+export const PACKS_OFFERTS_MAX = 2;

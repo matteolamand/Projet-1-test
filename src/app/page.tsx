@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import { classement, mesAlbums, mesCoins, mesDuels, session } from "@/lib/store";
 import { PHOTOS_LDC } from "@/lib/photos-ldc";
+import PackOffert from "@/components/PackOffert";
 
 const JEUX = [
   { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Retrouve le joueur grâce aux clubs de sa carrière.", degrade: "from-[#2d4d31] to-surface" },
@@ -21,6 +22,7 @@ export default function Home() {
   const [solde, setSolde] = useState<number | null>(null);
   const [album, setAlbum] = useState<{ possedees: number; total: number } | null>(null);
   const [packsRestants, setPacksRestants] = useState(0);
+  const [packOffert, setPackOffert] = useState<{ offerts: number; prochainPackOffert: string | null } | null>(null);
   const [rang, setRang] = useState<{ rang: number; points: number } | null>(null);
   const [duels, setDuels] = useState<Duel[]>([]);
   const [activite, setActivite] = useState<Transaction | null>(null);
@@ -31,7 +33,7 @@ export default function Home() {
     mesAlbums().then(d => {
       const ldc = d.albums.find((a: { id: string }) => a.id === "ligue-des-champions");
       if (ldc) setAlbum(ldc);
-      setPacksRestants(d.packsRestants ?? 0);
+      setPacksRestants(d.packsRestants ?? 0); setPackOffert(d.packs ?? null);
     }).catch(() => {});
     if (!e) return;
     mesCoins().then(d => { setSolde(d.solde); setActivite(d.historique?.[0] ?? null); }).catch(() => {});
@@ -70,7 +72,7 @@ export default function Home() {
                 <h1 className="mt-4 font-display text-4xl font-black leading-tight sm:text-5xl">Ligue des<br />champions</h1>
                 <p className="mt-3 text-white/85">
                   36 clubs, 432 cartes, une carte par joueur. Ouvre des packs, complète l'album
-                  et fais évoluer tes cartes : Verte, Bleue, Violette, Noire, Dorée, Diamant.
+                  et fais évoluer tes cartes : Recrue, Titulaire, Star, Icône, Légende, GOAT.
                 </p>
                 {connecte && album && (
                   <div className="mt-5 max-w-md">
@@ -102,6 +104,7 @@ export default function Home() {
                       </Link>
                     </>
                   )}
+                  {connecte && packOffert && <PackOffert offerts={packOffert.offerts} prochain={packOffert.prochainPackOffert} />}
                 </div>
               </div>
             </section>
@@ -213,8 +216,8 @@ export default function Home() {
                 </div>
                 <div className="rounded-2xl bg-surface-high px-2 py-3">
                   <p className="text-lg" aria-hidden>🎴</p>
-                  <p className="font-display font-bold">{connecte ? packsRestants : 10}</p>
-                  <p className="text-[0.65rem] text-muted">{connecte ? "Packs dispo" : "Packs / jour"}</p>
+                  <p className="font-display font-bold">{connecte ? packsRestants : "12 h"}</p>
+                  <p className="text-[0.65rem] text-muted">{connecte ? "Packs dispo" : "Pack offert"}</p>
                 </div>
                 <div className="rounded-2xl bg-surface-high px-2 py-3">
                   <p className="text-lg" aria-hidden>🥇</p>

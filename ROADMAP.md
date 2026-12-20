@@ -17,7 +17,7 @@
 - [ ] Parcours 3 : tendances de marché sur l'accueil (en pause, recadrage collection)
 - [x] Recadrage 2026-12-18 : le cœur est la collection par compétition + mini-jeux (document de Matteo dans design/Copie_de_Cards_collector.pdf)
 - [x] Albums par compétition : page Albums, album Ligue des champions (36 clubs, 432 cartes, effectifs principaux à enrichir), packs de 5 cartes, progression par album et par club
-- [x] Design des cartes (document de Matteo) : design de base identique, couleur qui évolue avec les doublons — Verte 1+, Bleue 3+, Violette 6+, Noire 10+, Dorée 20+, Diamant 35+ (palette noir/vert #2d4d31/crème #fadfb5/bleu #122e76/violet #4F1C51), bonus classement 0/20/50/100/250/500
+- [x] Design des cartes (document de Matteo) : design de base identique, couleur qui évolue avec les doublons — Niveau 1 Recrue 1+, 2 Titulaire 3+, 3 Star 6+, 4 Icône 10+, 5 Légende 20+, 6 GOAT 35+ (palette noir/vert #2d4d31/crème #fadfb5/bleu #122e76/violet #4F1C51), bonus classement 0/20/50/100/250/500
 - [x] Carte complète : cadre couleur du palier, panneau crème, bandeaux noir (numéro/palier) et vert foncé (nom/club/poste), grande zone photo (silhouette + initiales en attendant des photos licenciées, champ `photo` prêt à brancher), dos de carte logo CC
 - [x] Ouverture de pack animée façon sachet Panini : déchirure, cartes une par une en grand avec retournement 3D, brillance selon palier, tout révéler, récap du pack
 - [x] Comptes utilisateurs (inscription / connexion, stockage local au POC)
@@ -28,7 +28,7 @@
 
 ## V1
 - [x] Mini-jeu « Qui suis-je ? » : 5 manches, indices progressifs, packs bonus dès 300 points, meilleur score en base
-- [x] Thème site noir et doré premium (inspirations Pinterest de Matteo), cartes par échelon : Verte géométrique, Bleue renforcée, Violette étoilée ornements dorés, Noire signature, Dorée paillettes trophée, Diamant holographique ; pack noir/doré holographique façon Neymar, carte qui sort du sachet ; logo centralisé dans src/components/Logo.tsx en attendant le nouveau logo de Matteo
+- [x] Thème site noir et doré premium (inspirations Pinterest de Matteo), cartes par échelon : Verte géométrique, Bleue renforcée, Violette étoilée ornements dorés, Noire signature, Dorée paillettes trophée, GOAT holographique ; pack noir/doré holographique façon Neymar, carte qui sort du sachet ; logo centralisé dans src/components/Logo.tsx en attendant le nouveau logo de Matteo
 - [x] Dos des cartes retournable au clic (album, cartes possédées) : identité, carrière chronologique, matchs/buts par ancien club quand la source les fournit, fait marquant ; données TheSportsDB en cache dans src/lib/infos-joueurs.ts, couverture améliorée : identité 422/432, carrière 370/432, matchs/buts 247/432, fait marquant 139/432, taille 195/432 (avant : 305/276/185/43) ; pas de stats de saison (non fournies par la source gratuite), aucun chiffre inventé
 - [x] Photos joueurs TheSportsDB (choix de Matteo après /comparaison-photos) branchées sur l'album LDC, URLs en cache dans src/lib/photos-ldc.ts, silhouette en secours, couverture 404/432 après audit des homonymes (avant : 349/432)
 - [ ] Albums Ligue Europa, Ligue Conférence, championnats, Euro, Coupe du Monde
@@ -52,3 +52,5 @@
 - [ ] E-mails transactionnels
 - [ ] Team, Échange, Duel
 - [ ] Application native
+
+- [x] Niveaux nommés Recrue/Titulaire/Star/Icône/Légende/GOAT, joueurs plus vivants par niveau (stade flouté, halo, débordement, inclinaison 3D GOAT), pack offert toutes les 12 h stock max 2 avec compte à rebours (remplace les 10 packs gratuits/jour)

@@ -1,20 +1,22 @@
+"use client";
+import { useRef, useState } from "react";
 import { PALIERS, palier } from "@/lib/albums";
 import { couleursClub, DRAPEAUX } from "@/lib/couleurs-clubs";
 import Logo from "@/components/Logo";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
 
-// Carte Cards Collector, fidèle aux références de Matteo :
-// - Base (Verte) façon Saliba / Nuno Mendes / PSG : photo plein cadre,
-//   cadre géométrique anguleux aux couleurs du club, numéro sur le côté,
-//   drapeau en haut, badge poste, nom en grosses capitales en bas.
-// - Bleue/Violette : ornements dorés, fond étoilé, signature stylisée.
-// - Noire/Dorée façon Zidane/Haaland : cadre doré ornemental, paillettes,
-//   stats réelles sur la face, bandeau Premium Collection.
-// - Diamant : holographique arc-en-ciel animé façon carte Neymar.
+// Carte Cards Collector, fidèle aux références de Matteo, niveaux nommés :
+// - Niveau 1 Recrue façon Saliba / Nuno Mendes / PSG : photo plein cadre,
+//   cadre géométrique aux couleurs du club, joueur posé fond uni.
+// - Niveaux 2 Titulaire / 3 Star : fond stade flouté, zoom et éclairage,
+//   ornements dorés, fond étoilé, signature stylisée.
+// - Niveau 4 Icône : halo doré. Niveau 5 Légende façon Zidane/Haaland :
+//   paillettes, trophée, stats réelles, joueur débordant du cadre.
+// - Niveau 6 GOAT : holographique animé + inclinaison 3D souris/doigt.
 // Aucun logo de club officiel reproduit ; photo TheSportsDB ou silhouette.
-export default function CarteAlbum({ numero, joueur, club, poste, photo, exemplaires, mention, grand, photoContain, info }: {
+export default function CarteAlbum({ numero, joueur, club, poste, photo, exemplaires, mention, grand, photoContain, info, tiltActif = true }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string;
-  exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; info?: InfoJoueur;
+  exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; info?: InfoJoueur; tiltActif?: boolean;
 }) {
   const { actuel, suivant } = palier(exemplaires);
   const niveau = actuel ? PALIERS.indexOf(actuel) : -1;
@@ -25,6 +27,14 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
   const matchs = info?.carriere?.reduce((s, e) => s + (e.matchs ?? 0), 0) ?? 0;
   const buts = info?.carriere?.reduce((s, e) => s + (e.buts ?? 0), 0) ?? 0;
   const premium = niveau >= 3;
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const refCarte = useRef<HTMLDivElement>(null);
+  const inclinable = niveau === 5 && tiltActif;
+  function incliner(e: React.PointerEvent) {
+    if (!inclinable || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = refCarte.current?.getBoundingClientRect(); if (!r) return;
+    setTilt({ x: ((e.clientY - r.top) / r.height - .5) * -14, y: ((e.clientX - r.left) / r.width - .5) * 16 });
+  }
   const cadre = !actuel
     ? { background: "linear-gradient(150deg,#3a3a3a,#0a0a0a)" }
     : niveau === 5
@@ -38,13 +48,17 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
     : niveau >= 3 ? "linear-gradient(165deg,#1c1508,#000000 78%)"
     : cc.fond;
   return (
-    <div className={`relative overflow-hidden rounded-[1.1rem] ${niveau >= 4 ? "p-[7px]" : "p-[5px]"} ${grand ? "w-64 sm:w-72" : "w-full"} ${niveau === 5 ? "cc-holo" : ""}`} style={cadre}>
-      {niveau === 4 && <div aria-hidden className="cc-paillettes pointer-events-none absolute inset-0 z-20" />}
+    <div ref={refCarte} onPointerMove={incliner} onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+      className={`relative rounded-[1.1rem] ${niveau >= 4 ? "p-[7px]" : "p-[5px]"} ${grand ? "w-64 sm:w-72" : "w-full"} ${niveau === 5 ? "cc-holo cc-tilt" : "overflow-hidden"}`}
+      style={{ ...cadre, ...(inclinable ? { transform: `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` } : {}) }}>
+      {niveau >= 4 && <div aria-hidden className="cc-paillettes pointer-events-none absolute inset-0 z-20" />}
       {actuel?.reflet && niveau < 5 && (
         <div aria-hidden className="cc-brillance pointer-events-none absolute inset-y-0 z-20 w-1/3 bg-white/25 blur-md" />
       )}
       <div className="relative aspect-[3/4.2] overflow-hidden rounded-[0.85rem] text-white" style={{ background: fond }}>
         {niveau >= 2 && <div aria-hidden className="cc-etoiles absolute inset-0" />}
+        {(niveau === 1 || niveau === 2) && <div aria-hidden className="cc-stade absolute inset-0" />}
+        {niveau >= 3 && <div aria-hidden className="cc-halo-joueur absolute inset-0" />}
         {/* Filigrane géant : initiales du joueur */}
         <span aria-hidden className="absolute -right-2 top-6 select-none font-display font-black leading-none text-white/[0.13]"
           style={{ fontSize: grand ? 150 : 96 }}>{initiales}</span>
@@ -57,8 +71,8 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
         {photo && actuel ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo} alt={joueur} loading="lazy"
-            className={`absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "scale-[1.12] object-contain object-bottom"}`}
-            style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
+            className={`absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "object-contain object-bottom"} ${niveau === 1 ? "scale-[1.22]" : niveau === 2 ? "scale-[1.3]" : niveau === 3 ? "scale-[1.34]" : niveau >= 4 ? "scale-[1.42] -translate-y-[3%]" : "scale-[1.12]"}`}
+            style={{ filter: niveau >= 3 ? "drop-shadow(0 0 22px rgba(246,226,122,.75)) brightness(1.08)" : niveau >= 1 ? "drop-shadow(0 12px 20px rgba(0,0,0,.7)) brightness(1.06) saturate(1.12)" : "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
         ) : actuel ? (
           <>
             <svg viewBox="0 0 100 100" className="absolute inset-x-0 bottom-[13%] mx-auto h-[80%]" aria-hidden>
@@ -82,7 +96,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
         {/* Haut : drapeau centré, palier à droite */}
         <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between px-2.5 pt-2">
           <span className="rounded bg-black/55 px-1.5 py-0.5 font-label text-[9px] font-bold uppercase tracking-[0.18em] text-[#f6e27a]">
-            {actuel ? actuel.nom : "?"}
+            {actuel ? `Niv. ${actuel.niveau} ${actuel.nom}` : "?"}
           </span>
           {drapeau && actuel && (
             <span className="rounded-b-lg bg-black/60 px-2.5 pb-1 pt-0.5 text-base leading-none ring-1 ring-white/25"
@@ -132,7 +146,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
             )}
             <p className="mt-0.5 truncate text-center text-[11px] font-bold" style={{ color: premium ? "#f6e27a" : "#fadfb5" }}>
               {mention ?? (actuel
-                ? `${exemplaires} exemplaire${exemplaires > 1 ? "s" : ""}${suivant ? ` · +${suivant.seuil - exemplaires} pour ${suivant.nom}` : " · palier max !"}`
+                ? `${exemplaires} exemplaire${exemplaires > 1 ? "s" : ""}${suivant ? ` · +${suivant.seuil - exemplaires} pour Niveau ${suivant.niveau} ${suivant.nom}` : " · niveau max !"}`
                 : "Ouvre un pack pour la révéler")}
             </p>
             {niveau >= 4 && (

@@ -53,7 +53,7 @@ export default function ComparaisonPhotos() {
                 <p className="mb-2 font-label text-xs font-bold uppercase tracking-widest text-primary">A · TheSportsDB — détourée</p>
                 <div className="max-w-xs">
                   <CarteAlbum numero={j.numero} joueur={j.joueur} club={j.club} poste={j.poste}
-                    photo={j.sportsdb.cutout} photoContain exemplaires={1} mention="Carte Verte · TheSportsDB" />
+                    photo={j.sportsdb.cutout} photoContain exemplaires={1} mention="Niveau 1 Recrue · TheSportsDB" />
                 </div>
                 <div className="mt-3 flex items-end gap-3">
                   <figure>
@@ -72,7 +72,7 @@ export default function ComparaisonPhotos() {
                 <p className="mb-2 font-label text-xs font-bold uppercase tracking-widest text-primary">B · API-Football — portrait</p>
                 <div className="max-w-xs">
                   <CarteAlbum numero={j.numero} joueur={j.joueur} club={j.club} poste={j.poste}
-                    photo={photoApiFootball(j.apiFootballId)} exemplaires={1} mention="Carte Verte · API-Football" />
+                    photo={photoApiFootball(j.apiFootballId)} exemplaires={1} mention="Niveau 1 Recrue · API-Football" />
                 </div>
                 <p className="mt-3 text-xs text-muted">Portrait 150×150 px, fond blanc d'origine.</p>
               </div>
@@ -81,18 +81,18 @@ export default function ComparaisonPhotos() {
         ))}
 
         <section className="mt-12">
-          <h2 className="font-display text-2xl font-black">Et en carte Dorée ?</h2>
-          <p className="mt-2 text-muted">Le même Mbappé au palier Dorée (20 exemplaires) : la détourée laisse voir le fond doré, le portrait garde son fond blanc.</p>
+          <h2 className="font-display text-2xl font-black">Et en carte Légende ?</h2>
+          <p className="mt-2 text-muted">Le même Mbappé au niveau 5 Légende (20 exemplaires) : la détourée laisse voir le fond doré, le portrait garde son fond blanc.</p>
           <div className="mt-4 grid gap-6 sm:grid-cols-2">
             <div className="max-w-xs">
               <p className="mb-2 font-label text-xs font-bold uppercase tracking-widest text-primary">A · TheSportsDB</p>
               <CarteAlbum numero={mbappe.numero} joueur={mbappe.joueur} club={mbappe.club} poste={mbappe.poste}
-                photo={mbappe.sportsdb.cutout} photoContain exemplaires={20} mention="Carte Dorée · TheSportsDB" />
+                photo={mbappe.sportsdb.cutout} photoContain exemplaires={20} mention="Niveau 5 Légende · TheSportsDB" />
             </div>
             <div className="max-w-xs">
               <p className="mb-2 font-label text-xs font-bold uppercase tracking-widest text-primary">B · API-Football</p>
               <CarteAlbum numero={mbappe.numero} joueur={mbappe.joueur} club={mbappe.club} poste={mbappe.poste}
-                photo={photoApiFootball(mbappe.apiFootballId)} exemplaires={20} mention="Carte Dorée · API-Football" />
+                photo={photoApiFootball(mbappe.apiFootballId)} exemplaires={20} mention="Niveau 5 Légende · API-Football" />
             </div>
           </div>
         </section>

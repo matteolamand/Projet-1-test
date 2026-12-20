@@ -19,7 +19,7 @@ export default function Classement() {
         <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">Collectionneurs</p>
         <h1 className="mt-2 font-display text-4xl font-black">🏆 Classement</h1>
         <p className="mt-2 text-sm text-muted">
-          10 points par carte différente · bonus de palier Bleue +20, Violette +50, Noire +100, Dorée +250, Diamant +500 ·
+          10 points par carte différente · bonus de niveau Titulaire +20, Star +50, Icône +100, Légende +250, GOAT +500 ·
           500 points par album complété · meilleur score « Qui suis-je ? » ajouté.
         </p>
         {connecte === false && (

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { ALBUMS, PACK_TAILLE, palier } from "@/lib/albums";
-import { consommerPackAchete, etatPacks } from "@/lib/packs-serveur";
+import { consommerPack, etatPacks } from "@/lib/packs-serveur";
 export async function POST(req: Request) {
   const email = await emailSession();
   if (!email) return NextResponse.json({ erreur: "Connecte-toi pour ouvrir un pack." }, { status: 401 });
@@ -11,12 +11,9 @@ export async function POST(req: Request) {
   if (!album) return NextResponse.json({ erreur: "Album indisponible." }, { status: 404 });
   const db = await getDb();
   if (!db) return NextResponse.json({ erreur: "Base de données indisponible." }, { status: 503 });
-  const etat = await etatPacks(db, email);
-  if (etat.total <= 0)
-    return NextResponse.json({ erreur: "Plus de packs aujourd'hui : gagne des Coins en jouant ou passe à la boutique !" }, { status: 429 });
-  // On ouvre d'abord les packs gratuits du jour, puis ceux achetés en Coins.
-  const sourcePaiement = etat.gratuits > 0 ? "gratuit" : "coins";
-  if (sourcePaiement === "coins") await consommerPackAchete(db, email);
+  const sourcePaiement = await consommerPack(db, email);
+  if (!sourcePaiement)
+    return NextResponse.json({ erreur: "Plus de packs pour le moment : ton prochain pack offert arrive dans moins de 12 h, ou gagne des Coins en jouant !" }, { status: 429 });
   const tirees = Array.from({ length: PACK_TAILLE }, () =>
     album.cartes[Math.floor(Math.random() * album.cartes.length)]);
   const resultat = [];
@@ -30,8 +27,9 @@ export async function POST(req: Request) {
     const { actuel } = palier(nombre);
     const palierAvant = palier(nombre - 1).actuel;
     resultat.push({ ...carte, exemplaires: nombre, nouveau: nombre === 1,
-      palier: actuel?.nom ?? null, palierMonte: !!actuel && actuel.nom !== palierAvant?.nom });
+      palier: actuel ? `Niveau ${actuel.niveau} — ${actuel.nom}` : null, palierMonte: !!actuel && actuel.nom !== palierAvant?.nom });
   }
   await db.collection("packs").insertOne({ email, album: album.id, cartes: tirees.map(c => c.id), sourcePaiement, date: new Date() });
-  return NextResponse.json({ ok: true, cartes: resultat, packsRestants: etat.total - 1 });
+  const apres = await etatPacks(db, email);
+  return NextResponse.json({ ok: true, cartes: resultat, packsRestants: apres.total, packs: apres, sourcePaiement });
 }

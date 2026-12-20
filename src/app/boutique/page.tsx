@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import { acheterCoins, acheterPackCoins, mesCoins, session } from "@/lib/store";
 import { OFFRES_COINS, prixFormate } from "@/lib/offres-coins";
+import PackOffert from "@/components/PackOffert";
 
 interface Transaction { montant: number; libelle: string; date: string }
 
 export default function Boutique() {
   const [solde, setSolde] = useState<number | null>(null);
   const [prixPack, setPrixPack] = useState(200);
-  const [packs, setPacks] = useState<{ gratuits: number; achetes: number; total: number } | null>(null);
+  const [packs, setPacks] = useState<{ gratuits: number; achetes: number; total: number; offerts?: number; bonus?: number; prochainPackOffert?: string | null } | null>(null);
   const [historique, setHistorique] = useState<Transaction[]>([]);
   const [message, setMessage] = useState("");
   const [erreur, setErreur] = useState("");
@@ -86,8 +87,10 @@ export default function Boutique() {
               {packs && (
                 <p className="text-sm text-muted">
                   Packs disponibles : <strong className="text-foreground">{packs.total}</strong>
-                  {" "}({packs.gratuits} gratuit{packs.gratuits > 1 ? "s" : ""} aujourd'hui
+                  {" "}({packs.offerts ?? 0} offert{(packs.offerts ?? 0) > 1 ? "s" : ""}
+                  {(packs.bonus ?? 0) > 0 && <>, {packs.bonus} bonus</>}
                   {packs.achetes > 0 && <>, {packs.achetes} acheté{packs.achetes > 1 ? "s" : ""}</>})
+                  <PackOffert compact offerts={packs.offerts ?? 0} prochain={packs.prochainPackOffert ?? null} onPret={charger} />
                 </p>
               )}
             </section>

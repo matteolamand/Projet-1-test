@@ -74,7 +74,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
     else { setIndex(i => i + 1); setRetournee(false); }
   }
   const mention = (c: CarteTiree) =>
-    c.nouveau ? "✨ Nouveau !" : c.palierMonte ? `⬆️ Carte ${c.palier} !` : `Doublon ×${c.exemplaires}`;
+    c.nouveau ? "✨ Nouveau !" : c.palierMonte ? `⬆️ ${c.palier} !` : `Doublon ×${c.exemplaires}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-4" role="dialog" aria-label="Ouverture de pack">

@@ -7,6 +7,7 @@ import CarteAlbum from "@/components/CarteAlbum";
 import CarteFlip from "@/components/CarteFlip";
 import OuverturePack, { type CarteTiree } from "@/components/OuverturePack";
 import { mesAlbums, ouvrirPack } from "@/lib/store";
+import PackOffert from "@/components/PackOffert";
 
 
 export default function AlbumPage({ id }: { id: string }) {
@@ -14,12 +15,13 @@ export default function AlbumPage({ id }: { id: string }) {
   const [exemplaires, setExemplaires] = useState<Record<string, number>>({});
   const [connecte, setConnecte] = useState<boolean | null>(null);
   const [packsRestants, setPacksRestants] = useState(0);
+  const [packOffert, setPackOffert] = useState<{ offerts: number; prochainPackOffert: string | null } | null>(null);
   const [tirage, setTirage] = useState<CarteTiree[] | null>(null);
   const [message, setMessage] = useState("");
   const [clubFiltre, setClubFiltre] = useState<string | null>(null);
 
   const charger = () => mesAlbums().then(d => {
-    setExemplaires(d.exemplaires); setConnecte(d.connecte); setPacksRestants(d.packsRestants);
+    setExemplaires(d.exemplaires); setConnecte(d.connecte); setPacksRestants(d.packsRestants); setPackOffert(d.packs ?? null);
   }).catch(() => {});
   useEffect(() => { charger(); }, []);
 
@@ -34,7 +36,7 @@ export default function AlbumPage({ id }: { id: string }) {
     setMessage("");
     try {
       const d = await ouvrirPack(album!.id);
-      setTirage(d.cartes); setPacksRestants(d.packsRestants);
+      setTirage(d.cartes); setPacksRestants(d.packsRestants); setPackOffert(d.packs ?? null);
       charger();
     } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); }
   }
@@ -64,17 +66,18 @@ export default function AlbumPage({ id }: { id: string }) {
               Créer un compte pour ouvrir des packs
             </Link>
           )}
+          {connecte && packOffert && <PackOffert offerts={packOffert.offerts} prochain={packOffert.prochainPackOffert} onPret={charger} />}
           {message && <p className="mt-3 text-sm text-red-400">{message}</p>}
         </div>
 
         {tirage && <OuverturePack cartes={tirage} albumNom={album.nom} onFermer={() => setTirage(null)} />}
 
         <div className="mt-8 flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold text-muted">Rareté par doublons :</span>
+          <span className="font-semibold text-muted">Niveaux par doublons :</span>
           {PALIERS.map(p => (
             <span key={p.nom} className="rounded-full px-3 py-1 font-bold ring-1"
               style={{ background: p.fond, color: p.texte, ["--tw-ring-color" as string]: p.couleur }}>
-              {p.nom} · {p.seuil}+
+              Niveau {p.niveau} {p.nom} · {p.seuil}+
             </span>
           ))}
         </div>
