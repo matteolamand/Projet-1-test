@@ -103,11 +103,11 @@ export default function AlbumPage({ id }: { id: string }) {
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {visibles.map(carte => (exemplaires[carte.id] ?? 0) > 0 ? (
             <CarteFlip key={carte.id} numero={carte.numero} joueur={carte.joueur} club={carte.club}
-              poste={carte.poste} photo={carte.photo} photoContain={carte.photoContain}
+              poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
               exemplaires={exemplaires[carte.id]} info={carte.info} />
           ) : (
             <CarteAlbum key={carte.id} numero={carte.numero} joueur={carte.joueur} club={carte.club}
-              poste={carte.poste} photo={carte.photo} photoContain={carte.photoContain}
+              poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
               exemplaires={0} />
           ))}
         </div>

@@ -14,9 +14,9 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 //   paillettes, trophée, stats réelles, joueur débordant du cadre.
 // - Niveau 6 GOAT : holographique animé + inclinaison 3D souris/doigt.
 // Aucun logo de club officiel reproduit ; photo TheSportsDB ou silhouette.
-export default function CarteAlbum({ numero, joueur, club, poste, photo, exemplaires, mention, grand, photoContain, info, tiltActif = true }: {
+export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string;
-  exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; info?: InfoJoueur; tiltActif?: boolean;
+  exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; photoAction?: string; info?: InfoJoueur; tiltActif?: boolean;
 }) {
   const { actuel, suivant } = palier(exemplaires);
   const niveau = actuel ? PALIERS.indexOf(actuel) : -1;
@@ -57,6 +57,17 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, exempla
       )}
       <div className="relative aspect-[3/4.2] overflow-hidden rounded-[0.85rem] text-white" style={{ background: fond }}>
         {niveau >= 2 && <div aria-hidden className="cc-etoiles absolute inset-0" />}
+        {photoAction && actuel && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photoAction} alt="" aria-hidden loading="lazy"
+              className="absolute inset-0 h-full w-full scale-110 object-cover"
+              style={{ opacity: [0.38,0.5,0.62,0.72,0.82,0.92][Math.max(0,niveau)],
+                filter: `blur(${niveau >= 3 ? 0.6 : 1.4}px) brightness(${niveau >= 3 ? 0.92 : 0.72}) saturate(1.15)` }} />
+            <div aria-hidden className="absolute inset-0"
+              style={{ background: "radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(0,0,0,.62) 100%), linear-gradient(180deg, rgba(0,0,0,.42), transparent 34%, transparent 62%, rgba(0,0,0,.55))" }} />
+          </>
+        )}
         <div aria-hidden className={`cc-stade absolute inset-0 ${niveau === 0 ? "opacity-40" : ""}`} />
         {actuel && <div aria-hidden className="cc-vitesse absolute inset-0" style={{ opacity: [0.25,0.45,0.6,0.75,0.9,1][Math.max(0,niveau)] }} />}
         {niveau >= 3 && <div aria-hidden className="cc-halo-joueur absolute inset-0" />}

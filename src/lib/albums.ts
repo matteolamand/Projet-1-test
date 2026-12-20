@@ -1,14 +1,17 @@
 import { CARTES_LDC as CARTES_LDC_BRUTES, type CarteAlbum } from "./cartes-ldc";
 import { PHOTOS_LDC } from "./photos-ldc";
 import { INFOS_JOUEURS } from "./infos-joueurs";
+import { PHOTOS_ACTION_LDC } from "./photos-action-ldc";
 
 // Album enrichi des photos TheSportsDB mises en cache (silhouette si absente).
 const CARTES_LDC: CarteAlbum[] = CARTES_LDC_BRUTES.map(c => {
   const p = PHOTOS_LDC[c.id];
   const info = INFOS_JOUEURS[c.id];
+  const action = PHOTOS_ACTION_LDC[c.id];
   return {
     ...c,
     ...(p ? { photo: p.photo, photoContain: p.cutout, poste: c.poste ?? p.poste } : {}),
+    ...(action ? { photoAction: action } : {}),
     ...(info ? { info, poste: c.poste ?? p?.poste ?? info.poste } : {}),
   };
 });

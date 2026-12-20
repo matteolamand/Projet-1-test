@@ -6,7 +6,7 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
-  photoContain?: boolean; info?: InfoJoueur;
+  photoContain?: boolean; photoAction?: string; info?: InfoJoueur;
   exemplaires: number; nouveau: boolean; palier: string | null; palierMonte: boolean;
 }
 
@@ -145,7 +145,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
                 <span className="cc-face block"><DosCarte grand /></span>
                 <span className="cc-face cc-face-dos block">
                   <CarteAlbum grand numero={carte.numero} joueur={carte.joueur} club={carte.club}
-                    poste={carte.poste} photo={carte.photo} photoContain={carte.photoContain}
+                    poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
                     exemplaires={carte.exemplaires} mention={mention(carte)} info={carte.info} />
                 </span>
               </span>
@@ -169,7 +169,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
             <div className="mt-6 grid w-full grid-cols-2 gap-3 sm:grid-cols-5">
               {cartes.map((c, i) => (
                 <div key={i} className="cc-apparition" style={{ animationDelay: `${i * 120}ms` }}>
-                  <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste} photo={c.photo}
+                  <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste} photo={c.photo} photoAction={c.photoAction}
                     photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} />
                 </div>
               ))}
