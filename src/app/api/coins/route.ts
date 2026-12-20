@@ -3,15 +3,16 @@ import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { PRIX_PACK_COINS, assurerPortefeuille, debiterCoins, historiqueCoins } from "@/lib/coins-serveur";
 import { etatPacks } from "@/lib/packs-serveur";
+import { etatStripe } from "@/lib/stripe-serveur";
 
 export async function GET() {
   const email = await emailSession();
-  if (!email) return NextResponse.json({ connecte: false, solde: 0, prixPack: PRIX_PACK_COINS, historique: [] });
+  if (!email) return NextResponse.json({ connecte: false, solde: 0, prixPack: PRIX_PACK_COINS, historique: [], paiement: etatStripe() });
   const db = await getDb();
   if (!db) return NextResponse.json({ erreur: "Base de données indisponible." }, { status: 503 });
   const solde = await assurerPortefeuille(db, email);
   const [historique, packs] = await Promise.all([historiqueCoins(db, email), etatPacks(db, email)]);
-  return NextResponse.json({ connecte: true, solde, prixPack: PRIX_PACK_COINS, historique, packs });
+  return NextResponse.json({ connecte: true, solde, prixPack: PRIX_PACK_COINS, historique, packs, paiement: etatStripe() });
 }
 
 // Achat de pack(s) Ligue des champions contre des Coins.

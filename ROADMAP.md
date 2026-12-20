@@ -38,14 +38,14 @@
 - [x] Quiz éclair solo : 10 questions chronométrées, bonus de rapidité, packs bonus dès 600 points
 - [x] Duels quiz asynchrones entre collectionneurs : mêmes 5 questions, pack bonus au vainqueur, historique
 - [x] Monnaie du jeu « Coins » 🪙 : 500 de bienvenue, gagnés aux mini-jeux (score/5 ou /10, morpion 60/30/10) et duels (80/30/20), historique en base
-- [x] Boutique /boutique : pack Ligue des champions à 200 Coins (packs achetés sans péremption), offres de Coins en argent réel affichées « Bientôt »
+- [x] Boutique /boutique : pack Ligue des champions à 200 Coins (packs achetés sans péremption), offres de Coins Stripe (1 000/4,99 €, 2 500/9,99 €, 6 000/19,99 €, 15 000/39,99 €) en mode test, webhook signé idempotent
 - [x] Nouvel accueil tableau de bord collectionneur (solde, progression album, packs, duels, rang) ; enchères/marketplace retirés de l'accueil et de la navigation (code conservé, en pause)
 - [ ] Recherche et filtres avancés
 - [ ] Profil collectionneur et valeur de collection
 - [ ] PWA installable
 
 ## Plus tard
-- [ ] Paiement réel (achat de Coins en argent réel, prestataire à valider avec Matteo)
+- [ ] Bascule Stripe en argent réel : feu vert séparé de Matteo + CGV/remboursement/âge minimum à décider (mode test branché, clés test à poser dans Vercel)
 - [ ] Temps réel pour les enchères
 - [ ] E-mails transactionnels
 - [ ] Team, Échange, Duel

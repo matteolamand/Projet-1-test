@@ -2,14 +2,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
-import { acheterPackCoins, mesCoins, session } from "@/lib/store";
+import { acheterCoins, acheterPackCoins, mesCoins, session } from "@/lib/store";
+import { OFFRES_COINS, prixFormate } from "@/lib/offres-coins";
 
 interface Transaction { montant: number; libelle: string; date: string }
-const OFFRES_COINS = [
-  { coins: 1000, bonus: null },
-  { coins: 5500, bonus: "+10 % offerts" },
-  { coins: 12000, bonus: "+20 % offerts" },
-];
 
 export default function Boutique() {
   const [solde, setSolde] = useState<number | null>(null);
@@ -19,13 +15,36 @@ export default function Boutique() {
   const [message, setMessage] = useState("");
   const [erreur, setErreur] = useState("");
   const [achat, setAchat] = useState(false);
+  const [paiement, setPaiement] = useState<"absent" | "test" | "live">("absent");
+  const [retourPaiement, setRetourPaiement] = useState<"succes" | "annule" | null>(null);
+  const [offreEnCours, setOffreEnCours] = useState<string | null>(null);
   const connecte = typeof window !== "undefined" && !!session();
 
   function charger() {
-    mesCoins().then(d => { setSolde(d.solde); setPrixPack(d.prixPack); setHistorique(d.historique ?? []); setPacks(d.packs ?? null); })
+    mesCoins().then(d => { setSolde(d.solde); setPrixPack(d.prixPack); setHistorique(d.historique ?? []); setPacks(d.packs ?? null); setPaiement(d.paiement ?? "absent"); })
       .catch(() => {});
   }
-  useEffect(charger, []);
+  useEffect(() => {
+    charger();
+    const retour = new URLSearchParams(window.location.search).get("paiement");
+    if (retour === "succes" || retour === "annule") {
+      setRetourPaiement(retour);
+      window.history.replaceState(null, "", "/boutique");
+      // Le webhook Stripe crédite les Coins de façon asynchrone : on rafraîchit le solde.
+      if (retour === "succes") { setTimeout(charger, 2000); setTimeout(charger, 5000); }
+    }
+  }, []);
+
+  async function recharger(offreId: string) {
+    setErreur(""); setOffreEnCours(offreId);
+    try {
+      const d = await acheterCoins(offreId);
+      window.location.href = d.url;
+    } catch (e) {
+      setErreur(e instanceof Error ? e.message : "Erreur.");
+      setOffreEnCours(null);
+    }
+  }
 
   async function acheter(quantite: number) {
     setErreur(""); setMessage(""); setAchat(true);
@@ -73,6 +92,17 @@ export default function Boutique() {
               )}
             </section>
 
+            {retourPaiement === "succes" && (
+              <p className="mt-4 rounded-xl bg-primary/15 p-4 font-semibold text-primary-bright">
+                ✅ Paiement confirmé ! Tes Coins arrivent sur ton solde dans quelques secondes.
+              </p>
+            )}
+            {retourPaiement === "annule" && (
+              <p className="mt-4 rounded-xl bg-surface p-4 text-muted ring-1 ring-white/10">
+                Paiement annulé, aucun montant n'a été débité. Tes Coins gagnés en jouant sont toujours là.
+              </p>
+            )}
+
             <h2 className="mt-10 font-display text-2xl font-bold">🎴 Packs Ligue des champions</h2>
             <p className="mt-1 text-sm text-muted">5 cartes par pack. Les packs achetés ne périment pas.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -101,18 +131,29 @@ export default function Boutique() {
             </p>
 
             <h2 className="mt-10 font-display text-2xl font-bold">🪙 Recharger en Coins</h2>
-            <p className="mt-1 text-sm text-muted">
-              L'achat de Coins arrive bientôt. En attendant, les Coins se gagnent uniquement en jouant — aucun paiement n'est demandé.
+            {paiement !== "live" && (
+              <p className="mt-2 inline-block rounded-full bg-primary/15 px-3 py-1 font-label text-xs font-bold text-primary-bright">
+                MODE TEST — aucun paiement réel
+              </p>
+            )}
+            <p className="mt-2 text-sm text-muted">
+              {paiement === "absent"
+                ? "Le paiement arrive très bientôt. En attendant, les Coins se gagnent en jouant."
+                : paiement === "test"
+                  ? "Paiement sécurisé par Stripe, en mode test pour l'instant : utilise une carte de test, aucun vrai euro ne bouge."
+                  : "Paiement sécurisé par Stripe. Les Coins sont crédités dès la confirmation du paiement."}
             </p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {OFFRES_COINS.map(o => (
-                <div key={o.coins} className="relative rounded-[var(--radius-card)] bg-surface p-6 text-center opacity-70 ring-1 ring-white/10">
-                  <span className="absolute right-3 top-3 rounded-full bg-white/10 px-2 py-1 font-label text-[11px] font-bold text-muted">BIENTÔT</span>
+                <div key={o.id} className="rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-white/10">
                   <p className="text-4xl">🪙</p>
                   <p className="mt-2 font-display text-xl font-bold">{o.coins.toLocaleString("fr-FR")} Coins</p>
-                  {o.bonus && <p className="mt-1 text-sm font-semibold text-primary-bright">{o.bonus}</p>}
-                  <button disabled className="mt-4 w-full rounded-full bg-surface-high px-5 py-3 font-semibold text-muted">
-                    Bientôt disponible
+                  <p className="mt-1 text-sm text-muted">= {Math.floor(o.coins / prixPack)} packs</p>
+                  <button onClick={() => recharger(o.id)} disabled={paiement === "absent" || offreEnCours !== null}
+                    className="mt-4 w-full rounded-full bg-primary px-5 py-3 font-semibold text-on-primary disabled:opacity-40">
+                    {paiement === "absent" ? "Paiement bientôt disponible"
+                      : offreEnCours === o.id ? "Redirection…"
+                      : `Acheter — ${prixFormate(o.prixCentimes)}`}
                   </button>
                 </div>
               ))}

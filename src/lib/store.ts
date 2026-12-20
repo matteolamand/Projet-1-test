@@ -53,3 +53,5 @@ export const repondreQuiz = (partieId: string, choix: number) =>
 export const mesCoins = () => api("/api/coins");
 export const acheterPackCoins = (quantite: number) =>
   api("/api/coins", { method: "POST", body: JSON.stringify({ quantite }) });
+export const acheterCoins = (offre: string) =>
+  api("/api/stripe/checkout", { method: "POST", body: JSON.stringify({ offre }) });
