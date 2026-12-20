@@ -78,7 +78,7 @@ export default function Boutique() {
           </div>
         ) : (
           <>
-            <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-primary/40">
+            <section className="cc-bloc mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-primary/40">
               <div>
                 <p className="text-sm text-muted">Ton solde</p>
                 <p className="font-display text-4xl font-black">🪙 {solde ?? "…"} <span className="text-lg text-muted">Coins</span></p>
@@ -107,12 +107,12 @@ export default function Boutique() {
             <p className="mt-1 text-sm text-muted">5 cartes par pack. Les packs achetés ne périment pas.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               {[1, 5, 10].map(q => (
-                <div key={q} className="rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-white/10">
+                <div key={q} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-white/10">
                   <p className="text-4xl">🎴</p>
                   <p className="mt-2 font-display text-xl font-bold">{q} pack{q > 1 ? "s" : ""}</p>
                   <p className="mt-1 font-semibold text-primary-bright">🪙 {prixPack * q} Coins</p>
                   <button onClick={() => acheter(q)} disabled={achat || (solde !== null && solde < prixPack * q)}
-                    className="mt-4 w-full rounded-full bg-primary px-5 py-3 font-semibold text-on-primary disabled:opacity-40">
+                    className="cc-bouton mt-4 w-full rounded-full bg-primary px-5 py-3 font-semibold text-on-primary disabled:opacity-40">
                     Acheter
                   </button>
                 </div>
@@ -145,12 +145,12 @@ export default function Boutique() {
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {OFFRES_COINS.map(o => (
-                <div key={o.id} className="rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-white/10">
+                <div key={o.id} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-white/10">
                   <p className="text-4xl">🪙</p>
                   <p className="mt-2 font-display text-xl font-bold">{o.coins.toLocaleString("fr-FR")} Coins</p>
                   <p className="mt-1 text-sm text-muted">= {Math.floor(o.coins / prixPack)} packs</p>
                   <button onClick={() => recharger(o.id)} disabled={paiement === "absent" || offreEnCours !== null}
-                    className="mt-4 w-full rounded-full bg-primary px-5 py-3 font-semibold text-on-primary disabled:opacity-40">
+                    className="cc-bouton mt-4 w-full rounded-full bg-primary px-5 py-3 font-semibold text-on-primary disabled:opacity-40">
                     {paiement === "absent" ? "Paiement bientôt disponible"
                       : offreEnCours === o.id ? "Redirection…"
                       : `Acheter — ${prixFormate(o.prixCentimes)}`}

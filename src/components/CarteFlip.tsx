@@ -16,7 +16,7 @@ export default function CarteFlip({ numero, joueur, club, poste, photo, photoCon
       aria-label={retournee
         ? `Carte de ${joueur}, dos affiché. Appuyer pour revenir sur la face.`
         : `Carte de ${joueur}. Appuyer pour voir ses stats et sa carrière au dos.`}
-      className={`cc-flip block w-full cursor-pointer text-left ${retournee ? "cc-flip-retourne" : ""}`}>
+      className={`cc-bloc cc-flip block w-full cursor-pointer text-left ${retournee ? "cc-flip-retourne" : ""}`}>
       <span className="cc-flip-inner block">
         <span className="cc-face block" aria-hidden={retournee}>
           <CarteAlbum numero={numero} joueur={joueur} club={club} poste={poste}

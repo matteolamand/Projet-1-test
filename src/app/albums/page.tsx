@@ -50,9 +50,9 @@ export default function Albums() {
               </>
             );
             return a.actif ? (
-              <Link key={a.id} href={`/albums/${a.id}`} className="rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-white/10 transition hover:ring-primary/60">{contenu}</Link>
+              <Link key={a.id} href={`/albums/${a.id}`} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-white/10 transition hover:ring-primary/60">{contenu}</Link>
             ) : (
-              <div key={a.id} className="rounded-[var(--radius-card)] bg-surface p-5 opacity-60 ring-1 ring-white/10">{contenu}</div>
+              <div key={a.id} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-5 opacity-60 ring-1 ring-white/10">{contenu}</div>
             );
           })}
         </div>

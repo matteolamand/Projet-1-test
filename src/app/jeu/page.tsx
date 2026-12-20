@@ -16,13 +16,13 @@ export default function MiniJeux() {
         <p className="mt-2 text-muted">Joue, marque des points, gagne des Coins 🪙 et des packs bonus pour tes albums.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {JEUX.map(j => j.href === "#" ? (
-            <div key={j.nom} className="rounded-[var(--radius-card)] bg-surface p-6 opacity-60 ring-1 ring-white/10">
+            <div key={j.nom} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-6 opacity-60 ring-1 ring-white/10">
               <p className="text-4xl">{j.icone}</p>
               <h2 className="mt-3 font-display text-2xl font-bold">{j.nom}</h2>
               <p className="mt-2 text-sm text-muted">{j.desc}</p>
             </div>
           ) : (
-            <Link key={j.nom} href={j.href} className="rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-white/10 transition hover:ring-primary/60">
+            <Link key={j.nom} href={j.href} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-white/10 transition hover:ring-primary/60">
               <p className="text-4xl">{j.icone}</p>
               <h2 className="mt-3 font-display text-2xl font-bold">{j.nom}</h2>
               <p className="mt-2 text-sm text-muted">{j.desc}</p>

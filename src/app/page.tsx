@@ -58,7 +58,7 @@ export default function Home() {
           <div className="min-w-0">
             {/* Carte héros : album Ligue des champions */}
             <section aria-label="Album Ligue des champions"
-              className="cc-panel relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary/30 via-surface to-surface p-6 ring-1 ring-primary/40 sm:p-9">
+              className="cc-bloc cc-panel relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary/30 via-surface to-surface p-6 ring-1 ring-primary/40 sm:p-9">
               <div className="cc-etoiles pointer-events-none absolute inset-0" aria-hidden />
               {photoHero && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -85,19 +85,19 @@ export default function Home() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   {connecte === false ? (
                     <>
-                      <Link href="/inscription" className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary transition hover:bg-primary-bright">
+                      <Link href="/inscription" className="cc-bouton rounded-full bg-primary px-6 py-3 font-semibold text-on-primary transition hover:bg-primary-bright">
                         Créer mon compte — 500 Coins offerts
                       </Link>
-                      <Link href="/albums" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10 transition hover:ring-primary/60">
+                      <Link href="/albums" className="cc-bouton rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10 transition hover:ring-primary/60">
                         Découvrir les albums
                       </Link>
                     </>
                   ) : (
                     <>
-                      <Link href="/albums/ligue-des-champions" className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary transition hover:bg-primary-bright">
+                      <Link href="/albums/ligue-des-champions" className="cc-bouton rounded-full bg-primary px-6 py-3 font-semibold text-on-primary transition hover:bg-primary-bright">
                         🎴 Ouvrir un pack{packsRestants > 0 ? ` (${packsRestants} dispo)` : ""}
                       </Link>
-                      <Link href="/albums" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10 transition hover:ring-primary/60">
+                      <Link href="/albums" className="cc-bouton rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10 transition hover:ring-primary/60">
                         Mes albums
                       </Link>
                     </>
@@ -128,7 +128,7 @@ export default function Home() {
             </section>
 
             {/* Bandeau dernière activité */}
-            <section aria-label="Dernière activité" className="cc-panel mt-6 flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-surface p-5 ring-1 ring-white/10">
+            <section aria-label="Dernière activité" className="cc-bloc cc-panel mt-6 flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-surface p-5 ring-1 ring-white/10">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-2xl" aria-hidden>🪙</span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-display font-bold">Dernière activité</h2>
@@ -141,7 +141,7 @@ export default function Home() {
                 </p>
               </div>
               <Link href={connecte ? "/boutique" : "/inscription"}
-                className="rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary transition hover:bg-primary-bright">
+                className="cc-bouton rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary transition hover:bg-primary-bright">
                 {connecte ? "Boutique" : "Commencer"}
               </Link>
             </section>
@@ -149,7 +149,7 @@ export default function Home() {
 
           {/* Colonne droite : duels + statistiques */}
           <div className="grid min-w-0 gap-5">
-            <section aria-label="Duels" className="cc-panel rounded-[1.75rem] bg-surface p-5 ring-1 ring-white/10">
+            <section aria-label="Duels" className="cc-bloc cc-panel rounded-[1.75rem] bg-surface p-5 ring-1 ring-white/10">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-lg font-bold">⚔️ Duels</h2>
                 <Link href="/duels" className="text-sm font-semibold text-primary hover:text-primary-bright">Tout voir →</Link>
@@ -162,7 +162,7 @@ export default function Home() {
                 <ul className="mt-3 grid gap-2">
                   {duels.slice(0, 4).map(d => (
                     <li key={d.id}>
-                      <Link href="/duels" className="flex items-center gap-3 rounded-2xl bg-surface-high px-4 py-3 ring-1 ring-white/5 transition hover:ring-primary/50">
+                      <Link href="/duels" className="cc-bloc flex items-center gap-3 rounded-2xl bg-surface-high px-4 py-3 ring-1 ring-white/5 transition hover:ring-primary/50">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 font-display font-black text-primary-bright" aria-hidden>
                           {d.adversaire.slice(0, 1).toUpperCase()}
                         </span>
@@ -187,7 +187,7 @@ export default function Home() {
               )}
             </section>
 
-            <section aria-label="Tes statistiques" className="cc-panel rounded-[1.75rem] bg-surface p-5 ring-1 ring-white/10">
+            <section aria-label="Tes statistiques" className="cc-bloc cc-panel rounded-[1.75rem] bg-surface p-5 ring-1 ring-white/10">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-lg font-bold">📊 Tes statistiques</h2>
                 <Link href="/classement" className="text-sm font-semibold text-primary hover:text-primary-bright">Classement →</Link>

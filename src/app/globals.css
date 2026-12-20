@@ -91,3 +91,53 @@ body {
 @media (min-width: 1024px) { body { padding-left: 5.5rem; } }
 @media (max-width: 1023.5px) { body { padding-bottom: 5.5rem; } }
 .cc-panel { box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(246,226,122,.08); }
+
+/* Surbrillance des blocs interactifs (demande Matteo) : bordure dorée
+   lumineuse sur les côtés, soulèvement, ombre nette. Souris, tactile, clavier. */
+.cc-bloc {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, outline-color .22s ease;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .cc-bloc:hover {
+    transform: translateY(-4px) scale(1.012);
+    outline-color: rgba(246,226,122,.95);
+    box-shadow: 0 22px 48px rgba(0,0,0,.6), 0 0 0 1px rgba(212,175,55,.85),
+      -14px 0 34px -12px rgba(212,175,55,.75), 14px 0 34px -12px rgba(212,175,55,.75),
+      0 0 42px rgba(212,175,55,.35);
+  }
+}
+.cc-bloc:active, .cc-bloc:focus-visible {
+  transform: translateY(-2px) scale(1.008);
+  outline-color: rgba(246,226,122,.95);
+  box-shadow: 0 18px 42px rgba(0,0,0,.6), 0 0 0 1px rgba(212,175,55,.9),
+    -14px 0 34px -12px rgba(212,175,55,.8), 14px 0 34px -12px rgba(212,175,55,.8);
+}
+.cc-bouton { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
+@media (hover: hover) {
+  .cc-bouton:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212,175,55,.45); }
+}
+.cc-bouton:active:not(:disabled), .cc-bouton:focus-visible {
+  transform: translateY(-1px); box-shadow: 0 10px 26px rgba(212,175,55,.55);
+  outline: 2px solid rgba(246,226,122,.95); outline-offset: 2px;
+}
+
+/* Ouverture de pack façon Neymar : déchirure, lumière dorée, carte qui sort */
+@keyframes cc-lumiere { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes cc-etincelle { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15); } }
+@keyframes cc-carte-sort { 0% { transform: translateY(58%) scale(.94); } 55% { transform: translateY(-4%) scale(1.02); } 100% { transform: translateY(0) scale(1); } }
+@keyframes cc-pack-tombe { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(46%) rotate(2deg); opacity: 0; } }
+@keyframes cc-dechire-gauche { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(-46%,-120%) rotate(-16deg); opacity: 0; } }
+@keyframes cc-dechire-droite { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(46%,-120%) rotate(16deg); opacity: 0; } }
+.cc-lumiere { animation: cc-lumiere 1.15s ease-out both;
+  background: radial-gradient(circle, rgba(246,226,122,.95) 0%, rgba(212,175,55,.45) 34%, transparent 68%); }
+.cc-etincelle { animation: cc-etincelle 1.05s ease-out both; }
+.cc-carte-sort { animation: cc-carte-sort 1.05s cubic-bezier(.2,.85,.3,1.08) both; }
+.cc-pack-tombe { animation: cc-pack-tombe .9s ease-in .55s both; }
+.cc-dechire-gauche { animation: cc-dechire-gauche .8s ease-in both; }
+.cc-dechire-droite { animation: cc-dechire-droite .8s ease-in both; }
+@media (prefers-reduced-motion: reduce) {
+  .cc-bloc, .cc-bouton { transition: none; }
+  .cc-sachet-pret, .cc-brillance, .cc-holo, .cc-holo-voile { animation: none; }
+}

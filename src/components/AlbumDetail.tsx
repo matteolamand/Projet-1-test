@@ -50,17 +50,17 @@ export default function AlbumPage({ id }: { id: string }) {
           <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
         </div>
 
-        <div className="mt-6 rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-primary/40">
+        <div className="cc-bloc mt-6 rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-primary/40">
           <p className="text-4xl">🎴</p>
           <h2 className="mt-2 font-display text-2xl font-bold">Pack {album.nom}</h2>
           <p className="mt-1 text-sm text-muted">5 cartes au hasard parmi les {album.cartes.length} joueurs. Les doublons font monter la rareté !</p>
           {connecte ? (
             <button onClick={pack} disabled={packsRestants <= 0}
-              className="mt-4 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary disabled:opacity-40">
+              className="cc-bouton mt-4 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary disabled:opacity-40">
               Ouvrir un pack ({packsRestants} disponible{packsRestants > 1 ? "s" : ""})
             </button>
           ) : (
-            <Link href="/inscription" className="mt-4 inline-block rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
+            <Link href="/inscription" className="cc-bouton mt-4 inline-block rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
               Créer un compte pour ouvrir des packs
             </Link>
           )}
@@ -79,9 +79,9 @@ export default function AlbumPage({ id }: { id: string }) {
           ))}
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           <button onClick={() => setClubFiltre(null)}
-            className={`rounded-full px-4 py-2 text-sm ${!clubFiltre ? "bg-primary font-semibold text-on-primary" : "bg-surface ring-1 ring-white/10"}`}>
+            className={`cc-bouton shrink-0 rounded-full px-4 py-2 text-sm ${!clubFiltre ? "bg-primary font-semibold text-on-primary" : "bg-surface ring-1 ring-white/10"}`}>
             Tous les clubs
           </button>
           {clubs.map(club => {
@@ -89,7 +89,7 @@ export default function AlbumPage({ id }: { id: string }) {
             const poss = album.cartes.filter(c => c.club === club && exemplaires[c.id]).length;
             return (
               <button key={club} onClick={() => setClubFiltre(club)}
-                className={`rounded-full px-4 py-2 text-sm ${clubFiltre === club ? "bg-primary font-semibold text-on-primary" : "bg-surface ring-1 ring-white/10"}`}>
+                className={`cc-bouton shrink-0 rounded-full px-4 py-2 text-sm ${clubFiltre === club ? "bg-primary font-semibold text-on-primary" : "bg-surface ring-1 ring-white/10"}`}>
                 {club} · {poss}/{total}
               </button>
             );
