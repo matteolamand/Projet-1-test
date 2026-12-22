@@ -252,7 +252,7 @@ export function DosInfos({ joueur, club, info, grand }: {
         {carriere.length > 0 && (
           <div className="relative mt-2 min-h-0 flex-1 overflow-hidden">
             <p className={`font-label font-bold uppercase tracking-wider text-[#d4af37] ${t}`}>Carrière</p>
-            <ol className={`mt-0.5 space-y-0.5 ${t} leading-tight max-sm:[&>li:nth-child(n+6)]:hidden`}>
+            <ol className={`mt-0.5 space-y-0.5 ${t} leading-tight max-sm:[max-sm:[&>li:nth-child(n+6)]:hidden>li:nth-child(n+5)]:hidden`}>
               {carriere.slice(-7).map((e, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-2">
                   <span className="truncate">
