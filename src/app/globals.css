@@ -164,14 +164,26 @@ body {
   .cc-tilt { transition: none; transform: none !important; }
 }
 
-/* Déchirure réaliste : morceaux dentelés qui pivotent, fente de lumière */
-@keyframes cc-morceau-gauche { 0% { transform: rotate(0) translate(0,0); opacity: 1; } 35% { transform: rotate(-14deg) translate(-8%,-30%); } 100% { transform: rotate(-38deg) translate(-55%,-190%); opacity: 0; } }
-@keyframes cc-morceau-droite { 0% { transform: rotate(0) translate(0,0); opacity: 1; } 35% { transform: rotate(14deg) translate(8%,-30%); } 100% { transform: rotate(38deg) translate(55%,-190%); opacity: 0; } }
-.cc-morceau-gauche { animation: cc-morceau-gauche .95s cubic-bezier(.3,.7,.4,1) both; }
-.cc-morceau-droite { animation: cc-morceau-droite .95s cubic-bezier(.3,.7,.4,1) both; }
-@keyframes cc-fente { 0% { opacity: 0; transform: scaleX(.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1.15); } }
-.cc-fente-lumiere { animation: cc-fente 1s ease-out both;
-  background: radial-gradient(ellipse at center, rgba(246,226,122,1) 0%, rgba(212,175,55,.55) 45%, transparent 75%); filter: blur(2px); }
+/* Ouverture façon Pokémon TCG Pocket (Matteo 2026-12-22) : bande
+   supérieure nette qui glisse vers le haut, pile face visible qui sort,
+   un tap = carte suivante en glissement. Aucun pic, aucune dentelure. */
+@keyframes cc-bande-ouvre { 0% { transform: translateY(0) rotate(0); opacity: 1; }
+  55% { transform: translateY(-46px) rotate(-2.5deg); opacity: 1; }
+  100% { transform: translateY(-120px) rotate(-6deg); opacity: 0; } }
+.cc-bande-ouvre { animation: cc-bande-ouvre .8s cubic-bezier(.3,.75,.35,1) both; }
+@keyframes cc-pile-sort { 0% { transform: translateY(52%) scale(.94); opacity: .4; }
+  55% { transform: translateY(-3%) scale(1.015); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; } }
+.cc-pile-sort { animation: cc-pile-sort 1.05s cubic-bezier(.2,.85,.3,1.05) both; }
+@keyframes cc-carte-arrive { 0% { transform: translateX(26px) rotate(1.6deg) scale(.985); opacity: .55; }
+  100% { transform: translateX(0) rotate(0) scale(1); opacity: 1; } }
+.cc-carte-arrive { animation: cc-carte-arrive .32s ease-out both; }
+@keyframes cc-carte-part { 0% { transform: translateX(0) rotate(0); opacity: 1; }
+  100% { transform: translateX(-118%) rotate(-7deg); opacity: 0; } }
+.cc-carte-part { animation: cc-carte-part .3s cubic-bezier(.45,0,.8,.4) both; }
+.cc-pack-reflet {
+  background: linear-gradient(112deg, transparent 34%, rgba(255,243,176,.13) 47%, rgba(212,175,55,.05) 53%, transparent 66%);
+}
 
 /* Joueur en action : lignes de vitesse diagonales animées */
 @keyframes cc-vitesse { from { background-position: 0 0; } to { background-position: -220px 90px; } }
@@ -183,7 +195,7 @@ body {
   -webkit-mask-image: linear-gradient(180deg, transparent, black 30%, black 72%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
-  .cc-vitesse, .cc-morceau-gauche, .cc-morceau-droite, .cc-fente-lumiere { animation: none; }
+  .cc-vitesse, .cc-bande-ouvre, .cc-pile-sort, .cc-carte-arrive, .cc-carte-part { animation: none; }
 }
 
 /* Pack premium noir mat / doré foil (concept Matteo, sans Noël) */
@@ -194,10 +206,10 @@ body {
 }
 .cc-pack-matiere {
   background:
-    radial-gradient(120% 70% at 50% 18%, rgba(246,226,122,.10), transparent 55%),
-    linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(255,255,255,.055) 7%, transparent 16%, transparent 84%, rgba(255,255,255,.05) 93%, rgba(0,0,0,.94) 100%),
-    repeating-radial-gradient(circle at 23% 31%, rgba(255,255,255,.035) 0 1px, transparent 1px 4px),
-    linear-gradient(165deg,#1d1a15 0%,#0c0b09 46%,#030303 100%);
+    radial-gradient(115% 62% at 50% 30%, rgba(246,226,122,.09), transparent 58%),
+    linear-gradient(90deg, rgba(0,0,0,.94) 0%, rgba(255,255,255,.045) 6%, transparent 15%, transparent 85%, rgba(255,255,255,.04) 94%, rgba(0,0,0,.95) 100%),
+    repeating-radial-gradient(circle at 23% 31%, rgba(255,255,255,.028) 0 1px, transparent 1px 4px),
+    linear-gradient(168deg,#191611 0%,#0a0908 48%,#020202 100%);
   box-shadow: inset 0 0 0 1px rgba(212,175,55,.38), inset 18px 0 28px -18px rgba(0,0,0,.95),
     inset -18px 0 28px -18px rgba(0,0,0,.95), inset 0 22px 30px -24px rgba(246,226,122,.35),
     0 34px 60px -18px rgba(0,0,0,.92), 0 0 44px -12px rgba(212,175,55,.28);

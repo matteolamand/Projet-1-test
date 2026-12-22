@@ -15,13 +15,10 @@ import { nationaliteFr, posteFr } from "@/lib/traductions";
 //   paillettes, trophée, stats réelles, joueur débordant du cadre.
 // - Niveau 6 GOAT : holographique animé + inclinaison 3D souris/doigt.
 // Aucun logo de club officiel reproduit ; photo TheSportsDB ou silhouette.
-export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, celebration = false, eager = false }: {
+export default function CarteAlbum({ joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, eager = false }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string;
   exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; photoAction?: string; info?: InfoJoueur; tiltActif?: boolean;
-  // Mode célébration (aperçu 2026-12-22, références Neymar/Dembélé/Doué de
-  // Matteo) : la photo plein cadre domine la carte, joueur en émotion mis en
-  // avant, pas de détouré par-dessus ni de fond flouté.
-  celebration?: boolean; eager?: boolean;
+  eager?: boolean;
 }) {
   const { actuel, suivant } = palier(exemplaires);
   const niveau = actuel ? PALIERS.indexOf(actuel) : -1;
@@ -33,8 +30,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
   const matchs = info?.carriere?.reduce((s, e) => s + (e.matchs ?? 0), 0) ?? 0;
   const buts = info?.carriere?.reduce((s, e) => s + (e.buts ?? 0), 0) ?? 0;
   const premium = niveau >= 3;
-  const photoPrincipale = celebration ? (photoAction ?? photo) : photo;
-  const principalePleinCadre = celebration ? Boolean(photoAction) || photoContain === false : photoContain === false;
+  const photoPrincipale = photo;
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const refCarte = useRef<HTMLDivElement>(null);
   const inclinable = niveau === 5 && tiltActif;
@@ -65,7 +61,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
       )}
       <div className="relative aspect-[3/4.2] overflow-hidden rounded-[0.85rem] text-white" style={{ background: fond }}>
         {niveau >= 2 && <div aria-hidden className="cc-etoiles absolute inset-0" />}
-        {photoAction && actuel && !celebration && (
+        {photoAction && actuel && photoContain !== false && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photoAction} alt="" aria-hidden loading={eager ? "eager" : "lazy"}
@@ -76,21 +72,21 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
               style={{ background: "radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(0,0,0,.62) 100%), linear-gradient(180deg, rgba(0,0,0,.42), transparent 34%, transparent 62%, rgba(0,0,0,.55))" }} />
           </>
         )}
-        <div aria-hidden className={`cc-stade absolute inset-0 ${celebration ? "opacity-25" : niveau === 0 ? "opacity-40" : ""}`} />
-        {actuel && !celebration && <div aria-hidden className="cc-vitesse absolute inset-0" style={{ opacity: [0.25,0.45,0.6,0.75,0.9,1][Math.max(0,niveau)] }} />}
+        <div aria-hidden className={`cc-stade absolute inset-0 ${niveau === 0 ? "opacity-40" : ""}`} />
+        {actuel && <div aria-hidden className="cc-vitesse absolute inset-0" style={{ opacity: [0.25,0.45,0.6,0.75,0.9,1][Math.max(0,niveau)] }} />}
         {niveau >= 3 && <div aria-hidden className="cc-halo-joueur absolute inset-0" />}
         {/* Filigrane géant : initiales du joueur */}
         <span aria-hidden className="absolute -right-2 top-6 select-none font-display font-black leading-none text-white/[0.13]"
           style={{ fontSize: grand ? 150 : 96 }}>{initiales}</span>
         {/* Panneaux géométriques latéraux aux couleurs du club */}
-        <span aria-hidden className={`absolute inset-y-0 left-0 ${celebration ? "w-[6%]" : "w-[13%]"}`}
+        <span aria-hidden className="absolute inset-y-0 left-0 w-[13%]"
           style={{ background: `linear-gradient(180deg, ${cc.accent} 0%, transparent 130%)`, clipPath: "polygon(0 0,100% 6%,55% 50%,100% 94%,0 100%)", opacity: niveau >= 3 ? .35 : .9 }} />
-        <span aria-hidden className={`absolute inset-y-0 right-0 ${celebration ? "w-[6%]" : "w-[13%]"}`}
+        <span aria-hidden className="absolute inset-y-0 right-0 w-[13%]"
           style={{ background: `linear-gradient(180deg, ${cc.accent2} 0%, transparent 130%)`, clipPath: "polygon(100% 0,0 6%,45% 50%,0 94%,100% 100%)", opacity: niveau >= 3 ? .35 : .8 }} />
         {/* Photo plein cadre */}
         {photoPrincipale && actuel ? (
           <>
-            {photoContain !== false && niveau >= 1 && !celebration && (
+            {photoContain !== false && niveau >= 1 && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={photo} alt="" aria-hidden loading="lazy"
                 className="absolute inset-0 h-full w-full -translate-x-[7%] scale-[1.28] -rotate-3 object-contain object-bottom opacity-30 blur-[3px]"
@@ -98,11 +94,9 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photoPrincipale} alt={joueur} loading={eager ? "eager" : "lazy"}
-              className={celebration
-                ? `absolute inset-0 h-full w-full ${principalePleinCadre ? "scale-[1.04] object-cover object-[50%_20%]" : "scale-[1.22] object-contain object-bottom"}`
-                : `absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "object-contain object-bottom"} ${niveau === 0 ? "scale-[1.18] -rotate-1" : niveau === 1 ? "scale-[1.26] -rotate-2" : niveau === 2 ? "scale-[1.34] -rotate-2" : niveau === 3 ? "scale-[1.38] -rotate-3" : "scale-[1.46] -translate-y-[3%] -rotate-3"}`}
-              style={{ filter: celebration ? "brightness(1.05) saturate(1.18) contrast(1.05)" : niveau >= 3 ? "drop-shadow(0 0 22px rgba(246,226,122,.75)) brightness(1.08)" : niveau >= 1 ? "drop-shadow(0 12px 20px rgba(0,0,0,.7)) brightness(1.06) saturate(1.12)" : "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
-            {celebration && (
+              className={`absolute inset-0 h-full w-full ${photoContain === false ? "scale-[1.04] object-cover object-[50%_20%]" : "object-contain object-bottom"} ${photoContain === false ? "" : niveau === 0 ? "scale-[1.18] -rotate-1" : niveau === 1 ? "scale-[1.26] -rotate-2" : niveau === 2 ? "scale-[1.34] -rotate-2" : niveau === 3 ? "scale-[1.38] -rotate-3" : "scale-[1.46] -translate-y-[3%] -rotate-3"}`}
+              style={{ filter: niveau >= 3 ? "drop-shadow(0 0 22px rgba(246,226,122,.75)) brightness(1.08)" : niveau >= 1 ? "drop-shadow(0 12px 20px rgba(0,0,0,.7)) brightness(1.06) saturate(1.12)" : "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
+            {photoContain === false && (
               <div aria-hidden className="absolute inset-0"
                 style={{ background: "linear-gradient(180deg, rgba(0,0,0,.38), transparent 30%, transparent 58%, rgba(0,0,0,.62))" }} />
             )}
@@ -158,7 +152,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
                 {posteCourt}
               </span>
             )}
-            <p className={`truncate text-center font-display font-black uppercase leading-tight drop-shadow ${grand ? "text-[1.65rem]" : "text-[15px] sm:text-lg"}`}>
+            <p className={`text-center font-display font-black uppercase leading-tight drop-shadow ${grand ? "text-[1.3rem] sm:text-[1.45rem]" : "truncate text-[15px] sm:text-lg"}`}>
               {actuel ? (info?.nomComplet ?? joueur) : "À découvrir"}
             </p>
             <p className="truncate text-center text-[11px] font-semibold uppercase tracking-wider text-white/85">

@@ -1,104 +1,64 @@
 import Nav from "@/components/Nav";
 import CarteAlbum from "@/components/CarteAlbum";
 import { Sachet } from "@/components/OuverturePack";
-import { PHOTOS_LDC } from "@/lib/photos-ldc";
-import { PHOTOS_CELEBRATION_LDC } from "@/lib/photos-celebration-ldc";
-import { INFOS_JOUEURS } from "@/lib/infos-joueurs";
+import { ALBUMS } from "@/lib/albums";
 
-export const metadata = { title: "Aperçu pack global + cartes célébration — Cards Collector" };
+export const metadata = { title: "Aperçu pack + cartes — Cards Collector" };
 
-// Aperçu avant généralisation (2026-12-22, références Neymar / Dembélé /
-// Doué de Matteo) : pack global noir mat/doré sans Noël, et cartes en mode
-// célébration (photo plein cadre dominante) comparées à l'actuel, sur
-// 4 stars + 2 joueurs moins connus. Images TheSportsDB déjà en cache
-// (aucune photo Pinterest ni image envoyée intégrée). Type réel étiqueté
-// par joueur : le tier gratuit ne renvoie pas de fanart de célébration.
+// Aperçu des corrections du 2026-12-22 (Matteo) : pack épuré noir mat/doré
+// au double CC intégré, ouverture façon Pokémon TCG Pocket, retour au
+// design de base des cartes (détouré premier plan, fond action, couleurs
+// du club). Échantillon : stars + joueurs moins connus, niveaux variés.
 const ECHANTILLON = [
-  { id: "ldc-paris-saint-germain-dembele", joueur: "Dembélé", club: "Paris Saint-Germain", exemplaires: 20,
-    type: "Plein cadre émotion (TheSportsDB thumb) — pas de fanart de célébration pour Dembélé dans la source" },
-  { id: "ldc-paris-saint-germain-doue", joueur: "Doué", club: "Paris Saint-Germain", exemplaires: 6,
-    type: "Célébration / émotion (fanart TheSportsDB choisi visuellement)" },
-  { id: "ldc-real-madrid-mbappe", joueur: "Mbappé", club: "Real Madrid", exemplaires: 35,
-    type: "Célébration bras croisés (fanart TheSportsDB choisi visuellement)" },
-  { id: "ldc-manchester-city-haaland", joueur: "Haaland", club: "Manchester City", exemplaires: 10,
-    type: "Célébration / émotion (fanart TheSportsDB choisi visuellement)" },
-  { id: "ldc-ajax-baas", joueur: "Baas", club: "Ajax", exemplaires: 1,
-    type: "Action de jeu (TheSportsDB thumb)" },
-  { id: "ldc-athletic-bilbao-guruzeta", joueur: "Guruzeta", club: "Athletic Bilbao", exemplaires: 3,
-    type: "Action / présence terrain (TheSportsDB thumb)" },
+  { id: "ldc-paris-saint-germain-dembele", exemplaires: 20 },
+  { id: "ldc-paris-saint-germain-doue", exemplaires: 6 },
+  { id: "ldc-real-madrid-mbappe", exemplaires: 35 },
+  { id: "ldc-manchester-city-haaland", exemplaires: 10 },
+  { id: "ldc-paris-saint-germain-nuno-mendes", exemplaires: 1 },
+  { id: "ldc-ajax-baas", exemplaires: 3 },
 ];
 
-export default function ApercuCelebration() {
+export default function Apercu() {
+  const cartes = ALBUMS[0].cartes;
   return (
     <>
       <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <h1 className="font-display text-4xl font-black">🎴 Pack global + cartes célébration</h1>
+        <h1 className="font-display text-4xl font-black">🎴 Pack épuré + cartes de base</h1>
         <p className="mt-3 max-w-3xl text-muted">
-          Matteo, voici le rendu généralisé à tout l&apos;album et à l&apos;ouverture de pack. Le pack garde le noir mat et doré de ton
-          concept, sans les détails de Noël : coutures de ballon, cartes en éventail, lignes de
-          terrain et étoiles gravés en doré fin, CC entrelacé au centre. Pour les cartes, la photo
-          du joueur domine plein cadre, en émotion comme tes références Neymar, Dembélé et Doué —
-          compare avec le rendu actuel à gauche.
-        </p>
-        <p className="mt-2 max-w-3xl text-sm text-muted">
-          Couverture réelle sur 432 cartes : 43 célébrations choisies visuellement dans les
-          fanarts TheSportsDB, 364 autres photos plein cadre (action, émotion ou portrait selon
-          le joueur), 25 silhouettes. Aucune photo Pinterest n&apos;est copiée dans l&apos;app ;
-          pour de vraies célébrations signature partout, il faudra une source d&apos;images
-          licenciée plus riche.
+          Matteo, voici tes corrections : pack noir mat et doré épuré, double CC intégré au
+          sachet comme imprimé dans la matière, ouverture façon Pokémon TCG Pocket — la bande
+          du haut glisse, les cartes sortent face visible et s&apos;enchaînent en un tap. Les
+          cartes reviennent au design de base : joueur détouré au premier plan, fond
+          d&apos;action derrière, couleurs du club, aucun numéro d&apos;album.
         </p>
 
         <section className="mt-10 flex flex-col items-center gap-4">
-          <h2 className="font-display text-2xl font-black">Le pack global</h2>
-          <div className="pt-10">
+          <h2 className="font-display text-2xl font-black">Le pack</h2>
+          <div className="pt-4">
             <Sachet albumNom="Ligue des champions" />
           </div>
-          <p className="text-sm text-muted">Déchirure, lumière dorée et tap sur la carte : inchangés dans l&apos;ouverture réelle.</p>
+          <p className="max-w-xl text-center text-sm text-muted">
+            Dans l&apos;ouverture réelle : touche le pack, la bande supérieure glisse vers le
+            haut, la pile sort face visible, puis chaque tap envoie la carte et révèle la
+            suivante. Plus de dos ni de retournement pendant l&apos;ouverture.
+          </p>
         </section>
 
-        {ECHANTILLON.map(j => {
-          const cutout = PHOTOS_LDC[j.id];
-          const action = PHOTOS_CELEBRATION_LDC[j.id]?.photo;
-          const info = INFOS_JOUEURS[j.id];
-          return (
-            <section key={j.id} className="mt-12">
-              <h2 className="font-display text-2xl font-black">
-                {info?.nomComplet ?? j.joueur}{" "}
-                <span className="text-base font-semibold text-muted">· {j.club}</span>
-              </h2>
-              <p className="mt-1 text-sm text-muted">Image : {j.type}</p>
-              <div className="mt-4 grid gap-6 sm:grid-cols-2">
-                <div>
-                  <p className="mb-2 font-label text-xs font-bold uppercase tracking-widest text-primary">
-                    Actuel — détouré + fond action
-                  </p>
-                  <div className="max-w-xs">
-                    <CarteAlbum joueur={j.joueur} club={j.club} poste={cutout?.poste}
-                      photo={cutout?.photo} photoContain={cutout?.cutout} photoAction={action}
-                      exemplaires={j.exemplaires} info={info} eager />
-                  </div>
-                </div>
-                <div>
-                  <p className="mb-2 font-label text-xs font-bold uppercase tracking-widest text-primary">
-                    Célébration — photo plein cadre dominante
-                  </p>
-                  <div className="max-w-xs">
-                    <CarteAlbum joueur={j.joueur} club={j.club} poste={cutout?.poste}
-                      photo={action} photoContain={false} celebration
-                      exemplaires={j.exemplaires} info={info} eager />
-                  </div>
-                </div>
-              </div>
-            </section>
-          );
-        })}
-
-        <p className="mt-12 max-w-3xl text-muted">
-          Ce rendu est appliqué aux 432 cartes : photo en première page, aucune superposition.
-          Pour de vraies célébrations signature partout, il faudra une source d&apos;images plus
-          riche (droits à vérifier avant tout lancement commercial).
-        </p>
+        <section className="mt-12">
+          <h2 className="font-display text-2xl font-black">Les cartes, design de base</h2>
+          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {ECHANTILLON.map(({ id, exemplaires }) => {
+              const c = cartes.find(x => x.id === id);
+              if (!c) return null;
+              return (
+                <CarteAlbum key={id} joueur={c.joueur} club={c.club} poste={c.poste}
+                  photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
+                  exemplaires={exemplaires} info={c.info} eager />
+              );
+            })}
+          </div>
+        </section>
       </main>
     </>
   );

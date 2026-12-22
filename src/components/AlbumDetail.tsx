@@ -108,7 +108,7 @@ export default function AlbumPage({ id }: { id: string }) {
           ) : (
             <CarteAlbum key={carte.id} numero={carte.numero} joueur={carte.joueur} club={carte.club}
               poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
-              exemplaires={0} celebration />
+              exemplaires={0} />
           ))}
         </div>
       </main>

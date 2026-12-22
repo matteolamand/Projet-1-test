@@ -2,16 +2,25 @@ import { CARTES_LDC as CARTES_LDC_BRUTES, type CarteAlbum } from "./cartes-ldc";
 import { PHOTOS_LDC } from "./photos-ldc";
 import { INFOS_JOUEURS } from "./infos-joueurs";
 import { PHOTOS_CELEBRATION_LDC } from "./photos-celebration-ldc";
+import { PHOTOS_ACTION_LDC } from "./photos-action-ldc";
+import { PHOTOS_COMPLEMENT_LDC } from "./photos-complement-ldc";
 
 // Album enrichi des photos TheSportsDB mises en cache (silhouette si absente).
 const CARTES_LDC: CarteAlbum[] = CARTES_LDC_BRUTES.map(c => {
   const p = PHOTOS_LDC[c.id];
   const info = INFOS_JOUEURS[c.id];
   const celebration = PHOTOS_CELEBRATION_LDC[c.id];
+  const complement = PHOTOS_COMPLEMENT_LDC[c.id];
+  const action = PHOTOS_ACTION_LDC[c.id] ?? celebration?.photo ?? complement;
   return {
     ...c,
-    ...(p ? { photo: p.photo, photoContain: p.cutout, poste: c.poste ?? p.poste } : {}),
-    ...(celebration ? { photoAction: celebration.photo, photoType: celebration.type } : {}),
+    // Design de base (retour demandé par Matteo 2026-12-22) : joueur
+    // détouré au premier plan, photo d'action en fond. Sans détouré, la
+    // meilleure photo disponible devient la photo principale plein cadre.
+    ...(p ? { photo: p.photo, photoContain: p.cutout, poste: c.poste ?? p.poste }
+      : complement ? { photo: complement, photoContain: false }
+      : celebration ? { photo: celebration.photo, photoContain: false } : {}),
+    ...(action ? { photoAction: action, photoType: celebration?.type } : {}),
     ...(info ? { info, poste: c.poste ?? p?.poste ?? info.poste } : {}),
   };
 });
