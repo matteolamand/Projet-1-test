@@ -2,7 +2,7 @@ import Nav from "@/components/Nav";
 import CarteAlbum from "@/components/CarteAlbum";
 import { Sachet } from "@/components/OuverturePack";
 import { PHOTOS_LDC } from "@/lib/photos-ldc";
-import { PHOTOS_ACTION_LDC } from "@/lib/photos-action-ldc";
+import { PHOTOS_CELEBRATION_LDC } from "@/lib/photos-celebration-ldc";
 import { INFOS_JOUEURS } from "@/lib/infos-joueurs";
 
 export const metadata = { title: "Aperçu pack global + cartes célébration — Cards Collector" };
@@ -15,13 +15,13 @@ export const metadata = { title: "Aperçu pack global + cartes célébration —
 // par joueur : le tier gratuit ne renvoie pas de fanart de célébration.
 const ECHANTILLON = [
   { id: "ldc-paris-saint-germain-dembele", joueur: "Dembélé", club: "Paris Saint-Germain", exemplaires: 20,
-    type: "Portrait émotion (TheSportsDB thumb) — pas une célébration signature dans la source gratuite" },
+    type: "Plein cadre émotion (TheSportsDB thumb) — pas de fanart de célébration pour Dembélé dans la source" },
   { id: "ldc-paris-saint-germain-doue", joueur: "Doué", club: "Paris Saint-Germain", exemplaires: 6,
-    type: "Portrait émotion (TheSportsDB thumb) — pas une célébration signature dans la source gratuite" },
+    type: "Célébration / émotion (fanart TheSportsDB choisi visuellement)" },
   { id: "ldc-real-madrid-mbappe", joueur: "Mbappé", club: "Real Madrid", exemplaires: 35,
-    type: "Portrait émotion (TheSportsDB thumb) — pas une célébration signature dans la source gratuite" },
+    type: "Célébration bras croisés (fanart TheSportsDB choisi visuellement)" },
   { id: "ldc-manchester-city-haaland", joueur: "Haaland", club: "Manchester City", exemplaires: 10,
-    type: "Portrait émotion (TheSportsDB thumb) — pas une célébration signature dans la source gratuite" },
+    type: "Célébration / émotion (fanart TheSportsDB choisi visuellement)" },
   { id: "ldc-ajax-baas", joueur: "Baas", club: "Ajax", exemplaires: 1,
     type: "Action de jeu (TheSportsDB thumb)" },
   { id: "ldc-athletic-bilbao-guruzeta", joueur: "Guruzeta", club: "Athletic Bilbao", exemplaires: 3,
@@ -35,17 +35,18 @@ export default function ApercuCelebration() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <h1 className="font-display text-4xl font-black">🎴 Pack global + cartes célébration</h1>
         <p className="mt-3 max-w-3xl text-muted">
-          Matteo, voici l&apos;aperçu avant généralisation. Le pack garde le noir mat et doré de ton
+          Matteo, voici le rendu généralisé à tout l&apos;album et à l&apos;ouverture de pack. Le pack garde le noir mat et doré de ton
           concept, sans les détails de Noël : coutures de ballon, cartes en éventail, lignes de
           terrain et étoiles gravés en doré fin, CC entrelacé au centre. Pour les cartes, la photo
           du joueur domine plein cadre, en émotion comme tes références Neymar, Dembélé et Doué —
           compare avec le rendu actuel à gauche.
         </p>
         <p className="mt-2 max-w-3xl text-sm text-muted">
-          Limite honnête : notre source gratuite (TheSportsDB) ne fournit pas de photos de
-          célébration signature (pas de fanart au tier gratuit, vérifié sur cet échantillon) ;
-          les stars sont donc en portrait émotion plein cadre, les deux joueurs moins connus en
-          action. Aucune photo Pinterest n&apos;est copiée dans l&apos;app.
+          Couverture réelle sur 432 cartes : 43 célébrations choisies visuellement dans les
+          fanarts TheSportsDB, 364 autres photos plein cadre (action, émotion ou portrait selon
+          le joueur), 25 silhouettes. Aucune photo Pinterest n&apos;est copiée dans l&apos;app ;
+          pour de vraies célébrations signature partout, il faudra une source d&apos;images
+          licenciée plus riche.
         </p>
 
         <section className="mt-10 flex flex-col items-center gap-4">
@@ -58,7 +59,7 @@ export default function ApercuCelebration() {
 
         {ECHANTILLON.map(j => {
           const cutout = PHOTOS_LDC[j.id];
-          const action = PHOTOS_ACTION_LDC[j.id];
+          const action = PHOTOS_CELEBRATION_LDC[j.id]?.photo;
           const info = INFOS_JOUEURS[j.id];
           return (
             <section key={j.id} className="mt-12">
@@ -94,10 +95,9 @@ export default function ApercuCelebration() {
         })}
 
         <p className="mt-12 max-w-3xl text-muted">
-          Si ce rendu te convient, on généralise aux 432 cartes. Sinon, dis-moi ce qu&apos;il faut
-          ajuster : cadrage, place du nom, intensité selon le niveau. Pour de vraies célébrations
-          signature partout, il faudra une source d&apos;images plus riche (droits à vérifier avant
-          tout lancement commercial).
+          Ce rendu est appliqué aux 432 cartes : photo en première page, aucune superposition.
+          Pour de vraies célébrations signature partout, il faudra une source d&apos;images plus
+          riche (droits à vérifier avant tout lancement commercial).
         </p>
       </main>
     </>

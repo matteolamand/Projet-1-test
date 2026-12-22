@@ -25,10 +25,10 @@ const ETINCELLES = [
 // se sépare en deux morceaux dentelés qui pivotent comme un sachet Panini.
 const DENTS_BAS = "polygon(0 0,100% 0,100% 62%,94% 100%,88% 58%,81% 96%,74% 55%,67% 100%,60% 60%,53% 94%,46% 56%,39% 100%,32% 58%,25% 95%,18% 55%,11% 98%,5% 60%,0 92%)";
 const DENTS_HAUT = "polygon(0 38%,5% 4%,11% 42%,18% 6%,25% 40%,32% 3%,39% 44%,46% 5%,53% 40%,60% 2%,67% 42%,74% 6%,81% 40%,88% 4%,94% 42%,100% 8%,100% 100%,0 100%)";
-const SERTI = "repeating-linear-gradient(90deg, rgba(212,175,55,.28) 0 2px, rgba(0,0,0,.9) 2px 5px)";
+const SERTI = "linear-gradient(180deg, rgba(246,226,122,.20), transparent 45%, rgba(0,0,0,.75)), repeating-linear-gradient(90deg, #2a2417 0 2px, #050505 2px 4px, rgba(212,175,55,.34) 4px 5px, #0a0907 5px 7px)";
 // Ornements gravés : ballon (coutures), cartes en éventail, terrain, étoiles.
 function OrnementsPack() {
-  const or = "rgba(212,175,55,.75)";
+  const or = "rgba(212,175,55,.58)";
   return (
     <svg aria-hidden viewBox="0 0 240 340" className="pointer-events-none absolute inset-0 h-full w-full" fill="none" stroke={or} strokeWidth="1">
       {/* Cadre fin aux coins chanfreinés */}
@@ -63,31 +63,37 @@ function OrnementsPack() {
 export function Sachet({ albumNom, dechire }: { albumNom: string; dechire?: boolean }) {
   const corps = (
     <>
-      <div aria-hidden className="absolute inset-0"
-        style={{ background: "linear-gradient(165deg,#191611 0%,#0b0a08 48%,#050505 100%)" }} />
-      <div aria-hidden className="absolute inset-0 opacity-[0.07]"
-        style={{ background: "linear-gradient(125deg, transparent 34%, rgba(246,226,122,.8) 50%, transparent 66%)" }} />
+      <div aria-hidden className="cc-pack-matiere absolute inset-0" />
+      <div aria-hidden className="absolute inset-0 opacity-[0.10]"
+        style={{ background: "linear-gradient(118deg, transparent 36%, rgba(255,243,176,.75) 49%, rgba(212,175,55,.28) 53%, transparent 67%)" }} />
       <OrnementsPack />
-      <div className="relative flex aspect-[3/3.9] flex-col items-center justify-center gap-2 px-6 py-8 text-center">
-        <p className="font-label text-[10px] uppercase tracking-[0.35em] text-[#fadfb5]/90">
-          Contient <span className="font-black text-[#f6e27a]">5 cartes</span>
+      <div className="relative flex aspect-[3/4.18] flex-col items-center justify-center px-7 py-9 text-center">
+        <p className="font-label text-[9px] font-bold uppercase tracking-[0.42em] text-[#fadfb5]/85">
+          Contient <span className="cc-or-foil font-black">5 cartes</span>
         </p>
-        <Logo taille={78} variante="or" />
-        <div aria-hidden className="flex w-32 items-center gap-2">
-          <span className="h-px flex-1 bg-[#d4af37]/70" /><span className="text-[8px] text-[#d4af37]">◆</span><span className="h-px flex-1 bg-[#d4af37]/70" />
+        <div className="mt-4 drop-shadow-[0_10px_24px_rgba(0,0,0,.9)]">
+          <Logo taille={94} variante="or" />
         </div>
-        <p className="font-display text-xl font-black uppercase leading-tight text-[#f6e27a]">{albumNom}</p>
-        <p className="font-label text-[10px] font-bold uppercase tracking-[0.35em] text-[#fadfb5]">
-          Cards Collector
+        <div aria-hidden className="mt-5 flex w-36 items-center gap-2">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#d4af37]" />
+          <span className="text-[8px] text-[#f6e27a]">◆</span>
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#d4af37]" />
+        </div>
+        <p className="cc-or-foil mt-4 whitespace-nowrap font-display text-[1.08rem] font-black uppercase leading-none tracking-[0.16em] sm:text-[1.2rem]">
+          Card Collector
+        </p>
+        <p className="mt-2.5 font-label text-[10px] font-bold uppercase tracking-[0.38em] text-[#fadfb5]">
+          {albumNom}
         </p>
       </div>
-      {/* Bande sertie du bas */}
-      <div aria-hidden className="relative h-6 border-t border-[#d4af37]/50" style={{ background: SERTI }} />
+      {/* Bande sertie du bas, bord dentelé comme le concept */}
+      <div aria-hidden className="relative h-7 border-t border-[#d4af37]/55"
+        style={{ background: SERTI, clipPath: "polygon(0 0,100% 0,100% 72%,97% 100%,94% 70%,91% 100%,88% 70%,85% 100%,82% 70%,79% 100%,76% 70%,73% 100%,70% 70%,67% 100%,64% 70%,61% 100%,58% 70%,55% 100%,52% 70%,49% 100%,46% 70%,43% 100%,40% 70%,37% 100%,34% 70%,31% 100%,28% 70%,25% 100%,22% 70%,19% 100%,16% 70%,13% 100%,10% 70%,7% 100%,4% 70%,1% 100%,0 72%)" }} />
     </>
   );
   return (
-    <div className="relative w-60 sm:w-64">
-      <div className="relative overflow-hidden shadow-2xl ring-1 ring-[#d4af37]/70"
+    <div className="relative w-64 sm:w-72">
+      <div className="relative overflow-hidden"
         style={dechire ? { clipPath: DENTS_HAUT } : { borderRadius: "0 0 0.4rem 0.4rem" }}>
         {corps}
       </div>
@@ -103,6 +109,7 @@ export function Sachet({ albumNom, dechire }: { albumNom: string; dechire?: bool
         </div>
       </div>
       {dechire && <div aria-hidden className="cc-fente-lumiere pointer-events-none absolute inset-x-2 -top-1 h-3 rounded-full" />}
+      <div aria-hidden className="cc-pack-sol pointer-events-none absolute -bottom-7 left-1/2 h-9 w-[112%] -translate-x-1/2 rounded-[50%]" />
     </div>
   );
 }
@@ -181,7 +188,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
                 <span className="cc-face cc-face-dos block">
                   <CarteAlbum grand numero={carte.numero} joueur={carte.joueur} club={carte.club}
                     poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
-                    exemplaires={carte.exemplaires} mention={mention(carte)} info={carte.info} />
+                    exemplaires={carte.exemplaires} mention={mention(carte)} info={carte.info} celebration />
                 </span>
               </span>
             </button>
@@ -205,7 +212,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
               {cartes.map((c, i) => (
                 <div key={i} className="cc-apparition" style={{ animationDelay: `${i * 120}ms` }}>
                   <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste} photo={c.photo} photoAction={c.photoAction}
-                    photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} />
+                    photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} celebration />
                 </div>
               ))}
             </div>

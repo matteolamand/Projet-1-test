@@ -53,8 +53,14 @@ body {
 .cc-flip { perspective: 1200px; }
 .cc-flip-inner { transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.7,.3,1.2); position: relative; }
 .cc-flip-retourne .cc-flip-inner { transform: rotateY(180deg); }
-.cc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.cc-face-dos { transform: rotateY(180deg); position: absolute; inset: 0; }
+/* Dos retourné (correction Matteo 2026-12-22) : backface-visibility seul
+   laisse fuiter la face en miroir sur Safari quand des descendants ont
+   clip-path/filtres. On bascule donc aussi visibility à mi-rotation :
+   une seule face est peinte à la fois, aucun texte inversé possible. */
+.cc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(1px); transition: visibility 0s linear .34s; }
+.cc-face-dos { transform: rotateY(180deg) translateZ(1px); position: absolute; inset: 0; height: 100%; width: 100%; }
+.cc-flip:not(.cc-flip-retourne) .cc-face-dos { visibility: hidden; pointer-events: none; }
+.cc-flip-retourne .cc-face:not(.cc-face-dos) { visibility: hidden; pointer-events: none; }
 
 /* Effets de rareté des cartes (CSS pur, légers) */
 .cc-etoiles {
@@ -178,4 +184,25 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .cc-vitesse, .cc-morceau-gauche, .cc-morceau-droite, .cc-fente-lumiere { animation: none; }
+}
+
+/* Pack premium noir mat / doré foil (concept Matteo, sans Noël) */
+.cc-or-foil {
+  background: linear-gradient(100deg,#8a6414 0%,#d4af37 28%,#fff3b0 48%,#d4af37 62%,#7a5510 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.85));
+}
+.cc-pack-matiere {
+  background:
+    radial-gradient(120% 70% at 50% 18%, rgba(246,226,122,.10), transparent 55%),
+    linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(255,255,255,.055) 7%, transparent 16%, transparent 84%, rgba(255,255,255,.05) 93%, rgba(0,0,0,.94) 100%),
+    repeating-radial-gradient(circle at 23% 31%, rgba(255,255,255,.035) 0 1px, transparent 1px 4px),
+    linear-gradient(165deg,#1d1a15 0%,#0c0b09 46%,#030303 100%);
+  box-shadow: inset 0 0 0 1px rgba(212,175,55,.38), inset 18px 0 28px -18px rgba(0,0,0,.95),
+    inset -18px 0 28px -18px rgba(0,0,0,.95), inset 0 22px 30px -24px rgba(246,226,122,.35),
+    0 34px 60px -18px rgba(0,0,0,.92), 0 0 44px -12px rgba(212,175,55,.28);
+}
+.cc-pack-sol {
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.92) 0%, rgba(212,175,55,.20) 42%, transparent 72%);
+  filter: blur(5px);
 }

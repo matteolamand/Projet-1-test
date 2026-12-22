@@ -4,6 +4,7 @@ import { PALIERS, palier } from "@/lib/albums";
 import { couleursClub, DRAPEAUX } from "@/lib/couleurs-clubs";
 import Logo from "@/components/Logo";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
+import { nationaliteFr, posteFr } from "@/lib/traductions";
 
 // Carte Cards Collector, fidèle aux références de Matteo, niveaux nommés :
 // - Niveau 1 Recrue façon Saliba / Nuno Mendes / PSG : photo plein cadre,
@@ -26,11 +27,14 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
   const niveau = actuel ? PALIERS.indexOf(actuel) : -1;
   const cc = couleursClub(club);
   const initiales = joueur.split(/[\s-]+/).map(m => m[0]).slice(0, 2).join("").toUpperCase();
-  const drapeau = info?.nationalite ? DRAPEAUX[info.nationalite] : undefined;
-  const posteCourt = poste?.replace("Défenseur", "Déf.").replace("Attaquant", "Att.").replace("Milieu", "Mil.");
+  const nationalite = nationaliteFr(info?.nationalite);
+  const drapeau = info?.nationalite ? (DRAPEAUX[info.nationalite] ?? (nationalite ? DRAPEAUX[nationalite] : undefined)) : undefined;
+  const posteCourt = posteFr(poste)?.replace("Défenseur", "Déf.").replace("Attaquant", "Att.").replace("Milieu", "Mil.");
   const matchs = info?.carriere?.reduce((s, e) => s + (e.matchs ?? 0), 0) ?? 0;
   const buts = info?.carriere?.reduce((s, e) => s + (e.buts ?? 0), 0) ?? 0;
   const premium = niveau >= 3;
+  const photoPrincipale = celebration ? (photoAction ?? photo) : photo;
+  const principalePleinCadre = celebration ? Boolean(photoAction) || photoContain === false : photoContain === false;
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const refCarte = useRef<HTMLDivElement>(null);
   const inclinable = niveau === 5 && tiltActif;
@@ -84,7 +88,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
         <span aria-hidden className={`absolute inset-y-0 right-0 ${celebration ? "w-[6%]" : "w-[13%]"}`}
           style={{ background: `linear-gradient(180deg, ${cc.accent2} 0%, transparent 130%)`, clipPath: "polygon(100% 0,0 6%,45% 50%,0 94%,100% 100%)", opacity: niveau >= 3 ? .35 : .8 }} />
         {/* Photo plein cadre */}
-        {photo && actuel ? (
+        {photoPrincipale && actuel ? (
           <>
             {photoContain !== false && niveau >= 1 && !celebration && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -93,9 +97,9 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
                 style={{ filter: "saturate(1.4) brightness(1.15)" }} />
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt={joueur} loading={eager ? "eager" : "lazy"}
+            <img src={photoPrincipale} alt={joueur} loading={eager ? "eager" : "lazy"}
               className={celebration
-                ? "absolute inset-0 h-full w-full scale-[1.12] object-cover object-[50%_18%]"
+                ? `absolute inset-0 h-full w-full ${principalePleinCadre ? "scale-[1.04] object-cover object-[50%_20%]" : "scale-[1.22] object-contain object-bottom"}`
                 : `absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "object-contain object-bottom"} ${niveau === 0 ? "scale-[1.18] -rotate-1" : niveau === 1 ? "scale-[1.26] -rotate-2" : niveau === 2 ? "scale-[1.34] -rotate-2" : niveau === 3 ? "scale-[1.38] -rotate-3" : "scale-[1.46] -translate-y-[3%] -rotate-3"}`}
               style={{ filter: celebration ? "brightness(1.05) saturate(1.18) contrast(1.05)" : niveau >= 3 ? "drop-shadow(0 0 22px rgba(246,226,122,.75)) brightness(1.08)" : niveau >= 1 ? "drop-shadow(0 12px 20px rgba(0,0,0,.7)) brightness(1.06) saturate(1.12)" : "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
             {celebration && (
@@ -130,7 +134,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
           </span>
           {drapeau && actuel && (
             <span className="rounded-b-lg bg-black/60 px-2.5 pb-1 pt-0.5 text-base leading-none ring-1 ring-white/25"
-              style={{ clipPath: "polygon(0 0,100% 0,88% 100%,12% 100%)" }} title={info?.nationalite}>{drapeau}</span>
+              style={{ clipPath: "polygon(0 0,100% 0,88% 100%,12% 100%)" }} title={nationalite}>{drapeau}</span>
           )}
           <span className="rounded bg-black/55 px-1.5 py-0.5 font-label text-[9px] font-bold uppercase tracking-[0.18em] text-white/85">
             CC
@@ -144,21 +148,21 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
               {info?.nomComplet ?? joueur}
             </p>
           )}
-          <div className="relative mt-1 px-3 pb-2.5 pt-4"
+          <div className="relative mt-1 px-3 pb-2.5 pt-5"
             style={{ background: premium
               ? "linear-gradient(90deg,#000000,#241a08 50%,#000000)"
               : `linear-gradient(90deg, ${cc.accent} 0%, rgba(0,0,0,.88) 78%)`,
               clipPath: "polygon(0 18%, 12% 0, 88% 0, 100% 18%, 100% 100%, 0 100%)" }}>
             {actuel && posteCourt && (
-              <span className="absolute -top-0 left-1/2 -translate-x-1/2 rounded-b-md bg-black/80 px-2.5 py-0.5 font-label text-[10px] font-black uppercase tracking-widest text-[#f6e27a] ring-1 ring-[#d4af37]/70">
+              <span className="absolute top-0.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black/80 px-2.5 py-0.5 font-label text-[10px] font-black uppercase tracking-widest text-[#f6e27a] ring-1 ring-[#d4af37]/70">
                 {posteCourt}
               </span>
             )}
-            <p className={`truncate text-center font-display font-black uppercase leading-tight drop-shadow ${grand ? "text-[1.65rem]" : "text-lg"}`}>
+            <p className={`truncate text-center font-display font-black uppercase leading-tight drop-shadow ${grand ? "text-[1.65rem]" : "text-[15px] sm:text-lg"}`}>
               {actuel ? (info?.nomComplet ?? joueur) : "À découvrir"}
             </p>
             <p className="truncate text-center text-[11px] font-semibold uppercase tracking-wider text-white/85">
-              {club}{info?.nationalite ? ` · ${info.nationalite}` : ""}
+              {club}{nationalite ? ` · ${nationalite}` : ""}
             </p>
             {niveau >= 4 && (matchs > 0 || buts > 0) && (
               <p className="mt-1 text-center font-label text-[11px] font-bold uppercase tracking-wider text-[#f6e27a]">
@@ -175,7 +179,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
             </p>
             {niveau >= 4 && (
               <p className="mt-1 border-t border-[#d4af37]/50 pt-1 text-center font-label text-[9px] font-black uppercase tracking-[0.3em] text-[#f6e27a]">
-                Premium Collection
+                Collection Premium
               </p>
             )}
           </div>
@@ -198,7 +202,7 @@ export function DosCarte({ grand }: { grand?: boolean }) {
         <span aria-hidden className="absolute bottom-2 right-2 text-[#f6e27a]">✦</span>
         <Logo taille={grand ? 66 : 48} />
         <span className="relative rounded-sm bg-black px-3 py-1 font-label text-[10px] font-bold uppercase tracking-[0.25em] text-[#f6e27a] ring-1 ring-[#d4af37]/70">
-          Cards Collector
+          Card Collector
         </span>
       </div>
     </div>
@@ -214,13 +218,13 @@ export function DosInfos({ joueur, club, info, grand }: {
     ? Math.floor((Date.now() - new Date(info.dateNaissance).getTime()) / 31557600000)
     : null;
   const identite = [
-    info?.nationalite && ["Nationalité", info.nationalite],
-    info?.poste && ["Poste", info.poste],
+    info?.nationalite && ["Nationalité", nationaliteFr(info.nationalite) ?? info.nationalite],
+    info?.poste && ["Poste", posteFr(info.poste) ?? info.poste],
     age !== null && age > 10 && age < 60 && ["Âge", `${age} ans`],
     info?.taille && ["Taille", info.taille],
   ].filter(Boolean) as [string, string][];
   const carriere = info?.carriere ?? [];
-  const t = grand ? "text-sm" : "text-[10px]";
+  const t = grand ? "text-sm" : "text-[8.5px] leading-tight sm:text-[10px]";
   return (
     <div className="relative h-full overflow-hidden rounded-2xl p-[5px]"
       style={{ background: "linear-gradient(150deg,#8a6414,#d4af37 55%,#f6e27a)" }}>
@@ -230,7 +234,7 @@ export function DosInfos({ joueur, club, info, grand }: {
           <Logo taille={grand ? 96 : 68} />
         </div>
         <div className="relative">
-          <p className={`truncate font-display font-black uppercase leading-tight text-[#f6e27a] ${grand ? "text-2xl" : "text-sm"}`}>
+          <p className={`truncate font-display font-black uppercase leading-tight text-[#f6e27a] ${grand ? "text-2xl" : "text-[11px] sm:text-sm"}`}>
             {info?.nomComplet ?? joueur}
           </p>
           <p className={`${t} opacity-80`}>{club}</p>
@@ -248,8 +252,8 @@ export function DosInfos({ joueur, club, info, grand }: {
         {carriere.length > 0 && (
           <div className="relative mt-2 min-h-0 flex-1 overflow-hidden">
             <p className={`font-label font-bold uppercase tracking-wider text-[#d4af37] ${t}`}>Carrière</p>
-            <ol className={`mt-0.5 space-y-0.5 ${t} leading-tight`}>
-              {carriere.slice(-8).map((e, i) => (
+            <ol className={`mt-0.5 space-y-0.5 ${t} leading-tight max-sm:[&>li:nth-child(n+6)]:hidden`}>
+              {carriere.slice(-7).map((e, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-2">
                   <span className="truncate">
                     {e.club}
