@@ -6,7 +6,7 @@ import { etatPacks } from "@/lib/packs-serveur";
 // Route temporaire à usage unique : crédite 5 packs cadeau au compte Lamand.
 // Protégée par un jeton dont seul le hash est dans le code ; idempotente
 // (source "cadeau-design" unique). À retirer après usage.
-const HASH_JETON = "3d76b045831edff5a437ced8ecc6f7bfeb5f1f591cfdcdf4e86eb10918b81daa";
+const HASH_JETON = "08c588394b4826a48138c368be44c8fcc9c60b8669bb06713d09c3dd5e7a61bc";
 
 export async function POST(req: Request) {
   const jeton = req.headers.get("x-jeton") ?? "";
