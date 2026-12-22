@@ -14,9 +14,13 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 //   paillettes, trophée, stats réelles, joueur débordant du cadre.
 // - Niveau 6 GOAT : holographique animé + inclinaison 3D souris/doigt.
 // Aucun logo de club officiel reproduit ; photo TheSportsDB ou silhouette.
-export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true }: {
+export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, celebration = false, eager = false }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string;
   exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; photoAction?: string; info?: InfoJoueur; tiltActif?: boolean;
+  // Mode célébration (aperçu 2026-12-22, références Neymar/Dembélé/Doué de
+  // Matteo) : la photo plein cadre domine la carte, joueur en émotion mis en
+  // avant, pas de détouré par-dessus ni de fond flouté.
+  celebration?: boolean; eager?: boolean;
 }) {
   const { actuel, suivant } = palier(exemplaires);
   const niveau = actuel ? PALIERS.indexOf(actuel) : -1;
@@ -57,10 +61,10 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
       )}
       <div className="relative aspect-[3/4.2] overflow-hidden rounded-[0.85rem] text-white" style={{ background: fond }}>
         {niveau >= 2 && <div aria-hidden className="cc-etoiles absolute inset-0" />}
-        {photoAction && actuel && (
+        {photoAction && actuel && !celebration && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photoAction} alt="" aria-hidden loading="lazy"
+            <img src={photoAction} alt="" aria-hidden loading={eager ? "eager" : "lazy"}
               className="absolute inset-0 h-full w-full scale-110 object-cover"
               style={{ opacity: [0.38,0.5,0.62,0.72,0.82,0.92][Math.max(0,niveau)],
                 filter: `blur(${niveau >= 3 ? 0.6 : 1.4}px) brightness(${niveau >= 3 ? 0.92 : 0.72}) saturate(1.15)` }} />
@@ -68,30 +72,36 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
               style={{ background: "radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(0,0,0,.62) 100%), linear-gradient(180deg, rgba(0,0,0,.42), transparent 34%, transparent 62%, rgba(0,0,0,.55))" }} />
           </>
         )}
-        <div aria-hidden className={`cc-stade absolute inset-0 ${niveau === 0 ? "opacity-40" : ""}`} />
-        {actuel && <div aria-hidden className="cc-vitesse absolute inset-0" style={{ opacity: [0.25,0.45,0.6,0.75,0.9,1][Math.max(0,niveau)] }} />}
+        <div aria-hidden className={`cc-stade absolute inset-0 ${celebration ? "opacity-25" : niveau === 0 ? "opacity-40" : ""}`} />
+        {actuel && !celebration && <div aria-hidden className="cc-vitesse absolute inset-0" style={{ opacity: [0.25,0.45,0.6,0.75,0.9,1][Math.max(0,niveau)] }} />}
         {niveau >= 3 && <div aria-hidden className="cc-halo-joueur absolute inset-0" />}
         {/* Filigrane géant : initiales du joueur */}
         <span aria-hidden className="absolute -right-2 top-6 select-none font-display font-black leading-none text-white/[0.13]"
           style={{ fontSize: grand ? 150 : 96 }}>{initiales}</span>
         {/* Panneaux géométriques latéraux aux couleurs du club */}
-        <span aria-hidden className="absolute inset-y-0 left-0 w-[13%]"
+        <span aria-hidden className={`absolute inset-y-0 left-0 ${celebration ? "w-[6%]" : "w-[13%]"}`}
           style={{ background: `linear-gradient(180deg, ${cc.accent} 0%, transparent 130%)`, clipPath: "polygon(0 0,100% 6%,55% 50%,100% 94%,0 100%)", opacity: niveau >= 3 ? .35 : .9 }} />
-        <span aria-hidden className="absolute inset-y-0 right-0 w-[13%]"
+        <span aria-hidden className={`absolute inset-y-0 right-0 ${celebration ? "w-[6%]" : "w-[13%]"}`}
           style={{ background: `linear-gradient(180deg, ${cc.accent2} 0%, transparent 130%)`, clipPath: "polygon(100% 0,0 6%,45% 50%,0 94%,100% 100%)", opacity: niveau >= 3 ? .35 : .8 }} />
         {/* Photo plein cadre */}
         {photo && actuel ? (
           <>
-            {photoContain !== false && niveau >= 1 && (
+            {photoContain !== false && niveau >= 1 && !celebration && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={photo} alt="" aria-hidden loading="lazy"
                 className="absolute inset-0 h-full w-full -translate-x-[7%] scale-[1.28] -rotate-3 object-contain object-bottom opacity-30 blur-[3px]"
                 style={{ filter: "saturate(1.4) brightness(1.15)" }} />
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt={joueur} loading="lazy"
-              className={`absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "object-contain object-bottom"} ${niveau === 0 ? "scale-[1.18] -rotate-1" : niveau === 1 ? "scale-[1.26] -rotate-2" : niveau === 2 ? "scale-[1.34] -rotate-2" : niveau === 3 ? "scale-[1.38] -rotate-3" : "scale-[1.46] -translate-y-[3%] -rotate-3"}`}
-              style={{ filter: niveau >= 3 ? "drop-shadow(0 0 22px rgba(246,226,122,.75)) brightness(1.08)" : niveau >= 1 ? "drop-shadow(0 12px 20px rgba(0,0,0,.7)) brightness(1.06) saturate(1.12)" : "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
+            <img src={photo} alt={joueur} loading={eager ? "eager" : "lazy"}
+              className={celebration
+                ? "absolute inset-0 h-full w-full scale-[1.12] object-cover object-[50%_18%]"
+                : `absolute inset-0 h-full w-full ${photoContain === false ? "object-cover" : "object-contain object-bottom"} ${niveau === 0 ? "scale-[1.18] -rotate-1" : niveau === 1 ? "scale-[1.26] -rotate-2" : niveau === 2 ? "scale-[1.34] -rotate-2" : niveau === 3 ? "scale-[1.38] -rotate-3" : "scale-[1.46] -translate-y-[3%] -rotate-3"}`}
+              style={{ filter: celebration ? "brightness(1.05) saturate(1.18) contrast(1.05)" : niveau >= 3 ? "drop-shadow(0 0 22px rgba(246,226,122,.75)) brightness(1.08)" : niveau >= 1 ? "drop-shadow(0 12px 20px rgba(0,0,0,.7)) brightness(1.06) saturate(1.12)" : "drop-shadow(0 10px 18px rgba(0,0,0,.65))" }} />
+            {celebration && (
+              <div aria-hidden className="absolute inset-0"
+                style={{ background: "linear-gradient(180deg, rgba(0,0,0,.38), transparent 30%, transparent 58%, rgba(0,0,0,.62))" }} />
+            )}
           </>
         ) : actuel ? (
           <>
@@ -123,7 +133,7 @@ export default function CarteAlbum({ numero, joueur, club, poste, photo, photoAc
               style={{ clipPath: "polygon(0 0,100% 0,88% 100%,12% 100%)" }} title={info?.nationalite}>{drapeau}</span>
           )}
           <span className="rounded bg-black/55 px-1.5 py-0.5 font-label text-[9px] font-bold uppercase tracking-[0.18em] text-white/85">
-            "CC"
+            CC
           </span>
         </div>
         {niveau >= 4 && <span aria-hidden className="absolute right-[5%] top-[24%] z-10 text-xl drop-shadow">🏆</span>}
@@ -186,7 +196,7 @@ export function DosCarte({ grand }: { grand?: boolean }) {
         <span aria-hidden className="absolute right-2 top-1.5 text-[#f6e27a]">✦</span>
         <span aria-hidden className="absolute bottom-2 left-2 text-[#f6e27a]">✦</span>
         <span aria-hidden className="absolute bottom-2 right-2 text-[#f6e27a]">✦</span>
-        <Logo taille={grand ? 112 : 80} />
+        <Logo taille={grand ? 66 : 48} />
         <span className="relative rounded-sm bg-black px-3 py-1 font-label text-[10px] font-bold uppercase tracking-[0.25em] text-[#f6e27a] ring-1 ring-[#d4af37]/70">
           Cards Collector
         </span>
@@ -217,7 +227,7 @@ export function DosInfos({ joueur, club, info, grand }: {
       <div className="relative flex h-full flex-col overflow-hidden rounded-xl px-3 py-2.5 text-[#f7ecd2] ring-1 ring-[#d4af37]/60"
         style={{ background: "radial-gradient(circle at 50% 30%, #241a08 0%, #000000 78%)" }}>
         <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.13]">
-          <Logo taille={grand ? 170 : 120} />
+          <Logo taille={grand ? 96 : 68} />
         </div>
         <div className="relative">
           <p className={`truncate font-display font-black uppercase leading-tight text-[#f6e27a] ${grand ? "text-2xl" : "text-sm"}`}>

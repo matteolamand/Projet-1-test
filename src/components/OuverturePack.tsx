@@ -17,54 +17,89 @@ const ETINCELLES = [
   { dx: "-200px", dy: "30px", d: "180ms" }, { dx: "200px", dy: "20px", d: "140ms" },
 ];
 
-// Pack noir MAT et doré façon Neymar : noir profond non brillant, accents
-// dorés, diagonale holographique discrète, logo CC doré central. À la
-// déchirure, le haut du sachet se sépare en deux morceaux aux bords
-// irréguliers (clip-path dentelé) qui pivotent comme un sachet Panini.
+// Pack GLOBAL noir mat et doré, d'après le concept validé par Matteo
+// (2026-12-22) : sachet mat, bandes serties haut/bas, fin cadre doré aux
+// coins chanfreinés, CC doré entrelacé central, ornements gravés doré fin
+// foot/cartes (coutures de ballon, coins de cartes, étoiles, lignes de
+// terrain) — aucun détail de Noël. Déchirure réaliste conservée : le haut
+// se sépare en deux morceaux dentelés qui pivotent comme un sachet Panini.
 const DENTS_BAS = "polygon(0 0,100% 0,100% 62%,94% 100%,88% 58%,81% 96%,74% 55%,67% 100%,60% 60%,53% 94%,46% 56%,39% 100%,32% 58%,25% 95%,18% 55%,11% 98%,5% 60%,0 92%)";
 const DENTS_HAUT = "polygon(0 38%,5% 4%,11% 42%,18% 6%,25% 40%,32% 3%,39% 44%,46% 5%,53% 40%,60% 2%,67% 42%,74% 6%,81% 40%,88% 4%,94% 42%,100% 8%,100% 100%,0 100%)";
-function Sachet({ albumNom, dechire }: { albumNom: string; dechire?: boolean }) {
+const SERTI = "repeating-linear-gradient(90deg, rgba(212,175,55,.28) 0 2px, rgba(0,0,0,.9) 2px 5px)";
+// Ornements gravés : ballon (coutures), cartes en éventail, terrain, étoiles.
+function OrnementsPack() {
+  const or = "rgba(212,175,55,.75)";
+  return (
+    <svg aria-hidden viewBox="0 0 240 340" className="pointer-events-none absolute inset-0 h-full w-full" fill="none" stroke={or} strokeWidth="1">
+      {/* Cadre fin aux coins chanfreinés */}
+      <path d="M22 14 H218 L228 24 V316 L218 326 H22 L12 316 V24 Z" opacity=".9" />
+      <path d="M26 18 H214 L224 28 V312 L214 322 H26 L16 312 V28 Z" opacity=".35" />
+      {/* Haut-gauche : ballon et ses coutures */}
+      <g opacity=".85">
+        <circle cx="42" cy="48" r="17" />
+        <path d="M42 37 l7 5 -2.6 8 h-8.8 L35 42 Z M42 37 V31 M49 42 l6-3 M46.4 50 l4.6 6 M37.6 50 L33 56 M35 42 l-6-3" />
+      </g>
+      {/* Haut-droite : deux cartes en éventail + étoile */}
+      <g opacity=".85">
+        <rect x="186" y="30" width="24" height="34" rx="3" transform="rotate(10 198 47)" />
+        <rect x="196" y="28" width="24" height="34" rx="3" transform="rotate(24 208 45)" opacity=".6" />
+        <path d="M178 34 l1.8 4 4.2.4 -3.2 2.8 1 4.1 -3.8-2.3 -3.8 2.3 1-4.1 -3.2-2.8 4.2-.4 Z" fill={or} stroke="none" />
+      </g>
+      {/* Bas : lignes de terrain (surface + rond central) */}
+      <g opacity=".7">
+        <path d="M22 300 H218 M78 300 v-16 h84 v16 M104 300 v-8 h32 v8" />
+        <circle cx="120" cy="300" r="13" />
+        <path d="M30 282 q14 10 30 12 M210 282 q-14 10-30 12" opacity=".6" />
+      </g>
+      {/* Étoiles éparses */}
+      <g fill={or} stroke="none" opacity=".8">
+        <path d="M34 120 l1.4 3.2 3.4.3 -2.6 2.2.8 3.3 -3-1.9 -3 1.9.8-3.3 -2.6-2.2 3.4-.3 Z" />
+        <path d="M206 150 l1.2 2.8 3 .3 -2.3 2 .7 2.9 -2.6-1.7 -2.6 1.7.7-2.9 -2.3-2 3-.3 Z" />
+        <circle cx="52" cy="210" r="1.4" /><circle cx="192" cy="228" r="1.4" /><circle cx="120" cy="96" r="1.2" />
+      </g>
+    </svg>
+  );
+}
+export function Sachet({ albumNom, dechire }: { albumNom: string; dechire?: boolean }) {
   const corps = (
     <>
       <div aria-hidden className="absolute inset-0"
-        style={{ background: "linear-gradient(160deg,#171512 0%,#0a0908 45%,#050505 100%)" }} />
-      <div aria-hidden className="absolute inset-0 opacity-[0.16]"
-        style={{ background: "linear-gradient(125deg, transparent 30%, rgba(255,157,226,.6) 44%, rgba(127,231,255,.6) 52%, rgba(246,226,122,.65) 60%, transparent 72%)" }} />
-      <div aria-hidden className="absolute -left-8 bottom-6 select-none font-display text-[9rem] font-black leading-none text-transparent"
-        style={{ WebkitTextStroke: "2px rgba(212,175,55,.4)" }}>CC</div>
-      <div aria-hidden className="absolute -right-10 top-10 select-none font-display text-[9rem] font-black leading-none text-transparent"
-        style={{ WebkitTextStroke: "2px rgba(212,175,55,.3)" }}>CC</div>
-      <div className="relative flex aspect-[3/3.55] flex-col items-center justify-center gap-3 px-4 text-center">
-        <p className="self-start text-left font-label text-[11px] uppercase leading-snug tracking-[0.2em] text-white/90">
-          Contient<br /><span className="text-base font-black text-[#f6e27a]">5 cartes</span><br />{albumNom}
+        style={{ background: "linear-gradient(165deg,#191611 0%,#0b0a08 48%,#050505 100%)" }} />
+      <div aria-hidden className="absolute inset-0 opacity-[0.07]"
+        style={{ background: "linear-gradient(125deg, transparent 34%, rgba(246,226,122,.8) 50%, transparent 66%)" }} />
+      <OrnementsPack />
+      <div className="relative flex aspect-[3/3.9] flex-col items-center justify-center gap-2 px-6 py-8 text-center">
+        <p className="font-label text-[10px] uppercase tracking-[0.35em] text-[#fadfb5]/90">
+          Contient <span className="font-black text-[#f6e27a]">5 cartes</span>
         </p>
-        <Logo taille={104} variante="or" />
-        <p className="font-display text-2xl font-black uppercase leading-tight text-[#f6e27a]">{albumNom}</p>
-        <p className="rounded-sm bg-black/80 px-3 py-1 font-label text-[10px] font-bold uppercase tracking-[0.3em] text-[#fadfb5] ring-1 ring-[#d4af37]/70">
+        <Logo taille={78} variante="or" />
+        <div aria-hidden className="flex w-32 items-center gap-2">
+          <span className="h-px flex-1 bg-[#d4af37]/70" /><span className="text-[8px] text-[#d4af37]">◆</span><span className="h-px flex-1 bg-[#d4af37]/70" />
+        </div>
+        <p className="font-display text-xl font-black uppercase leading-tight text-[#f6e27a]">{albumNom}</p>
+        <p className="font-label text-[10px] font-bold uppercase tracking-[0.35em] text-[#fadfb5]">
           Cards Collector
         </p>
       </div>
-      <div className="relative px-4 py-2 text-center font-label text-[10px] uppercase tracking-[0.3em] text-[#f6e27a]">
-        Pack officiel
-      </div>
+      {/* Bande sertie du bas */}
+      <div aria-hidden className="relative h-6 border-t border-[#d4af37]/50" style={{ background: SERTI }} />
     </>
   );
   return (
     <div className="relative w-60 sm:w-64">
-      {/* Corps du sachet : bord supérieur dentelé une fois déchiré */}
-      <div className="relative overflow-hidden rounded-b-2xl shadow-2xl ring-2 ring-[#d4af37]/80"
-        style={dechire ? { clipPath: DENTS_HAUT } : { borderRadius: "0 0 1rem 1rem" }}>
+      <div className="relative overflow-hidden shadow-2xl ring-1 ring-[#d4af37]/70"
+        style={dechire ? { clipPath: DENTS_HAUT } : { borderRadius: "0 0 0.4rem 0.4rem" }}>
         {corps}
       </div>
-      {/* Bande du haut : deux morceaux qui se déchirent et pivotent */}
+      {/* Bande sertie du haut : deux morceaux qui se déchirent et pivotent */}
       <div aria-hidden={!dechire} className="absolute inset-x-0 -top-9 flex h-9">
-        <div className={`relative flex w-1/2 items-center overflow-hidden bg-[#0d0c0a] px-4 ring-1 ring-[#d4af37]/60 ${dechire ? "cc-morceau-gauche" : ""}`}
-          style={{ clipPath: DENTS_BAS, transformOrigin: "0% 100%" }}>
-          <span className="font-label text-[10px] font-bold uppercase tracking-[0.25em] text-white">✂ Déchire ici</span>
+        <div className={`relative flex w-1/2 items-center overflow-hidden px-4 ring-1 ring-[#d4af37]/60 ${dechire ? "cc-morceau-gauche" : ""}`}
+          style={{ clipPath: DENTS_BAS, transformOrigin: "0% 100%", background: SERTI }}>
+          <span className="rounded bg-black/75 px-1.5 font-label text-[10px] font-bold uppercase tracking-[0.25em] text-white">✂ Déchire</span>
         </div>
-        <div className={`relative flex w-1/2 items-center justify-end overflow-hidden bg-[#0d0c0a] px-4 ring-1 ring-[#d4af37]/60 ${dechire ? "cc-morceau-droite" : ""}`}
-          style={{ clipPath: DENTS_BAS, transformOrigin: "100% 100%" }}>
-          <span className="font-label text-[10px] uppercase tracking-widest text-[#f6e27a]">5 cartes</span>
+        <div className={`relative flex w-1/2 items-center justify-end overflow-hidden px-4 ring-1 ring-[#d4af37]/60 ${dechire ? "cc-morceau-droite" : ""}`}
+          style={{ clipPath: DENTS_BAS, transformOrigin: "100% 100%", background: SERTI }}>
+          <span className="rounded bg-black/75 px-1.5 font-label text-[10px] uppercase tracking-widest text-[#f6e27a]">5 cartes</span>
         </div>
       </div>
       {dechire && <div aria-hidden className="cc-fente-lumiere pointer-events-none absolute inset-x-2 -top-1 h-3 rounded-full" />}

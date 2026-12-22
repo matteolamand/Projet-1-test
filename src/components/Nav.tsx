@@ -29,7 +29,7 @@ export default function Nav() {
       {/* Barre latérale d'icônes — desktop, façon dashboard de jeu */}
       <aside aria-label="Navigation principale"
         className="fixed inset-y-0 left-0 z-20 hidden w-[5.5rem] flex-col items-center gap-1 border-r border-primary/20 bg-surface/95 py-4 backdrop-blur lg:flex">
-        <Link href="/" aria-label="CardCollector — accueil" className="mb-4 transition hover:scale-105"><Logo taille={44} /></Link>
+        <Link href="/" aria-label="CardCollector — accueil" className="mb-4 transition hover:scale-105"><Logo taille={30} /></Link>
         {LIENS.map(l => (
           <Link key={l.href} href={l.href} aria-label={l.nom} aria-current={actif(l.href) ? "page" : undefined}
             className={`flex w-16 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-[0.65rem] font-semibold transition ${
@@ -63,7 +63,7 @@ export default function Nav() {
       {/* Barre du haut — mobile et tablette */}
       <header className="sticky top-0 z-10 border-b border-primary/15 bg-background/85 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold text-primary-bright"><Logo taille={34} /> CardCollector</Link>
+          <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold text-primary-bright"><Logo taille={24} /> CardCollector</Link>
           <div className="flex items-center gap-2">
             {email && solde !== null && (
               <Link href="/boutique" className="rounded-full bg-primary/15 px-3 py-2 text-sm font-bold text-primary-bright">🪙 {solde}</Link>
