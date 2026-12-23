@@ -11,12 +11,12 @@ import { nationaliteFr, posteFr } from "@/lib/traductions";
 //   cadre géométrique aux couleurs du club, joueur posé fond uni.
 // - Niveaux 2 Titulaire / 3 Star : fond stade flouté, zoom et éclairage,
 //   ornements dorés, fond étoilé, signature stylisée.
-// - Niveau 4 Icône : halo doré. Niveau 5 Légende façon Zidane/Haaland :
+// - Niveau 4 Élite : halo doré. Niveau 5 Légende façon Zidane/Haaland :
 //   paillettes, trophée, stats réelles, joueur débordant du cadre.
 // - Niveau 6 GOAT : holographique animé + inclinaison 3D souris/doigt.
 // Aucun logo de club officiel reproduit ; photo TheSportsDB ou silhouette.
-export default function CarteAlbum({ joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, eager = false }: {
-  numero?: number; joueur: string; club: string; poste?: string; photo?: string;
+export default function CarteAlbum({ joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, eager = false, categorie = "joueur" }: {
+  numero?: number; joueur: string; club: string; poste?: string; photo?: string; categorie?: "joueur" | "icone" | "coach";
   exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; photoAction?: string; info?: InfoJoueur; tiltActif?: boolean;
   eager?: boolean;
 }) {
@@ -39,18 +39,26 @@ export default function CarteAlbum({ joueur, club, poste, photo, photoAction, ex
     const r = refCarte.current?.getBoundingClientRect(); if (!r) return;
     setTilt({ x: ((e.clientY - r.top) / r.height - .5) * -14, y: ((e.clientX - r.left) / r.width - .5) * 16 });
   }
-  const cadre = !actuel
-    ? { background: "linear-gradient(150deg,#3a3a3a,#0a0a0a)" }
+  const cadre = categorie === "icone" && actuel
+    ? { background: "linear-gradient(150deg,#ffffff,#d4af37 45%,#fff8dc 60%,#b8860b)", boxShadow: "0 0 34px rgba(246,226,122,.85)" }
+    : categorie === "coach" && actuel
+      ? { background: "linear-gradient(150deg,#3a3a3a,#d4af37 55%,#111111)", boxShadow: "0 0 24px rgba(212,175,55,.55)" }
+      : !actuel
+        ? { background: "linear-gradient(150deg,#3a3a3a,#0a0a0a)" }
     : niveau === 5
       ? { boxShadow: "0 0 36px rgba(127,231,255,.6)" }
       : niveau >= 3
         ? { background: "linear-gradient(150deg,#8a6414,#d4af37 45%,#f6e27a 60%,#8a6414)", boxShadow: "0 0 28px rgba(212,175,55,.5)" }
         : { background: `linear-gradient(150deg, ${cc.accent}, ${cc.accent2} 55%, ${cc.accent})`, boxShadow: "0 8px 22px rgba(0,0,0,.55)" };
-  const fond = !actuel
-    ? "linear-gradient(165deg,#2e2e2e,#101010 75%)"
-    : niveau === 2 ? "linear-gradient(165deg,#3d1445,#16081f 78%)"
-    : niveau >= 3 ? "linear-gradient(165deg,#1c1508,#000000 78%)"
-    : cc.fond;
+  const fond = categorie === "icone" && actuel
+    ? "linear-gradient(165deg,#fdf8ea 0%,#f3e3b3 46%,#d9b45c 100%)"
+    : categorie === "coach" && actuel
+      ? "linear-gradient(165deg,#141210 0%,#000000 78%)"
+      : !actuel
+        ? "linear-gradient(165deg,#2e2e2e,#101010 75%)"
+        : niveau === 2 ? "linear-gradient(165deg,#3d1445,#16081f 78%)"
+        : niveau >= 3 ? "linear-gradient(165deg,#1c1508,#000000 78%)"
+        : cc.fond;
   return (
     <div ref={refCarte} onPointerMove={incliner} onPointerLeave={() => setTilt({ x: 0, y: 0 })}
       className={`relative rounded-[1.1rem] ${niveau >= 4 ? "p-[7px]" : "p-[5px]"} ${grand ? "w-64 sm:w-72" : "w-full"} ${niveau === 5 ? "cc-holo cc-tilt" : "overflow-hidden"}`}
@@ -66,8 +74,8 @@ export default function CarteAlbum({ joueur, club, poste, photo, photoAction, ex
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photoAction} alt="" aria-hidden loading={eager ? "eager" : "lazy"}
               className="absolute inset-0 h-full w-full scale-110 object-cover"
-              style={{ opacity: [0.38,0.5,0.62,0.72,0.82,0.92][Math.max(0,niveau)],
-                filter: `blur(${niveau >= 3 ? 0.6 : 1.4}px) brightness(${niveau >= 3 ? 0.92 : 0.72}) saturate(1.15)` }} />
+              style={{ opacity: [0.3,0.38,0.46,0.54,0.62,0.7][Math.max(0,niveau)],
+                filter: "blur(7px) brightness(0.62) saturate(1.1)" }} />
             <div aria-hidden className="absolute inset-0"
               style={{ background: "radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(0,0,0,.62) 100%), linear-gradient(180deg, rgba(0,0,0,.42), transparent 34%, transparent 62%, rgba(0,0,0,.55))" }} />
           </>
@@ -75,9 +83,6 @@ export default function CarteAlbum({ joueur, club, poste, photo, photoAction, ex
         <div aria-hidden className={`cc-stade absolute inset-0 ${niveau === 0 ? "opacity-40" : ""}`} />
         {actuel && <div aria-hidden className="cc-vitesse absolute inset-0" style={{ opacity: [0.25,0.45,0.6,0.75,0.9,1][Math.max(0,niveau)] }} />}
         {niveau >= 3 && <div aria-hidden className="cc-halo-joueur absolute inset-0" />}
-        {/* Filigrane géant : initiales du joueur */}
-        <span aria-hidden className="absolute -right-2 top-6 select-none font-display font-black leading-none text-white/[0.13]"
-          style={{ fontSize: grand ? 150 : 96 }}>{initiales}</span>
         {/* Panneaux géométriques latéraux aux couleurs du club */}
         <span aria-hidden className="absolute inset-y-0 left-0 w-[13%]"
           style={{ background: `linear-gradient(180deg, ${cc.accent} 0%, transparent 130%)`, clipPath: "polygon(0 0,100% 6%,55% 50%,100% 94%,0 100%)", opacity: niveau >= 3 ? .35 : .9 }} />
@@ -86,12 +91,6 @@ export default function CarteAlbum({ joueur, club, poste, photo, photoAction, ex
         {/* Photo plein cadre */}
         {photoPrincipale && actuel ? (
           <>
-            {photoContain !== false && niveau >= 1 && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photo} alt="" aria-hidden loading="lazy"
-                className="absolute inset-0 h-full w-full -translate-x-[7%] scale-[1.28] -rotate-3 object-contain object-bottom opacity-30 blur-[3px]"
-                style={{ filter: "saturate(1.4) brightness(1.15)" }} />
-            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photoPrincipale} alt={joueur} loading={eager ? "eager" : "lazy"}
               className={`absolute inset-0 h-full w-full ${photoContain === false ? "scale-[1.04] object-cover object-[50%_20%]" : "object-contain object-bottom"} ${photoContain === false ? "" : niveau === 0 ? "scale-[1.18] -rotate-1" : niveau === 1 ? "scale-[1.26] -rotate-2" : niveau === 2 ? "scale-[1.34] -rotate-2" : niveau === 3 ? "scale-[1.38] -rotate-3" : "scale-[1.46] -translate-y-[3%] -rotate-3"}`}
@@ -124,7 +123,7 @@ export default function CarteAlbum({ joueur, club, poste, photo, photoAction, ex
         {/* Haut : drapeau centré, palier à droite */}
         <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between px-2.5 pt-2">
           <span className="rounded bg-black/55 px-1.5 py-0.5 font-label text-[9px] font-bold uppercase tracking-[0.18em] text-[#f6e27a]">
-            {actuel ? `Niv. ${actuel.niveau} ${actuel.nom}` : "?"}
+            {!actuel ? "?" : categorie === "icone" ? "★ ICÔNE" : categorie === "coach" ? "🧠 COACH" : `Niv. ${actuel.niveau} ${actuel.nom}`}
           </span>
           {drapeau && actuel && (
             <span className="rounded-b-lg bg-black/60 px-2.5 pb-1 pt-0.5 text-base leading-none ring-1 ring-white/25"
@@ -143,7 +142,9 @@ export default function CarteAlbum({ joueur, club, poste, photo, photoAction, ex
             </p>
           )}
           <div className="relative mt-1 px-3 pb-2.5 pt-5"
-            style={{ background: premium
+            style={{ background: categorie === "icone" && actuel
+              ? "linear-gradient(90deg,#fff8dc,#d4af37 55%,#fff3b0)"
+              : premium
               ? "linear-gradient(90deg,#000000,#241a08 50%,#000000)"
               : `linear-gradient(90deg, ${cc.accent} 0%, rgba(0,0,0,.88) 78%)`,
               clipPath: "polygon(0 18%, 12% 0, 88% 0, 100% 18%, 100% 100%, 0 100%)" }}>
@@ -152,10 +153,10 @@ export default function CarteAlbum({ joueur, club, poste, photo, photoAction, ex
                 {posteCourt}
               </span>
             )}
-            <p className={`text-center font-display font-black uppercase leading-tight drop-shadow ${grand ? "text-[1.3rem] sm:text-[1.45rem]" : "truncate text-[15px] sm:text-lg"}`}>
+            <p className={`text-center font-display font-black uppercase leading-tight drop-shadow ${grand ? "text-[1.3rem] sm:text-[1.45rem]" : "truncate text-[15px] sm:text-lg"}`} style={categorie === "icone" && actuel ? { color: "#2a1f00" } : undefined}>
               {actuel ? (info?.nomComplet ?? joueur) : "À découvrir"}
             </p>
-            <p className="truncate text-center text-[11px] font-semibold uppercase tracking-wider text-white/85">
+            <p className="truncate text-center text-[11px] font-semibold uppercase tracking-wider text-white/85" style={categorie === "icone" && actuel ? { color: "#4a3808" } : undefined}>
               {club}{nationalite ? ` · ${nationalite}` : ""}
             </p>
             {niveau >= 4 && (matchs > 0 || buts > 0) && (

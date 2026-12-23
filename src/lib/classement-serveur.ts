@@ -1,6 +1,6 @@
 import type { Db } from "mongodb";
 import { ALBUMS, palier } from "./albums";
-const BONUS_NIVEAU = [0, 20, 50, 100, 250, 500]; // Recrue, Titulaire, Star, Icône, Légende, GOAT
+const BONUS_NIVEAU = [0, 20, 50, 100, 250, 500]; // Recrue, Titulaire, Star, Élite, Légende, GOAT
 export async function calculerClassement(db: Db) {
   const [utilisateurs, exemplaires, parties] = await Promise.all([
     db.collection("utilisateurs").find({}, { projection: { email: 1, nom: 1 } }).toArray(),
@@ -15,7 +15,8 @@ export async function calculerClassement(db: Db) {
     const ligne = parEmail.get(e.email); if (!ligne) continue;
     ligne.cartes += 1;
     const p = palier(e.nombre).actuel;
-    ligne.pointsCartes += 10 + (p ? BONUS_NIVEAU[p.niveau - 1] ?? 0 : 0);
+    ligne.pointsCartes += 10 + (p ? BONUS_NIVEAU[p.niveau - 1] ?? 0 : 0)
+      + (e.carteId.startsWith("icone-") ? 250 : e.carteId.startsWith("coach-") ? 100 : 0);
     if (!cartesParAlbum.has(e.email)) cartesParAlbum.set(e.email, new Map());
     const parAlbum = cartesParAlbum.get(e.email)!;
     if (!parAlbum.has(e.album)) parAlbum.set(e.album, new Set());

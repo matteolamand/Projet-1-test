@@ -7,7 +7,7 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
   photoContain?: boolean; photoAction?: string; info?: InfoJoueur;
-  exemplaires: number; nouveau: boolean; palier: string | null; palierMonte: boolean;
+  exemplaires: number; nouveau: boolean; palier: string | null; palierMonte: boolean; categorie?: "joueur" | "icone" | "coach";
 }
 
 const ETINCELLES = [
@@ -57,6 +57,41 @@ export function Sachet({ albumNom, ouvert }: { albumNom: string; ouvert?: boolea
   );
 }
 
+// Confettis qui jaillissent du pack : noirs et dorés en basique, blancs et
+// dorés si le pack contient une carte Icône (demande Matteo 2026-12-22).
+const CONFETTIS = Array.from({ length: 42 }, (_, i) => {
+  const angle = (i / 42) * Math.PI * 2 + (i % 5) * 0.31;
+  const dist = 130 + (i % 7) * 34;
+  return {
+    dx: `${Math.round(Math.cos(angle) * dist)}px`,
+    dy: `${Math.round(Math.sin(angle) * dist - 90)}px`,
+    rot: `${(i * 67) % 540 - 270}deg`,
+    delai: `${(i % 9) * 45}ms`,
+    taille: 6 + (i % 4) * 3,
+    rond: i % 3 === 0,
+  };
+});
+export function Confettis({ icone }: { icone: boolean }) {
+  const couleurs = icone
+    ? ["#ffffff", "#f6e27a", "#d4af37", "#fff8dc"]
+    : ["#111111", "#d4af37", "#f6e27a", "#2a2416"];
+  return (
+    <div aria-hidden className="pointer-events-none absolute left-1/2 top-[34%] z-30">
+      {CONFETTIS.map((c, i) => (
+        <span key={i} className="cc-confetti absolute"
+          style={{
+            width: c.taille, height: c.rond ? c.taille : c.taille * 0.45,
+            background: couleurs[i % couleurs.length],
+            borderRadius: c.rond ? "50%" : 2,
+            boxShadow: "0 0 6px rgba(212,175,55,.65)",
+            ["--dx" as string]: c.dx, ["--dy" as string]: c.dy, ["--rot" as string]: c.rot,
+            animationDelay: c.delai,
+          }} />
+      ))}
+    </div>
+  );
+}
+
 // Ouverture façon Pokémon TCG Pocket (demande Matteo 2026-12-22) : la bande
 // supérieure s'ouvre en glissant, lumière dorée, la pile de cartes sort du
 // pack face visible, puis UN tap = carte suivante en glissement. Aucun dos,
@@ -69,6 +104,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
   const [part, setPart] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const carte = cartes[index];
+  const packAvecIcone = cartes.some(c => c.categorie === "icone");
   const suivanteCarte = cartes[index + 1];
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -85,11 +121,13 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
     timers.current.push(setTimeout(() => { setIndex(i => i + 1); setPart(false); }, 300));
   }
   const mention = (c: CarteTiree) =>
-    c.nouveau ? "✨ Nouveau !" : c.palierMonte ? `⬆️ ${c.palier} !` : `Doublon ×${c.exemplaires}`;
+    c.categorie === "icone" ? "★ CARTE ICÔNE !"
+    : c.categorie === "coach" ? "🧠 Carte Coach !"
+    : c.nouveau ? "✨ Nouveau !" : c.palierMonte ? `⬆️ ${c.palier} !` : `Doublon ×${c.exemplaires}`;
   const rendreCarte = (c: CarteTiree, eager = false) => (
     <CarteAlbum grand numero={c.numero} joueur={c.joueur} club={c.club}
       poste={c.poste} photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
-      exemplaires={c.exemplaires} mention={mention(c)} info={c.info} eager={eager} />
+      exemplaires={c.exemplaires} mention={mention(c)} info={c.info} eager={eager} categorie={c.categorie} />
   );
 
   return (
@@ -101,6 +139,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
               {phase !== "sachet" && (
                 <>
                   <div aria-hidden className="cc-lumiere pointer-events-none absolute left-1/2 top-[34%] z-20 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+                  {phase === "ouverture" && <Confettis icone={packAvecIcone} />}
                   {ETINCELLES.map((e, i) => (
                     <span key={i} aria-hidden className="cc-etincelle pointer-events-none absolute left-1/2 top-[34%] z-20 text-xl text-[#f6e27a]"
                       style={{ ["--dx" as string]: e.dx, ["--dy" as string]: e.dy, animationDelay: e.d }}>✦</span>
@@ -133,6 +172,12 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
           <>
             <p className="font-label text-xs uppercase tracking-[0.3em] text-white/70">Carte {index + 1} / {cartes.length}</p>
             <div className="relative mt-4">
+              {carte.categorie === "icone" && (
+                <>
+                  <div aria-hidden className="cc-halo-icone pointer-events-none absolute left-1/2 top-1/2 z-0 h-[130%] w-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+                  <Confettis key={`icone-${index}`} icone />
+                </>
+              )}
               {/* Carte suivante en dessous, légèrement décalée comme une pile */}
               {suivanteCarte && (
                 <div aria-hidden className="absolute inset-0 translate-x-3 rotate-2 opacity-80">
@@ -167,7 +212,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
               {cartes.map((c, i) => (
                 <div key={i} className="cc-apparition" style={{ animationDelay: `${i * 120}ms` }}>
                   <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste} photo={c.photo} photoAction={c.photoAction}
-                    photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} />
+                    photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} categorie={c.categorie} />
                 </div>
               ))}
             </div>

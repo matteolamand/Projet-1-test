@@ -71,8 +71,8 @@ export default function Home() {
                 <span className="rounded-full bg-primary px-3 py-1 font-label text-xs font-bold uppercase tracking-widest text-on-primary">⭐ Album en vedette</span>
                 <h1 className="mt-4 font-display text-4xl font-black leading-tight sm:text-5xl">Ligue des<br />champions</h1>
                 <p className="mt-3 text-white/85">
-                  36 clubs, 432 cartes, une carte par joueur. Ouvre des packs, complète l'album
-                  et fais évoluer tes cartes : Recrue, Titulaire, Star, Icône, Légende, GOAT.
+                  36 clubs, les effectifs complets, une carte par joueur — plus les cartes ★ Icônes et 🧠 Coachs cachées dans les packs. Ouvre des packs, complète l'album
+                  et fais évoluer tes cartes : Recrue, Titulaire, Star, Élite, Légende, GOAT.
                 </p>
                 {connecte && album && (
                   <div className="mt-5 max-w-md">
@@ -204,7 +204,7 @@ export default function Home() {
                     strokeDashoffset={anneau * (1 - pct / 100)} />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-display text-3xl font-black">{connecte ? `${pct} %` : "432"}</span>
+                  <span className="font-display text-3xl font-black">{connecte ? `${pct} %` : album ? `${album.total}` : "…"}</span>
                   <span className="text-xs text-muted">{connecte ? "album complété" : "cartes à collectionner"}</span>
                 </div>
               </div>
