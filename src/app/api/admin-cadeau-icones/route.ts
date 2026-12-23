@@ -6,7 +6,7 @@ import { etatPacks } from "@/lib/packs-serveur";
 // Route temporaire à usage unique : crédite 5 packs test au compte Lamand
 // pour tester confettis/Icônes. Protégée par jeton (hash SHA-256 ci-dessous),
 // idempotente (source "cadeau-icones" unique). À retirer après usage.
-const HASH_JETON = "09c217e2d4f14b2c3a330107614f69f71a50a5ee7f1bf003573406abce9d9338";
+const HASH_JETON = "66c6b3f78ef123dbe02b2bb475618bc0066a94cee9fc99196d911313dd05e010";
 
 export async function POST(req: Request) {
   const jeton = req.headers.get("x-cadeau-jeton") ?? "";
