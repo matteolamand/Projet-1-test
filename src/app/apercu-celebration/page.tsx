@@ -15,11 +15,10 @@ export const metadata = { title: "Aperçu ouverture + nouveau design — Cards C
 // Numéros de maillot vérifiés : Nuno Mendes 25, Saliba 2, Haaland 9,
 // Mbappé 10 et Yamal 10 (depuis 2025-26), Zidane 5 au Real Madrid.
 const NOUVEAU = [
-  { id: "ldc-paris-saint-germain-nuno-mendes", numeroMaillot: 25, codePoste: "LB", bordure: "or" as const },
-  { id: "ldc-arsenal-saliba", numeroMaillot: 2, codePoste: "CB", bordure: "argent" as const },
-  { id: "ldc-manchester-city-haaland", numeroMaillot: 9, codePoste: "ST", bordure: "or" as const },
-  { id: "ldc-real-madrid-mbappe", numeroMaillot: 10, codePoste: "ST", bordure: "or" as const },
-  { id: "ldc-fc-barcelone-lamine-yamal", numeroMaillot: 10, codePoste: "RW", bordure: "argent" as const },
+  { id: "ldc-paris-saint-germain-nuno-mendes", numeroMaillot: 25, codePoste: "LB", bordure: "or" as const, pays: "PT" as const,
+    action: "https://r2.thesportsdb.com/images/media/player/render/30a21v1659776719.png" },
+  { id: "ldc-arsenal-saliba", numeroMaillot: 2, codePoste: "CB", bordure: "argent" as const, pays: "FR" as const,
+    action: "https://r2.thesportsdb.com/images/media/player/render/h9bd261609697470.png" },
 ];
 
 export default function Apercu() {
@@ -61,33 +60,29 @@ export default function Apercu() {
         </section>
 
         <section className="mt-14">
-          <h2 className="font-display text-2xl font-black">Nouveau design de carte — échantillon</h2>
+          <h2 className="font-display text-2xl font-black">Nouveau design fidèle — Nuno Mendes et Saliba</h2>
           <p className="mt-2 max-w-3xl text-sm text-muted">
-            D&apos;après tes visuels : cadre géométrique couleurs du club, drapeau en hexagone
-            en haut, numéro de maillot à gauche, logo du club à droite, double image portrait
-            derrière + joueur devant, poste en trapèze, prénom + NOM. Pas encore généralisé :
-            tu valides d&apos;abord sur cet échantillon.
+            Reprise au plus proche de tes deux visuels : portrait très grand derrière,
+            montage action en pied devant, fond dramatique, pays en hexagone en haut,
+            numéro de maillot à gauche, logo du club à droite, poste juste au-dessus
+            du nom. Échantillon de deux cartes seulement, à comparer avec tes références.
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {NOUVEAU.map(({ id, numeroMaillot, codePoste, bordure }) => {
+          <div className="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2">
+            {NOUVEAU.map(({ id, numeroMaillot, codePoste, bordure, pays, action }) => {
               const c = ldc.find(x => x.id === id);
               if (!c) return null;
               return (
-                <CarteNouveauDesign key={id} joueur={c.joueur} club={c.club} photo={c.photo}
-                  photoAction={c.photoAction} info={c.info} numeroMaillot={numeroMaillot}
-                  codePoste={codePoste} bordure={bordure} eager />
+                <CarteNouveauDesign key={id} joueur={c.joueur} club={c.club} portrait={c.photo}
+                  action={action} info={c.info} numeroMaillot={numeroMaillot}
+                  codePoste={codePoste} bordure={bordure} pays={pays} eager />
               );
             })}
-            {zidane && (
-              <CarteNouveauDesign joueur={zidane.joueur} club="Real Madrid" photo={zidane.photo}
-                info={zidane.info} numeroMaillot={5} codePoste="CAM" bordure="or" categorie="icone" eager />
-            )}
           </div>
         </section>
 
         <section className="mt-14">
           <h2 className="font-display text-2xl font-black">Design actuel, pour comparer</h2>
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="mx-auto mt-5 grid max-w-4xl grid-cols-2 gap-4">
             {NOUVEAU.map(({ id }) => {
               const c = ldc.find(x => x.id === id);
               if (!c) return null;
