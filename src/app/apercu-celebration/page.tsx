@@ -30,7 +30,7 @@ export default function Apercu() {
           sachet comme imprimé dans la matière, ouverture façon Pokémon TCG Pocket — la bande
           du haut glisse, les cartes sortent face visible et s&apos;enchaînent en un tap. Les
           cartes reviennent au design de base : joueur détouré au premier plan, fond
-          d&apos;action derrière, couleurs du club, aucun numéro d&apos;album.
+          d&apos;action derrière, couleurs du club, logo du club en grand fond à 50 % de transparence, aucun numéro d&apos;album.
         </p>
 
         <section className="mt-10 flex flex-col items-center gap-4">
@@ -40,7 +40,7 @@ export default function Apercu() {
             <Sachet albumNom="Ligue des champions" />
           </div>
           <p className="max-w-xl text-center text-sm text-muted">
-            À l&apos;ouverture : confettis noirs et dorés qui jaillissent du pack —
+            À l&apos;ouverture : confettis noirs et dorés en fontaine vers le haut depuis le haut du pack —
             et confettis blancs et dorés avec halo si une carte ★ Icône s&apos;y cache !
           </p>
           <p className="max-w-xl text-center text-sm text-muted">

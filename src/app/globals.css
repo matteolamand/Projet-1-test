@@ -219,14 +219,16 @@ body {
   filter: blur(5px);
 }
 
-/* Confettis d'ouverture (Matteo 2026-12-22) : noirs et dorés pour un pack
-   basique, blancs et dorés + halo quand une carte Icône est dans le pack. */
+/* Confettis d'ouverture (Matteo 2026-12-22, corrigés 2026-12-23) : fontaine
+   vers le HAUT depuis le haut du pack, puis retombée. Noirs et dorés pour
+   un pack basique, blancs et dorés + halo quand une Icône est dans le pack. */
 @keyframes cc-confetti {
   0% { opacity: 0; transform: translate(0,0) rotate(0deg) scale(.6); }
-  12% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); }
+  10% { opacity: 1; }
+  45% { opacity: 1; transform: translate(calc(var(--dx) * .72), var(--dy)) rotate(calc(var(--rot) * .55)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 210px)) rotate(var(--rot)) scale(.92); }
 }
-.cc-confetti { animation: cc-confetti 1.6s cubic-bezier(.15,.6,.35,1) both; will-change: transform, opacity; }
+.cc-confetti { animation: cc-confetti 1.9s cubic-bezier(.18,.65,.35,1) both; will-change: transform, opacity; }
 @keyframes cc-halo-icone { 0% { opacity: 0; transform: scale(.55); } 30% { opacity: 1; } 100% { opacity: .85; transform: scale(1.12); } }
 .cc-halo-icone { animation: cc-halo-icone 1.2s ease-out both;
   background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(246,226,122,.65) 38%, rgba(212,175,55,.18) 62%, transparent 74%); }

@@ -57,26 +57,26 @@ export function Sachet({ albumNom, ouvert }: { albumNom: string; ouvert?: boolea
   );
 }
 
-// Confettis qui jaillissent du pack : noirs et dorés en basique, blancs et
-// dorés si le pack contient une carte Icône (demande Matteo 2026-12-22).
-const CONFETTIS = Array.from({ length: 42 }, (_, i) => {
-  const angle = (i / 42) * Math.PI * 2 + (i % 5) * 0.31;
-  const dist = 130 + (i % 7) * 34;
+// Confettis en fontaine vers le HAUT depuis le haut du pack (correction
+// Matteo 2026-12-23 : pas d'explosion vers le milieu) : noirs et dorés en
+// basique, blancs et dorés si le pack contient une carte Icône.
+const CONFETTIS = Array.from({ length: 48 }, (_, i) => {
+  const t = i / 47 - 0.5; // -0.5 .. 0.5, éventail centré vers le haut
   return {
-    dx: `${Math.round(Math.cos(angle) * dist)}px`,
-    dy: `${Math.round(Math.sin(angle) * dist - 90)}px`,
+    dx: `${Math.round(t * 340 + ((i % 5) - 2) * 14)}px`,
+    dy: `${-(185 + (i % 7) * 30 - Math.abs(t) * 95)}px`, // sommet de la fontaine
     rot: `${(i * 67) % 540 - 270}deg`,
-    delai: `${(i % 9) * 45}ms`,
+    delai: `${(i % 9) * 40}ms`,
     taille: 6 + (i % 4) * 3,
     rond: i % 3 === 0,
   };
 });
-export function Confettis({ icone }: { icone: boolean }) {
+export function Confettis({ icone, haut = "top-[2%]" }: { icone: boolean; haut?: string }) {
   const couleurs = icone
     ? ["#ffffff", "#f6e27a", "#d4af37", "#fff8dc"]
     : ["#111111", "#d4af37", "#f6e27a", "#2a2416"];
   return (
-    <div aria-hidden className="pointer-events-none absolute left-1/2 top-[34%] z-30">
+    <div aria-hidden className={`pointer-events-none absolute left-1/2 ${haut} z-30`}>
       {CONFETTIS.map((c, i) => (
         <span key={i} className="cc-confetti absolute"
           style={{

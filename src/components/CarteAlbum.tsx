@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { PALIERS, palier } from "@/lib/albums";
 import { couleursClub, DRAPEAUX } from "@/lib/couleurs-clubs";
+import { logoClub } from "@/lib/logos-clubs";
 import Logo from "@/components/Logo";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
 import { nationaliteFr, posteFr } from "@/lib/traductions";
@@ -81,6 +82,14 @@ export default function CarteAlbum({ joueur, club, poste, photo, photoAction, ex
           </>
         )}
         <div aria-hidden className={`cc-stade absolute inset-0 ${niveau === 0 ? "opacity-40" : ""}`} />
+        {/* Logo du club en grand fond, ~50 % de transparence, derrière le
+            joueur (demande Matteo 2026-12-23) */}
+        {actuel && logoClub(club, joueur, categorie) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoClub(club, joueur, categorie)} alt="" aria-hidden loading={eager ? "eager" : "lazy"}
+            className="pointer-events-none absolute left-1/2 top-[13%] w-[74%] max-w-none -translate-x-1/2 object-contain opacity-50"
+            style={{ filter: "drop-shadow(0 6px 18px rgba(0,0,0,.55))" }} />
+        )}
         {actuel && <div aria-hidden className="cc-vitesse absolute inset-0" style={{ opacity: [0.25,0.45,0.6,0.75,0.9,1][Math.max(0,niveau)] }} />}
         {niveau >= 3 && <div aria-hidden className="cc-halo-joueur absolute inset-0" />}
         {/* Panneaux géométriques latéraux aux couleurs du club */}
