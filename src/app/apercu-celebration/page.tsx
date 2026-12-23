@@ -1,86 +1,113 @@
 import Nav from "@/components/Nav";
 import CarteAlbum from "@/components/CarteAlbum";
-import { Confettis, Sachet } from "@/components/OuverturePack";
+import CarteNouveauDesign from "@/components/CarteNouveauDesign";
+import DemoOuverture from "@/components/DemoOuverture";
+import { Sachet } from "@/components/OuverturePack";
 import { ALBUMS } from "@/lib/albums";
+import type { CarteTiree } from "@/components/OuverturePack";
 
-export const metadata = { title: "Aperçu pack + cartes — Cards Collector" };
+export const metadata = { title: "Aperçu ouverture + nouveau design — Cards Collector" };
 
-// Aperçu des corrections du 2026-12-22 (Matteo) : pack épuré noir mat/doré
-// au double CC intégré, ouverture façon Pokémon TCG Pocket, retour au
-// design de base des cartes (détouré premier plan, fond action, couleurs
-// du club). Échantillon : stars + joueurs moins connus, niveaux variés.
-const ECHANTILLON = [
-  { id: "ldc-paris-saint-germain-dembele", exemplaires: 20 },
-  { id: "ldc-paris-saint-germain-doue", exemplaires: 6 },
-  { id: "ldc-real-madrid-mbappe", exemplaires: 35 },
-  { id: "ldc-manchester-city-haaland", exemplaires: 10 },
-  { id: "ldc-paris-saint-germain-nuno-mendes", exemplaires: 1 },
-  { id: "ldc-ajax-baas", exemplaires: 3 },
+// Aperçu tranche 2026-12-23 (Matteo) : ouverture façon Pokémon TCG Pocket
+// (ligne à tracer, badge NEW, Icône dos + inspection) et NOUVEAU design
+// de carte d'après ses références Nuno Mendes (doré) / Saliba (argenté),
+// en échantillon seulement, côte à côte avec le design actuel.
+// Numéros de maillot vérifiés : Nuno Mendes 25, Saliba 2, Haaland 9,
+// Mbappé 10 et Yamal 10 (depuis 2025-26), Zidane 5 au Real Madrid.
+const NOUVEAU = [
+  { id: "ldc-paris-saint-germain-nuno-mendes", numeroMaillot: 25, codePoste: "LB", bordure: "or" as const },
+  { id: "ldc-arsenal-saliba", numeroMaillot: 2, codePoste: "CB", bordure: "argent" as const },
+  { id: "ldc-manchester-city-haaland", numeroMaillot: 9, codePoste: "ST", bordure: "or" as const },
+  { id: "ldc-real-madrid-mbappe", numeroMaillot: 10, codePoste: "ST", bordure: "or" as const },
+  { id: "ldc-fc-barcelone-lamine-yamal", numeroMaillot: 10, codePoste: "RW", bordure: "argent" as const },
 ];
 
 export default function Apercu() {
-  const cartes = ALBUMS[0].cartes;
+  const ldc = ALBUMS[0].cartes;
+  const icones = ALBUMS.find(a => a.id === "icones")?.cartes ?? [];
+  const zidane = icones.find(c => c.joueur === "Zidane");
+  const demo: CarteTiree[] = [
+    ...["ldc-paris-saint-germain-nuno-mendes", "ldc-arsenal-saliba", "ldc-manchester-city-haaland", "ldc-fc-barcelone-lamine-yamal"]
+      .map((id, i) => {
+        const c = ldc.find(x => x.id === id)!;
+        return { ...c, exemplaires: i === 0 ? 1 : 3 + i, nouveau: i % 2 === 0,
+          palier: i === 0 ? "Niveau 1 — Recrue" : "Niveau 2 — Titulaire", palierMonte: i === 1 };
+      }),
+    ...(zidane ? [{ ...zidane, exemplaires: 1, nouveau: true, palier: null, palierMonte: false }] : []),
+  ];
   return (
     <>
       <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <h1 className="font-display text-4xl font-black">🎴 Confettis, Icônes, Coachs, effectifs complets</h1>
+        <h1 className="font-display text-4xl font-black">🎴 Ouverture TCG Pocket + nouveau design de carte</h1>
         <p className="mt-3 max-w-3xl text-muted">
-          Matteo, voici tes corrections : pack noir mat et doré épuré, double CC intégré au
-          sachet comme imprimé dans la matière, ouverture façon Pokémon TCG Pocket — la bande
-          du haut glisse, les cartes sortent face visible et s&apos;enchaînent en un tap. Les
-          cartes reviennent au design de base : joueur détouré au premier plan, fond
-          d&apos;action derrière, couleurs du club, logo du club en grand fond à 50 % de transparence, aucun numéro d&apos;album.
+          Matteo, voici la tranche : ouverture inspirée de ta vidéo, en noir mat et doré —
+          trace la ligne dorée au doigt ou à la souris, le haut du pack s&apos;envole, confettis
+          en fontaine, cartes une par une sur fond couleur du club, badge <strong>NEW</strong> en
+          haut à gauche quand la carte est nouvelle, niveau qui pop en bas à gauche, et la
+          carte Icône qui arrive dos visible, se retourne lentement, puis s&apos;incline au doigt
+          avec reflet holographique.
         </p>
 
-        <section className="mt-10 flex flex-col items-center gap-4">
-          <h2 className="font-display text-2xl font-black">Le pack</h2>
-          <div className="relative pt-4">
-            <Confettis icone={false} />
-            <Sachet albumNom="Ligue des champions" />
-          </div>
+        <section className="mt-10 flex flex-col items-center gap-5">
+          <h2 className="font-display text-2xl font-black">L&apos;ouverture, à essayer</h2>
+          <Sachet albumNom="Ligue des champions" />
+          <DemoOuverture cartes={demo} />
           <p className="max-w-xl text-center text-sm text-muted">
-            À l&apos;ouverture : confettis noirs et dorés en fontaine vers le haut depuis le haut du pack —
-            et confettis blancs et dorés avec halo si une carte ★ Icône s&apos;y cache !
-          </p>
-          <p className="max-w-xl text-center text-sm text-muted">
-            Dans l&apos;ouverture réelle : touche le pack, la bande supérieure glisse vers le
-            haut, la pile sort face visible, puis chaque tap envoie la carte et révèle la
-            suivante. Plus de dos ni de retournement pendant l&apos;ouverture.
+            La démo contient une carte Icône en dernière position pour que tu voies
+            l&apos;animation spéciale. Dans un vrai pack, elle peut tomber à n&apos;importe
+            quelle position, 1 pack sur 25.
           </p>
         </section>
 
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-black">Les cartes, design de base</h2>
+        <section className="mt-14">
+          <h2 className="font-display text-2xl font-black">Nouveau design de carte — échantillon</h2>
+          <p className="mt-2 max-w-3xl text-sm text-muted">
+            D&apos;après tes visuels : cadre géométrique couleurs du club, drapeau en hexagone
+            en haut, numéro de maillot à gauche, logo du club à droite, double image portrait
+            derrière + joueur devant, poste en trapèze, prénom + NOM. Pas encore généralisé :
+            tu valides d&apos;abord sur cet échantillon.
+          </p>
           <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {ECHANTILLON.map(({ id, exemplaires }) => {
-              const c = cartes.find(x => x.id === id);
+            {NOUVEAU.map(({ id, numeroMaillot, codePoste, bordure }) => {
+              const c = ldc.find(x => x.id === id);
+              if (!c) return null;
+              return (
+                <CarteNouveauDesign key={id} joueur={c.joueur} club={c.club} photo={c.photo}
+                  photoAction={c.photoAction} info={c.info} numeroMaillot={numeroMaillot}
+                  codePoste={codePoste} bordure={bordure} eager />
+              );
+            })}
+            {zidane && (
+              <CarteNouveauDesign joueur={zidane.joueur} club="Real Madrid" photo={zidane.photo}
+                info={zidane.info} numeroMaillot={5} codePoste="CAM" bordure="or" categorie="icone" eager />
+            )}
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="font-display text-2xl font-black">Design actuel, pour comparer</h2>
+          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {NOUVEAU.map(({ id }) => {
+              const c = ldc.find(x => x.id === id);
               if (!c) return null;
               return (
                 <CarteAlbum key={id} joueur={c.joueur} club={c.club} poste={c.poste}
                   photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
-                  exemplaires={exemplaires} info={c.info} eager />
+                  exemplaires={3} info={c.info} eager />
               );
             })}
+            {zidane && (
+              <CarteAlbum joueur={zidane.joueur} club={zidane.club} poste={zidane.poste} photo={zidane.photo}
+                photoContain={zidane.photoContain} exemplaires={1} info={zidane.info} categorie="icone" eager />
+            )}
           </div>
-        </section>
-
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-black">★ Cartes Icônes et 🧠 Coachs</h2>
-          <p className="mt-2 max-w-3xl text-sm text-muted">
-            Les Icônes (20 légendes, blanc et doré) peuvent tomber dans n&apos;importe quel
-            pack, 1 pack sur 25, à n&apos;importe quelle position. Les Coachs (36 entraîneurs)
-            tombent dans 1 pack sur 10. Chacun a son album dédié.
+          <p className="mt-6 max-w-3xl text-sm text-muted">
+            Limites pour généraliser aux 986 cartes : il faudra récupérer les numéros de
+            maillot et codes de poste de tous les joueurs, et la double image dépend des
+            photos disponibles (portrait + détouré) — 121 cartes sont encore en silhouette.
+            On peut le faire petit à petit, club par club, comme tu l&apos;as proposé.
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {[...(ALBUMS.find(a => a.id === "icones")?.cartes.slice(0, 3) ?? []),
-              ...(ALBUMS.find(a => a.id === "coachs")?.cartes.filter(c => c.club === "Paris Saint-Germain") ?? [])]
-              .map(c => (
-                <CarteAlbum key={c.id} joueur={c.joueur} club={c.club} poste={c.poste}
-                  photo={c.photo} photoContain={c.photoContain}
-                  exemplaires={1} info={c.info} categorie={c.categorie} eager />
-              ))}
-          </div>
         </section>
       </main>
     </>

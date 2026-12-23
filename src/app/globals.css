@@ -235,3 +235,30 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cc-confetti, .cc-halo-icone { animation: none; opacity: 0; }
 }
+
+/* Ouverture TCG Pocket (Matteo 2026-12-23) : pivot 3D au tap, badge NEW
+   qui s'estompe, niveau pop, retournement lent Icône, fond club fondu. */
+@keyframes cc-carte-pivote { 0% { transform: perspective(760px) rotateY(0) translateX(0); opacity: 1; }
+  100% { transform: perspective(760px) rotateY(-72deg) translateX(-46%); opacity: 0; } }
+.cc-carte-pivote { animation: cc-carte-pivote .34s cubic-bezier(.45,0,.8,.4) both; }
+@keyframes cc-badge-new { 0% { opacity: 0; transform: scale(.4) rotate(-14deg); }
+  14% { opacity: 1; transform: scale(1.14) rotate(-7deg); }
+  24% { transform: scale(1) rotate(-7deg); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: scale(.92) rotate(-7deg) translateY(-6px); } }
+.cc-badge-new { animation: cc-badge-new 3.2s ease-out both; }
+@keyframes cc-niveau-pop { 0% { opacity: 0; transform: scale(.4) translateY(10px); }
+  35% { opacity: 1; transform: scale(1.22) translateY(0); }
+  60% { transform: scale(1); }
+  100% { opacity: .96; transform: scale(1); } }
+.cc-niveau-pop { animation: cc-niveau-pop .85s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes cc-icone-retourne { 0% { transform: perspective(760px) rotateY(88deg) scale(.96); opacity: .35; }
+  55% { transform: perspective(760px) rotateY(-9deg) scale(1.03); opacity: 1; }
+  100% { transform: perspective(760px) rotateY(0) scale(1); opacity: 1; } }
+.cc-icone-retourne { animation: cc-icone-retourne .95s cubic-bezier(.25,.75,.3,1) both; display: block; }
+@keyframes cc-fond-club { from { opacity: 0; } to { opacity: 1; } }
+.cc-fond-club { animation: cc-fond-club .55s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .cc-carte-pivote, .cc-badge-new, .cc-niveau-pop, .cc-icone-retourne, .cc-fond-club { animation: none; }
+  .cc-badge-new { opacity: 1; }
+}

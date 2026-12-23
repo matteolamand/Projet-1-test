@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import CarteAlbum from "@/components/CarteAlbum";
+import CarteAlbum, { DosCarte } from "@/components/CarteAlbum";
 import Logo from "@/components/Logo";
+import { couleursClub } from "@/lib/couleurs-clubs";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
 
 export interface CarteTiree {
@@ -16,26 +17,20 @@ const ETINCELLES = [
   { dx: "-60px", dy: "-190px", d: "160ms" }, { dx: "60px", dy: "-200px", d: "100ms" },
 ];
 
-// Pack épuré noir mat / doré premium (corrections Matteo 2026-12-22) :
-// aucun ornement chargé, aucun détail inutile. Le double CC est intégré
-// au sachet (imprimé/gaufré foil dans la matière, voir Logo variante
-// "pack"), pas un logo apposé. Bande supérieure sertie nette, comme un
-// booster Pokémon TCG Pocket : elle s'ouvre en glissant, sans pics.
+// Pack épuré noir mat / doré premium : aucun ornement chargé, double CC
+// intégré au sachet (imprimé/gaufré foil dans la matière, Logo variante
+// "pack"), pas un logo apposé. Bande supérieure sertie nette.
 const SERTI = "linear-gradient(180deg, rgba(246,226,122,.14), transparent 40%, rgba(0,0,0,.8)), repeating-linear-gradient(90deg, #241d12 0 2px, #060606 2px 4px, rgba(212,175,55,.22) 4px 5px, #0a0907 5px 7px)";
 
 export function Sachet({ albumNom, ouvert }: { albumNom: string; ouvert?: boolean }) {
   return (
     <div className="relative w-60 sm:w-64">
-      {/* Bande supérieure sertie : glisse vers le haut à l'ouverture */}
       <div aria-hidden className={`relative z-20 h-8 overflow-hidden rounded-t-md ring-1 ring-[#d4af37]/45 ${ouvert ? "cc-bande-ouvre" : ""}`}
         style={{ background: SERTI }}>
         <div className="absolute inset-x-0 bottom-0 h-px bg-[#f6e27a]/70" />
       </div>
-      {/* Corps du sachet */}
       <div className="cc-pack-matiere relative overflow-hidden rounded-b-md">
-        {/* Reflet foil diagonal très discret */}
         <div aria-hidden className="cc-pack-reflet pointer-events-none absolute inset-0" />
-        {/* Fin cadre doré intérieur, seul détail */}
         <div aria-hidden className="pointer-events-none absolute inset-3 rounded-sm ring-1 ring-[#d4af37]/35" />
         <div className="relative flex aspect-[3/4.05] flex-col items-center justify-center px-6 py-8 text-center">
           <Logo taille={104} variante="pack" />
@@ -49,7 +44,6 @@ export function Sachet({ albumNom, ouvert }: { albumNom: string; ouvert?: boolea
             5 cartes
           </p>
         </div>
-        {/* Bande sertie du bas, bord droit et net */}
         <div aria-hidden className="relative h-6 border-t border-[#d4af37]/40" style={{ background: SERTI }} />
       </div>
       <div aria-hidden className="cc-pack-sol pointer-events-none absolute -bottom-7 left-1/2 h-9 w-[112%] -translate-x-1/2 rounded-[50%]" />
@@ -57,14 +51,13 @@ export function Sachet({ albumNom, ouvert }: { albumNom: string; ouvert?: boolea
   );
 }
 
-// Confettis en fontaine vers le HAUT depuis le haut du pack (correction
-// Matteo 2026-12-23 : pas d'explosion vers le milieu) : noirs et dorés en
-// basique, blancs et dorés si le pack contient une carte Icône.
+// Confettis en fontaine vers le HAUT depuis le haut du pack : noirs et
+// dorés en basique, blancs et dorés si le pack contient une carte Icône.
 const CONFETTIS = Array.from({ length: 48 }, (_, i) => {
-  const t = i / 47 - 0.5; // -0.5 .. 0.5, éventail centré vers le haut
+  const t = i / 47 - 0.5;
   return {
     dx: `${Math.round(t * 340 + ((i % 5) - 2) * 14)}px`,
-    dy: `${-(185 + (i % 7) * 30 - Math.abs(t) * 95)}px`, // sommet de la fontaine
+    dy: `${-(185 + (i % 7) * 30 - Math.abs(t) * 95)}px`,
     rot: `${(i * 67) % 540 - 270}deg`,
     delai: `${(i % 9) * 40}ms`,
     taille: 6 + (i % 4) * 3,
@@ -92,33 +85,81 @@ export function Confettis({ icone, haut = "top-[2%]" }: { icone: boolean; haut?:
   );
 }
 
-// Ouverture façon Pokémon TCG Pocket (demande Matteo 2026-12-22) : la bande
-// supérieure s'ouvre en glissant, lumière dorée, la pile de cartes sort du
-// pack face visible, puis UN tap = carte suivante en glissement. Aucun dos,
-// aucun retournement pendant l'ouverture (le dos stats reste dans l'album).
+// Ouverture façon Pokémon TCG Pocket, thème noir mat/doré (inspiration
+// vidéo de Matteo 2026-12-23) : « Trace la ligne pour ouvrir », ligne
+// dorée lumineuse parcourue au doigt/souris (tap en secours), haut du
+// pack qui s'envole, rayons + confettis fontaine, pack qui descend, pile
+// qui émerge, carte centrée inclinée sur fond couleur du club, chevrons,
+// tap pivot 3D vers la suivante, étincelles, badge NEW haut-gauche si
+// carte nouvelle (serveur fait foi), niveau pop bas-gauche. Carte Icône :
+// dos visible, retournement lent, confettis blancs/dorés + halo, puis
+// inspection inclinaison holographique au doigt/souris, tap pour continuer.
 export default function OuverturePack({ cartes, albumNom, onFermer }: {
   cartes: CarteTiree[]; albumNom: string; onFermer: () => void;
 }) {
   const [phase, setPhase] = useState<"sachet" | "ouverture" | "sortie" | "cartes" | "recap">("sachet");
   const [index, setIndex] = useState(0);
   const [part, setPart] = useState(false);
+  const [trace, setTrace] = useState(0); // progression de la ligne 0..1
+  const [iconeEtape, setIconeEtape] = useState<"dos" | "retourne" | "inspecte" | null>(null);
+  const [inclinaison, setInclinaison] = useState({ x: 0, y: 0 });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const drag = useRef<{ x0: number; actif: boolean }>({ x0: 0, actif: false });
   const carte = cartes[index];
   const packAvecIcone = cartes.some(c => c.categorie === "icone");
   const suivanteCarte = cartes[index + 1];
+  const reduit = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    setIconeEtape(carte?.categorie === "icone" ? "dos" : null);
+    setInclinaison({ x: 0, y: 0 });
+  }, [index, carte?.categorie]);
 
   function ouvrir() {
     if (phase !== "sachet") return;
+    setTrace(1);
     setPhase("ouverture");
-    timers.current.push(setTimeout(() => setPhase("sortie"), 800));
-    timers.current.push(setTimeout(() => setPhase("cartes"), 1850));
+    timers.current.push(setTimeout(() => setPhase("sortie"), reduit ? 60 : 850));
+    timers.current.push(setTimeout(() => setPhase("cartes"), reduit ? 140 : 1900));
   }
   function suivante() {
     if (part) return;
+    if (iconeEtape === "dos") {
+      setIconeEtape("retourne");
+      timers.current.push(setTimeout(() => setIconeEtape("inspecte"), reduit ? 60 : 950));
+      return;
+    }
     if (index + 1 >= cartes.length) { setPhase("recap"); return; }
     setPart(true);
-    timers.current.push(setTimeout(() => { setIndex(i => i + 1); setPart(false); }, 300));
+    timers.current.push(setTimeout(() => { setIndex(i => i + 1); setPart(false); }, reduit ? 40 : 340));
+  }
+  // Ligne à tracer : glisser horizontal sur le pack ; simple tap = secours.
+  function pointerDown(e: React.PointerEvent) {
+    if (phase !== "sachet") return;
+    drag.current = { x0: e.clientX, actif: true };
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  }
+  function pointerMove(e: React.PointerEvent) {
+    if (!drag.current.actif || phase !== "sachet") return;
+    const p = Math.min(1, Math.max(0, (e.clientX - drag.current.x0) / 190));
+    setTrace(p);
+    if (p >= 0.92) { drag.current.actif = false; ouvrir(); }
+  }
+  function pointerUp() {
+    if (!drag.current.actif) return;
+    drag.current.actif = false;
+    if (phase === "sachet" && trace < 0.92) {
+      if (trace <= 0.04) ouvrir(); // tap simple
+      else setTrace(0);
+    }
+  }
+  function inclinerIcone(e: React.PointerEvent) {
+    if (iconeEtape !== "inspecte" || reduit) return;
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setInclinaison({
+      x: ((e.clientY - r.top) / r.height - .5) * -16,
+      y: ((e.clientX - r.left) / r.width - .5) * 20,
+    });
   }
   const mention = (c: CarteTiree) =>
     c.categorie === "icone" ? "★ CARTE ICÔNE !"
@@ -129,13 +170,24 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
       poste={c.poste} photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
       exemplaires={c.exemplaires} mention={mention(c)} info={c.info} eager={eager} categorie={c.categorie} />
   );
+  const fondClub = carte ? couleursClub(carte.club) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-4" role="dialog" aria-label="Ouverture de pack">
-      <div className="cc-apparition flex max-h-full w-full max-w-3xl flex-col items-center overflow-y-auto py-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/90 p-3 backdrop-blur-sm sm:p-4" role="dialog" aria-label="Ouverture de pack">
+      {/* Fond dégradé couleur du club de la carte affichée */}
+      {phase === "cartes" && fondClub && (
+        <div key={`fond-${index}`} aria-hidden className="cc-fond-club pointer-events-none absolute inset-0"
+          style={{ background: iconeEtape
+            ? "radial-gradient(90% 70% at 50% 42%, rgba(255,248,220,.34), rgba(212,175,55,.16) 46%, rgba(0,0,0,.94) 100%)"
+            : `radial-gradient(90% 70% at 50% 42%, ${fondClub.accent}55, rgba(0,0,0,.92) 100%)` }} />
+      )}
+      <div className="cc-apparition relative flex max-h-full w-full max-w-3xl flex-col items-center overflow-y-auto py-3">
         {(phase === "sachet" || phase === "ouverture" || phase === "sortie") && (
           <>
-            <div className="relative mt-8 flex flex-col items-center">
+            <p className="mt-2 text-center font-display text-xl font-bold text-white" aria-live="polite">
+              {phase === "sachet" ? "✨ Trace la ligne pour ouvrir !" : "✨ Les cartes sortent du pack…"}
+            </p>
+            <div className="relative mt-6 flex flex-col items-center">
               {phase !== "sachet" && (
                 <>
                   <div aria-hidden className="cc-lumiere pointer-events-none absolute left-1/2 top-[34%] z-20 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full" />
@@ -151,18 +203,29 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
                   {rendreCarte(cartes[0], true)}
                 </div>
               )}
-              <button onClick={ouvrir} disabled={phase !== "sachet"}
-                className={`cc-bloc relative z-0 block rounded-md ${phase === "sortie" ? "cc-pack-tombe" : ""} ${phase === "sachet" ? "cc-sachet-pret cursor-pointer" : ""}`}
-                aria-label="Ouvrir le pack">
-                <Sachet albumNom={albumNom} ouvert={phase !== "sachet"} />
-              </button>
+              <div className="relative">
+                <button onClick={() => { if (trace <= 0.04) ouvrir(); }}
+                  onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}
+                  disabled={phase !== "sachet"}
+                  className={`cc-bloc relative z-0 block touch-none select-none rounded-md ${phase === "sortie" ? "cc-pack-tombe" : ""} ${phase === "sachet" ? "cc-sachet-pret cursor-pointer" : ""}`}
+                  aria-label="Trace la ligne ou touche pour ouvrir le pack">
+                  <Sachet albumNom={albumNom} ouvert={phase !== "sachet"} />
+                </button>
+                {/* Ligne dorée lumineuse à tracer, sous la bande sertie */}
+                {phase === "sachet" && (
+                  <div aria-hidden className="pointer-events-none absolute inset-x-1 top-9 z-30">
+                    <div className="h-[3px] rounded-full bg-white/20" />
+                    <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#d4af37] via-[#fff3b0] to-white shadow-[0_0_14px_rgba(246,226,122,.95)]"
+                      style={{ width: `${Math.max(trace, 0.06) * 100}%` }} />
+                    <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_18px_rgba(246,226,122,1)] ring-2 ring-[#d4af37]"
+                      style={{ left: `${Math.max(trace, 0.06) * 100}%` }} />
+                  </div>
+                )}
+              </div>
             </div>
-            <p className="mt-8 text-center font-display text-xl font-bold text-white">
-              {phase === "sachet" ? "Touche le pack pour l'ouvrir !" : "✨ Les cartes sortent du pack…"}
-            </p>
             {phase === "sachet" && (
-              <button onClick={() => setPhase("recap")} className="cc-bouton mt-4 rounded-full bg-white/10 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25">
-                Passer l'animation
+              <button onClick={() => setPhase("recap")} className="cc-bouton mt-8 rounded-full bg-white/10 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25">
+                Passer l&apos;animation
               </button>
             )}
           </>
@@ -172,31 +235,67 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
           <>
             <p className="font-label text-xs uppercase tracking-[0.3em] text-white/70">Carte {index + 1} / {cartes.length}</p>
             <div className="relative mt-4">
-              {carte.categorie === "icone" && (
+              {/* Chevrons latéraux façon TCG Pocket */}
+              <span aria-hidden className="absolute -left-9 top-1/2 z-20 -translate-y-1/2 text-4xl font-light text-white/45 sm:-left-14">‹</span>
+              <span aria-hidden className="absolute -right-9 top-1/2 z-20 -translate-y-1/2 text-4xl font-light text-white/45 sm:-right-14">›</span>
+              {carte.categorie === "icone" && iconeEtape !== "dos" && (
                 <>
                   <div aria-hidden className="cc-halo-icone pointer-events-none absolute left-1/2 top-1/2 z-0 h-[130%] w-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full" />
                   <Confettis key={`icone-${index}`} icone />
                 </>
               )}
-              {/* Carte suivante en dessous, légèrement décalée comme une pile */}
-              {suivanteCarte && (
+              {suivanteCarte && !iconeEtape && (
                 <div aria-hidden className="absolute inset-0 translate-x-3 rotate-2 opacity-80">
                   {rendreCarte(suivanteCarte)}
                 </div>
               )}
-              <button onClick={suivante}
-                className={`cc-bloc relative block rounded-[1.1rem] ${part ? "cc-carte-part" : "cc-carte-arrive"}`}
-                aria-label={`${carte.info?.nomComplet ?? carte.joueur} — touche pour ${index + 1 >= cartes.length ? "le récap" : "la carte suivante"}`}>
-                {rendreCarte(carte, true)}
+              {/* Étincelles de transition */}
+              {ETINCELLES.map((e, i) => (
+                <span key={`${index}-${i}`} aria-hidden className="cc-etincelle pointer-events-none absolute left-1/2 top-[38%] z-30 text-base text-white"
+                  style={{ ["--dx" as string]: e.dx, ["--dy" as string]: e.dy, animationDelay: e.d }}>✦</span>
+              ))}
+              <button onClick={suivante} onPointerMove={inclinerIcone}
+                onPointerLeave={() => setInclinaison({ x: 0, y: 0 })}
+                className={`cc-bloc relative block rounded-[1.1rem] ${part ? "cc-carte-pivote" : "cc-carte-arrive"}`}
+                style={iconeEtape === "inspecte" && !reduit
+                  ? { transform: `perspective(760px) rotateX(${inclinaison.x}deg) rotateY(${inclinaison.y}deg)`, transition: "transform .16s ease-out" }
+                  : undefined}
+                aria-label={iconeEtape === "dos"
+                  ? "Carte Icône face cachée — touche pour la retourner"
+                  : `${carte.info?.nomComplet ?? carte.joueur} — touche pour ${index + 1 >= cartes.length ? "le récap" : "la carte suivante"}`}>
+                {iconeEtape === "dos" ? (
+                  <span className="cc-carte-arrive block w-64 sm:w-72"><DosCarte grand /></span>
+                ) : iconeEtape === "retourne" ? (
+                  <span className="cc-icone-retourne block">{rendreCarte(carte, true)}</span>
+                ) : (
+                  rendreCarte(carte, true)
+                )}
+                {iconeEtape === "inspecte" && (
+                  <span aria-hidden className="cc-holo-voile pointer-events-none absolute inset-0 z-30 rounded-[1.1rem]" />
+                )}
+                {/* Badge NEW haut-gauche, chevauche le coin, s'estompe */}
+                {carte.nouveau && iconeEtape !== "dos" && (
+                  <span key={`new-${index}`} className="cc-badge-new absolute -left-3 -top-3 z-40 rounded-full bg-[#ff2e7e] px-4 py-1.5 font-display text-sm font-black uppercase tracking-widest text-white shadow-[0_8px_22px_rgba(255,46,126,.55)] ring-2 ring-white/80">
+                    New
+                  </span>
+                )}
               </button>
+              {/* Niveau qui pop en bas à gauche */}
+              {iconeEtape !== "dos" && (
+                <span key={`pop-${index}`} className="cc-niveau-pop absolute -bottom-4 -left-3 z-40 rounded-full bg-black/85 px-4 py-1.5 font-label text-xs font-black uppercase tracking-widest text-[#f6e27a] ring-1 ring-[#d4af37]/80">
+                  {carte.categorie === "icone" ? "★ Icône" : carte.categorie === "coach" ? "🧠 Coach" : carte.palier ?? ""}
+                </span>
+              )}
             </div>
-            <p className="mt-6 text-center font-display text-2xl font-black text-white">
-              {carte.info?.nomComplet ?? carte.joueur}
-              <span className="ml-2 text-base font-semibold text-[#fadfb5]">{mention(carte)}</span>
+            <p className="mt-7 text-center font-display text-2xl font-black text-white">
+              {iconeEtape === "dos" ? "★ Une carte Icône…" : (carte.info?.nomComplet ?? carte.joueur)}
+              {iconeEtape !== "dos" && <span className="ml-2 text-base font-semibold text-[#fadfb5]">{mention(carte)}</span>}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <p className="font-display font-bold text-[#f6e27a]">
-                👆 Touche la carte pour {index + 1 >= cartes.length ? "le récap" : "la suivante"}
+                {iconeEtape === "dos" ? "👆 Touche la carte pour la retourner"
+                  : iconeEtape === "inspecte" ? "✨ Incline-la au doigt, puis touche pour continuer"
+                  : `👆 Touche la carte pour ${index + 1 >= cartes.length ? "le récap" : "la suivante"}`}
               </p>
               <button onClick={() => setPhase("recap")} className="cc-bouton rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/25">
                 Tout révéler
@@ -210,15 +309,20 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
             <h2 className="text-center font-display text-3xl font-black text-white">🎴 Ton pack {albumNom}</h2>
             <div className="mt-6 grid w-full grid-cols-2 gap-3 sm:grid-cols-5">
               {cartes.map((c, i) => (
-                <div key={i} className="cc-apparition" style={{ animationDelay: `${i * 120}ms` }}>
+                <div key={i} className="cc-apparition relative" style={{ animationDelay: `${i * 120}ms` }}>
                   <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste} photo={c.photo} photoAction={c.photoAction}
                     photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} categorie={c.categorie} />
+                  {c.nouveau && (
+                    <span className="absolute -left-2 -top-2 z-40 rounded-full bg-[#ff2e7e] px-3 py-1 font-display text-[11px] font-black uppercase tracking-widest text-white ring-2 ring-white/80">
+                      New
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
             <p className="mt-5 text-sm text-white/80">Cartes ajoutées à ton album !</p>
             <button onClick={onFermer} className="cc-bouton mt-4 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
-              Retour à l'album
+              Retour à l&apos;album
             </button>
           </>
         )}
