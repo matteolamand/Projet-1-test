@@ -5,7 +5,7 @@ import Nav from "@/components/Nav";
 import { ALBUMS, PALIERS } from "@/lib/albums";
 import { couleursClub } from "@/lib/couleurs-clubs";
 import CarteAlbum from "@/components/CarteAlbum";
-import CarteFlip from "@/components/CarteFlip";
+import FocusCarte from "@/components/FocusCarte";
 import OuverturePack, { type CarteTiree } from "@/components/OuverturePack";
 import { mesAlbums, ouvrirPack } from "@/lib/store";
 import PackOffert from "@/components/PackOffert";
@@ -23,6 +23,8 @@ export default function AlbumPage({ id }: { id: string }) {
   const [tirage, setTirage] = useState<CarteTiree[] | null>(null);
   const [message, setMessage] = useState("");
   const [clubChoisi, setClubChoisi] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const carteFocus = focusId ? album?.cartes.find(c => c.id === focusId) : undefined;
 
   const charger = () => mesAlbums().then(d => {
     setExemplaires(d.exemplaires); setConnecte(d.connecte); setPacksRestants(d.packsRestants); setPackOffert(d.packs ?? null);
@@ -160,20 +162,31 @@ export default function AlbumPage({ id }: { id: string }) {
                 </span>
               ))}
             </div>
-            <p className="mt-6 text-sm text-muted">👆 Touche une carte que tu possèdes pour la retourner : stats et carrière sont au dos, comme une vraie carte.</p>
+            <p className="mt-6 text-sm text-muted">👆 Touche une carte que tu possèdes : elle s&apos;agrandit en plein écran, touche-la encore pour la retourner et voir stats et carrière au dos.</p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {visibles.map(carte => (exemplaires[carte.id] ?? 0) > 0 ? (
-                <CarteFlip key={carte.id} numero={carte.numero} joueur={carte.joueur} club={carte.club}
-                  poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
-                  exemplaires={exemplaires[carte.id]} info={carte.info} categorie={carte.categorie} />
+                <button key={carte.id} type="button"
+                  onClick={() => setFocusId(carte.id)}
+                  aria-label={`Carte de ${carte.info?.nomComplet ?? carte.joueur}. Appuyer pour l'agrandir en plein écran.`}
+                  className="cc-bloc block w-full cursor-pointer rounded-[1.1rem] text-left">
+                  <CarteAlbum numero={carte.numero} joueur={carte.joueur} club={carte.club}
+                    poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
+                    exemplaires={exemplaires[carte.id]} info={carte.info} categorie={carte.categorie}
+                    numeroMaillot={carte.numeroMaillot} />
+                </button>
               ) : (
                 <CarteAlbum key={carte.id} numero={carte.numero} joueur={carte.joueur} club={carte.club}
                   poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
-                  exemplaires={0} categorie={carte.categorie} />
+                  exemplaires={0} categorie={carte.categorie} numeroMaillot={carte.numeroMaillot} />
               ))}
             </div>
             {parEquipe && clubChoisi && navEquipe(true)}
           </>
+        )}
+
+        {carteFocus && (
+          <FocusCarte carte={carteFocus} exemplaires={exemplaires[carteFocus.id] ?? 1}
+            onFermer={() => setFocusId(null)} />
         )}
       </main>
     </>

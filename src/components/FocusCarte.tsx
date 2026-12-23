@@ -1,0 +1,60 @@
+"use client";
+import { useEffect, useState } from "react";
+import CarteAlbum, { DosInfos } from "@/components/CarteAlbum";
+import type { CarteAlbum as Carte } from "@/lib/cartes-ldc";
+
+// Mode focus album (demande Matteo 2026-12-23) : la carte collectionnée
+// s'agrandit en plein écran sur fond assombri, deuxième tap = retournement
+// dos infos joueur (français, sans miroir), tap dos = retour face, croix
+// haut-droite, bouton retour, Échap et tap sur le fond pour fermer.
+export default function FocusCarte({ carte, exemplaires, onFermer }: {
+  carte: Carte; exemplaires: number; onFermer: () => void;
+}) {
+  const [retournee, setRetournee] = useState(false);
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => { if (e.key === "Escape") onFermer(); };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [onFermer]);
+  const nom = carte.info?.nomComplet ?? carte.joueur;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
+      role="dialog" aria-modal="true" aria-label={`Carte de ${nom} en plein écran`}
+      onClick={onFermer}>
+      <button type="button" onClick={onFermer} autoFocus
+        aria-label="Fermer et revenir à l'album"
+        className="cc-bouton absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-2xl font-black text-white ring-1 ring-white/30">
+        ✕
+      </button>
+      <div className="cc-apparition flex max-h-full flex-col items-center" onClick={e => e.stopPropagation()}>
+        <button type="button" onClick={() => setRetournee(r => !r)}
+          aria-pressed={retournee}
+          aria-label={retournee
+            ? `Dos de la carte de ${nom}. Appuyer pour revenir sur la face.`
+            : `Carte de ${nom}. Appuyer pour la retourner et voir ses informations.`}
+          className={`cc-bloc cc-flip block cursor-pointer rounded-[1.1rem] text-left ${retournee ? "cc-flip-retourne" : ""}`}>
+          <span className="cc-flip-inner block w-[min(78vw,340px)]">
+            <span className="cc-face block" aria-hidden={retournee}>
+              <CarteAlbum joueur={carte.joueur} club={carte.club} poste={carte.poste}
+                photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
+                exemplaires={exemplaires} info={carte.info} categorie={carte.categorie}
+                numeroMaillot={carte.numeroMaillot} tiltActif={!retournee} eager />
+            </span>
+            <span className="cc-face cc-face-dos block" aria-hidden={!retournee}>
+              <span className="block aspect-[72/100]">
+                <DosInfos joueur={carte.joueur} club={carte.club} info={carte.info} grand />
+              </span>
+            </span>
+          </span>
+        </button>
+        <p className="mt-5 text-center font-display font-bold text-[#f6e27a]">
+          {retournee ? "👆 Touche la carte pour revenir sur la face" : "👆 Touche la carte pour la retourner"}
+        </p>
+        <button type="button" onClick={onFermer}
+          className="cc-bouton mt-3 rounded-full bg-white/10 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25">
+          ← Retour à l&apos;album
+        </button>
+      </div>
+    </div>
+  );
+}

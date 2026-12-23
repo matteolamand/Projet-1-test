@@ -8,7 +8,7 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
   photoContain?: boolean; photoAction?: string; info?: InfoJoueur;
-  exemplaires: number; nouveau: boolean; palier: string | null; palierMonte: boolean; categorie?: "joueur" | "icone" | "coach";
+  exemplaires: number; nouveau: boolean; palier: string | null; palierMonte: boolean; categorie?: "joueur" | "icone" | "coach"; numeroMaillot?: number;
 }
 
 const ETINCELLES = [
@@ -168,7 +168,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
   const rendreCarte = (c: CarteTiree, eager = false) => (
     <CarteAlbum grand numero={c.numero} joueur={c.joueur} club={c.club}
       poste={c.poste} photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
-      exemplaires={c.exemplaires} mention={mention(c)} info={c.info} eager={eager} categorie={c.categorie} />
+      exemplaires={c.exemplaires} mention={mention(c)} info={c.info} eager={eager} categorie={c.categorie} numeroMaillot={c.numeroMaillot} />
   );
   const fondClub = carte ? couleursClub(carte.club) : null;
 
@@ -311,7 +311,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
               {cartes.map((c, i) => (
                 <div key={i} className="cc-apparition relative" style={{ animationDelay: `${i * 120}ms` }}>
                   <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste} photo={c.photo} photoAction={c.photoAction}
-                    photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} categorie={c.categorie} />
+                    photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} categorie={c.categorie} numeroMaillot={c.numeroMaillot} />
                   {c.nouveau && (
                     <span className="absolute -left-2 -top-2 z-40 rounded-full bg-[#ff2e7e] px-3 py-1 font-display text-[11px] font-black uppercase tracking-widest text-white ring-2 ring-white/80">
                       New

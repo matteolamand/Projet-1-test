@@ -5,6 +5,7 @@ import { PHOTOS_CELEBRATION_LDC } from "./photos-celebration-ldc";
 import { PHOTOS_ACTION_LDC } from "./photos-action-ldc";
 import { PHOTOS_COMPLEMENT_LDC } from "./photos-complement-ldc";
 import { CARTES_COACHS, CARTES_EFFECTIFS, CARTES_ICONES } from "./cartes-speciales";
+import { NUMEROS_MAILLOT } from "./numeros-maillot";
 
 // Album enrichi des photos TheSportsDB mises en cache (silhouette si absente).
 const CARTES_LDC: CarteAlbum[] = [...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map(c => {
@@ -15,6 +16,7 @@ const CARTES_LDC: CarteAlbum[] = [...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map
   const action = PHOTOS_ACTION_LDC[c.id] ?? celebration?.photo ?? complement;
   return {
     ...c,
+    ...(NUMEROS_MAILLOT[c.id] !== undefined ? { numeroMaillot: NUMEROS_MAILLOT[c.id] } : {}),
     // Design de base (retour demandé par Matteo 2026-12-22) : joueur
     // détouré au premier plan, photo d'action en fond. Sans détouré, la
     // meilleure photo disponible devient la photo principale plein cadre.
@@ -28,7 +30,7 @@ const CARTES_LDC: CarteAlbum[] = [...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map
 export interface Album { id: string; nom: string; icone: string; actif: boolean; cartes: CarteAlbum[] }
 export const ALBUMS: Album[] = [
   { id: "ligue-des-champions", nom: "Ligue des champions", icone: "🏆", actif: true, cartes: CARTES_LDC },
-  { id: "icones", nom: "Icônes", icone: "★", actif: true, cartes: CARTES_ICONES },
+  { id: "icones", nom: "Icônes", icone: "★", actif: true, cartes: CARTES_ICONES.map(c => ({ ...c, ...(NUMEROS_MAILLOT[c.id] !== undefined ? { numeroMaillot: NUMEROS_MAILLOT[c.id] } : {}) })) },
   { id: "coachs", nom: "Coachs", icone: "🧠", actif: true, cartes: CARTES_COACHS },
   { id: "ligue-europa", nom: "Ligue Europa", icone: "🟠", actif: false, cartes: [] },
   { id: "ligue-conference", nom: "Ligue Conférence", icone: "🟢", actif: false, cartes: [] },

@@ -2,8 +2,9 @@ import Nav from "@/components/Nav";
 import CarteAlbum from "@/components/CarteAlbum";
 import CarteNouveauDesign from "@/components/CarteNouveauDesign";
 import DemoOuverture from "@/components/DemoOuverture";
+import DemoFocus from "@/components/DemoFocus";
 import { Sachet } from "@/components/OuverturePack";
-import { ALBUMS } from "@/lib/albums";
+import { ALBUMS, PALIERS } from "@/lib/albums";
 import type { CarteTiree } from "@/components/OuverturePack";
 
 export const metadata = { title: "Aperçu ouverture + nouveau design — Cards Collector" };
@@ -81,7 +82,45 @@ export default function Apercu() {
         </section>
 
         <section className="mt-14">
-          <h2 className="font-display text-2xl font-black">Design actuel, pour comparer</h2>
+          <h2 className="font-display text-2xl font-black">Les 6 niveaux, sur la même carte : Lamine Yamal</h2>
+          <p className="mt-2 max-w-3xl text-sm text-muted">
+            Matteo, l&apos;écriture que tu as vue sur la carte de Yamal, c&apos;est sa
+            <strong> signature stylisée</strong> : elle apparaît à partir du
+            <strong> Niveau 3 Star</strong> (6 exemplaires), comme sur les vraies cartes
+            premium. Voici le même joueur aux 6 niveaux, pour voir les différences :
+            Niveau 1 Recrue argent et couleurs du club ; Niveau 2 Titulaire bordure
+            bleue et étoiles ; Niveau 3 Star violet et signature ; Niveau 4 Élite
+            noir et or avec halo doré ; Niveau 5 Légende or, paillettes, trophée et
+            stats ; Niveau 6 GOAT holographique arc-en-ciel qui s&apos;incline au
+            doigt ou à la souris. Les seuils sont le nombre d&apos;exemplaires de la
+            même carte dans ta collection.
+          </p>
+          <div className="mt-5">
+            {(() => { const c = ldc.find(x => x.id === "ldc-fc-barcelone-lamine-yamal");
+              return c ? <DemoFocus carte={c} /> : null; })()}
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
+            {PALIERS.map(palier => {
+              const c = ldc.find(x => x.id === "ldc-fc-barcelone-lamine-yamal");
+              if (!c) return null;
+              return (
+                <figure key={palier.niveau}>
+                  <CarteNouveauDesign joueur={c.joueur} club={c.club} photo={c.photo}
+                    photoAction={c.photoAction} photoContain={c.photoContain} info={c.info}
+                    numeroMaillot={c.numeroMaillot} poste={c.poste}
+                    exemplaires={palier.seuil} eager />
+                  <figcaption className="mt-2 text-center text-sm font-bold">
+                    Niveau {palier.niveau} — {palier.nom}
+                    <span className="block text-xs font-semibold text-muted">{palier.seuil} exemplaire{palier.seuil > 1 ? "s" : ""} et +</span>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="font-display text-2xl font-black">Le nouveau design est maintenant dans l&apos;album</h2>
           <div className="mx-auto mt-5 grid max-w-4xl grid-cols-2 gap-4">
             {NOUVEAU.map(({ id }) => {
               const c = ldc.find(x => x.id === id);
@@ -98,10 +137,11 @@ export default function Apercu() {
             )}
           </div>
           <p className="mt-6 max-w-3xl text-sm text-muted">
-            Limites pour généraliser aux 986 cartes : il faudra récupérer les numéros de
-            maillot et codes de poste de tous les joueurs, et la double image dépend des
-            photos disponibles (portrait + détouré) — 121 cartes sont encore en silhouette.
-            On peut le faire petit à petit, club par club, comme tu l&apos;as proposé.
+            Le nouveau design est appliqué dans l&apos;album, l&apos;ouverture et le récap.
+            Dans l&apos;album, touche une carte que tu possèdes : elle s&apos;agrandit en
+            plein écran, touche-la encore pour la retourner, croix en haut à droite
+            pour revenir. La double image dépend des photos disponibles — les cartes
+            sans photo restent en silhouette propre dans le nouveau cadre.
           </p>
         </section>
       </main>

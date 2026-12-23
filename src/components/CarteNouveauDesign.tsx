@@ -1,54 +1,111 @@
 "use client";
-import { couleursClub } from "@/lib/couleurs-clubs";
+import { useRef, useState } from "react";
+import { PALIERS, palier } from "@/lib/albums";
+import { couleursClub, DRAPEAUX } from "@/lib/couleurs-clubs";
 import { logoClub } from "@/lib/logos-clubs";
+import { nationaliteFr, posteFr } from "@/lib/traductions";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
 
-// Aperçu fidèle aux références de Matteo (2026-12-23, Nuno Mendes /
-// Saliba) — inventaire pixel par pixel : carte portrait ~72/100, bordure
-// métallique dorée/argentée texturée coins arrondis, cadre géométrique
-// couleurs du club à panneaux latéraux anguleux et diagonales métal,
-// fenêtre centrale, portrait très grand derrière remplissant le haut,
-// montage deuxième photo action en pied devant en bas, fond dramatique
-// lueur/particules, drapeau pays hexagone haut centre intégré au cadre,
-// numéro de maillot grand à gauche sur le panneau, logo club petit à
-// droite intégré au cadre, poste trapèze juste au-dessus du nom, nom bas
-// prénom + NOM capitales sur bandeau club. Échantillon 2 cartes seulement,
-// aucune image des références copiée (photos TheSportsDB existantes :
-// cutout = portrait derrière, render = action en pied devant).
+// Nouveau design généralisé (feu vert Matteo 2026-12-23), fidèle à ses
+// références Nuno Mendes / Saliba : carte portrait ~72/100, bordure
+// métallique, cadre géométrique couleurs du club à panneaux latéraux
+// anguleux, portrait très grand derrière, montage action devant, fond
+// dramatique, pays hexagone haut centre, numéro de maillot grand à
+// gauche (quand connu, jamais inventé), logo club petit à droite, poste
+// trapèze juste au-dessus du nom, prénom + NOM capitales en bas.
+// Niveaux par doublons : 1 Recrue argent/club, 2 Titulaire bleu + étoiles,
+// 3 Star violet + signature stylisée (c'est l'écriture vue sur Yamal),
+// 4 Élite noir/or + halo, 5 Légende or + paillettes/trophée/stats,
+// 6 GOAT holographique + inclinaison 3D. Icône blanc/or, Coach noir/or.
+const CODES_POSTE: Record<string, string> = {
+  "Gardien": "GK", "Défenseur central": "CB", "Défenseur gauche": "LB",
+  "Défenseur droit": "RB", "Défenseur": "DF", "Milieu défensif": "CDM",
+  "Milieu central": "CM", "Milieu offensif": "CAM", "Milieu gauche": "LM",
+  "Milieu droit": "RM", "Milieu": "CM", "Ailier gauche": "LW",
+  "Ailier droit": "RW", "Ailier": "W", "Avant-centre": "ST",
+  "Attaquant": "ST", "Attaquant de soutien": "SS", "Entraîneur": "COACH",
+};
+const METAUX = [
+  "linear-gradient(150deg,#6b7280,#e2e8f0 28%,#94a3b8 52%,#ffffff 74%,#64748b)", // 1 argent
+  "linear-gradient(150deg,#123a7d,#6ea8ff 30%,#1d4e9e 52%,#bcd6ff 74%,#0b2a5e)", // 2 bleu
+  "linear-gradient(150deg,#4F1C51,#c77ddb 30%,#7a2d80 52%,#f0c8ff 74%,#35103a)", // 3 violet
+  "linear-gradient(150deg,#111111,#d4af37 42%,#2a2416 58%,#f6e27a 78%,#000000)", // 4 noir/or
+  "linear-gradient(150deg,#8a6414,#e8c766 28%,#b98a24 52%,#f6e27a 74%,#7a5510)", // 5 or
+  "linear-gradient(150deg,#ff8ac2,#ffd166 24%,#8affd1 46%,#7fe7ff 66%,#c8a2ff 84%,#ff8ac2)", // 6 holo
+];
 export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait, action,
-  info, numeroMaillot, codePoste, bordure = "or", pays, categorie = "joueur", eager = false }: {
+  info, numeroMaillot, codePoste, poste, bordure, pays, categorie = "joueur", eager = false,
+  exemplaires, mention, grand = false, photoContain, tiltActif = true }: {
   joueur: string; club: string; photo?: string; photoAction?: string;
   portrait?: string; action?: string; info?: InfoJoueur;
-  numeroMaillot?: number; codePoste: string; bordure?: "or" | "argent";
-  pays?: "PT" | "FR"; categorie?: "joueur" | "icone" | "coach"; eager?: boolean;
+  numeroMaillot?: number; codePoste?: string; poste?: string;
+  bordure?: "or" | "argent"; pays?: "PT" | "FR";
+  categorie?: "joueur" | "icone" | "coach"; eager?: boolean;
+  exemplaires?: number; mention?: string; grand?: boolean;
+  photoContain?: boolean; tiltActif?: boolean;
 }) {
   const cc = couleursClub(club);
+  const inconnu = exemplaires === 0;
+  const { actuel, suivant } = palier(exemplaires ?? 1);
+  const niveau = categorie !== "joueur" ? 4 : actuel ? PALIERS.indexOf(actuel) : -1;
   const nomComplet = info?.nomComplet ?? joueur;
   const mots = nomComplet.split(" ");
   const prenom = mots[0];
   const nom = mots.length > 1 ? mots[mots.length - 1] : "";
   const logo = logoClub(club, joueur, categorie);
-  const imgPortrait = portrait ?? photo;
-  const imgAction = action ?? photo;
-  const or = bordure === "or";
-  const metal = or
-    ? "linear-gradient(150deg,#8a6414,#e8c766 28%,#b98a24 52%,#f6e27a 74%,#7a5510)"
-    : "linear-gradient(150deg,#6b7280,#e2e8f0 28%,#94a3b8 52%,#ffffff 74%,#64748b)";
-  const metalFin = or ? "#e8c766" : "#e2e8f0";
-  const cadre = club === "Arsenal"
-    ? "linear-gradient(160deg,#c4000d 0%,#7a0008 42%,#101c3a 78%,#c4000d 125%)"
-    : "linear-gradient(160deg,#123a7d 0%,#081a3d 48%,#050d24 78%,#123a7d 125%)";
-  const fondFenetre = club === "Arsenal"
-    ? "radial-gradient(85% 58% at 30% 22%, rgba(255,70,60,.85), transparent 58%), radial-gradient(75% 55% at 82% 30%, rgba(16,28,58,.95), transparent 65%), linear-gradient(165deg,#8f0f1d,#16060d 72%)"
-    : "radial-gradient(80% 55% at 68% 26%, rgba(255,92,40,.78), transparent 58%), radial-gradient(70% 50% at 22% 18%, rgba(218,41,28,.5), transparent 62%), linear-gradient(170deg,#2a0d08,#070b1d 74%)";
+  const nationalite = nationaliteFr(info?.nationalite);
+  const drapeau = pays === "PT" ? "🇵🇹" : pays === "FR" ? "🇫🇷"
+    : info?.nationalite ? (DRAPEAUX[info.nationalite] ?? (nationalite ? DRAPEAUX[nationalite] : undefined)) : undefined;
+  const code = codePoste ?? CODES_POSTE[posteFr(poste ?? info?.poste) ?? ""] ?? (categorie === "coach" ? "COACH" : undefined);
+  const matchs = info?.carriere?.reduce((s, e) => s + (e.matchs ?? 0), 0) ?? 0;
+  const buts = info?.carriere?.reduce((s, e) => s + (e.buts ?? 0), 0) ?? 0;
+  // Double image : portrait/photo d'action derrière, détouré devant.
+  // Une seule photo = devant seulement (pas de visage doublé).
+  const imgDerriere = portrait ?? (photoContain !== false && photoAction && photoAction !== photo ? photoAction : undefined);
+  const imgDevant = action ?? (photoContain === false ? undefined : photo);
+  const imgPlein = !imgDevant && !imgDerriere ? photo : undefined;
+  const metal = inconnu
+    ? "linear-gradient(150deg,#3a3a3a,#141414 55%,#2e2e2e)"
+    : categorie === "icone"
+      ? "linear-gradient(150deg,#ffffff,#d4af37 42%,#fff8dc 60%,#b8860b)"
+      : bordure === "or" ? METAUX[4] : bordure === "argent" ? METAUX[0]
+      : METAUX[Math.max(0, niveau)];
+  const metalFin = niveau === 5 ? "#7fe7ff" : niveau === 2 ? "#e9c8ff" : niveau === 1 ? "#bcd6ff" : "#e8c766";
+  const cadre = inconnu
+    ? "linear-gradient(165deg,#2e2e2e,#101010 78%)"
+    : categorie === "icone"
+      ? "linear-gradient(165deg,#fdf8ea,#e8cf8f 55%,#b8860b 130%)"
+      : cc.fond;
+  const fondFenetre = inconnu
+    ? "linear-gradient(170deg,#242424,#0c0c0c 78%)"
+    : categorie === "icone"
+      ? "radial-gradient(80% 55% at 68% 24%, rgba(255,255,255,.95), transparent 58%), linear-gradient(170deg,#f3e3b3,#8a6414 130%)"
+      : niveau === 2
+        ? `radial-gradient(80% 55% at 68% 24%, rgba(199,125,219,.72), transparent 58%), radial-gradient(70% 50% at 20% 16%, ${cc.accent}88, transparent 62%), linear-gradient(170deg,#2e0f30,#0d0518 78%)`
+        : niveau >= 3
+          ? `radial-gradient(80% 55% at 68% 24%, rgba(246,226,122,.72), transparent 58%), radial-gradient(70% 50% at 20% 16%, ${cc.accent}77, transparent 62%), linear-gradient(170deg,#241a08,#050505 80%)`
+          : `radial-gradient(80% 55% at 68% 24%, ${cc.accent}aa, transparent 58%), radial-gradient(70% 50% at 20% 16%, ${cc.accent2}55, transparent 62%), linear-gradient(170deg,#1a0d08,#070b1d 78%)`;
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const refCarte = useRef<HTMLDivElement>(null);
+  const inclinable = niveau === 5 && categorie === "joueur" && tiltActif && !inconnu;
+  function incliner(e: React.PointerEvent) {
+    if (!inclinable || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = refCarte.current?.getBoundingClientRect(); if (!r) return;
+    setTilt({ x: ((e.clientY - r.top) / r.height - .5) * -14, y: ((e.clientX - r.left) / r.width - .5) * 16 });
+  }
+  const texteMention = mention ?? (exemplaires !== undefined
+    ? inconnu ? "Ouvre un pack pour la révéler"
+      : `${exemplaires} exemplaire${exemplaires > 1 ? "s" : ""}${suivant && categorie === "joueur" ? ` · +${suivant.seuil - exemplaires} pour Niveau ${suivant.niveau} ${suivant.nom}` : categorie === "joueur" ? " · niveau max !" : ""}`
+    : undefined);
   return (
-    <div className="relative w-full [container-type:inline-size]"
-      style={{ filter: "drop-shadow(0 22px 38px rgba(0,0,0,.7))" }}>
-      <div className="relative aspect-[72/100] overflow-hidden rounded-[7%/5%] p-[1.6%]"
-        style={{ background: metal }}>
-        {/* Cadre géométrique couleurs du club */}
+    <div ref={refCarte} onPointerMove={incliner} onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+      className={`relative [container-type:inline-size] ${grand ? "w-64 sm:w-72" : "w-full"} ${inclinable ? "cc-tilt" : ""}`}
+      style={{ filter: niveau >= 3 && !inconnu ? "drop-shadow(0 22px 38px rgba(212,175,55,.4))" : "drop-shadow(0 22px 38px rgba(0,0,0,.7))",
+        ...(inclinable ? { transform: `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` } : {}) }}>
+      <div className={`relative aspect-[72/100] overflow-hidden rounded-[7%/5%] p-[1.6%] ${niveau === 5 && !inconnu ? "cc-holo" : ""}`}
+        style={niveau === 5 && !inconnu ? undefined : { background: metal }}>
+        {niveau >= 4 && !inconnu && <div aria-hidden className="cc-paillettes pointer-events-none absolute inset-0 z-40" />}
         <div className="relative h-full w-full overflow-hidden rounded-[6%/4.4%]" style={{ background: cadre }}>
-          {/* Diagonales métal du cadre */}
           <span aria-hidden className="absolute left-0 top-0 z-10 h-[6.5%] w-[28%]"
             style={{ background: metal, clipPath: "polygon(0 0,100% 0,58% 100%,0 42%)", opacity: .95 }} />
           <span aria-hidden className="absolute right-0 top-0 z-10 h-[6.5%] w-[28%]"
@@ -57,14 +114,12 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
             style={{ background: metal, clipPath: "polygon(0 58%,42% 0,100% 100%,0 100%)", opacity: .9 }} />
           <span aria-hidden className="absolute bottom-0 right-0 z-10 h-[10%] w-[24%]"
             style={{ background: metal, clipPath: "polygon(58% 0,100% 58%,100% 100%,0 100%)", opacity: .9 }} />
-          {/* Panneaux latéraux anguleux */}
           <span aria-hidden className="absolute left-0 top-[16%] z-10 h-[62%] w-[13.5%]"
-            style={{ background: `linear-gradient(180deg, ${club === "Arsenal" ? "#c4000d" : "#123a7d"}, rgba(0,0,0,.62))`,
+            style={{ background: `linear-gradient(180deg, ${inconnu ? "#2e2e2e" : cc.accent}, rgba(0,0,0,.62))`,
               clipPath: "polygon(0 0,100% 7%,30% 34%,100% 52%,30% 78%,100% 100%,0 100%)" }} />
           <span aria-hidden className="absolute right-0 top-[16%] z-10 h-[62%] w-[13.5%]"
-            style={{ background: `linear-gradient(180deg, ${club === "Arsenal" ? "#16265e" : cc.accent}, rgba(0,0,0,.62))`,
+            style={{ background: `linear-gradient(180deg, ${inconnu ? "#242424" : cc.accent2}, rgba(0,0,0,.62))`,
               clipPath: "polygon(100% 0,0 7%,70% 34%,0 52%,70% 78%,0 100%,100% 100%)" }} />
-          {/* Rayures fines sur panneaux */}
           <span aria-hidden className="absolute left-[1.2%] top-[24%] z-10 h-[44%] w-[3.5%] opacity-70"
             style={{ background: `repeating-linear-gradient(180deg, ${metalFin} 0 2px, transparent 2px 7px)` }} />
           <span aria-hidden className="absolute right-[1.2%] top-[24%] z-10 h-[44%] w-[3.5%] opacity-70"
@@ -75,96 +130,134 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
             style={{ background: fondFenetre,
               clipPath: "polygon(7% 0,93% 0,100% 5%,100% 94%,88% 100%,12% 100%,0 94%,0 5%)",
               boxShadow: `inset 0 0 0 2px ${metalFin}` }}>
-            {/* Particules / étincelles */}
             <span aria-hidden className="absolute inset-0 opacity-35"
               style={{ backgroundImage: "radial-gradient(rgba(255,214,140,.95) 1.2px, transparent 1.8px), radial-gradient(rgba(255,255,255,.8) 1px, transparent 1.6px)",
                 backgroundSize: "53px 47px, 37px 61px", backgroundPosition: "8px 14px, 22px 4px" }} />
-            {/* Logo club en filigrane dramatique */}
-            {logo && (
+            {niveau >= 1 && !inconnu && <div aria-hidden className="cc-etoiles absolute inset-0" />}
+            {logo && !inconnu && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logo} alt="" aria-hidden loading={eager ? "eager" : "lazy"}
-                className="absolute -right-[16%] top-[4%] w-[72%] object-contain opacity-[.07] mix-blend-screen" />
+                className="absolute -right-[16%] top-[4%] w-[72%] object-contain opacity-[.10] mix-blend-screen" />
             )}
-            {/* Portrait très grand derrière */}
-            {imgPortrait && (
+            {imgDerriere && !inconnu && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imgPortrait} alt="" aria-hidden loading={eager ? "eager" : "lazy"}
-                className="absolute -top-[6%] right-[-36%] h-[100%] max-w-none object-contain object-top"
-                style={{ filter: "drop-shadow(-14px 18px 26px rgba(0,0,0,.8)) saturate(1.22) contrast(1.08) brightness(1.04)",
+              <img src={imgDerriere} alt="" aria-hidden loading={eager ? "eager" : "lazy"}
+                className={portrait
+                  ? "absolute -top-[6%] right-[-36%] h-[100%] max-w-none object-contain object-top"
+                  : "absolute inset-0 h-full w-full scale-110 object-cover object-[50%_18%]"}
+                style={{ filter: portrait
+                    ? "drop-shadow(-14px 18px 26px rgba(0,0,0,.8)) saturate(1.22) contrast(1.08) brightness(1.04)"
+                    : "brightness(.58) saturate(1.1) contrast(1.05) blur(1px)",
                   maskImage: "linear-gradient(180deg,#000 76%,transparent 99%)",
                   WebkitMaskImage: "linear-gradient(180deg,#000 76%,transparent 99%)" }} />
             )}
-            {/* Explosion / lueur basse */}
+            {imgPlein && !inconnu && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imgPlein} alt={joueur} loading={eager ? "eager" : "lazy"}
+                className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
+                style={{ filter: "saturate(1.15) contrast(1.05) brightness(1.02)",
+                  maskImage: "linear-gradient(180deg,#000 82%,transparent 99%)",
+                  WebkitMaskImage: "linear-gradient(180deg,#000 82%,transparent 99%)" }} />
+            )}
             <span aria-hidden className="absolute inset-x-[-10%] bottom-[3%] h-[34%]"
               style={{ background: "radial-gradient(62% 92% at 50% 100%, rgba(255,224,170,.98), rgba(255,122,40,.72) 42%, transparent 74%)",
-                filter: "blur(2px)" }} />
+                filter: "blur(2px)", opacity: inconnu ? .25 : 1 }} />
             <span aria-hidden className="absolute inset-x-0 bottom-0 h-[18%]"
               style={{ background: "linear-gradient(180deg,transparent,rgba(20,8,4,.88))",
                 clipPath: "polygon(0 58%,18% 38%,38% 55%,58% 34%,78% 52%,100% 40%,100% 100%,0 100%)" }} />
-            {/* Montage action en pied devant */}
-            {imgAction && (
+            {niveau >= 3 && !inconnu && <div aria-hidden className="cc-halo-joueur absolute inset-0" />}
+            {imgDevant && !inconnu ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imgAction} alt={joueur} loading={eager ? "eager" : "lazy"}
+              <img src={imgDevant} alt={joueur} loading={eager ? "eager" : "lazy"}
                 className="absolute bottom-[-3%] left-1/2 z-20 h-[90%] max-w-none -translate-x-[47%] object-contain object-bottom"
-                style={{ filter: "drop-shadow(0 18px 20px rgba(0,0,0,.85)) saturate(1.18) contrast(1.07)" }} />
+                style={{ filter: niveau >= 3
+                  ? "drop-shadow(0 0 24px rgba(246,226,122,.8)) saturate(1.2) contrast(1.07)"
+                  : "drop-shadow(0 18px 20px rgba(0,0,0,.85)) saturate(1.18) contrast(1.07)" }} />
+            ) : !inconnu && !imgPlein && !imgDerriere ? (
+              <>
+                <svg viewBox="0 0 100 100" className="absolute inset-x-0 bottom-[4%] z-20 mx-auto h-[82%]" aria-hidden>
+                  <circle cx="50" cy="28" r="16" fill="rgba(0,0,0,0.62)" />
+                  <path d="M10 100c4-26 20-37 40-37s36 11 40 37z" fill="rgba(0,0,0,0.62)" />
+                </svg>
+                <span className="absolute left-1/2 top-[16%] z-20 -translate-x-1/2 font-display text-[13cqw] font-black text-white/85"
+                  style={{ textShadow: "0 3px 14px rgba(0,0,0,.8)" }}>
+                  {joueur.split(/[\s-]+/).map(m => m[0]).slice(0, 2).join("").toUpperCase()}
+                </span>
+              </>
+            ) : inconnu ? (
+              <span className="absolute inset-0 z-20 flex items-center justify-center font-display text-[22cqw] font-black text-white/35">?</span>
+            ) : null}
+            {niveau === 5 && !inconnu && <div aria-hidden className="cc-holo-voile pointer-events-none absolute inset-0 z-30" />}
+            {niveau >= 4 && !inconnu && (
+              <span aria-hidden className="absolute right-[4%] top-[3%] z-30 text-[7cqw] drop-shadow">🏆</span>
+            )}
+            {/* Signature stylisée dès le Niveau 3 Star (l'écriture de Yamal) */}
+            {niveau >= 2 && !inconnu && categorie === "joueur" && (
+              <p aria-hidden className="absolute inset-x-[4%] bottom-[7%] z-30 truncate text-center font-signature text-[9.5cqw] leading-none text-[#f6e27a]"
+                style={{ textShadow: "0 2px 10px rgba(0,0,0,.95)" }}>
+                {nomComplet}
+              </p>
             )}
             <span aria-hidden className="absolute inset-0 z-30 pointer-events-none"
               style={{ boxShadow: `inset 0 0 0 2px ${metalFin}, inset 0 -42px 52px rgba(0,0,0,.42)` }} />
           </div>
 
-          {/* Pays hexagone haut centre, intégré au cadre */}
-          {pays && (
-            <span aria-label={pays === "PT" ? "Portugal" : "France"}
-              className="absolute left-1/2 top-[1.1%] z-30 flex h-[6.2%] w-[25%] -translate-x-1/2 items-center justify-center overflow-hidden"
+          {/* Pays hexagone haut centre */}
+          {drapeau && !inconnu && (
+            <span title={nationalite} aria-label={nationalite}
+              className="absolute left-1/2 top-[1.1%] z-30 flex h-[6.2%] w-[25%] -translate-x-1/2 items-center justify-center overflow-hidden bg-black/70 text-[5.2cqw] leading-none"
               style={{ clipPath: "polygon(18% 0,82% 0,100% 50%,82% 100%,18% 100%,0 50%)",
                 boxShadow: `0 0 0 2px ${metalFin}` }}>
-              {pays === "PT" ? (
-                <span className="relative flex h-full w-full">
-                  <span className="h-full w-[40%] bg-[#046a38]" />
-                  <span className="h-full flex-1 bg-[#da291c]" />
-                  <span className="absolute left-[40%] top-1/2 flex h-[58%] aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#ffe900] text-[3.2cqw] font-black text-[#da291c] ring-1 ring-black/30">✦</span>
-                </span>
-              ) : (
-                <span className="flex h-full w-full">
-                  <span className="h-full flex-1 bg-[#0055a4]" />
-                  <span className="h-full flex-1 bg-white" />
-                  <span className="h-full flex-1 bg-[#ef4135]" />
-                </span>
-              )}
+              {drapeau}
             </span>
           )}
-          {/* Numéro de maillot grand à gauche */}
-          {numeroMaillot !== undefined && (
+          {/* Badge niveau / catégorie haut gauche */}
+          <span className="absolute left-[2%] top-[1.6%] z-30 rounded bg-black/65 px-[2cqw] py-[0.8cqw] font-label text-[3.1cqw] font-black uppercase tracking-[0.14em] text-[#f6e27a] ring-1 ring-[#d4af37]/60">
+            {inconnu ? "?" : categorie === "icone" ? "★ Icône" : categorie === "coach" ? "🧠 Coach" : `Niv. ${actuel?.niveau} ${actuel?.nom}`}
+          </span>
+          {numeroMaillot !== undefined && !inconnu && (
             <span className="absolute left-[2.2%] top-[40%] z-30 w-[10%] text-center font-display text-[11.5cqw] font-black leading-none tracking-tighter text-white"
               style={{ textShadow: "0 4px 14px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9)" }}>
               {numeroMaillot}
             </span>
           )}
-          {/* Logo club petit à droite, intégré au cadre */}
-          {logo && (
+          {logo && !inconnu && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logo} alt={club} loading={eager ? "eager" : "lazy"}
               className="absolute right-[1.4%] top-[43%] z-30 w-[11%] object-contain"
               style={{ filter: "drop-shadow(0 5px 10px rgba(0,0,0,.9))" }} />
           )}
 
-          {/* Poste trapèze juste au-dessus du nom */}
-          <div className="absolute bottom-[8.6%] left-1/2 z-30 -translate-x-1/2 px-[9cqw] py-[1.1cqw] text-center font-display text-[5.2cqw] font-black tracking-[0.14em] text-white"
-            style={{ background: club === "Arsenal" ? "#101c3a" : "#050d24",
-              clipPath: "polygon(16% 0,84% 0,100% 100%,0 100%)",
-              boxShadow: `inset 0 0 0 1px ${metalFin}` }}>
-            {codePoste}
-          </div>
-          {/* Nom bas sur bandeau club */}
-          <div className="absolute inset-x-[3%] bottom-[1.6%] z-20 px-[4%] pb-[2.6%] pt-[4.6%] text-center"
-            style={{ background: club === "Arsenal"
-                ? "linear-gradient(90deg,#8f000b,#d40010 52%,#8f000b)"
-                : "linear-gradient(90deg,#081a3d,#123a7d 52%,#081a3d)",
+          <div className="absolute inset-x-[3%] bottom-[1.6%] z-20 px-[4%] pb-[2.2%] pt-[3.2%] text-center"
+            style={{ background: inconnu
+                ? "linear-gradient(90deg,#1c1c1c,#333333 52%,#1c1c1c)"
+                : categorie === "icone"
+                  ? "linear-gradient(90deg,#8a6414,#d4af37 52%,#8a6414)"
+                  : `linear-gradient(90deg, rgba(0,0,0,.88), ${cc.accent} 52%, rgba(0,0,0,.88))`,
               clipPath: "polygon(0 30%,12% 0,88% 0,100% 30%,97% 100%,3% 100%)" }}>
-            <p className="truncate font-display text-[7.4cqw] font-black leading-none text-white"
+            {code && !inconnu && (
+              <div className="mx-auto mb-[0.8cqw] w-fit px-[9cqw] py-[0.9cqw] text-center font-display text-[5cqw] font-black leading-none tracking-[0.14em] text-white"
+                style={{ background: "rgba(0,0,0,.82)",
+                  clipPath: "polygon(16% 0,84% 0,100% 100%,0 100%)",
+                  boxShadow: `inset 0 0 0 1px ${metalFin}` }}>
+                {code}
+              </div>
+            )}
+            <p className="truncate font-display text-[7.2cqw] font-black leading-none text-white"
               style={{ textShadow: "0 3px 10px rgba(0,0,0,.65)" }}>
-              {prenom}{nom && <> <span className="uppercase">{nom}</span></>}
+              {inconnu ? "À découvrir" : <>{prenom}{nom && <> <span className="uppercase">{nom}</span></>}</>}
             </p>
+            <p className="mt-[0.6cqw] truncate text-[3.4cqw] font-semibold uppercase tracking-wider text-white/85">
+              {club}{nationalite && !inconnu ? ` · ${nationalite}` : ""}
+            </p>
+            {niveau >= 4 && !inconnu && (matchs > 0 || buts > 0) && (
+              <p className="mt-[0.4cqw] truncate font-label text-[3.3cqw] font-bold uppercase tracking-wider text-[#f6e27a]">
+                🏆 {matchs > 0 ? `${matchs} matchs connus` : ""}{matchs > 0 && buts > 0 ? " · " : ""}{buts > 0 ? `${buts} buts` : ""}
+              </p>
+            )}
+            {texteMention && (
+              <p className="mt-[0.4cqw] truncate text-[3.4cqw] font-bold text-[#fadfb5]">{texteMention}</p>
+            )}
           </div>
         </div>
       </div>
