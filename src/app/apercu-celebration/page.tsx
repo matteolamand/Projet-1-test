@@ -68,7 +68,7 @@ export default function Apercu() {
             porte les infos comme sur ton image : drapeau en trapèze allongé en haut,
             numéro grand blanc dans le panneau latéral gauche, logo du club dans le
             panneau latéral droit, poste en trapèze juste au-dessus du nom, cadre
-            aux couleurs du club avec diagonales et bordure dorée.
+            aux couleurs du club avec diagonales et bordure dorée. Refonte de A à Z du cadre (2026-12-24) : panneaux latéraux segmentés, diagonales dorées multiples aux coins, fines rayures verticales, drapeau plein cadre, tons réels de chaque club.
           </p>
           <div className="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2">
             {NOUVEAU.map(({ id, numeroMaillot, codePoste, bordure, pays, action }) => {
@@ -78,6 +78,23 @@ export default function Apercu() {
                 <CarteNouveauDesign key={id} joueur={c.joueur} club={c.club} portrait={c.photo}
                   action={action} info={c.info} numeroMaillot={numeroMaillot}
                   codePoste={codePoste} bordure={bordure} pays={pays} eager />
+              );
+            })}
+          </div>
+          <h3 className="mt-10 font-display text-xl font-black">Les tons de chaque club</h3>
+          <p className="mt-2 max-w-3xl text-sm text-muted">
+            Le cadre prend le vrai ton du club : bleu marine pour le PSG, rouge
+            vif et panneaux marine pour Arsenal, rouge cramoisi pour le Bayern
+            (différent du bordeaux de Liverpool), bleu ciel pour Manchester City.
+          </p>
+          <div className="mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-6">
+            {["ldc-manchester-city-haaland", "ldc-bayern-munich-musiala"].map(id => {
+              const c = ldc.find(x => x.id === id);
+              if (!c) return null;
+              return (
+                <CarteAlbum key={id} joueur={c.joueur} club={c.club} poste={c.poste}
+                  photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
+                  exemplaires={1} info={c.info} eager />
               );
             })}
           </div>

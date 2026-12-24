@@ -75,11 +75,15 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
       : bordure === "or" ? METAUX[4] : bordure === "argent" ? METAUX[0]
       : METAUX[Math.max(0, niveau)];
   const metalFin = niveau === 5 ? "#7fe7ff" : niveau === 2 ? "#e9c8ff" : niveau === 1 ? "#bcd6ff" : "#e8c766";
+  // Tons réels du club (2026-12-24, demande Matteo) : cadre principal vif
+  // (PSG marine, Arsenal rouge, Bayern cramoisi…), cadre2 = panneaux
+  // secondaires (marine Arsenal comme sur la référence Saliba).
   const cadre = inconnu
     ? "linear-gradient(165deg,#2e2e2e,#101010 78%)"
     : categorie === "icone"
       ? "linear-gradient(165deg,#fdf8ea,#e8cf8f 55%,#b8860b 130%)"
-      : cc.fond;
+      : `linear-gradient(172deg, ${cc.cadre} 0%, ${cc.cadre} 55%, ${cc.cadre2} 135%)`;
+  const panneau2 = inconnu ? "#1c1c1c" : categorie === "icone" ? "#b8860b" : cc.cadre2;
   const fondFenetre = inconnu
     ? "linear-gradient(170deg,#242424,#0c0c0c 78%)"
     : categorie === "icone"
@@ -110,6 +114,28 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
         style={niveau === 5 && !inconnu ? undefined : { background: metal }}>
         {niveau >= 4 && !inconnu && <div aria-hidden className="cc-paillettes pointer-events-none absolute inset-0 z-40" />}
         <div className="relative h-full w-full overflow-hidden rounded-[6%/4.4%]" style={{ background: cadre }}>
+          {/* Panneaux latéraux segmentés du cadre (références Nuno/Saliba) :
+              gauche ton principal, droite ton secondaire, coupes diagonales */}
+          <span aria-hidden className="absolute bottom-[14.8%] left-0 top-[5.8%] z-[5] w-[10%]"
+            style={{ background: `linear-gradient(180deg, ${inconnu ? "#2e2e2e" : cc.cadre}, ${panneau2} 130%)`,
+              clipPath: "polygon(0 0,100% 3.5%,100% 30%,55% 36%,100% 42%,100% 66%,55% 72%,100% 78%,100% 100%,0 100%)" }} />
+          <span aria-hidden className="absolute bottom-[14.8%] right-0 top-[5.8%] z-[5] w-[10%]"
+            style={{ background: `linear-gradient(180deg, ${panneau2}, ${inconnu ? "#2e2e2e" : cc.cadre} 140%)`,
+              clipPath: "polygon(0 3.5%,100% 0,100% 100%,0 100%,0 78%,45% 72%,0 66%,0 42%,45% 36%,0 30%)" }} />
+          {/* Fines rayures verticales métal en bas des panneaux (référence) */}
+          <span aria-hidden className="absolute bottom-[15.4%] left-[1.2%] z-[6] h-[13%] w-[7.6%] opacity-70"
+            style={{ backgroundImage: `repeating-linear-gradient(90deg, ${metalFin} 0 1.5px, transparent 1.5px 4.5px)`,
+              clipPath: "polygon(0 22%,100% 0,100% 100%,0 100%)" }} />
+          <span aria-hidden className="absolute bottom-[15.4%] right-[1.2%] z-[6] h-[13%] w-[7.6%] opacity-70"
+            style={{ backgroundImage: `repeating-linear-gradient(90deg, ${metalFin} 0 1.5px, transparent 1.5px 4.5px)`,
+              clipPath: "polygon(0 0,100% 22%,100% 100%,0 100%)" }} />
+          {/* Diagonales métal multiples aux coins supérieurs (référence) */}
+          <span aria-hidden className="absolute left-0 top-0 z-[6] h-[10%] w-[24%] opacity-90"
+            style={{ backgroundImage: `repeating-linear-gradient(135deg, ${metalFin} 0 2px, transparent 2px 6px)`,
+              clipPath: "polygon(0 55%,58% 0,100% 0,34% 100%,0 100%)" }} />
+          <span aria-hidden className="absolute right-0 top-0 z-[6] h-[10%] w-[24%] opacity-90"
+            style={{ backgroundImage: `repeating-linear-gradient(45deg, ${metalFin} 0 2px, transparent 2px 6px)`,
+              clipPath: "polygon(42% 0,100% 55%,100% 100%,66% 100%,0 0)" }} />
           {/* Diagonales métal du cadre couleurs du club (référence Nuno) */}
           <span aria-hidden className="absolute left-0 top-0 z-10 h-[11%] w-[19%]"
             style={{ background: metal, clipPath: "polygon(0 58%,72% 0,88% 0,16% 100%,0 100%)" }} />
@@ -211,27 +237,23 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
               className="absolute left-1/2 top-[0.5%] z-30 flex h-[5.4%] w-[28%] -translate-x-1/2 items-center justify-center"
               style={{ background: metal, clipPath: "polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)",
                 filter: "drop-shadow(0 3px 6px rgba(0,0,0,.7))" }}>
-              <span className="flex h-[82%] w-[94%] items-center justify-center overflow-hidden bg-black/55 text-[5.6cqw] leading-none"
+              <span className="flex h-[86%] w-[96%] items-center justify-center overflow-hidden text-[10.5cqw] leading-none"
                 style={{ clipPath: "polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)" }}>
                 {drapeau}
               </span>
             </span>
           )}
-          {/* Badge niveau / catégorie haut gauche */}
-          <span className="absolute left-[1.6%] top-[1.4%] z-30 rounded bg-black/65 px-[1.8cqw] py-[0.7cqw] font-label text-[2.9cqw] font-black uppercase tracking-[0.12em] text-[#f6e27a] ring-1 ring-[#d4af37]/60">
-            {inconnu ? "?" : categorie === "icone" ? "★ Icône" : categorie === "coach" ? "🧠 Coach" : `Niv. ${actuel?.niveau} ${actuel?.nom}`}
-          </span>
           {/* Numéro grand blanc dans le panneau latéral gauche du cadre */}
           {numeroMaillot !== undefined && !inconnu && (
             <span title={`Numéro ${numeroMaillot}`} aria-label={`Numéro ${numeroMaillot}`}
-              className={`absolute left-0 top-[40%] z-30 w-[10%] text-center font-display text-[7.7cqw] font-black leading-none tracking-tighter ${categorie === "icone" ? "text-[#5a3d05]" : "text-white"}`}
+              className={`absolute left-0 top-[47%] z-30 w-[11%] text-center font-display ${numeroMaillot >= 10 ? "text-[6.1cqw]" : "text-[7.7cqw]"} font-black leading-none tracking-tighter ${categorie === "icone" ? "text-[#5a3d05]" : "text-white"}`}
               style={{ textShadow: "0 3px 9px rgba(0,0,0,.75)" }}>
               {numeroMaillot}
             </span>
           )}
           {/* Logo du club dans le panneau latéral droit du cadre */}
           {logo && !inconnu && (
-            <span title={club} className="absolute right-0 top-[40%] z-30 flex w-[10%] items-center justify-center">
+            <span title={club} className="absolute right-0 top-[47%] z-30 flex w-[10%] items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={logo} alt={club} loading={eager ? "eager" : "lazy"}
                 className="w-[82%] object-contain"
@@ -249,7 +271,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
                   ? "linear-gradient(90deg,#8a6414,#d4af37 52%,#8a6414)"
                   : cadre,
               clipPath: "polygon(0 18%,14% 4%,86% 4%,100% 18%,100% 100%,0 100%)" }}>
-            <p className="max-w-full truncate font-display text-[7.4cqw] font-black leading-none text-white"
+            <p className="max-w-full truncate font-display text-[8cqw] font-black leading-none tracking-tight text-white"
               style={{ textShadow: "0 3px 10px rgba(0,0,0,.65)" }}>
               {inconnu ? "À découvrir" : <>{prenom}{nom && <> <span className="uppercase">{nom}</span></>}</>}
             </p>
@@ -271,7 +293,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
               style={{ background: metal, clipPath: "polygon(9% 0,91% 0,100% 100%,0 100%)",
                 filter: "drop-shadow(0 3px 6px rgba(0,0,0,.7))" }}>
               <span className="flex h-[80%] w-[95%] items-center justify-center font-display text-[4.7cqw] font-black leading-none tracking-[0.18em] text-white"
-                style={{ background: categorie === "icone" ? "linear-gradient(90deg,#8a6414,#b8860b)" : cadre,
+                style={{ background: categorie === "icone" ? "linear-gradient(90deg,#8a6414,#b8860b)" : `linear-gradient(90deg, ${panneau2}, ${panneau2})`,
                   clipPath: "polygon(9% 0,91% 0,100% 100%,0 100%)",
                   textShadow: "0 2px 7px rgba(0,0,0,.8)" }}>
                 {code}
