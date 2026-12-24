@@ -8,7 +8,7 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
   photoContain?: boolean; photoAction?: string; info?: InfoJoueur;
-  exemplaires: number; nouveau: boolean; palier: string | null; palierMonte: boolean; categorie?: "joueur" | "icone" | "coach"; numeroMaillot?: number;
+  exemplaires: number; nouveau: boolean; palier: string | null; palierMonte: boolean; categorie?: "joueur" | "icone" | "coach" | "star"; numeroMaillot?: number;
 }
 
 const ETINCELLES = [
@@ -289,12 +289,13 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
   }
   const mention = (c: CarteTiree) =>
     c.categorie === "icone" ? "★ CARTE ICÔNE !"
+    : c.categorie === "star" ? "✍️ Star signée !"
     : c.categorie === "coach" ? "🧠 Carte Coach !"
     : c.nouveau ? "✨ Nouveau !" : c.palierMonte ? `⬆️ ${c.palier} !` : `Doublon ×${c.exemplaires}`;
   const rendreCarte = (c: CarteTiree, eager = false) => (
     <CarteAlbum grand numero={c.numero} joueur={c.joueur} club={c.club}
       poste={c.poste} photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
-      exemplaires={c.exemplaires} mention={mention(c)} info={c.info} eager={eager} categorie={c.categorie} numeroMaillot={c.numeroMaillot} />
+      exemplaires={c.exemplaires} mention={mention(c)} info={c.info} eager={eager} categorie={c.categorie} numeroMaillot={c.numeroMaillot} vivante />
   );
   const fondClub = carte ? couleursClub(carte.club) : null;
 
@@ -368,6 +369,8 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
           <>
             <p className="font-label text-xs uppercase tracking-[0.3em] text-white/70">Carte {index + 1} / {cartes.length}</p>
             <div className="relative mt-4">
+              <div aria-hidden className="cc-halo-pulse pointer-events-none absolute left-1/2 top-1/2 z-0 h-[150%] w-[150%] rounded-full" />
+              <div aria-hidden className="cc-poussieres pointer-events-none absolute -inset-16 z-0" />
               {/* Chevrons latéraux façon TCG Pocket */}
               <span aria-hidden className="absolute -left-9 top-1/2 z-20 -translate-y-1/2 text-4xl font-light text-white/45 sm:-left-14">‹</span>
               <span aria-hidden className="absolute -right-9 top-1/2 z-20 -translate-y-1/2 text-4xl font-light text-white/45 sm:-right-14">›</span>
@@ -389,7 +392,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
               ))}
               <button onClick={suivante} onPointerMove={inclinerIcone}
                 onPointerLeave={() => setInclinaison({ x: 0, y: 0 })}
-                className={`cc-bloc relative block rounded-[1.1rem] ${part ? "cc-carte-pivote" : "cc-carte-arrive"}`}
+                className={`cc-bloc relative block rounded-[1.1rem] ${part ? "cc-carte-pivote" : "cc-entree-carte"}`}
                 style={iconeEtape === "inspecte" && !reduit
                   ? { transform: `perspective(760px) rotateX(${inclinaison.x}deg) rotateY(${inclinaison.y}deg)`, transition: "transform .16s ease-out" }
                   : undefined}
@@ -416,7 +419,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
               {/* Niveau qui pop en bas à gauche */}
               {iconeEtape !== "dos" && (
                 <span key={`pop-${index}`} className="cc-niveau-pop absolute -bottom-4 -left-3 z-40 rounded-full bg-black/85 px-4 py-1.5 font-label text-xs font-black uppercase tracking-widest text-[#f6e27a] ring-1 ring-[#d4af37]/80">
-                  {carte.categorie === "icone" ? "★ Icône" : carte.categorie === "coach" ? "🧠 Coach" : carte.palier ?? ""}
+                  {carte.categorie === "icone" ? "★ Icône" : carte.categorie === "star" ? "✍️ Star signée" : carte.categorie === "coach" ? "🧠 Coach" : carte.palier ?? ""}
                 </span>
               )}
             </div>

@@ -26,13 +26,16 @@ export default function Apercu() {
   const ldc = ALBUMS[0].cartes;
   const icones = ALBUMS.find(a => a.id === "icones")?.cartes ?? [];
   const zidane = icones.find(c => c.joueur === "Zidane");
+  const stars = ALBUMS.find(a => a.id === "stars-signees")?.cartes ?? [];
+  const starDemo = stars.find(c => c.club === "Paris Saint-Germain");
   const demo: CarteTiree[] = [
-    ...["ldc-paris-saint-germain-nuno-mendes", "ldc-arsenal-saliba", "ldc-manchester-city-haaland", "ldc-fc-barcelone-lamine-yamal"]
+    ...["ldc-paris-saint-germain-nuno-mendes", "ldc-arsenal-saliba", "ldc-manchester-city-haaland"]
       .map((id, i) => {
         const c = ldc.find(x => x.id === id)!;
         return { ...c, exemplaires: i === 0 ? 1 : 3 + i, nouveau: i % 2 === 0,
           palier: i === 0 ? "Niveau 1 — Recrue" : "Niveau 2 — Titulaire", palierMonte: i === 1 };
       }),
+    ...(starDemo ? [{ ...starDemo, exemplaires: 1, nouveau: true, palier: null, palierMonte: false }] : []),
     ...(zidane ? [{ ...zidane, exemplaires: 1, nouveau: true, palier: null, palierMonte: false }] : []),
   ];
   return (
@@ -54,9 +57,12 @@ export default function Apercu() {
           <Pack3DDemo albumNom="Ligue des champions" />
           <DemoOuverture cartes={demo} />
           <p className="max-w-xl text-center text-sm text-muted">
-            La démo contient une carte Icône en dernière position pour que tu voies
-            l&apos;animation spéciale. Dans un vrai pack, elle peut tomber à n&apos;importe
-            quelle position, 1 pack sur 25.
+            La démo contient une ✍️ Star signée puis une carte Icône en dernière
+            position pour que tu voies les animations spéciales : arrivée en gros
+            plan incliné qui recule et se redresse, halo doré qui pulse, éclat qui
+            glisse, poussières dorées, inclinaison au doigt. Dans un vrai pack,
+            la Star tombe 1 pack sur 15 et l&apos;Icône 1 pack sur 25, à n&apos;importe
+            quelle position.
           </p>
         </section>
 
@@ -98,6 +104,37 @@ export default function Apercu() {
               );
             })}
           </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="font-display text-2xl font-black">✍️ Album Stars signées — le meilleur joueur de chaque club</h2>
+          <p className="mt-2 max-w-3xl text-sm text-muted">
+            36 cartes sobres comme ta référence Baturina : cadre doré épais, photo
+            d&apos;action plein cadre, nom en capitales et signature dorée stylisée
+            par-dessus. Dembélé, Mbappé, Yamal, Kane, Salah, Haaland… une par club.
+            Elles tombent dans les packs <strong>1 fois sur 15</strong>, à position
+            aléatoire, badge NEW si c&apos;est ta première, et valent
+            <strong> +150 points</strong> au classement. Album dédié avec progression,
+            mode focus animé et dos infos comme les autres.
+          </p>
+          <div className="mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4">
+            {["Paris Saint-Germain", "Real Madrid", "FC Barcelone", "Galatasaray"].map(club => {
+              const c = stars.find(x => x.club === club);
+              if (!c) return null;
+              return (
+                <CarteAlbum key={c.id} joueur={c.joueur} club={c.club} poste={c.poste}
+                  photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
+                  exemplaires={1} info={c.info} categorie="star" vivante eager />
+              );
+            })}
+          </div>
+          <p className="mt-4 max-w-3xl text-sm text-muted">
+            Animations façon ta vidéo : en mode focus et à l&apos;ouverture, la carte
+            arrive en gros plan incliné, recule et se redresse en flottant, halo
+            doré qui pulse, reflets sur les bordures, éclat qui glisse, poussières
+            dorées — et elle s&apos;incline au doigt ou à la souris. Dans l&apos;album,
+            léger reflet au survol et au toucher.
+          </p>
         </section>
 
         <section className="mt-14">

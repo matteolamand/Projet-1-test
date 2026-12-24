@@ -1,5 +1,6 @@
 "use client";
 import CarteNouveauDesign from "@/components/CarteNouveauDesign";
+import CarteStar from "@/components/CarteStar";
 import Logo from "@/components/Logo";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
 import { nationaliteFr, posteFr } from "@/lib/traductions";
@@ -7,16 +8,21 @@ import { nationaliteFr, posteFr } from "@/lib/traductions";
 // Face de carte : nouveau design généralisé fidèle aux références de
 // Matteo (Nuno Mendes / Saliba), feu vert 2026-12-23. Voir
 // CarteNouveauDesign.tsx pour l'inventaire et les niveaux 1 à 6.
-export default function CarteAlbum({ joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, eager = false, categorie = "joueur", numeroMaillot }: {
-  numero?: number; joueur: string; club: string; poste?: string; photo?: string; categorie?: "joueur" | "icone" | "coach";
+export default function CarteAlbum({ joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, eager = false, categorie = "joueur", numeroMaillot, vivante = false }: {
+  numero?: number; joueur: string; club: string; poste?: string; photo?: string; categorie?: "joueur" | "icone" | "coach" | "star";
   exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; photoAction?: string; info?: InfoJoueur; tiltActif?: boolean;
-  eager?: boolean; numeroMaillot?: number;
+  eager?: boolean; numeroMaillot?: number; vivante?: boolean;
 }) {
+  if (categorie === "star") return (
+    <CarteStar joueur={joueur} club={club} photo={photo} photoAction={photoAction}
+      photoContain={photoContain} exemplaires={exemplaires} mention={mention}
+      grand={grand} info={info} eager={eager} vivante={vivante} />
+  );
   return (
     <CarteNouveauDesign joueur={joueur} club={club} poste={poste} photo={photo}
       photoAction={photoAction} photoContain={photoContain} exemplaires={exemplaires}
       mention={mention} grand={grand} info={info} tiltActif={tiltActif} eager={eager}
-      categorie={categorie} numeroMaillot={numeroMaillot} />
+      categorie={categorie} numeroMaillot={numeroMaillot} vivante={vivante} />
   );
 }
 

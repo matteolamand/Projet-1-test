@@ -16,7 +16,7 @@ export async function calculerClassement(db: Db) {
     ligne.cartes += 1;
     const p = palier(e.nombre).actuel;
     ligne.pointsCartes += 10 + (p ? BONUS_NIVEAU[p.niveau - 1] ?? 0 : 0)
-      + (e.carteId.startsWith("icone-") ? 250 : e.carteId.startsWith("coach-") ? 100 : 0);
+      + (e.carteId.startsWith("icone-") ? 250 : e.carteId.startsWith("star-") ? 150 : e.carteId.startsWith("coach-") ? 100 : 0);
     if (!cartesParAlbum.has(e.email)) cartesParAlbum.set(e.email, new Map());
     const parAlbum = cartesParAlbum.get(e.email)!;
     if (!parAlbum.has(e.album)) parAlbum.set(e.album, new Set());

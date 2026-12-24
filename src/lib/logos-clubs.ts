@@ -77,7 +77,7 @@ export const CLUB_COACH: Record<string, string> = {
   "Gurban Gurbanov": "Qarabağ",
 };
 
-export function logoClub(club: string, joueur?: string, categorie?: "joueur" | "icone" | "coach"): string | undefined {
+export function logoClub(club: string, joueur?: string, categorie?: "joueur" | "icone" | "coach" | "star"): string | undefined {
   const nom = categorie === "icone" && joueur ? (CLUB_LEGENDE_ICONE[joueur] ?? club)
     : categorie === "coach" && joueur ? (CLUB_COACH[joueur] ?? club)
     : club;

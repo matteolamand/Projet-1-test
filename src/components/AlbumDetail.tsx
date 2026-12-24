@@ -56,7 +56,8 @@ export default function AlbumPage({ id }: { id: string }) {
       <p className="mt-1 text-sm text-muted">
         5 cartes au hasard parmi les {album.cartes.length} joueurs des effectifs complets.
         Une carte <strong className="text-[#f6e27a]">★ Icône</strong> peut s'y cacher (1 pack sur 25),
-        et une carte <strong className="text-[#f6e27a]">🧠 Coach</strong> aussi (1 pack sur 10) !
+        une <strong className="text-[#f6e27a]">✍️ Star signée</strong> aussi (1 pack sur 15),
+        et une carte <strong className="text-[#f6e27a]">🧠 Coach</strong> (1 pack sur 10) !
       </p>
       {connecte ? (
         <button onClick={pack} disabled={packsRestants <= 0}
@@ -78,6 +79,8 @@ export default function AlbumPage({ id }: { id: string }) {
       <p className="mt-1 text-sm text-muted">
         {album.id === "icones"
           ? "Les légendes du football : une carte Icône peut tomber dans n'importe quel pack, à n'importe quelle position (1 pack sur 25), avec confettis blancs et dorés !"
+: album.id === "stars-signees"
+          ? "Le meilleur joueur de chaque club, en carte sobre signée à l'or : une Star signée peut tomber dans n'importe quel pack (1 pack sur 15), avec badge NEW si c'est ta première !"
           : "Les entraîneurs des 36 clubs : une carte Coach peut tomber dans n'importe quel pack (1 pack sur 10)."}
       </p>
       <Link href="/albums/ligue-des-champions" className="cc-bouton mt-4 inline-block rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">

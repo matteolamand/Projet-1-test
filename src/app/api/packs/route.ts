@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
-import { ALBUMS, PACK_TAILLE, PROBA_COACH, PROBA_ICONE, palier } from "@/lib/albums";
+import { ALBUMS, PACK_TAILLE, PROBA_COACH, PROBA_ICONE, PROBA_STAR, palier } from "@/lib/albums";
 import { consommerPack, etatPacks } from "@/lib/packs-serveur";
 export async function POST(req: Request) {
   const email = await emailSession();
@@ -15,8 +15,9 @@ export async function POST(req: Request) {
   if (!sourcePaiement)
     return NextResponse.json({ erreur: "Plus de packs pour le moment : ton prochain pack offert arrive dans moins de 12 h, ou gagne des Coins en jouant !" }, { status: 429 });
   // Tirage serveur : cartes de l'album, avec une carte Icône possible
-  // (1 pack sur 25) et une carte Coach possible (1 pack sur 10), chacune à
-  // une position aléatoire parmi les 5, communes à tous les albums.
+  // (1 pack sur 25), une Star signée possible (1 pack sur 15) et une
+  // carte Coach possible (1 pack sur 10), chacune à une position
+  // aléatoire parmi les 5, communes à tous les albums.
   const tirees = Array.from({ length: PACK_TAILLE }, () =>
     album.cartes[Math.floor(Math.random() * album.cartes.length)]);
   const positionsLibres = [0, 1, 2, 3, 4];
@@ -27,6 +28,8 @@ export async function POST(req: Request) {
   };
   if (Math.random() < PROBA_ICONE)
     placerSpeciale(ALBUMS.find(a => a.id === "icones")?.cartes ?? []);
+  if (Math.random() < PROBA_STAR)
+    placerSpeciale(ALBUMS.find(a => a.id === "stars-signees")?.cartes ?? []);
   if (Math.random() < PROBA_COACH)
     placerSpeciale(ALBUMS.find(a => a.id === "coachs")?.cartes ?? []);
   const resultat = [];

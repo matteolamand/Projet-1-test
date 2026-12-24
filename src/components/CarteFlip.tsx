@@ -7,7 +7,7 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 // face = design de rareté, dos = identité, carrière, fait marquant.
 export default function CarteFlip({ numero, joueur, club, poste, photo, photoAction, photoContain, exemplaires, info, categorie }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string;
-  photoContain?: boolean; photoAction?: string; exemplaires: number; info?: InfoJoueur; categorie?: "joueur" | "icone" | "coach";
+  photoContain?: boolean; photoAction?: string; exemplaires: number; info?: InfoJoueur; categorie?: "joueur" | "icone" | "coach" | "star";
 }) {
   const [retournee, setRetournee] = useState(false);
   return (

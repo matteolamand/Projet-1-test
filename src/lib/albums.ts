@@ -27,11 +27,60 @@ const CARTES_LDC: CarteAlbum[] = [...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map
     ...(info ? { info, poste: c.poste ?? p?.poste ?? info.poste } : {}),
   };
 });
+// Album Stars signées (Matteo 2026-12-24) : le meilleur joueur de chaque
+// club LDC, 36 cartes sobres façon référence Baturina (cadre doré épais,
+// photo action plein cadre, nom + signature dorée stylisée — pas la vraie
+// signature copiée). Dérivées des cartes LDC existantes : mêmes photos et
+// infos, identifiant propre « star-… », collection séparée.
+const STARS_LDC: [string, string][] = [
+  ["Paris Saint-Germain", "ldc-paris-saint-germain-dembele"], // Dembélé, Ballon d'Or
+  ["Real Madrid", "ldc-real-madrid-mbappe"],
+  ["FC Barcelone", "ldc-fc-barcelone-lamine-yamal"],
+  ["Bayern Munich", "ldc-bayern-munich-kane"],
+  ["Liverpool", "ldc-liverpool-salah"],
+  ["Manchester City", "ldc-manchester-city-haaland"],
+  ["Arsenal", "ldc-arsenal-saka"],
+  ["Chelsea", "ldc-chelsea-palmer"],
+  ["Inter Milan", "ldc-inter-milan-lautaro-martinez"],
+  ["Borussia Dortmund", "ldc-borussia-dortmund-guirassy"],
+  ["Atlético de Madrid", "ldc-atletico-de-madrid-julian-alvarez"],
+  ["Bayer Leverkusen", "ldc-bayer-leverkusen-schick"],
+  ["Newcastle", "ldc-newcastle-guimaraes"], // capitaine, Isak parti
+  ["Tottenham", "ldc-tottenham-kudus"], // Son parti
+  ["Juventus", "ldc-juventus-yldz"], // Kenan Yıldız
+  ["Naples", "ldc-naples-de-bruyne"],
+  ["Benfica", "ldc-benfica-pavlidis"],
+  ["Sporting CP", "ldc-sporting-cp-trincao"], // Gyökeres parti
+  ["Marseille", "ldc-marseille-greenwood"],
+  ["Monaco", "ldc-monaco-akliouche"],
+  ["Atalanta", "ldc-atalanta-lookman"],
+  ["Villarreal", "ldc-villarreal-pepe"],
+  ["Athletic Bilbao", "ldc-athletic-bilbao-nico-williams"],
+  ["Eintracht Francfort", "ldc-eintracht-francfort-uzun"], // Ekitike parti
+  ["Club Bruges", "ldc-club-bruges-vanaken"], // capitaine
+  ["Galatasaray", "ldc-galatasaray-osimhen"],
+  ["Olympiacos", "ldc-olympiacos-el-kaabi"],
+  ["Slavia Prague", "ldc-slavia-prague-provod"],
+  ["PSV Eindhoven", "ldc-psv-eindhoven-saibari"],
+  ["Ajax", "ldc-ajax-gloukh"],
+  ["Bodø/Glimt", "ldc-bod-glimt-hauge"],
+  ["FC Copenhague", "ldc-fc-copenhague-elyounoussi"],
+  ["Pafos FC", "ldc-pafos-fc-david-luiz"],
+  ["Qarabağ", "ldc-qarabag-zoubir"],
+  ["Kairat Almaty", "ldc-kairat-almaty-satpayev"], // pépite signée par Chelsea
+  ["Union Saint-Gilloise", "ldc-union-saint-gilloise-david"], // Promise David
+];
+export const CARTES_STARS: CarteAlbum[] = STARS_LDC.flatMap(([club, id], i) => {
+  const base = CARTES_LDC.find(c => c.id === id && c.club === club);
+  return base ? [{ ...base, id: `star-${id.slice(4)}`, album: "stars-signees",
+    numero: i + 1, categorie: "star" as const }] : [];
+});
 export interface Album { id: string; nom: string; icone: string; actif: boolean; cartes: CarteAlbum[] }
 export const ALBUMS: Album[] = [
   { id: "ligue-des-champions", nom: "Ligue des champions", icone: "🏆", actif: true, cartes: CARTES_LDC },
   { id: "icones", nom: "Icônes", icone: "★", actif: true, cartes: CARTES_ICONES.map(c => ({ ...c, ...(NUMEROS_MAILLOT[c.id] !== undefined ? { numeroMaillot: NUMEROS_MAILLOT[c.id] } : {}) })) },
   { id: "coachs", nom: "Coachs", icone: "🧠", actif: true, cartes: CARTES_COACHS },
+  { id: "stars-signees", nom: "Stars signées", icone: "✍️", actif: true, cartes: CARTES_STARS },
   { id: "ligue-europa", nom: "Ligue Europa", icone: "🟠", actif: false, cartes: [] },
   { id: "ligue-conference", nom: "Ligue Conférence", icone: "🟢", actif: false, cartes: [] },
   { id: "ligue-1", nom: "Ligue 1", icone: "🇫🇷", actif: false, cartes: [] },
@@ -66,6 +115,8 @@ export const PACK_TAILLE = 5;
 export const PACK_OFFERT_HEURES = 12;
 export const PACKS_OFFERTS_MAX = 2;
 // Cartes spéciales dans les packs (serveur fait foi) : une Icône dans
-// 1 pack sur 25, un Coach dans 1 pack sur 10, position aléatoire parmi les 5.
+// 1 pack sur 25, une Star signée dans 1 pack sur 15, un Coach dans
+// 1 pack sur 10, position aléatoire parmi les 5, communes à tous les albums.
 export const PROBA_ICONE = 1 / 25;
+export const PROBA_STAR = 1 / 15;
 export const PROBA_COACH = 1 / 10;

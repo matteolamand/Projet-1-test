@@ -26,19 +26,21 @@ export default function FocusCarte({ carte, exemplaires, onFermer }: {
         className="cc-bouton absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-2xl font-black text-white ring-1 ring-white/30">
         ✕
       </button>
-      <div className="cc-apparition flex max-h-full flex-col items-center" onClick={e => e.stopPropagation()}>
+      <div aria-hidden className="cc-halo-pulse pointer-events-none absolute left-1/2 top-1/2 h-[130vmin] w-[130vmin] rounded-full" />
+      <div aria-hidden className="cc-poussieres pointer-events-none absolute inset-0" />
+      <div className="relative flex max-h-full flex-col items-center" onClick={e => e.stopPropagation()}>
         <button type="button" onClick={() => setRetournee(r => !r)}
           aria-pressed={retournee}
           aria-label={retournee
             ? `Dos de la carte de ${nom}. Appuyer pour revenir sur la face.`
             : `Carte de ${nom}. Appuyer pour la retourner et voir ses informations.`}
-          className={`cc-bloc cc-flip block cursor-pointer rounded-[1.1rem] text-left ${retournee ? "cc-flip-retourne" : ""}`}>
+          className={`cc-bloc cc-flip cc-entree-carte block cursor-pointer rounded-[1.1rem] text-left ${retournee ? "cc-flip-retourne" : ""}`}>
           <span className="cc-flip-inner block w-[min(78vw,340px)]">
             <span className="cc-face block" aria-hidden={retournee}>
               <CarteAlbum joueur={carte.joueur} club={carte.club} poste={carte.poste}
                 photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
                 exemplaires={exemplaires} info={carte.info} categorie={carte.categorie}
-                numeroMaillot={carte.numeroMaillot} tiltActif={!retournee} eager />
+                numeroMaillot={carte.numeroMaillot} tiltActif={!retournee} vivante={!retournee} eager />
             </span>
             <span className="cc-face cc-face-dos block" aria-hidden={!retournee}>
               <span className="block aspect-[72/100]">

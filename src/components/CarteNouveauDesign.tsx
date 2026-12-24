@@ -49,14 +49,14 @@ const EFFETS = [
 ];
 export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait, action,
   info, numeroMaillot, codePoste, poste, bordure, pays, categorie = "joueur", eager = false,
-  exemplaires, mention, grand = false, photoContain, tiltActif = true }: {
+  exemplaires, mention, grand = false, photoContain, tiltActif = true, vivante = false }: {
   joueur: string; club: string; photo?: string; photoAction?: string;
   portrait?: string; action?: string; info?: InfoJoueur;
   numeroMaillot?: number; codePoste?: string; poste?: string;
   bordure?: "or"; pays?: "PT" | "FR";
-  categorie?: "joueur" | "icone" | "coach"; eager?: boolean;
+  categorie?: "joueur" | "icone" | "coach" | "star"; eager?: boolean;
   exemplaires?: number; mention?: string; grand?: boolean;
-  photoContain?: boolean; tiltActif?: boolean;
+  photoContain?: boolean; tiltActif?: boolean; vivante?: boolean;
 }) {
   const cc = couleursClub(club);
   const inconnu = exemplaires === 0;
@@ -105,7 +105,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
           : `radial-gradient(80% 55% at 68% 24%, ${cc.accent}aa, transparent 58%), radial-gradient(70% 50% at 20% 16%, ${cc.accent2}55, transparent 62%), linear-gradient(170deg,#1a0d08,#070b1d 78%)`;
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const refCarte = useRef<HTMLDivElement>(null);
-  const inclinable = niveau === 5 && categorie === "joueur" && tiltActif && !inconnu;
+  const inclinable = tiltActif && !inconnu && (vivante || (niveau === 5 && categorie === "joueur"));
   function incliner(e: React.PointerEvent) {
     if (!inclinable || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = refCarte.current?.getBoundingClientRect(); if (!r) return;
@@ -117,7 +117,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
     : undefined);
   return (
     <div ref={refCarte} onPointerMove={incliner} onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-      className={`relative [container-type:inline-size] ${grand ? "w-64 sm:w-72" : "w-full"} ${inclinable ? "cc-tilt" : ""}`}
+      className={`cc-carte-anim relative [container-type:inline-size] ${grand ? "w-64 sm:w-72" : "w-full"} ${inclinable ? "cc-tilt" : ""}`}
       style={{ filter: niveau >= 3 && !inconnu ? "drop-shadow(0 22px 38px rgba(212,175,55,.4))" : "drop-shadow(0 22px 38px rgba(0,0,0,.7))",
         ...(inclinable ? { transform: `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` } : {}) }}>
       <div className={`relative aspect-[72/100] overflow-hidden rounded-[7%/5%] p-[1.6%] ${niveau === 5 && !inconnu ? "cc-holo" : ""}`}
@@ -325,6 +325,8 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
               </p>
             )}
           </div>
+          {vivante && !inconnu && <span aria-hidden className="cc-eclat-carte pointer-events-none absolute inset-0 z-40" />}
+          <span aria-hidden className="cc-reflet-carte pointer-events-none absolute inset-0 z-40" />
           {code && !inconnu && (
             <span title={code} aria-label={code}
               className="absolute bottom-[11.4%] left-1/2 z-30 flex h-[5%] w-[36%] -translate-x-1/2 items-center justify-center"
