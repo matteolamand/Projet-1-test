@@ -22,15 +22,24 @@ const ETINCELLES = [
 // "pack"), pas un logo apposé. Bande supérieure sertie nette.
 const SERTI = "linear-gradient(180deg, rgba(246,226,122,.14), transparent 40%, rgba(0,0,0,.8)), repeating-linear-gradient(90deg, #241d12 0 2px, #060606 2px 4px, rgba(212,175,55,.22) 4px 5px, #0a0907 5px 7px)";
 
-export function Sachet({ albumNom, ouvert }: { albumNom: string; ouvert?: boolean }) {
-  return (
-    <div className="relative w-60 sm:w-64">
+// Pack modélisé en 3D (demande Matteo 2026-12-24) : épaisseur réelle
+// (faces avant/arrière, tranches latérales, dessus/dessous), reflets qui
+// bougent avec la rotation, ombre au sol qui se resserre. Rotation
+// droite-gauche au drag, retour élastique au relâcher (voir OuverturePack
+// et Pack3DDemo). Profondeur 32px.
+const PROFONDEUR = 32;
+export function Sachet({ albumNom, ouvert, rotation = 0, elastique = false }: {
+  albumNom: string; ouvert?: boolean; rotation?: number; elastique?: boolean;
+}) {
+  const face = (
+    <>
       <div aria-hidden className={`relative z-20 h-8 overflow-hidden rounded-t-md ring-1 ring-[#d4af37]/45 ${ouvert ? "cc-bande-ouvre" : ""}`}
         style={{ background: SERTI }}>
         <div className="absolute inset-x-0 bottom-0 h-px bg-[#f6e27a]/70" />
       </div>
       <div className="cc-pack-matiere relative overflow-hidden rounded-b-md">
-        <div aria-hidden className="cc-pack-reflet pointer-events-none absolute inset-0" />
+        <div aria-hidden className="cc-pack-reflet pointer-events-none absolute inset-0"
+          style={{ transform: `translateX(${rotation * 2.2}px)`, opacity: 0.55 + Math.abs(rotation) / 60 }} />
         <div aria-hidden className="pointer-events-none absolute inset-3 rounded-sm ring-1 ring-[#d4af37]/35" />
         <div className="relative flex aspect-[3/4.05] flex-col items-center justify-center px-6 py-8 text-center">
           <Logo taille={104} variante="pack" />
@@ -46,7 +55,74 @@ export function Sachet({ albumNom, ouvert }: { albumNom: string; ouvert?: boolea
         </div>
         <div aria-hidden className="relative h-6 border-t border-[#d4af37]/40" style={{ background: SERTI }} />
       </div>
-      <div aria-hidden className="cc-pack-sol pointer-events-none absolute -bottom-7 left-1/2 h-9 w-[112%] -translate-x-1/2 rounded-[50%]" />
+    </>
+  );
+  const tranche = "linear-gradient(180deg,#2a2113,#0a0907 30%,#171208 55%,#050505)";
+  return (
+    <div className="relative w-60 sm:w-64" style={{ perspective: "1050px" }}>
+      <div className="relative" style={{
+        transformStyle: "preserve-3d",
+        transform: `rotateY(${rotation}deg) rotateX(${Math.abs(rotation) * 0.06}deg)`,
+        transition: elastique ? "transform .75s cubic-bezier(.2,1.55,.35,1)" : "transform .08s linear",
+      }}>
+        {/* Face avant */}
+        <div className="relative" style={{ transform: `translateZ(${PROFONDEUR / 2}px)`, backfaceVisibility: "hidden" }}>
+          {face}
+        </div>
+        {/* Face arrière */}
+        <div aria-hidden className="cc-pack-matiere absolute inset-0 flex flex-col items-center justify-center rounded-md"
+          style={{ transform: `rotateY(180deg) translateZ(${PROFONDEUR / 2}px)`, backfaceVisibility: "hidden" }}>
+          <Logo taille={84} variante="pack" />
+          <p className="cc-or-foil mt-1 font-display text-sm font-black uppercase tracking-[0.22em]">Card Collector</p>
+          <p className="mt-2 font-label text-[9px] font-bold uppercase tracking-[0.38em] text-[#fadfb5]/80">{albumNom} · 5 cartes</p>
+        </div>
+        {/* Tranches latérales (épaisseur) */}
+        <div aria-hidden className="absolute top-0 h-full" style={{
+          width: PROFONDEUR, left: -PROFONDEUR / 2, background: tranche,
+          transform: "rotateY(-90deg)", backfaceVisibility: "hidden",
+          boxShadow: "inset 0 0 0 1px rgba(212,175,55,.35)" }} />
+        <div aria-hidden className="absolute top-0 h-full" style={{
+          width: PROFONDEUR, left: `calc(100% - ${PROFONDEUR / 2}px)`, background: tranche,
+          transform: "rotateY(90deg)", backfaceVisibility: "hidden",
+          boxShadow: "inset 0 0 0 1px rgba(212,175,55,.35)" }} />
+        {/* Dessus / dessous sertis */}
+        <div aria-hidden className="absolute left-0 w-full" style={{
+          height: PROFONDEUR, top: -PROFONDEUR / 2, background: SERTI,
+          transform: "rotateX(90deg)", backfaceVisibility: "hidden" }} />
+        <div aria-hidden className="absolute left-0 w-full" style={{
+          height: PROFONDEUR, top: `calc(100% - ${PROFONDEUR / 2}px)`, background: SERTI,
+          transform: "rotateX(-90deg)", backfaceVisibility: "hidden" }} />
+      </div>
+      <div aria-hidden className="cc-pack-sol pointer-events-none absolute -bottom-7 left-1/2 h-9 w-[112%] rounded-[50%]"
+        style={{ transform: `translateX(-50%) scaleX(${1 - Math.abs(rotation) / 130})`,
+          opacity: 1 - Math.abs(rotation) / 160 }} />
+    </div>
+  );
+}
+
+// Démo interactive du pack 3D (page d'aperçu) : drag droite-gauche,
+// retour élastique, flèches clavier. Ne consomme aucun pack.
+export function Pack3DDemo({ albumNom }: { albumNom: string }) {
+  const [rotation, setRotation] = useState(0);
+  const [elastique, setElastique] = useState(false);
+  const drag = useRef<{ x0: number; actif: boolean }>({ x0: 0, actif: false });
+  const reduit = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    <div role="slider" aria-label="Pack 3D — glisse pour le tourner" aria-valuemin={-34} aria-valuemax={34}
+      aria-valuenow={Math.round(rotation)} tabIndex={0}
+      className="cursor-grab touch-none select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] active:cursor-grabbing"
+      onDragStart={e => e.preventDefault()}
+      onPointerDown={e => { drag.current = { x0: e.clientX, actif: true }; setElastique(false);
+        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); }}
+      onPointerMove={e => { if (!drag.current.actif || reduit) return;
+        setRotation(Math.max(-34, Math.min(34, (e.clientX - drag.current.x0) * 0.22))); }}
+      onPointerUp={() => { drag.current.actif = false; setElastique(true); setRotation(0); }}
+      onPointerCancel={() => { drag.current.actif = false; setElastique(true); setRotation(0); }}
+      onKeyDown={e => { if (reduit) return;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault();
+          setElastique(false); setRotation(e.key === "ArrowLeft" ? -26 : 26);
+          setTimeout(() => { setElastique(true); setRotation(0); }, 450); } }}>
+      <Sachet albumNom={albumNom} rotation={rotation} elastique={elastique} />
     </div>
   );
 }
@@ -105,6 +181,10 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
   const [inclinaison, setInclinaison] = useState({ x: 0, y: 0 });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const drag = useRef<{ x0: number; actif: boolean }>({ x0: 0, actif: false });
+  const [rotation, setRotation] = useState(0);
+  const [elastique, setElastique] = useState(false);
+  const dragPack = useRef<{ x0: number; actif: boolean; bouge: boolean }>({ x0: 0, actif: false, bouge: false });
+  const supprimeClic = useRef(false);
   const carte = cartes[index];
   const packAvecIcone = cartes.some(c => c.categorie === "icone");
   const suivanteCarte = cartes[index + 1];
@@ -117,6 +197,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
 
   function ouvrir() {
     if (phase !== "sachet") return;
+    setRotation(0); setElastique(true);
     setTrace(1);
     setPhase("ouverture");
     timers.current.push(setTimeout(() => setPhase("sortie"), reduit ? 60 : 850));
@@ -133,23 +214,49 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
     setPart(true);
     timers.current.push(setTimeout(() => { setIndex(i => i + 1); setPart(false); }, reduit ? 40 : 340));
   }
-  // Ligne à tracer : glisser horizontal sur le pack ; simple tap = secours.
-  function pointerDown(e: React.PointerEvent) {
+  // Pack 3D : drag sur le sachet = rotation droite-gauche, retour
+  // élastique au relâcher ; tap simple = ouvrir. La ligne dorée a son
+  // propre drag (trace) par-dessus, sans conflit.
+  function packDown(e: React.PointerEvent) {
     if (phase !== "sachet") return;
+    dragPack.current = { x0: e.clientX, actif: true, bouge: false };
+    setElastique(false);
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  }
+  function packMove(e: React.PointerEvent) {
+    if (!dragPack.current.actif || phase !== "sachet" || reduit) return;
+    const dx = e.clientX - dragPack.current.x0;
+    if (Math.abs(dx) > 7) dragPack.current.bouge = true;
+    setRotation(Math.max(-34, Math.min(34, dx * 0.22)));
+  }
+  function packUp() {
+    if (!dragPack.current.actif) return;
+    const bouge = dragPack.current.bouge;
+    dragPack.current.actif = false;
+    setElastique(true); setRotation(0);
+    if (bouge) supprimeClic.current = true;
+    else if (phase === "sachet") ouvrir(); // tap simple
+  }
+  // Ligne à tracer : glisser horizontal sur la ligne elle-même.
+  function ligneDown(e: React.PointerEvent) {
+    if (phase !== "sachet") return;
+    e.stopPropagation();
     drag.current = { x0: e.clientX, actif: true };
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
   }
-  function pointerMove(e: React.PointerEvent) {
+  function ligneMove(e: React.PointerEvent) {
     if (!drag.current.actif || phase !== "sachet") return;
-    const p = Math.min(1, Math.max(0, (e.clientX - drag.current.x0) / 190));
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     setTrace(p);
     if (p >= 0.92) { drag.current.actif = false; ouvrir(); }
   }
-  function pointerUp() {
+  function ligneUp(e: React.PointerEvent) {
+    e.stopPropagation();
     if (!drag.current.actif) return;
     drag.current.actif = false;
     if (phase === "sachet" && trace < 0.92) {
-      if (trace <= 0.04) ouvrir(); // tap simple
+      if (trace <= 0.04) ouvrir();
       else setTrace(0);
     }
   }
@@ -185,7 +292,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
         {(phase === "sachet" || phase === "ouverture" || phase === "sortie") && (
           <>
             <p className="mt-2 text-center font-display text-xl font-bold text-white" aria-live="polite">
-              {phase === "sachet" ? "✨ Trace la ligne pour ouvrir !" : "✨ Les cartes sortent du pack…"}
+              {phase === "sachet" ? "✨ Tourne le pack, puis trace la ligne pour ouvrir !" : "✨ Les cartes sortent du pack…"}
             </p>
             <div className="relative mt-6 flex flex-col items-center">
               {phase !== "sachet" && (
@@ -204,18 +311,24 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
                 </div>
               )}
               <div className="relative">
-                <button onClick={() => { if (trace <= 0.04) ouvrir(); }}
-                  onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}
+                <button onClick={() => { if (supprimeClic.current) { supprimeClic.current = false; return; } if (trace <= 0.04) ouvrir(); }}
+                  onDragStart={e => e.preventDefault()}
+                  onPointerDown={packDown} onPointerMove={packMove} onPointerUp={packUp} onPointerCancel={packUp}
+                  onKeyDown={e => { if (phase !== "sachet" || reduit) return;
+                    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault();
+                      setElastique(false); setRotation(e.key === "ArrowLeft" ? -26 : 26);
+                      timers.current.push(setTimeout(() => { setElastique(true); setRotation(0); }, 450)); } }}
                   disabled={phase !== "sachet"}
                   className={`cc-bloc relative z-0 block touch-none select-none rounded-md ${phase === "sortie" ? "cc-pack-tombe" : ""} ${phase === "sachet" ? "cc-sachet-pret cursor-pointer" : ""}`}
-                  aria-label="Trace la ligne ou touche pour ouvrir le pack">
-                  <Sachet albumNom={albumNom} ouvert={phase !== "sachet"} />
+                  aria-label="Glisse pour tourner le pack 3D, trace la ligne dorée ou touche pour ouvrir">
+                  <Sachet albumNom={albumNom} ouvert={phase !== "sachet"} rotation={rotation} elastique={elastique} />
                 </button>
                 {/* Ligne dorée lumineuse à tracer, sous la bande sertie */}
                 {phase === "sachet" && (
-                  <div aria-hidden className="pointer-events-none absolute inset-x-1 top-9 z-30">
-                    <div className="h-[3px] rounded-full bg-white/20" />
-                    <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#d4af37] via-[#fff3b0] to-white shadow-[0_0_14px_rgba(246,226,122,.95)]"
+                  <div aria-hidden onPointerDown={ligneDown} onPointerMove={ligneMove} onPointerUp={ligneUp} onPointerCancel={ligneUp}
+                    className="absolute inset-x-1 top-6 z-30 h-9 cursor-ew-resize touch-none">
+                    <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/20" />
+                    <div className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-[#d4af37] via-[#fff3b0] to-white shadow-[0_0_14px_rgba(246,226,122,.95)]"
                       style={{ width: `${Math.max(trace, 0.06) * 100}%` }} />
                     <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_18px_rgba(246,226,122,1)] ring-2 ring-[#d4af37]"
                       style={{ left: `${Math.max(trace, 0.06) * 100}%` }} />

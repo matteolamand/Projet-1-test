@@ -3,7 +3,7 @@ import CarteAlbum from "@/components/CarteAlbum";
 import CarteNouveauDesign from "@/components/CarteNouveauDesign";
 import DemoOuverture from "@/components/DemoOuverture";
 import DemoFocus from "@/components/DemoFocus";
-import { Sachet } from "@/components/OuverturePack";
+import { Pack3DDemo } from "@/components/OuverturePack";
 import { ALBUMS, PALIERS } from "@/lib/albums";
 import type { CarteTiree } from "@/components/OuverturePack";
 
@@ -42,7 +42,7 @@ export default function Apercu() {
         <h1 className="font-display text-4xl font-black">🎴 Ouverture TCG Pocket + nouveau design de carte</h1>
         <p className="mt-3 max-w-3xl text-muted">
           Matteo, voici la tranche : ouverture inspirée de ta vidéo, en noir mat et doré —
-          trace la ligne dorée au doigt ou à la souris, le haut du pack s&apos;envole, confettis
+          tourne le pack 3D de droite à gauche au doigt ou à la souris (il a de l&apos;épaisseur !), puis trace la ligne dorée, le haut du pack s&apos;envole, confettis
           en fontaine, cartes une par une sur fond couleur du club, badge <strong>NEW</strong> en
           haut à gauche quand la carte est nouvelle, niveau qui pop en bas à gauche, et la
           carte Icône qui arrive dos visible, se retourne lentement, puis s&apos;incline au doigt
@@ -51,7 +51,7 @@ export default function Apercu() {
 
         <section className="mt-10 flex flex-col items-center gap-5">
           <h2 className="font-display text-2xl font-black">L&apos;ouverture, à essayer</h2>
-          <Sachet albumNom="Ligue des champions" />
+          <Pack3DDemo albumNom="Ligue des champions" />
           <DemoOuverture cartes={demo} />
           <p className="max-w-xl text-center text-sm text-muted">
             La démo contient une carte Icône en dernière position pour que tu voies
@@ -66,7 +66,7 @@ export default function Apercu() {
             Reprise au plus proche de tes deux visuels : portrait très grand derrière,
             montage action en pied devant, fond dramatique, pays en hexagone en haut,
             numéro de maillot à gauche, logo du club à droite, poste juste au-dessus
-            du nom. Échantillon de deux cartes seulement, à comparer avec tes références.
+            du nom — les quatre infos dans des hexagones à six côtés bordure métallique. Échantillon de deux cartes seulement, à comparer avec tes références.
           </p>
           <div className="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2">
             {NOUVEAU.map(({ id, numeroMaillot, codePoste, bordure, pays, action }) => {

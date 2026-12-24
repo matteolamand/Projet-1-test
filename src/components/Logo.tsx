@@ -13,7 +13,7 @@ export default function Logo({ taille = 96, variante }: { taille?: number; varia
     // aucune ombre portée, aucun rectangle visible.
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={LOGO_CC} alt="Cards Collector" width={taille} height={Math.round(taille * 1.68)}
+      <img draggable={false} src={LOGO_CC} alt="Cards Collector" width={taille} height={Math.round(taille * 1.68)}
         className="shrink-0 object-cover"
         style={{ width: taille, height: taille * 1.68, mixBlendMode: "screen",
           filter: "contrast(1.12) brightness(1.06) saturate(1.1)",
@@ -23,7 +23,7 @@ export default function Logo({ taille = 96, variante }: { taille?: number; varia
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={LOGO_CC} alt="Cards Collector" width={taille} height={Math.round(taille * 1.68)}
+    <img draggable={false} src={LOGO_CC} alt="Cards Collector" width={taille} height={Math.round(taille * 1.68)}
       className="shrink-0 rounded-[12%] object-cover ring-1 ring-[#d4af37]/60"
       style={{ width: taille, height: taille * 1.68, boxShadow: "0 4px 18px rgba(0,0,0,.65)" }} />
   );

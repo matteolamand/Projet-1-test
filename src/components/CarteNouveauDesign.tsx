@@ -12,7 +12,7 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 // anguleux, portrait très grand derrière, montage action devant, fond
 // dramatique, pays hexagone haut centre, numéro de maillot grand à
 // gauche (quand connu, jamais inventé), logo club petit à droite, poste
-// trapèze juste au-dessus du nom, prénom + NOM capitales en bas.
+// hexagones 6 côtés (drapeau, numéro, club, poste) bordure métal du niveau.
 // Niveaux par doublons : 1 Recrue argent/club, 2 Titulaire bleu + étoiles,
 // 3 Star violet + signature stylisée (c'est l'écriture vue sur Yamal),
 // 4 Élite noir/or + halo, 5 Légende or + paillettes/trophée/stats,
@@ -33,6 +33,26 @@ const METAUX = [
   "linear-gradient(150deg,#8a6414,#e8c766 28%,#b98a24 52%,#f6e27a 74%,#7a5510)", // 5 or
   "linear-gradient(150deg,#ff8ac2,#ffd166 24%,#8affd1 46%,#7fe7ff 66%,#c8a2ff 84%,#ff8ac2)", // 6 holo
 ];
+// Hexagone à 6 côtés (demande Matteo 2026-12-24, comme ses visuels) :
+// bordure métallique selon le niveau, fond noir mat, contenu centré.
+const HEXA = "polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)";
+function Hexagone({ metal, className = "", style, children, titre }: {
+  metal: string; className?: string; style?: React.CSSProperties;
+  children: React.ReactNode; titre?: string;
+}) {
+  return (
+    <span title={titre} aria-label={titre}
+      className={`flex items-center justify-center ${className}`}
+      style={{ ...style, background: metal, clipPath: HEXA,
+        filter: "drop-shadow(0 4px 8px rgba(0,0,0,.75))" }}>
+      <span className="flex h-[86%] w-[88%] items-center justify-center overflow-hidden bg-[#0a0908]/92"
+        style={{ clipPath: HEXA,
+          backgroundImage: "radial-gradient(90% 90% at 50% 18%, rgba(246,226,122,.20), transparent 62%)" }}>
+        {children}
+      </span>
+    </span>
+  );
+}
 export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait, action,
   info, numeroMaillot, codePoste, poste, bordure, pays, categorie = "joueur", eager = false,
   exemplaires, mention, grand = false, photoContain, tiltActif = true }: {
@@ -204,28 +224,29 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
 
           {/* Pays hexagone haut centre */}
           {drapeau && !inconnu && (
-            <span title={nationalite} aria-label={nationalite}
-              className="absolute left-1/2 top-[1.1%] z-30 flex h-[6.2%] w-[25%] -translate-x-1/2 items-center justify-center overflow-hidden bg-black/70 text-[5.2cqw] leading-none"
-              style={{ clipPath: "polygon(18% 0,82% 0,100% 50%,82% 100%,18% 100%,0 50%)",
-                boxShadow: `0 0 0 2px ${metalFin}` }}>
+            <Hexagone metal={metal} titre={nationalite}
+              className="absolute left-1/2 top-[0.7%] z-30 h-[7%] w-[19%] -translate-x-1/2 text-[5.4cqw] leading-none">
               {drapeau}
-            </span>
+            </Hexagone>
           )}
           {/* Badge niveau / catégorie haut gauche */}
           <span className="absolute left-[2%] top-[1.6%] z-30 rounded bg-black/65 px-[2cqw] py-[0.8cqw] font-label text-[3.1cqw] font-black uppercase tracking-[0.14em] text-[#f6e27a] ring-1 ring-[#d4af37]/60">
             {inconnu ? "?" : categorie === "icone" ? "★ Icône" : categorie === "coach" ? "🧠 Coach" : `Niv. ${actuel?.niveau} ${actuel?.nom}`}
           </span>
           {numeroMaillot !== undefined && !inconnu && (
-            <span className="absolute left-[2.2%] top-[40%] z-30 w-[10%] text-center font-display text-[11.5cqw] font-black leading-none tracking-tighter text-white"
-              style={{ textShadow: "0 4px 14px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9)" }}>
-              {numeroMaillot}
-            </span>
+            <Hexagone metal={metal} titre={`Numéro ${numeroMaillot}`}
+              className="absolute left-[1%] top-[39%] z-30 aspect-[86/100] w-[15.5%] font-display text-[7.6cqw] font-black leading-none tracking-tighter text-white">
+              <span style={{ textShadow: "0 2px 8px rgba(0,0,0,.95)" }}>{numeroMaillot}</span>
+            </Hexagone>
           )}
           {logo && !inconnu && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt={club} loading={eager ? "eager" : "lazy"}
-              className="absolute right-[1.4%] top-[43%] z-30 w-[11%] object-contain"
-              style={{ filter: "drop-shadow(0 5px 10px rgba(0,0,0,.9))" }} />
+            <Hexagone metal={metal} titre={club}
+              className="absolute right-[1%] top-[39%] z-30 aspect-[86/100] w-[15.5%]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo} alt={club} loading={eager ? "eager" : "lazy"}
+                className="max-h-[78%] w-[72%] object-contain"
+                style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.9))" }} />
+            </Hexagone>
           )}
 
           <div className="absolute inset-x-[3%] bottom-[1.6%] z-20 px-[4%] pb-[2.2%] pt-[3.2%] text-center"
@@ -236,12 +257,10 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
                   : `linear-gradient(90deg, rgba(0,0,0,.88), ${cc.accent} 52%, rgba(0,0,0,.88))`,
               clipPath: "polygon(0 30%,12% 0,88% 0,100% 30%,97% 100%,3% 100%)" }}>
             {code && !inconnu && (
-              <div className="mx-auto mb-[0.8cqw] w-fit px-[9cqw] py-[0.9cqw] text-center font-display text-[5cqw] font-black leading-none tracking-[0.14em] text-white"
-                style={{ background: "rgba(0,0,0,.82)",
-                  clipPath: "polygon(16% 0,84% 0,100% 100%,0 100%)",
-                  boxShadow: `inset 0 0 0 1px ${metalFin}` }}>
+              <Hexagone metal={metal} titre={code}
+                className="mx-auto mb-[0.8cqw] h-[7.2cqw] w-fit min-w-[30cqw] px-[7cqw] text-center font-display text-[4.8cqw] font-black leading-none tracking-[0.14em] text-white">
                 {code}
-              </div>
+              </Hexagone>
             )}
             <p className="truncate font-display text-[7.2cqw] font-black leading-none text-white"
               style={{ textShadow: "0 3px 10px rgba(0,0,0,.65)" }}>
