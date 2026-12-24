@@ -49,14 +49,14 @@ const EFFETS = [
 ];
 export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait, action,
   info, numeroMaillot, codePoste, poste, bordure, pays, categorie = "joueur", eager = false,
-  exemplaires, mention, grand = false, photoContain, tiltActif = true, vivante = false }: {
+  exemplaires, mention, grand = false, photoContain, tiltActif = true, vivante = false, pleinCadre = false }: {
   joueur: string; club: string; photo?: string; photoAction?: string;
   portrait?: string; action?: string; info?: InfoJoueur;
   numeroMaillot?: number; codePoste?: string; poste?: string;
   bordure?: "or"; pays?: "PT" | "FR";
   categorie?: "joueur" | "icone" | "coach" | "star"; eager?: boolean;
   exemplaires?: number; mention?: string; grand?: boolean;
-  photoContain?: boolean; tiltActif?: boolean; vivante?: boolean;
+  photoContain?: boolean; tiltActif?: boolean; vivante?: boolean; pleinCadre?: boolean;
 }) {
   const cc = couleursClub(club);
   const inconnu = exemplaires === 0;
@@ -75,13 +75,14 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
   const buts = info?.carriere?.reduce((s, e) => s + (e.buts ?? 0), 0) ?? 0;
   // Double image : portrait/photo d'action derrière, détouré devant.
   // Une seule photo = devant seulement (pas de visage doublé).
-  const imgDerriere = portrait ?? (photoContain !== false && photoAction && photoAction !== photo ? photoAction : undefined);
-  const imgDevant = action ?? (photoContain === false ? undefined : photo);
-  const imgPlein = !imgDevant && !imgDerriere ? photo : undefined;
+  const imgDerriere = pleinCadre ? undefined : portrait ?? (photoContain !== false && photoAction && photoAction !== photo ? photoAction : undefined);
+  const imgDevant = pleinCadre ? undefined : action ?? (photoContain === false ? undefined : photo);
+  const imgPlein = pleinCadre ? (photoAction ?? photo) : !imgDevant && !imgDerriere ? photo : undefined;
   const metal = inconnu
     ? "linear-gradient(150deg,#3a3a3a,#141414 55%,#2e2e2e)"
     : categorie === "icone"
       ? "linear-gradient(150deg,#ffffff,#d4af37 42%,#fff8dc 60%,#b8860b)"
+      : categorie === "star" ? METAUX[4]
       : bordure === "or" ? METAUX[4]
       : METAUX[Math.max(0, niveau)];
   const metalFin = niveau === 5 ? "#7fe7ff" : niveau === 2 ? "#e9c8ff" : niveau === 1 ? "#bcd6ff" : "#e8c766";
@@ -255,11 +256,11 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
               <span className="absolute inset-0 z-20 flex items-center justify-center font-display text-[22cqw] font-black text-white/35">?</span>
             ) : null}
             {niveau === 5 && !inconnu && <div aria-hidden className="cc-holo-voile pointer-events-none absolute inset-0 z-30" />}
-            {niveau >= 4 && !inconnu && (
+            {niveau >= 4 && categorie === "joueur" && !inconnu && (
               <span aria-hidden className="absolute right-[4%] top-[3%] z-30 text-[7cqw] drop-shadow">🏆</span>
             )}
             {/* Signature stylisée dès le Niveau 3 Star (l'écriture de Yamal) */}
-            {niveau >= 2 && !inconnu && categorie === "joueur" && (
+            {((niveau >= 2 && categorie === "joueur") || categorie === "star") && !inconnu && (
               <p aria-hidden className="absolute inset-x-[4%] bottom-[7%] z-30 truncate text-center font-signature text-[9.5cqw] leading-none text-[#f6e27a]"
                 style={{ textShadow: "0 2px 10px rgba(0,0,0,.95)" }}>
                 {nomComplet}
@@ -313,7 +314,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
               style={{ textShadow: "0 3px 10px rgba(0,0,0,.65)" }}>
               {inconnu ? "À découvrir" : <>{prenom}{nom && <> <span className="uppercase">{nom}</span></>}</>}
             </p>
-            {niveau >= 4 && !inconnu && (matchs > 0 || buts > 0) ? (
+            {niveau >= 4 && categorie === "joueur" && !inconnu && (matchs > 0 || buts > 0) ? (
               <p className="mt-[0.5cqw] max-w-full truncate font-label text-[3.3cqw] font-bold uppercase tracking-wider text-[#f6e27a]">
                 🏆 {matchs > 0 ? `${matchs} matchs connus` : ""}{matchs > 0 && buts > 0 ? " · " : ""}{buts > 0 ? `${buts} buts` : ""}
               </p>

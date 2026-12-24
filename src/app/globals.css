@@ -374,3 +374,28 @@ body {
   .cc-eclat-carte { opacity: 0; }
   .cc-reflet-carte { transition: none; }
 }
+
+/* Animation VISIBLE en boucle façon vidéo Yıldız (correction Matteo
+   2026-12-24 : animation invisible) : gros plan incliné qui recule,
+   se redresse, flotte, puis recommence. Aperçu Dembélé + focus renforcé. */
+@keyframes cc-boucle-carte {
+  0% { transform: perspective(760px) rotateY(-26deg) rotateX(8deg) scale(1.24) translateY(18px); }
+  22% { transform: perspective(760px) rotateY(7deg) rotateX(-3deg) scale(1.02) translateY(-4px); }
+  34% { transform: perspective(760px) rotateY(0) rotateX(0) scale(1) translateY(0); }
+  52% { transform: perspective(760px) rotateY(4deg) rotateX(-2deg) scale(1.015) translateY(-9px); }
+  70% { transform: perspective(760px) rotateY(-4deg) rotateX(2deg) scale(1.015) translateY(-3px); }
+  86% { transform: perspective(760px) rotateY(0) rotateX(0) scale(1) translateY(0); opacity: 1; }
+  94% { opacity: .25; }
+  100% { transform: perspective(760px) rotateY(-26deg) rotateX(8deg) scale(1.24) translateY(18px); opacity: 1; }
+}
+.cc-boucle-carte { animation: cc-boucle-carte 6.5s ease-in-out infinite; transform-style: preserve-3d; will-change: transform; }
+/* Reflets holographiques irisés qui glissent le long des bordures */
+@keyframes cc-bordure-holo { 0% { background-position: 0% 50%; opacity: .85; }
+  50% { background-position: 100% 50%; opacity: 1; } 100% { background-position: 0% 50%; opacity: .85; } }
+.cc-bordure-holo { padding: 3px; border-radius: 1.35rem;
+  background: linear-gradient(135deg,#f6e27a,#ff8ac2,#7fe7ff,#8affd1,#f6e27a,#c8a2ff,#f6e27a);
+  background-size: 300% 300%; animation: cc-bordure-holo 4.5s ease-in-out infinite;
+  box-shadow: 0 0 42px rgba(246,226,122,.45), 0 0 90px rgba(127,231,255,.22); }
+@media (prefers-reduced-motion: reduce) {
+  .cc-boucle-carte, .cc-bordure-holo { animation: none; }
+}

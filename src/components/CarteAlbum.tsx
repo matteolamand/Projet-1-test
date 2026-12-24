@@ -8,15 +8,16 @@ import { nationaliteFr, posteFr } from "@/lib/traductions";
 // Face de carte : nouveau design généralisé fidèle aux références de
 // Matteo (Nuno Mendes / Saliba), feu vert 2026-12-23. Voir
 // CarteNouveauDesign.tsx pour l'inventaire et les niveaux 1 à 6.
-export default function CarteAlbum({ joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, eager = false, categorie = "joueur", numeroMaillot, vivante = false }: {
+export default function CarteAlbum({ joueur, club, poste, photo, photoAction, exemplaires, mention, grand, photoContain, info, tiltActif = true, eager = false, categorie = "joueur", numeroMaillot, vivante = false, pleinCadre = false, codePoste }: {
   numero?: number; joueur: string; club: string; poste?: string; photo?: string; categorie?: "joueur" | "icone" | "coach" | "star";
   exemplaires: number; mention?: string; grand?: boolean; photoContain?: boolean; photoAction?: string; info?: InfoJoueur; tiltActif?: boolean;
-  eager?: boolean; numeroMaillot?: number; vivante?: boolean;
+  eager?: boolean; numeroMaillot?: number; vivante?: boolean; pleinCadre?: boolean; codePoste?: string;
 }) {
   if (categorie === "star") return (
-    <CarteStar joueur={joueur} club={club} photo={photo} photoAction={photoAction}
+    <CarteStar joueur={joueur} club={club} poste={poste} photo={photo} photoAction={photoAction}
       photoContain={photoContain} exemplaires={exemplaires} mention={mention}
-      grand={grand} info={info} eager={eager} vivante={vivante} />
+      grand={grand} info={info} eager={eager} vivante={vivante}
+      numeroMaillot={numeroMaillot} codePoste={codePoste} pleinCadre={pleinCadre} />
   );
   return (
     <CarteNouveauDesign joueur={joueur} club={club} poste={poste} photo={photo}

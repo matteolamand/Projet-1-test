@@ -29,6 +29,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer }: {
       <div aria-hidden className="cc-halo-pulse pointer-events-none absolute left-1/2 top-1/2 h-[130vmin] w-[130vmin] rounded-full" />
       <div aria-hidden className="cc-poussieres pointer-events-none absolute inset-0" />
       <div className="relative flex max-h-full flex-col items-center" onClick={e => e.stopPropagation()}>
+        <div className={retournee ? "" : "cc-boucle-carte"}>
         <button type="button" onClick={() => setRetournee(r => !r)}
           aria-pressed={retournee}
           aria-label={retournee
@@ -49,6 +50,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer }: {
             </span>
           </span>
         </button>
+        </div>
         <p className="mt-5 text-center font-display font-bold text-[#f6e27a]">
           {retournee ? "👆 Touche la carte pour revenir sur la face" : "👆 Touche la carte pour la retourner"}
         </p>

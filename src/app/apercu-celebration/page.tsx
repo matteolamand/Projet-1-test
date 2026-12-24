@@ -28,6 +28,7 @@ export default function Apercu() {
   const zidane = icones.find(c => c.joueur === "Zidane");
   const stars = ALBUMS.find(a => a.id === "stars-signees")?.cartes ?? [];
   const starDemo = stars.find(c => c.club === "Paris Saint-Germain");
+  const dembele = starDemo;
   const demo: CarteTiree[] = [
     ...["ldc-paris-saint-germain-nuno-mendes", "ldc-arsenal-saliba", "ldc-manchester-city-haaland"]
       .map((id, i) => {
@@ -51,6 +52,39 @@ export default function Apercu() {
           carte Icône qui arrive dos visible, se retourne lentement, puis s&apos;incline au doigt
           avec reflet holographique.
         </p>
+
+        <section className="mt-10 overflow-hidden rounded-[var(--radius-card)] bg-black px-4 py-10 ring-1 ring-[#d4af37]/50">
+          <h2 className="text-center font-display text-3xl font-black text-[#f6e27a]">✍️ Aperçu Star signée célébration — Ousmane Dembélé</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-white/80">
+            Une seule carte pour valider, comme tu l&apos;as demandé : cadre fidèle
+            numéro <strong>10 à gauche</strong>, logo PSG à droite, drapeau France en haut,
+            poste RW au-dessus du nom, signature dorée, photo plein cadre ambiance
+            nocturne. Animation visible en boucle façon ta vidéo : gros plan incliné
+            qui recule et se redresse, flottement, halo doré qui pulse, reflets
+            holographiques sur les bordures, éclat qui glisse, poussières dorées.
+            Touche ou survole la carte pour l&apos;incliner au doigt.
+          </p>
+          {dembele && (
+            <div className="relative mx-auto mt-10 flex max-w-md justify-center py-8">
+              <div aria-hidden className="cc-halo-pulse pointer-events-none absolute left-1/2 top-1/2 h-[125%] w-[125%] rounded-full" />
+              <div aria-hidden className="cc-poussieres pointer-events-none absolute inset-0" />
+              <div className="cc-boucle-carte relative w-[min(78vw,340px)]">
+                <div className="cc-bordure-holo">
+                  <CarteAlbum joueur={dembele.joueur} club={dembele.club} poste={dembele.poste}
+                    photo={dembele.photo} photoAction={dembele.photoAction} photoContain={dembele.photoContain}
+                    exemplaires={1} info={dembele.info} categorie="star" numeroMaillot={10}
+                    codePoste="RW" pleinCadre vivante eager />
+                </div>
+              </div>
+            </div>
+          )}
+          <p className="mx-auto max-w-2xl text-center text-xs text-white/60">
+            Photo : TheSportsDB (portrait nocturne plein cadre, inspecté) — la source
+            ne propose pas de fanart de sa célébration téléphone sous la pluie, donc
+            je n&apos;ai pas copié ta photo protégée ; ambiance la plus proche disponible.
+            Les autres Stars gardent leurs photos actuelles tant que tu n&apos;as pas validé.
+          </p>
+        </section>
 
         <section className="mt-10 flex flex-col items-center gap-5">
           <h2 className="font-display text-2xl font-black">L&apos;ouverture, à essayer</h2>
@@ -109,9 +143,9 @@ export default function Apercu() {
         <section className="mt-14">
           <h2 className="font-display text-2xl font-black">✍️ Album Stars signées — le meilleur joueur de chaque club</h2>
           <p className="mt-2 max-w-3xl text-sm text-muted">
-            36 cartes sobres comme ta référence Baturina : cadre doré épais, photo
-            d&apos;action plein cadre, nom en capitales et signature dorée stylisée
-            par-dessus. Dembélé, Mbappé, Yamal, Kane, Salah, Haaland… une par club.
+            36 cartes avec le même cadre fidèle que les autres : numéro à gauche,
+            logo du club à droite, drapeau en haut, poste au-dessus du nom, bordure
+            dorée pailletée et signature dorée stylisée. Dembélé, Mbappé, Yamal, Kane, Salah, Haaland… une par club.
             Elles tombent dans les packs <strong>1 fois sur 15</strong>, à position
             aléatoire, badge NEW si c&apos;est ta première, et valent
             <strong> +150 points</strong> au classement. Album dédié avec progression,
@@ -124,7 +158,7 @@ export default function Apercu() {
               return (
                 <CarteAlbum key={c.id} joueur={c.joueur} club={c.club} poste={c.poste}
                   photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
-                  exemplaires={1} info={c.info} categorie="star" vivante eager />
+                  exemplaires={1} info={c.info} categorie="star" numeroMaillot={c.numeroMaillot} vivante eager />
               );
             })}
           </div>
