@@ -11,14 +11,14 @@ export const metadata = { title: "Aperçu ouverture + nouveau design — Cards C
 
 // Aperçu tranche 2026-12-23 (Matteo) : ouverture façon Pokémon TCG Pocket
 // (ligne à tracer, badge NEW, Icône dos + inspection) et NOUVEAU design
-// de carte d'après ses références Nuno Mendes (doré) / Saliba (argenté),
+// de carte d'après ses références Nuno Mendes / Saliba (doré partout, correction Matteo 2026-12-24),
 // en échantillon seulement, côte à côte avec le design actuel.
 // Numéros de maillot vérifiés : Nuno Mendes 25, Saliba 2, Haaland 9,
 // Mbappé 10 et Yamal 10 (depuis 2025-26), Zidane 5 au Real Madrid.
 const NOUVEAU = [
   { id: "ldc-paris-saint-germain-nuno-mendes", numeroMaillot: 25, codePoste: "LB", bordure: "or" as const, pays: "PT" as const,
     action: "https://r2.thesportsdb.com/images/media/player/render/30a21v1659776719.png" },
-  { id: "ldc-arsenal-saliba", numeroMaillot: 2, codePoste: "CB", bordure: "argent" as const, pays: "FR" as const,
+  { id: "ldc-arsenal-saliba", numeroMaillot: 2, codePoste: "CB", bordure: "or" as const, pays: "FR" as const,
     action: "https://r2.thesportsdb.com/images/media/player/render/h9bd261609697470.png" },
 ];
 
@@ -107,7 +107,7 @@ export default function Apercu() {
             <strong> signature stylisée</strong> : elle apparaît à partir du
             <strong> Niveau 3 Star</strong> (6 exemplaires), comme sur les vraies cartes
             premium. Voici le même joueur aux 6 niveaux, pour voir les différences :
-            Niveau 1 Recrue argent et couleurs du club ; Niveau 2 Titulaire bordure
+            Niveau 1 Recrue doré et couleurs du club ; Niveau 2 Titulaire bordure
             bleue et étoiles ; Niveau 3 Star violet et signature ; Niveau 4 Élite
             noir et or avec halo doré ; Niveau 5 Légende or, paillettes, trophée et
             stats ; Niveau 6 GOAT holographique arc-en-ciel qui s&apos;incline au

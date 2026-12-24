@@ -17,7 +17,7 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 // logo club dans le panneau latéral droit, poste trapèze bas juste
 // au-dessus du nom, bandeau bas couleurs du club, contour métal du
 // niveau (doré sur la référence) + diagonales géométriques.
-// Niveaux par doublons : 1 Recrue argent/club, 2 Titulaire bleu + étoiles,
+// Niveaux par doublons : 1 Recrue doré/club, 2 Titulaire bleu + étoiles,
 // 3 Star violet + signature stylisée (c'est l'écriture vue sur Yamal),
 // 4 Élite noir/or + halo, 5 Légende or + paillettes/trophée/stats,
 // 6 GOAT holographique + inclinaison 3D. Icône blanc/or, Coach noir/or.
@@ -30,7 +30,7 @@ const CODES_POSTE: Record<string, string> = {
   "Attaquant": "ST", "Attaquant de soutien": "SS", "Entraîneur": "COACH",
 };
 const METAUX = [
-  "linear-gradient(150deg,#6b7280,#e2e8f0 28%,#94a3b8 52%,#ffffff 74%,#64748b)", // 1 argent
+  "linear-gradient(150deg,#7a5510,#f6e27a 28%,#c9972f 52%,#fff3b0 74%,#8a6414)", // 1 doré
   "linear-gradient(150deg,#123a7d,#6ea8ff 30%,#1d4e9e 52%,#bcd6ff 74%,#0b2a5e)", // 2 bleu
   "linear-gradient(150deg,#4F1C51,#c77ddb 30%,#7a2d80 52%,#f0c8ff 74%,#35103a)", // 3 violet
   "linear-gradient(150deg,#111111,#d4af37 42%,#2a2416 58%,#f6e27a 78%,#000000)", // 4 noir/or
@@ -43,7 +43,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
   joueur: string; club: string; photo?: string; photoAction?: string;
   portrait?: string; action?: string; info?: InfoJoueur;
   numeroMaillot?: number; codePoste?: string; poste?: string;
-  bordure?: "or" | "argent"; pays?: "PT" | "FR";
+  bordure?: "or"; pays?: "PT" | "FR";
   categorie?: "joueur" | "icone" | "coach"; eager?: boolean;
   exemplaires?: number; mention?: string; grand?: boolean;
   photoContain?: boolean; tiltActif?: boolean;
@@ -72,7 +72,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
     ? "linear-gradient(150deg,#3a3a3a,#141414 55%,#2e2e2e)"
     : categorie === "icone"
       ? "linear-gradient(150deg,#ffffff,#d4af37 42%,#fff8dc 60%,#b8860b)"
-      : bordure === "or" ? METAUX[4] : bordure === "argent" ? METAUX[0]
+      : bordure === "or" ? METAUX[4]
       : METAUX[Math.max(0, niveau)];
   const metalFin = niveau === 5 ? "#7fe7ff" : niveau === 2 ? "#e9c8ff" : niveau === 1 ? "#bcd6ff" : "#e8c766";
   // Tons réels du club (2026-12-24, demande Matteo) : cadre principal vif
