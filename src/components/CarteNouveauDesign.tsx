@@ -37,6 +37,16 @@ const METAUX = [
   "linear-gradient(150deg,#8a6414,#e8c766 28%,#b98a24 52%,#f6e27a 74%,#7a5510)", // 5 or
   "linear-gradient(150deg,#ff8ac2,#ffd166 24%,#8affd1 46%,#7fe7ff 66%,#c8a2ff 84%,#ff8ac2)", // 6 holo
 ];
+// Effets de bordure par palier (Matteo 2026-12-24 : différences pas assez
+// visibles) : couleurs gardées, or/diamants/paillettes/reflets progressifs.
+const EFFETS = [
+  { gemme: "#f6e27a", densite: 0.5, diamants: 0, reflet: false },   // 1 Recrue doré pailleté fin
+  { gemme: "#bcd6ff", densite: 0.7, diamants: 4, reflet: false },   // 2 Titulaire gemmes bleues coins
+  { gemme: "#f0c8ff", densite: 0.9, diamants: 8, reflet: true },    // 3 Star diamants violets + reflet
+  { gemme: "#fff3b0", densite: 1.1, diamants: 12, reflet: true },   // 4 Élite diamants or
+  { gemme: "#ffffff", densite: 1.5, diamants: 16, reflet: true },   // 5 Légende paillettes denses
+  { gemme: "#7fe7ff", densite: 1.8, diamants: 20, reflet: true },   // 6 GOAT diamants holo
+];
 export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait, action,
   info, numeroMaillot, codePoste, poste, bordure, pays, categorie = "joueur", eager = false,
   exemplaires, mention, grand = false, photoContain, tiltActif = true }: {
@@ -113,6 +123,34 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
       <div className={`relative aspect-[72/100] overflow-hidden rounded-[7%/5%] p-[1.6%] ${niveau === 5 && !inconnu ? "cc-holo" : ""}`}
         style={niveau === 5 && !inconnu ? undefined : { background: metal }}>
         {niveau >= 4 && !inconnu && <div aria-hidden className="cc-paillettes pointer-events-none absolute inset-0 z-40" />}
+        {/* Bordure dorée pailletée sur les côtés (capture Matteo 2026-12-24),
+            présente sur toutes les cartes, plus dense à chaque palier */}
+        {!inconnu && (() => { const ef = categorie === "icone"
+            ? { gemme: "#ffffff", densite: 1.4, diamants: 16, reflet: true }
+            : EFFETS[Math.max(0, niveau)];
+          const diamants = Array.from({ length: ef.diamants }, (_, i) => {
+            const cote = i % 2 === 0; const rang = Math.floor(i / 2);
+            const total = Math.max(1, Math.ceil(ef.diamants / 2) - 1);
+            return { cote, top: `${8 + (rang / total) * 84}%` };
+          });
+          return (<>
+            <span aria-hidden className="cc-bordure-pailletee pointer-events-none absolute inset-y-0 left-0 z-40 w-[2.2%]"
+              style={{ opacity: Math.min(1, ef.densite), ["--gemme" as string]: ef.gemme }} />
+            <span aria-hidden className="cc-bordure-pailletee pointer-events-none absolute inset-y-0 right-0 z-40 w-[2.2%]"
+              style={{ opacity: Math.min(1, ef.densite), ["--gemme" as string]: ef.gemme }} />
+            <span aria-hidden className="cc-bordure-pailletee pointer-events-none absolute inset-x-0 top-0 z-40 h-[1.4%]"
+              style={{ opacity: Math.min(1, ef.densite * .8), ["--gemme" as string]: ef.gemme }} />
+            <span aria-hidden className="cc-bordure-pailletee pointer-events-none absolute inset-x-0 bottom-0 z-40 h-[1.4%]"
+              style={{ opacity: Math.min(1, ef.densite * .8), ["--gemme" as string]: ef.gemme }} />
+            {diamants.map((d, i) => (
+              <span key={i} aria-hidden className="cc-diamant pointer-events-none absolute z-40"
+                style={{ top: d.top, [d.cote ? "left" : "right"]: "0.35%",
+                  background: `linear-gradient(135deg,#ffffff,${ef.gemme} 55%,#8a6414)`,
+                  boxShadow: `0 0 6px ${ef.gemme}, inset 0 0 2px #fff`,
+                  animationDelay: `${(i % 6) * 0.35}s` }} />
+            ))}
+            {ef.reflet && <span aria-hidden className="cc-reflet-bordure pointer-events-none absolute inset-0 z-40" />}
+          </>); })()}
         <div className="relative h-full w-full overflow-hidden rounded-[6%/4.4%]" style={{ background: cadre }}>
           {/* Panneaux latéraux segmentés du cadre (références Nuno/Saliba) :
               gauche ton principal, droite ton secondaire, coupes diagonales */}

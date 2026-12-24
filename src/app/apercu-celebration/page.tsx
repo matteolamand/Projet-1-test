@@ -42,7 +42,7 @@ export default function Apercu() {
         <h1 className="font-display text-4xl font-black">🎴 Ouverture TCG Pocket + nouveau design de carte</h1>
         <p className="mt-3 max-w-3xl text-muted">
           Matteo, voici la tranche : ouverture inspirée de ta vidéo, en noir mat et doré —
-          tourne le pack 3D de droite à gauche au doigt ou à la souris (il a de l&apos;épaisseur !), puis trace la ligne dorée, le haut du pack s&apos;envole, confettis
+          tourne le pack foil 3D de droite à gauche au doigt ou à la souris (sertissages striés haut et bas, film brillant, vraie épaisseur !), puis trace la ligne dorée, le haut du pack s&apos;envole, étincelles et rayons de lumière noir et doré jaillissent en haut, confettis
           en fontaine, cartes une par une sur fond couleur du club, badge <strong>NEW</strong> en
           haut à gauche quand la carte est nouvelle, niveau qui pop en bas à gauche, et la
           carte Icône qui arrive dos visible, se retourne lentement, puis s&apos;incline au doigt
@@ -107,10 +107,12 @@ export default function Apercu() {
             <strong> signature stylisée</strong> : elle apparaît à partir du
             <strong> Niveau 3 Star</strong> (6 exemplaires), comme sur les vraies cartes
             premium. Voici le même joueur aux 6 niveaux, pour voir les différences :
-            Niveau 1 Recrue doré et couleurs du club ; Niveau 2 Titulaire bordure
-            bleue et étoiles ; Niveau 3 Star violet et signature ; Niveau 4 Élite
-            noir et or avec halo doré ; Niveau 5 Légende or, paillettes, trophée et
-            stats ; Niveau 6 GOAT holographique arc-en-ciel qui s&apos;incline au
+            Niveau 1 Recrue bordure dorée pailletée et couleurs du club ; Niveau 2 Titulaire bordure
+            bleue, étoiles et gemmes bleues aux coins ; Niveau 3 Star violet, signature,
+            diamants incrustés sur les côtés et reflet qui balaye la bordure ; Niveau 4 Élite
+            noir et or, diamants or et halo doré ; Niveau 5 Légende or dense de
+            paillettes, diamants, trophée et stats ; Niveau 6 GOAT holographique
+            arc-en-ciel, diamants partout, qui s&apos;incline au
             doigt ou à la souris. Les seuils sont le nombre d&apos;exemplaires de la
             même carte dans ta collection.
           </p>
@@ -131,6 +133,7 @@ export default function Apercu() {
                   <figcaption className="mt-2 text-center text-sm font-bold">
                     Niveau {palier.niveau} — {palier.nom}
                     <span className="block text-xs font-semibold text-muted">{palier.seuil} exemplaire{palier.seuil > 1 ? "s" : ""} et +</span>
+                    <span className="block text-xs font-semibold text-[#f6e27a]">{["Bordure dorée pailletée","Gemmes bleues + étoiles","Diamants violets + signature + reflet","Diamants or + halo","Paillettes denses + diamants + trophée","Diamants holographiques + inclinaison"][palier.niveau - 1]}</span>
                   </figcaption>
                 </figure>
               );

@@ -27,37 +27,56 @@ const SERTI = "linear-gradient(180deg, rgba(246,226,122,.14), transparent 40%, r
 // bougent avec la rotation, ombre au sol qui se resserre. Rotation
 // droite-gauche au drag, retour élastique au relâcher (voir OuverturePack
 // et Pack3DDemo). Profondeur 32px.
-const PROFONDEUR = 32;
+const PROFONDEUR = 42;
 export function Sachet({ albumNom, ouvert, rotation = 0, elastique = false }: {
   albumNom: string; ouvert?: boolean; rotation?: number; elastique?: boolean;
 }) {
   const face = (
-    <>
-      <div aria-hidden className={`relative z-20 h-8 overflow-hidden rounded-t-md ring-1 ring-[#d4af37]/45 ${ouvert ? "cc-bande-ouvre" : ""}`}
-        style={{ background: SERTI }}>
-        <div className="absolute inset-x-0 bottom-0 h-px bg-[#f6e27a]/70" />
+    <div className="overflow-hidden rounded-[4px] shadow-[0_38px_64px_-18px_rgba(0,0,0,.94)]">
+      {/* Sertissage supérieur strié, comme un vrai booster foil */}
+      <div aria-hidden className={`cc-sertissage relative z-20 flex h-11 items-center justify-between px-3 ${ouvert ? "cc-bande-ouvre" : ""}`}>
+        <span className="grid h-6 w-6 grid-cols-3 gap-[2px] rounded-[3px] bg-black/70 p-[3px] ring-1 ring-[#d4af37]/70">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <span key={i} className={i % 2 ? "bg-[#f6e27a]/85" : "bg-white/25"} />
+          ))}
+        </span>
+        <span className="rounded-full bg-black px-2.5 py-1 font-label text-[8px] font-black uppercase tracking-[0.14em] text-[#f6e27a] ring-1 ring-[#d4af37]/80">
+          <span className="mr-1 text-[13px] leading-none text-white">5</span> cartes par pack
+        </span>
+        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-[#7a5510] via-[#fff3b0] to-[#7a5510]" />
       </div>
-      <div className="cc-pack-matiere relative overflow-hidden rounded-b-md">
-        <div aria-hidden className="cc-pack-reflet pointer-events-none absolute inset-0"
-          style={{ transform: `translateX(${rotation * 2.2}px)`, opacity: 0.55 + Math.abs(rotation) / 60 }} />
-        <div aria-hidden className="pointer-events-none absolute inset-3 rounded-sm ring-1 ring-[#d4af37]/35" />
-        <div className="relative flex aspect-[3/4.05] flex-col items-center justify-center px-6 py-8 text-center">
-          <Logo taille={104} variante="pack" />
-          <p className="cc-or-foil -mt-3 whitespace-nowrap font-display text-[1.05rem] font-black uppercase leading-none tracking-[0.22em] sm:text-[1.15rem]">
-            Card Collector
+      {/* Film foil noir mat / doré : reflets froissés, bords dorés */}
+      <div className="cc-film-foil relative overflow-hidden">
+        <div aria-hidden className="cc-pack-reflet pointer-events-none absolute inset-0 z-20"
+          style={{ transform: `translateX(${rotation * 2.6}px)`, opacity: 0.7 + Math.abs(rotation) / 55 }} />
+        <div aria-hidden className="pointer-events-none absolute inset-x-4 top-3 bottom-3 z-10 rounded-sm ring-1 ring-[#d4af37]/45" />
+        <div aria-hidden className="pointer-events-none absolute -left-10 top-8 h-64 w-24 rotate-12 bg-gradient-to-r from-transparent via-white/14 to-transparent blur-md" />
+        <div aria-hidden className="pointer-events-none absolute -right-8 bottom-16 h-56 w-20 -rotate-12 bg-gradient-to-r from-transparent via-[#f6e27a]/16 to-transparent blur-md" />
+        <div className="relative z-10 flex aspect-[3/3.72] flex-col items-center px-6 pb-5 pt-6 text-center">
+          <p className="font-label text-[8px] font-black uppercase tracking-[0.42em] text-[#fadfb5]/85">
+            Ligue des champions · Édition premium
           </p>
-          <p className="mt-2.5 font-label text-[10px] font-bold uppercase tracking-[0.38em] text-[#fadfb5]/90">
-            {albumNom}
-          </p>
-          <p className="mt-5 font-label text-[9px] font-bold uppercase tracking-[0.42em] text-[#fadfb5]/70">
-            5 cartes
+          <Logo taille={118} variante="pack" />
+          <div className="cc-plaque-titre -mt-2 w-full max-w-[14.5rem] rounded-[45%_45%_38%_38%/58%_58%_30%_30%] px-3 pb-3.5 pt-2.5">
+            <p className="cc-or-foil whitespace-nowrap font-display text-[0.92rem] font-black uppercase leading-none tracking-[0.09em] sm:text-[1rem]">
+              Card Collector
+            </p>
+            <p className="mt-1.5 font-label text-[9px] font-bold uppercase tracking-[0.34em] text-[#fadfb5]">
+              {albumNom}
+            </p>
+          </div>
+          <p className="mt-3 font-label text-[8px] font-bold uppercase tracking-[0.4em] text-[#fadfb5]/75">
+            ★ Icônes · Coachs · 5 cartes ★
           </p>
         </div>
-        <div aria-hidden className="relative h-6 border-t border-[#d4af37]/40" style={{ background: SERTI }} />
       </div>
-    </>
+      {/* Sertissage inférieur strié */}
+      <div aria-hidden className="cc-sertissage relative z-20 h-10">
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#7a5510] via-[#fff3b0] to-[#7a5510]" />
+      </div>
+    </div>
   );
-  const tranche = "linear-gradient(180deg,#2a2113,#0a0907 30%,#171208 55%,#050505)";
+  const tranche = "repeating-linear-gradient(180deg,#3a2f18 0 3px,#0a0907 3px 6px,rgba(212,175,55,.45) 6px 7px), linear-gradient(90deg,#7a5510,#f6e27a 45%,#241d12)";
   return (
     <div className="relative w-60 sm:w-64" style={{ perspective: "1050px" }}>
       <div className="relative" style={{
@@ -70,7 +89,7 @@ export function Sachet({ albumNom, ouvert, rotation = 0, elastique = false }: {
           {face}
         </div>
         {/* Face arrière */}
-        <div aria-hidden className="cc-pack-matiere absolute inset-0 flex flex-col items-center justify-center rounded-md"
+        <div aria-hidden className="cc-film-foil absolute inset-0 flex flex-col items-center justify-center rounded-[4px]"
           style={{ transform: `rotateY(180deg) translateZ(${PROFONDEUR / 2}px)`, backfaceVisibility: "hidden" }}>
           <Logo taille={84} variante="pack" />
           <p className="cc-or-foil mt-1 font-display text-sm font-black uppercase tracking-[0.22em]">Card Collector</p>
@@ -298,9 +317,10 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
               {phase !== "sachet" && (
                 <>
                   <div aria-hidden className="cc-lumiere pointer-events-none absolute left-1/2 top-[34%] z-20 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+                  <div aria-hidden className="cc-rayons pointer-events-none absolute bottom-[58%] left-1/2 z-20 h-72 w-[30rem] max-w-none" />
                   {phase === "ouverture" && <Confettis icone={packAvecIcone} />}
                   {ETINCELLES.map((e, i) => (
-                    <span key={i} aria-hidden className="cc-etincelle pointer-events-none absolute left-1/2 top-[34%] z-20 text-xl text-[#f6e27a]"
+                    <span key={i} aria-hidden className={`cc-etincelle pointer-events-none absolute left-1/2 top-[34%] z-20 text-2xl ${i % 3 === 2 ? "text-black drop-shadow-[0_0_5px_rgba(246,226,122,.95)]" : "text-[#f6e27a] drop-shadow-[0_0_8px_rgba(212,175,55,.95)]"}`}
                       style={{ ["--dx" as string]: e.dx, ["--dy" as string]: e.dy, animationDelay: e.d }}>✦</span>
                   ))}
                 </>
@@ -326,7 +346,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
                 {/* Ligne dorée lumineuse à tracer, sous la bande sertie */}
                 {phase === "sachet" && (
                   <div aria-hidden onPointerDown={ligneDown} onPointerMove={ligneMove} onPointerUp={ligneUp} onPointerCancel={ligneUp}
-                    className="absolute inset-x-1 top-6 z-30 h-9 cursor-ew-resize touch-none">
+                    className="absolute inset-x-1 top-8 z-30 h-9 cursor-ew-resize touch-none">
                     <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/20" />
                     <div className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-[#d4af37] via-[#fff3b0] to-white shadow-[0_0_14px_rgba(246,226,122,.95)]"
                       style={{ width: `${Math.max(trace, 0.06) * 100}%` }} />

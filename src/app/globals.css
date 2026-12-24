@@ -262,3 +262,69 @@ body {
   .cc-carte-pivote, .cc-badge-new, .cc-niveau-pop, .cc-icone-retourne, .cc-fond-club { animation: none; }
   .cc-badge-new { opacity: 1; }
 }
+
+/* Bordure dorée pailletée + diamants par palier (Matteo 2026-12-24) :
+   paillettes d'or sur les côtés de toutes les cartes, diamants incrustés
+   et reflet animé qui balaye la bordure quand le niveau monte. */
+.cc-bordure-pailletee {
+  background-image:
+    radial-gradient(1.6px 1.6px at 30% 12%, #fffbe6 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 70% 28%, var(--gemme, #f6e27a) 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 45% 47%, #ffe97a 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 65% 66%, #fff3b0 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 35% 84%, var(--gemme, #f6e27a) 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 75% 95%, #fffbe6 50%, transparent 52%);
+  background-size: 100% 90px;
+  mix-blend-mode: screen;
+}
+@keyframes cc-diamant { 0%,100% { transform: rotate(45deg) scale(1); filter: brightness(1); }
+  50% { transform: rotate(45deg) scale(1.35); filter: brightness(1.7); } }
+.cc-diamant { width: 1.7%; aspect-ratio: 1; border-radius: 18%;
+  animation: cc-diamant 2.6s ease-in-out infinite; }
+@keyframes cc-reflet-bordure { 0% { transform: translateX(-130%) skewX(-16deg); }
+  55%,100% { transform: translateX(240%) skewX(-16deg); } }
+.cc-reflet-bordure { overflow: hidden;
+  background: linear-gradient(100deg, transparent 44%, rgba(255,243,176,.13) 49%, rgba(255,255,255,.20) 52%, transparent 58%);
+  animation: cc-reflet-bordure 3.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cc-diamant, .cc-reflet-bordure { animation: none; }
+  .cc-reflet-bordure { opacity: 0; }
+}
+
+/* Pack foil façon booster réel (exemple Matteo 2026-12-24) : sertissages
+   striés haut/bas, film brillant froissé, bords dorés, plaque titre. */
+.cc-sertissage {
+  background:
+    linear-gradient(180deg, rgba(255,243,176,.35), rgba(212,175,55,.12) 30%, rgba(0,0,0,.75) 78%, rgba(246,226,122,.28)),
+    repeating-linear-gradient(180deg, #3a2f18 0 2px, #0a0907 2px 4px, rgba(212,175,55,.5) 4px 5px, #171208 5px 7px);
+  box-shadow: inset 0 0 0 1px rgba(212,175,55,.55), inset 14px 0 22px -14px rgba(0,0,0,.95),
+    inset -14px 0 22px -14px rgba(0,0,0,.95);
+}
+.cc-film-foil {
+  background:
+    linear-gradient(112deg, transparent 26%, rgba(255,255,255,.20) 38%, rgba(246,226,122,.10) 44%, transparent 56%),
+    linear-gradient(68deg, transparent 58%, rgba(255,255,255,.14) 70%, transparent 82%),
+    repeating-linear-gradient(97deg, rgba(255,255,255,.035) 0 2px, transparent 2px 9px),
+    radial-gradient(115% 58% at 50% 26%, rgba(246,226,122,.16), transparent 58%),
+    linear-gradient(90deg, #b8860b 0%, #f6e27a 2.5%, #241d12 6%, #0a0908 16%, #050505 50%, #0a0908 84%, #241d12 94%, #f6e27a 97.5%, #b8860b 100%);
+  box-shadow: inset 0 0 0 1px rgba(212,175,55,.5), inset 20px 0 30px -18px rgba(0,0,0,.95),
+    inset -20px 0 30px -18px rgba(0,0,0,.95), 0 38px 64px -18px rgba(0,0,0,.94),
+    0 0 52px -10px rgba(212,175,55,.4);
+}
+.cc-plaque-titre {
+  background: linear-gradient(165deg,#2a2113,#0d0b07 55%,#1c150a);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 0 2px #d4af37, 0 0 0 4px rgba(122,85,16,.85), 0 14px 28px rgba(0,0,0,.75),
+    inset 0 1px 0 rgba(246,226,122,.5);
+}
+/* Rayons de lumière jaillissant en haut à l'ouverture (vidéo Pokémon,
+   couleurs noir et doré) */
+@keyframes cc-rayons { 0% { opacity: 0; transform: translateX(-50%) scaleY(.3); }
+  30% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) scaleY(1.25); } }
+.cc-rayons { transform-origin: 50% 100%; animation: cc-rayons 1.15s ease-out both;
+  background:
+    repeating-conic-gradient(from -38deg at 50% 100%, rgba(246,226,122,.85) 0deg 3deg, transparent 3deg 11deg, rgba(20,16,8,.65) 11deg 14deg, transparent 14deg 22deg);
+  -webkit-mask-image: radial-gradient(72% 100% at 50% 100%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(72% 100% at 50% 100%, #000 30%, transparent 78%); }
+@media (prefers-reduced-motion: reduce) { .cc-rayons { animation: none; opacity: 0; } }
