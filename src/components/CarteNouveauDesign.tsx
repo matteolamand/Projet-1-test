@@ -10,9 +10,13 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 // références Nuno Mendes / Saliba : carte portrait ~72/100, bordure
 // métallique, cadre géométrique couleurs du club à panneaux latéraux
 // anguleux, portrait très grand derrière, montage action devant, fond
-// dramatique, pays hexagone haut centre, numéro de maillot grand à
-// gauche (quand connu, jamais inventé), logo club petit à droite, poste
-// hexagones 6 côtés (drapeau, numéro, club, poste) bordure métal du niveau.
+// dramatique. Correction Matteo 2026-12-24 (image Nuno Mendes plein
+// écran) : pas d'hexagones séparés, le CADRE porte les infos dans le
+// même ordre — drapeau trapèze allongé haut centre intégré à la bordure,
+// numéro grand blanc dans le panneau latéral gauche couleurs du club,
+// logo club dans le panneau latéral droit, poste trapèze bas juste
+// au-dessus du nom, bandeau bas couleurs du club, contour métal du
+// niveau (doré sur la référence) + diagonales géométriques.
 // Niveaux par doublons : 1 Recrue argent/club, 2 Titulaire bleu + étoiles,
 // 3 Star violet + signature stylisée (c'est l'écriture vue sur Yamal),
 // 4 Élite noir/or + halo, 5 Légende or + paillettes/trophée/stats,
@@ -33,26 +37,6 @@ const METAUX = [
   "linear-gradient(150deg,#8a6414,#e8c766 28%,#b98a24 52%,#f6e27a 74%,#7a5510)", // 5 or
   "linear-gradient(150deg,#ff8ac2,#ffd166 24%,#8affd1 46%,#7fe7ff 66%,#c8a2ff 84%,#ff8ac2)", // 6 holo
 ];
-// Hexagone à 6 côtés (demande Matteo 2026-12-24, comme ses visuels) :
-// bordure métallique selon le niveau, fond noir mat, contenu centré.
-const HEXA = "polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)";
-function Hexagone({ metal, className = "", style, children, titre }: {
-  metal: string; className?: string; style?: React.CSSProperties;
-  children: React.ReactNode; titre?: string;
-}) {
-  return (
-    <span title={titre} aria-label={titre}
-      className={`flex items-center justify-center ${className}`}
-      style={{ ...style, background: metal, clipPath: HEXA,
-        filter: "drop-shadow(0 4px 8px rgba(0,0,0,.75))" }}>
-      <span className="flex h-[86%] w-[88%] items-center justify-center overflow-hidden bg-[#0a0908]/92"
-        style={{ clipPath: HEXA,
-          backgroundImage: "radial-gradient(90% 90% at 50% 18%, rgba(246,226,122,.20), transparent 62%)" }}>
-        {children}
-      </span>
-    </span>
-  );
-}
 export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait, action,
   info, numeroMaillot, codePoste, poste, bordure, pays, categorie = "joueur", eager = false,
   exemplaires, mention, grand = false, photoContain, tiltActif = true }: {
@@ -126,27 +110,26 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
         style={niveau === 5 && !inconnu ? undefined : { background: metal }}>
         {niveau >= 4 && !inconnu && <div aria-hidden className="cc-paillettes pointer-events-none absolute inset-0 z-40" />}
         <div className="relative h-full w-full overflow-hidden rounded-[6%/4.4%]" style={{ background: cadre }}>
-          <span aria-hidden className="absolute left-0 top-0 z-10 h-[6.5%] w-[28%]"
-            style={{ background: metal, clipPath: "polygon(0 0,100% 0,58% 100%,0 42%)", opacity: .95 }} />
-          <span aria-hidden className="absolute right-0 top-0 z-10 h-[6.5%] w-[28%]"
-            style={{ background: metal, clipPath: "polygon(0 0,100% 0,100% 42%,42% 100%)", opacity: .95 }} />
-          <span aria-hidden className="absolute bottom-0 left-0 z-10 h-[10%] w-[24%]"
-            style={{ background: metal, clipPath: "polygon(0 58%,42% 0,100% 100%,0 100%)", opacity: .9 }} />
-          <span aria-hidden className="absolute bottom-0 right-0 z-10 h-[10%] w-[24%]"
-            style={{ background: metal, clipPath: "polygon(58% 0,100% 58%,100% 100%,0 100%)", opacity: .9 }} />
-          <span aria-hidden className="absolute left-0 top-[16%] z-10 h-[62%] w-[13.5%]"
-            style={{ background: `linear-gradient(180deg, ${inconnu ? "#2e2e2e" : cc.accent}, rgba(0,0,0,.62))`,
-              clipPath: "polygon(0 0,100% 7%,30% 34%,100% 52%,30% 78%,100% 100%,0 100%)" }} />
-          <span aria-hidden className="absolute right-0 top-[16%] z-10 h-[62%] w-[13.5%]"
-            style={{ background: `linear-gradient(180deg, ${inconnu ? "#242424" : cc.accent2}, rgba(0,0,0,.62))`,
-              clipPath: "polygon(100% 0,0 7%,70% 34%,0 52%,70% 78%,0 100%,100% 100%)" }} />
-          <span aria-hidden className="absolute left-[1.2%] top-[24%] z-10 h-[44%] w-[3.5%] opacity-70"
-            style={{ background: `repeating-linear-gradient(180deg, ${metalFin} 0 2px, transparent 2px 7px)` }} />
-          <span aria-hidden className="absolute right-[1.2%] top-[24%] z-10 h-[44%] w-[3.5%] opacity-70"
-            style={{ background: `repeating-linear-gradient(180deg, ${metalFin} 0 2px, transparent 2px 7px)` }} />
+          {/* Diagonales métal du cadre couleurs du club (référence Nuno) */}
+          <span aria-hidden className="absolute left-0 top-0 z-10 h-[11%] w-[19%]"
+            style={{ background: metal, clipPath: "polygon(0 58%,72% 0,88% 0,16% 100%,0 100%)" }} />
+          <span aria-hidden className="absolute right-0 top-0 z-10 h-[11%] w-[19%]"
+            style={{ background: metal, clipPath: "polygon(28% 0,100% 58%,100% 100%,84% 100%,12% 0)" }} />
+          <span aria-hidden className="absolute left-0 top-[29%] z-10 h-[3.4%] w-[10%]"
+            style={{ background: metal, clipPath: "polygon(0 0,100% 62%,100% 100%,0 38%)" }} />
+          <span aria-hidden className="absolute right-0 top-[29%] z-10 h-[3.4%] w-[10%]"
+            style={{ background: metal, clipPath: "polygon(0 62%,100% 0,100% 38%,0 100%)" }} />
+          <span aria-hidden className="absolute left-0 top-[63%] z-10 h-[3.4%] w-[10%]"
+            style={{ background: metal, clipPath: "polygon(0 38%,100% 0,100% 38%,0 100%)" }} />
+          <span aria-hidden className="absolute right-0 top-[63%] z-10 h-[3.4%] w-[10%]"
+            style={{ background: metal, clipPath: "polygon(0 0,100% 38%,100% 100%,0 38%)" }} />
+          {/* Liseré métal autour de la fenêtre centrale */}
+          <span aria-hidden className="absolute bottom-[14.6%] left-[9.3%] right-[9.3%] top-[5.5%] z-0"
+            style={{ background: metal,
+              clipPath: "polygon(6% 0,94% 0,100% 4.5%,100% 96%,90% 100%,10% 100%,0 96%,0 4.5%)" }} />
 
           {/* Fenêtre centrale */}
-          <div className="absolute bottom-[12.5%] left-[11%] right-[11%] top-[7.2%] overflow-hidden"
+          <div className="absolute bottom-[15.2%] left-[10%] right-[10%] top-[6.1%] overflow-hidden"
             style={{ background: fondFenetre,
               clipPath: "polygon(7% 0,93% 0,100% 5%,100% 94%,88% 100%,12% 100%,0 94%,0 5%)",
               boxShadow: `inset 0 0 0 2px ${metalFin}` }}>
@@ -222,62 +205,79 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
               style={{ boxShadow: `inset 0 0 0 2px ${metalFin}, inset 0 -42px 52px rgba(0,0,0,.42)` }} />
           </div>
 
-          {/* Pays hexagone haut centre */}
+          {/* Drapeau : trapèze allongé haut centre, intégré à la bordure */}
           {drapeau && !inconnu && (
-            <Hexagone metal={metal} titre={nationalite}
-              className="absolute left-1/2 top-[0.7%] z-30 h-[7%] w-[19%] -translate-x-1/2 text-[5.4cqw] leading-none">
-              {drapeau}
-            </Hexagone>
+            <span title={nationalite} aria-label={nationalite}
+              className="absolute left-1/2 top-[0.5%] z-30 flex h-[5.4%] w-[28%] -translate-x-1/2 items-center justify-center"
+              style={{ background: metal, clipPath: "polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)",
+                filter: "drop-shadow(0 3px 6px rgba(0,0,0,.7))" }}>
+              <span className="flex h-[82%] w-[94%] items-center justify-center overflow-hidden bg-black/55 text-[5.6cqw] leading-none"
+                style={{ clipPath: "polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)" }}>
+                {drapeau}
+              </span>
+            </span>
           )}
           {/* Badge niveau / catégorie haut gauche */}
-          <span className="absolute left-[2%] top-[1.6%] z-30 rounded bg-black/65 px-[2cqw] py-[0.8cqw] font-label text-[3.1cqw] font-black uppercase tracking-[0.14em] text-[#f6e27a] ring-1 ring-[#d4af37]/60">
+          <span className="absolute left-[1.6%] top-[1.4%] z-30 rounded bg-black/65 px-[1.8cqw] py-[0.7cqw] font-label text-[2.9cqw] font-black uppercase tracking-[0.12em] text-[#f6e27a] ring-1 ring-[#d4af37]/60">
             {inconnu ? "?" : categorie === "icone" ? "★ Icône" : categorie === "coach" ? "🧠 Coach" : `Niv. ${actuel?.niveau} ${actuel?.nom}`}
           </span>
+          {/* Numéro grand blanc dans le panneau latéral gauche du cadre */}
           {numeroMaillot !== undefined && !inconnu && (
-            <Hexagone metal={metal} titre={`Numéro ${numeroMaillot}`}
-              className="absolute left-[1%] top-[39%] z-30 aspect-[86/100] w-[15.5%] font-display text-[7.6cqw] font-black leading-none tracking-tighter text-white">
-              <span style={{ textShadow: "0 2px 8px rgba(0,0,0,.95)" }}>{numeroMaillot}</span>
-            </Hexagone>
+            <span title={`Numéro ${numeroMaillot}`} aria-label={`Numéro ${numeroMaillot}`}
+              className={`absolute left-0 top-[40%] z-30 w-[10%] text-center font-display text-[7.7cqw] font-black leading-none tracking-tighter ${categorie === "icone" ? "text-[#5a3d05]" : "text-white"}`}
+              style={{ textShadow: "0 3px 9px rgba(0,0,0,.75)" }}>
+              {numeroMaillot}
+            </span>
           )}
+          {/* Logo du club dans le panneau latéral droit du cadre */}
           {logo && !inconnu && (
-            <Hexagone metal={metal} titre={club}
-              className="absolute right-[1%] top-[39%] z-30 aspect-[86/100] w-[15.5%]">
+            <span title={club} className="absolute right-0 top-[40%] z-30 flex w-[10%] items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={logo} alt={club} loading={eager ? "eager" : "lazy"}
-                className="max-h-[78%] w-[72%] object-contain"
-                style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.9))" }} />
-            </Hexagone>
+                className="w-[82%] object-contain"
+                style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.85))" }} />
+            </span>
           )}
 
-          <div className="absolute inset-x-[3%] bottom-[1.6%] z-20 px-[4%] pb-[2.2%] pt-[3.2%] text-center"
+          {/* Bandeau bas couleurs du club, liseré métal, poste en trapèze */}
+          <span aria-hidden className="absolute inset-x-0 bottom-0 z-10 h-[15.6%]"
+            style={{ background: metal, clipPath: "polygon(0 16%,14% 2%,86% 2%,100% 16%,100% 100%,0 100%)" }} />
+          <div className="absolute inset-x-0 bottom-0 z-20 flex h-[15%] flex-col items-center justify-end px-[5%] pb-[2.4%] text-center"
             style={{ background: inconnu
                 ? "linear-gradient(90deg,#1c1c1c,#333333 52%,#1c1c1c)"
                 : categorie === "icone"
                   ? "linear-gradient(90deg,#8a6414,#d4af37 52%,#8a6414)"
-                  : `linear-gradient(90deg, rgba(0,0,0,.88), ${cc.accent} 52%, rgba(0,0,0,.88))`,
-              clipPath: "polygon(0 30%,12% 0,88% 0,100% 30%,97% 100%,3% 100%)" }}>
-            {code && !inconnu && (
-              <Hexagone metal={metal} titre={code}
-                className="mx-auto mb-[0.8cqw] h-[7.2cqw] w-fit min-w-[30cqw] px-[7cqw] text-center font-display text-[4.8cqw] font-black leading-none tracking-[0.14em] text-white">
-                {code}
-              </Hexagone>
-            )}
-            <p className="truncate font-display text-[7.2cqw] font-black leading-none text-white"
+                  : cadre,
+              clipPath: "polygon(0 18%,14% 4%,86% 4%,100% 18%,100% 100%,0 100%)" }}>
+            <p className="max-w-full truncate font-display text-[7.4cqw] font-black leading-none text-white"
               style={{ textShadow: "0 3px 10px rgba(0,0,0,.65)" }}>
               {inconnu ? "À découvrir" : <>{prenom}{nom && <> <span className="uppercase">{nom}</span></>}</>}
             </p>
-            <p className="mt-[0.6cqw] truncate text-[3.4cqw] font-semibold uppercase tracking-wider text-white/85">
-              {club}{nationalite && !inconnu ? ` · ${nationalite}` : ""}
-            </p>
-            {niveau >= 4 && !inconnu && (matchs > 0 || buts > 0) && (
-              <p className="mt-[0.4cqw] truncate font-label text-[3.3cqw] font-bold uppercase tracking-wider text-[#f6e27a]">
+            {niveau >= 4 && !inconnu && (matchs > 0 || buts > 0) ? (
+              <p className="mt-[0.5cqw] max-w-full truncate font-label text-[3.3cqw] font-bold uppercase tracking-wider text-[#f6e27a]">
                 🏆 {matchs > 0 ? `${matchs} matchs connus` : ""}{matchs > 0 && buts > 0 ? " · " : ""}{buts > 0 ? `${buts} buts` : ""}
               </p>
-            )}
-            {texteMention && (
-              <p className="mt-[0.4cqw] truncate text-[3.4cqw] font-bold text-[#fadfb5]">{texteMention}</p>
+            ) : texteMention ? (
+              <p className="mt-[0.5cqw] max-w-full truncate text-[3.3cqw] font-bold text-[#fadfb5]">{texteMention}</p>
+            ) : (
+              <p className="mt-[0.5cqw] max-w-full truncate text-[3.3cqw] font-semibold uppercase tracking-wider text-white/85">
+                {club}{nationalite && !inconnu ? ` · ${nationalite}` : ""}
+              </p>
             )}
           </div>
+          {code && !inconnu && (
+            <span title={code} aria-label={code}
+              className="absolute bottom-[11.4%] left-1/2 z-30 flex h-[5%] w-[36%] -translate-x-1/2 items-center justify-center"
+              style={{ background: metal, clipPath: "polygon(9% 0,91% 0,100% 100%,0 100%)",
+                filter: "drop-shadow(0 3px 6px rgba(0,0,0,.7))" }}>
+              <span className="flex h-[80%] w-[95%] items-center justify-center font-display text-[4.7cqw] font-black leading-none tracking-[0.18em] text-white"
+                style={{ background: categorie === "icone" ? "linear-gradient(90deg,#8a6414,#b8860b)" : cadre,
+                  clipPath: "polygon(9% 0,91% 0,100% 100%,0 100%)",
+                  textShadow: "0 2px 7px rgba(0,0,0,.8)" }}>
+                {code}
+              </span>
+            </span>
+          )}
         </div>
       </div>
     </div>

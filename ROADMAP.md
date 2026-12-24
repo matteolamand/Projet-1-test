@@ -67,3 +67,4 @@
 - [x] Nouveau design généralisé + mode focus + vitrine niveaux (2026-12-23, feu vert Matteo) : face fidèle Nuno/Saliba dans album LDC/Icônes/Coachs, ouverture et récap (cadre club, double image quand 2 photos, pays hexagone, numéro de maillot quand connu, logo droite, poste trapèze, prénom+NOM) ; niveaux visuels 1 Recrue argent, 2 Titulaire bleu/étoiles, 3 Star violet/signature, 4 Élite noir-or/halo, 5 Légende or/paillettes/trophée/stats, 6 GOAT holo/inclinaison ; mode focus album (tap = plein écran, 2e tap = dos infos, croix/retour/Échap) ; vitrine Yamal niveaux 1→6 sur /apercu-celebration
 
 - [x] Hexagones 6 côtés (drapeau/numéro/club/poste) + pack 3D rotatif au drag, retour élastique (2026-12-24, feu vert Matteo)
+- [x] Cadre fidèle image Nuno Mendes (2026-12-24) : drapeau trapèze haut, numéro panneau gauche, logo panneau droit, poste trapèze sur nom, couleurs club + diagonales + bordure métal ; hexagones séparés retirés, généralisé partout

@@ -64,9 +64,11 @@ export default function Apercu() {
           <h2 className="font-display text-2xl font-black">Nouveau design fidèle — Nuno Mendes et Saliba</h2>
           <p className="mt-2 max-w-3xl text-sm text-muted">
             Reprise au plus proche de tes deux visuels : portrait très grand derrière,
-            montage action en pied devant, fond dramatique, pays en hexagone en haut,
-            numéro de maillot à gauche, logo du club à droite, poste juste au-dessus
-            du nom — les quatre infos dans des hexagones à six côtés bordure métallique. Échantillon de deux cartes seulement, à comparer avec tes références.
+            montage action en pied devant, fond dramatique, et le cadre lui-même
+            porte les infos comme sur ton image : drapeau en trapèze allongé en haut,
+            numéro grand blanc dans le panneau latéral gauche, logo du club dans le
+            panneau latéral droit, poste en trapèze juste au-dessus du nom, cadre
+            aux couleurs du club avec diagonales et bordure dorée.
           </p>
           <div className="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2">
             {NOUVEAU.map(({ id, numeroMaillot, codePoste, bordure, pays, action }) => {
