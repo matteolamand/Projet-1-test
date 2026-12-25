@@ -1,18 +1,17 @@
 "use client";
-import { useId, type CSSProperties } from "react";
+import { useId } from "react";
 import { GABARITS_NIVEAUX } from "./cartes-niveaux-templates";
-import { couleursNiveauxClub } from "@/lib/config-jeu";
+import { teintePoussiereClub } from "@/lib/config-jeu";
 import { codePays } from "@/lib/couleurs-clubs";
 import { logoClub } from "@/lib/logos-clubs";
 import { photoSiVisible } from "@/lib/licences-photos";
 
-// Composant carte unique 8 niveaux (prompt Matteo 2026-12-25, étape 1) :
-// reçoit joueur, club, niveau (1 Bronze … 8 Holographique). SVG en ligne
-// réutilisé tel quel depuis ses fichiers, id uniques par carte, image de
-// fond et police partagées. Niveaux 1-3 aux couleurs du club (variables
-// --club-1/2/3 + filtre teinte), niveaux 4-8 fixes. Drapeau flag-icons
-// recadré slice sans déformation (les drapeaux encadrés de Matteo ont leur
-// propre hexagone doré, incompatible avec celui du gabarit).
+// Composant carte unique 8 niveaux : reçoit joueur, club, niveau
+// (1 Bronze … 8 Holographique). SVG en ligne réutilisé tel quel depuis
+// les fichiers de Matteo, id uniques par carte, image de fond et police
+// partagées. Règle 2026-12-25 : le cadre dépend du niveau, jamais du
+// club ; niveaux 1-3 seule la poussière d'étoiles prend la teinte du
+// club (filtre teinte), niveaux 4-8 fixes. Drapeau flag-icons slice.
 const IDS = ["gold", "paillettes", "navy", "navy2", "deep", "panel", "glow", "sh",
   "fc", "fenetre", "decor", "teinte", "irise", "teinte-holo", "drapeau",
   "joueur", "numero", "poste", "nom", "etoiles", "eclats"];
@@ -76,7 +75,7 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
   // Paris niveaux 1-2 sans rouge : valeurs déjà dans les fichiers, on ne
   // touche pas. Autres clubs : niveau 2-3 = table, niveau 1 = table x 0,75.
   if (niv <= 3 && club !== "Paris Saint-Germain") {
-    const [r, g, b] = tableTeinte(couleursNiveauxClub(club).teinte, niv === 1 ? 0.75 : 1);
+    const [r, g, b] = tableTeinte(teintePoussiereClub(club).teinte, niv === 1 ? 0.75 : 1);
     let i = 0;
     svg = svg.replace(/tableValues="[^"]+"/g, () => `tableValues="${[r, g, b][i++]}"`);
   }
@@ -85,10 +84,6 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
       .split(`url(#${id})`).join(`url(#${id}-${uid})`)
       .split(`href="#${id}"`).join(`href="#${id}-${uid}"`);
   }
-  const cc = couleursNiveauxClub(club).cadre;
-  const style = niv <= 3
-    ? { "--club-1": cc[0], "--club-2": cc[1], "--club-3": cc[2] } as CSSProperties
-    : undefined;
-  return <div style={style} role="img" aria-label={`${joueur}, ${club}, niveau ${niv}`}
+  return <div role="img" aria-label={`${joueur}, ${club}, niveau ${niv}`}
     dangerouslySetInnerHTML={{ __html: svg }} />;
 }
