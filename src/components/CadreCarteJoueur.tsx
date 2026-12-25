@@ -80,11 +80,12 @@ export default function CadreCarteJoueur({
   }
   svg = svg.replace("%%DRAPEAU_DEBUT%%", "").replace("%%DRAPEAU_FIN%%", "");
 
-  // Logo du club à la place du placeholder LOGO du fichier, même
-  // emplacement (centre 462,357) ; sans logo, placeholder d'origine.
+  // Logo du club à la place du placeholder LOGO du fichier, centré au
+  // milieu du panneau droit (462,357) et réduit à 36×36 à la demande de
+  // Matteo (2026-12-25) ; sans logo, placeholder d'origine réduit aussi.
   const logo = logoClub
-    ? `<image href="${echapper(logoClub)}" x="441" y="336" width="42" height="42" preserveAspectRatio="xMidYMid meet"/>`
-    : `<circle cx="462" cy="357" r="20" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4"/><text x="462" y="361" text-anchor="middle" font-family="Kanit,sans-serif" font-size="11" font-weight="700" fill="#fff" filter="url(#sh-${uid})">LOGO</text>`;
+    ? `<image href="${echapper(logoClub)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>`
+    : `<circle cx="462" cy="357" r="17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4"/><text x="462" y="360" text-anchor="middle" font-family="Kanit,sans-serif" font-size="9" font-weight="700" fill="#fff" filter="url(#sh-${uid})">LOGO</text>`;
   svg = svg.replace("%%LOGO%%", logo);
 
   svg = svg

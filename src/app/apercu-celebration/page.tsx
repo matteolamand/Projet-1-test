@@ -62,7 +62,8 @@ export default function Apercu() {
             fichier SVG que tu m&apos;as envoyé (réalisé avec Claude) : un seul SVG ratio 5:7,
             bordure dorée pailletée, panneaux bleu nuit en relief
             biseauté, drapeau du Portugal dans l&apos;hexagone en haut, numéro 25 à gauche,
-            logo PSG ajouté à droite à l&apos;emplacement LOGO, rayures or au-dessus et en dessous des panneaux,
+            logo PSG ajouté à droite à l&apos;emplacement LOGO, numéro et logo réduits et
+            recentrés au milieu de leurs panneaux, rayures or au-dessus et en dessous des panneaux,
             poste LB en trapèze et nom en bas. L&apos;intérieur est volontairement
             vide : les images et effets (portrait, explosion, joueur en action,
             rochers) arrivent à l&apos;étape 2, après ta validation du cadre.
