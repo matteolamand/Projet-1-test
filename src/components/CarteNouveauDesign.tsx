@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { CLUB_LEGENDE_ICONE, logoClub } from "@/lib/logos-clubs";
 import { nationaliteFr, posteFr } from "@/lib/traductions";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
@@ -45,21 +45,34 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
     ?? (categorie === "coach" ? "COACH" : undefined);
   const buste = pleinCadre ? (photoAction ?? photo)
     : portrait ?? (photoContain === false ? photoAction ?? photo : photo);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const refCarte = useRef<HTMLDivElement>(null);
+  const rafTilt = useRef(0);
   const inclinable = tiltActif && !inconnu && (vivante || niveau >= 7);
+  // Inclinaison en transform direct sur le DOM, throttlee par rAF :
+  // aucun re-rendu React (donc aucun re-rendu du SVG) par mouvement.
   function incliner(e: React.PointerEvent) {
     if (!inclinable || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r = refCarte.current?.getBoundingClientRect(); if (!r) return;
-    setTilt({ x: ((e.clientY - r.top) / r.height - .5) * -14, y: ((e.clientX - r.left) / r.width - .5) * 16 });
+    const el = refCarte.current; if (!el || rafTilt.current) return;
+    const { clientX, clientY } = e;
+    rafTilt.current = requestAnimationFrame(() => {
+      rafTilt.current = 0;
+      const r = el.getBoundingClientRect();
+      const x = ((clientY - r.top) / r.height - .5) * -14;
+      const y = ((clientX - r.left) / r.width - .5) * 16;
+      el.style.transform = `perspective(700px) rotateX(${x}deg) rotateY(${y}deg)`;
+    });
+  }
+  function redresser() {
+    if (rafTilt.current) cancelAnimationFrame(rafTilt.current);
+    rafTilt.current = 0;
+    if (refCarte.current) refCarte.current.style.transform = "";
   }
   const texteMention = mention ?? (exemplaires !== undefined && !inconnu
     ? `${nomNiveau} · ${exemplaires} exemplaire${exemplaires > 1 ? "s" : ""}` : undefined);
   return (
-    <div ref={refCarte} onPointerMove={incliner} onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+    <div ref={refCarte} onPointerMove={incliner} onPointerLeave={redresser}
       className={`cc-carte-anim relative [container-type:inline-size] ${grand ? "w-64 sm:w-72" : "w-full"} ${inclinable ? "cc-tilt" : ""}`}
-      style={{ filter: "drop-shadow(0 22px 38px rgba(0,0,0,.7))",
-        ...(inclinable ? { transform: `perspective(700px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` } : {}) }}>
+      style={{ boxShadow: "0 18px 34px rgba(0,0,0,.65)", borderRadius: "6%" }}>
       <div className="relative aspect-[5/7] overflow-hidden rounded-[6%] [&_svg]:block [&_svg]:h-full [&_svg]:w-full">
         {inconnu ? (
           <>

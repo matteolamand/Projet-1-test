@@ -99,8 +99,8 @@ export default function QuizEclair() {
                 Score : <strong className="text-foreground">{score}</strong></span>
             </div>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
-              <div className={`h-full transition-all duration-100 ${temps <= 3 ? "bg-red-400" : "bg-primary"}`}
-                style={{ width: `${temps * 10}%` }} />
+              <div className={`h-full origin-left transition-transform duration-100 ${temps <= 3 ? "bg-red-400" : "bg-primary"}`}
+                style={{ transform: `scaleX(${temps / 10})` }} />
             </div>
             <p className="mt-2 text-right font-label text-sm">{temps.toFixed(1)}s</p>
             <h2 className="mt-2 font-display text-2xl font-bold">{question.question}</h2>

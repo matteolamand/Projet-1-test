@@ -9,7 +9,7 @@ import { LOGO_CC } from "@/components/Logo";
 // verticale et liseré doré au milieu, découpe en glissant sur la ligne.
 // Adaptations app : vrai logo CC, nom de l'album ouvert, aucun cadre
 // ovale, aucun texte du milieu, aucun rayon, aucun confetti.
-const W = 2.2, H = 4.15, CUT = 0.865, TW = 768, TH = 1448;
+const W = 2.2, H = 4.15, CUT = 0.865, TW = 384, TH = 724;
 const sm = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -113,8 +113,10 @@ export default function Pack3D({ albumNom, onDecoupe, dosInitial = false, demo =
     const hostEl: HTMLDivElement = host;
     let disposed = false, raf = 0;
     const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    // Fluidite telephone moyen : DPR plafonne a 1,25 (le sachet fait
+    // 375 px de large, au-dela le gain visuel est nul, le cout GPU double).
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
     renderer.domElement.setAttribute("role", "img");
@@ -133,14 +135,14 @@ export default function Pack3D({ albumNom, onDecoupe, dosInitial = false, demo =
     scene.add(root); root.add(pack); pack.add(body, top);
     const disposables: { dispose: () => void }[] = [pmrem];
     const tex = (c: HTMLCanvasElement, srgb = false) => {
-      const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
+      const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
       if (srgb) t.colorSpace = THREE.SRGBColorSpace; disposables.push(t); return t;
     };
     let alpha: THREE.CanvasTexture;
-    let mats: THREE.MeshPhysicalMaterial[] = [];
+    let mats: THREE.MeshStandardMaterial[] = [];
     const skins: THREE.Mesh[] = [];
     function seam(parent: THREE.Mesh, v0: number, v1: number) {
-      const sw = 0.24, ny = Math.ceil(110 * (v1 - v0));
+      const sw = 0.24, ny = Math.ceil(76 * (v1 - v0));
       const strip = (x0: number, x1: number, lift: (a: number, v: number) => number,
         mat: THREE.Material, flat = false) => {
         const geo = new THREE.PlaneGeometry(x1 - x0, (v1 - v0) * H, 10, ny);
@@ -166,7 +168,7 @@ export default function Pack3D({ albumNom, onDecoupe, dosInitial = false, demo =
       strip(sw / 2 + 0.004, sw / 2 + 0.045, () => 0.008, ombre, true);
     }
     function half(front: boolean, v0: number, v1: number) {
-      const geo = new THREE.PlaneGeometry(W, (v1 - v0) * H, 64, Math.ceil(110 * (v1 - v0)));
+      const geo = new THREE.PlaneGeometry(W, (v1 - v0) * H, 44, Math.ceil(76 * (v1 - v0)));
       const p = geo.attributes.position, uv = geo.attributes.uv;
       for (let i = 0; i < p.count; i++) {
         const u = uv.getX(i), v = v0 + uv.getY(i) * (v1 - v0);
@@ -279,9 +281,18 @@ export default function Pack3D({ albumNom, onDecoupe, dosInitial = false, demo =
       cam.updateProjectionMatrix();
     }
     const ro = new ResizeObserver(resize); ro.observe(host); resize();
+    // Aucun rendu WebGL quand le sachet est hors ecran ou l'onglet cache.
+    let visible = true;
+    const io = new IntersectionObserver(es => { visible = es[0]?.isIntersecting ?? true; });
+    io.observe(host);
     let last = performance.now();
     function frame(now: number) {
       if (disposed) return;
+      if (!visible || document.hidden) {
+        last = now;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = Math.min(50, now - last) / 16.7; last = now;
       for (let i = tweens.length - 1; i >= 0; i--) {
         const a = tweens[i]; if (now < a.s) continue;
@@ -318,12 +329,14 @@ export default function Pack3D({ albumNom, onDecoupe, dosInitial = false, demo =
       alpha = tex(alphaTeeth());
       mats = [true, false].map(f => {
         const mr = tex(art(f, "mr", dust, logo, albumNom));
-        const m = new THREE.MeshPhysicalMaterial({
+        // Materiau standard (pas de clearcoat physique, tres couteux
+        // sur GPU mobile) : meme rendu metallise a l'oeil.
+        const m = new THREE.MeshStandardMaterial({
           map: tex(art(f, "color", dust, logo, albumNom), true),
           metalnessMap: mr, roughnessMap: mr, metalness: 1, roughness: 1,
           bumpMap: tex(art(f, "bump", dust, logo, albumNom)), bumpScale: 0.6,
           alphaMap: alpha, alphaTest: 0.5, side: THREE.FrontSide,
-          clearcoat: 0.55, clearcoatRoughness: 0.32, envMapIntensity: 0.9,
+          envMapIntensity: 0.9,
         });
         disposables.push(m); return m;
       });
@@ -333,7 +346,7 @@ export default function Pack3D({ albumNom, onDecoupe, dosInitial = false, demo =
       hostEl.dataset.packPret = "1";
     })();
     return () => {
-      disposed = true; cancelAnimationFrame(raf); ro.disconnect();
+      disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);

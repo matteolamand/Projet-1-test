@@ -51,7 +51,7 @@ export default function Albums() {
                       <p className="mt-1 text-sm font-semibold text-primary-bright">🎴 Boosters du jour : {a.booster.restants} / {a.booster.parJour}</p>
                     )}
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                      <div className="h-full origin-left bg-primary transition-transform" style={{ transform: `scaleX(${pct / 100})` }} />
                     </div>
                   </>
                 ) : <p className="mt-1 text-sm text-muted">Album en préparation</p>}

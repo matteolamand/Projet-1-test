@@ -16,7 +16,7 @@ const IDS = ["gold", "paillettes", "navy", "navy2", "deep", "panel", "glow", "sh
   "fc", "fenetre", "decor", "teinte", "irise", "teinte-holo", "drapeau",
   "joueur", "numero", "poste", "nom", "etoiles", "eclats"];
 const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-function drapeauUrl(code?: string): string | undefined {
+export function drapeauUrl(code?: string): string | undefined {
   if (!code) return undefined;
   try {
     const mod = require(`flag-icons/flags/4x3/${code}.svg`);
@@ -54,13 +54,13 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
   // Drapeau nationalité, slice sans déformation dans l'hexagone du gabarit.
   const flag = drapeauUrl(codePays(nationalite) ?? nationalite?.toLowerCase());
   svg = svg.replace(/<image href="__DRAPEAU__"[^>]*\/>/, flag
-    ? `<image href="${echapper(flag)}" x="214" y="20" width="72" height="42" preserveAspectRatio="xMidYMid slice"/>`
+    ? `<image decoding="async" href="${echapper(flag)}" x="214" y="20" width="72" height="42" preserveAspectRatio="xMidYMid slice"/>`
     : "");
   // Logo du club à la place du repère LOGO (36x36 centré, comme validé).
   const badge = logo ?? logoClub(club, joueur, "joueur");
   svg = svg.replace(
     /<circle cx="462" cy="357"[^>]*\/><text[^>]*>LOGO<\/text>/,
-    badge ? `<image href="${echapper(badge)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>` : "");
+    badge ? `<image decoding="async" href="${echapper(badge)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>` : "");
   // Photo détourée, aucun filtre de couleur. Buste (souvent carré) placé
   // exactement comme demandé par Matteo (2026-12-25) : x=42 y=192
   // width=416 height=416, ancré en bas au centre. Buste seul : la petite
@@ -68,7 +68,7 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
   // Réglage licences : photo masquée si sans licence vérifiée (config).
   const buste = photoSiVisible(portrait);
   const images = buste
-    ? `<image href="${echapper(buste)}" x="42" y="192" width="416" height="416" preserveAspectRatio="xMidYMax meet"/>`
+    ? `<image decoding="async" href="${echapper(buste)}" x="42" y="192" width="416" height="416" preserveAspectRatio="xMidYMax meet"/>`
     : "";
   svg = svg.replace(/(<g id="joueur"[^>]*>)<\/g>/, `$1${images}</g>`);
   // Teinte du fond aux couleurs du club (niveaux 1 à 3 seulement).

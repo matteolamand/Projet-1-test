@@ -130,7 +130,7 @@ export default function AlbumPage({ id }: { id: string }) {
           {possedees} / {album.cartes.length} cartes · {pct} % complété{parEquipe ? ` · ${clubs.length} équipes` : ""}
         </p>
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-full origin-left bg-primary transition-transform" style={{ transform: `scaleX(${pct / 100})` }} />
         </div>
 
         {tirage && <OuverturePack cartes={tirage} albumNom={album.nom} onFermer={() => setTirage(null)} />}
@@ -155,7 +155,7 @@ export default function AlbumPage({ id }: { id: string }) {
                       <h3 className="mt-3 font-display text-lg font-black leading-tight text-white drop-shadow">{club}</h3>
                       <p className="mt-1 text-sm font-semibold text-white/85">{poss} / {cartesClub.length} cartes · {pctClub} %</p>
                       <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/45">
-                        <div className="h-full bg-[#d4af37] transition-all" style={{ width: `${pctClub}%` }} />
+                        <div className="h-full origin-left bg-[#d4af37] transition-transform" style={{ transform: `scaleX(${pctClub / 100})` }} />
                       </div>
                       <p className="mt-3 font-label text-[11px] font-bold uppercase tracking-[0.2em] text-[#f6e27a]">Voir l&apos;équipe →</p>
                     </div>

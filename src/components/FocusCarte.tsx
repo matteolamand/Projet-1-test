@@ -18,7 +18,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce }
   }, [onFermer]);
   const nom = carte.info?.nomComplet ?? carte.joueur;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4-sm"
       role="dialog" aria-modal="true" aria-label={`Carte de ${nom} en plein écran`}
       onClick={onFermer}>
       <button type="button" onClick={onFermer} autoFocus
@@ -26,8 +26,10 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce }
         className="cc-bouton absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-2xl font-black text-white ring-1 ring-white/30">
         ✕
       </button>
-      <div aria-hidden className="cc-halo-pulse pointer-events-none absolute left-1/2 top-1/2 h-[130vmin] w-[130vmin] rounded-full" />
-      <div aria-hidden className="cc-poussieres pointer-events-none absolute inset-0" />
+      {!retournee && <>
+        <div aria-hidden className="cc-halo-pulse pointer-events-none absolute left-1/2 top-1/2 h-[130vmin] w-[130vmin] rounded-full" />
+        <div aria-hidden className="cc-poussieres pointer-events-none absolute inset-0" />
+      </>}
       <div className="relative flex max-h-full flex-col items-center" onClick={e => e.stopPropagation()}>
         <div className={retournee ? "" : "cc-boucle-carte"}>
         <button type="button" onClick={() => setRetournee(r => !r)}

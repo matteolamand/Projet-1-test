@@ -80,7 +80,7 @@ export default function Home() {
                       <span>{album.possedees} / {album.total} cartes</span><span className="text-primary-bright">{pct} %</span>
                     </div>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                      <div className="h-full origin-left rounded-full bg-primary transition-transform" style={{ transform: `scaleX(${pct / 100})` }} />
                     </div>
                   </div>
                 )}
@@ -200,7 +200,7 @@ export default function Home() {
                   aria-label={album ? `Album complété à ${pct} pour cent` : "Progression de l'album"}>
                   <circle cx="60" cy="60" r="52" fill="none" strokeWidth="10" className="stroke-white/10" />
                   <circle cx="60" cy="60" r="52" fill="none" strokeWidth="10" strokeLinecap="round"
-                    className="stroke-primary transition-all" strokeDasharray={anneau}
+                    className="stroke-primary transition-[stroke-dashoffset]" strokeDasharray={anneau}
                     strokeDashoffset={anneau * (1 - pct / 100)} />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">

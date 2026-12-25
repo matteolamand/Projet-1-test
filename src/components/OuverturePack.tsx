@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import CarteAlbum from "@/components/CarteAlbum";
 import Pack3D from "@/components/Pack3D";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
+import { logoClub } from "@/lib/logos-clubs";
+import { codePays } from "@/lib/couleurs-clubs";
+import { nationaliteFr } from "@/lib/traductions";
+import { drapeauUrl } from "@/components/CarteNiveau";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
@@ -65,9 +69,21 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => {
     let annule = false;
-    const sources = [...new Set(cartes.flatMap(c => [c.photo, c.photoAction]).filter(Boolean) as string[])];
+    // Point 4 fluidite : on precharge et decode AVANT l'animation les
+    // 5 bustes affiches, les logos, les drapeaux et le fond partage.
+    const sources = [...new Set([
+      "/cartes-niveaux/fond.svg",
+      ...cartes.flatMap(c => [
+        c.photoContain === false ? c.photoAction ?? c.photo : c.photo,
+        logoClub(c.club, c.joueur, c.categorie),
+        drapeauUrl(codePays(nationaliteFr(c.info?.nationalite) ?? c.info?.nationalite)
+          ?? c.info?.nationalite?.toLowerCase()),
+      ]),
+    ].filter(Boolean) as string[])];
     const precharger = Promise.allSettled(sources.map(src => new Promise<void>(resolve => {
       const i = new Image();
+      i.decoding = "async";
+      i.fetchPriority = "high";
       i.onload = () => { i.decode?.().then(() => resolve(), () => resolve()); };
       i.onerror = () => resolve();
       i.src = src;

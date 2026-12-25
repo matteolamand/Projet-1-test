@@ -29,7 +29,7 @@ export default function Nav() {
     <>
       {/* Barre latérale d'icônes — desktop, façon dashboard de jeu */}
       <aside aria-label="Navigation principale"
-        className="fixed inset-y-0 left-0 z-20 hidden w-[5.5rem] flex-col items-center gap-1 border-r border-primary/20 bg-surface/95 py-4 backdrop-blur lg:flex">
+        className="fixed inset-y-0 left-0 z-20 hidden w-[5.5rem] flex-col items-center gap-1 border-r border-primary/20 bg-surface py-4 lg:flex">
         <Link href="/" aria-label="CardCollector — accueil" className="mb-4 transition hover:scale-105"><Logo taille={30} /></Link>
         {LIENS.map(l => (
           <Link key={l.href} href={l.href} aria-label={l.nom} aria-current={actif(l.href) ? "page" : undefined}
@@ -68,7 +68,7 @@ export default function Nav() {
       {/* Barre du haut — mobile et tablette : adaptative, pseudo et
           déconnexion dans le menu compte (correction Matteo 2026-12-25,
           l'en-tête faisait 459 px et décalait toute la page à 375 px) */}
-      <header className="sticky top-0 z-30 border-b border-primary/15 bg-background/85 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-primary/15 bg-background lg:hidden">
         <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center gap-2 px-3 py-3">
           <Link href="/" className="flex min-w-0 flex-1 items-center gap-2 font-display text-base font-bold text-primary-bright">
             <Logo taille={24} />
@@ -118,7 +118,7 @@ export default function Nav() {
 
       {/* Navigation basse — mobile */}
       <nav aria-label="Navigation principale"
-        className="fixed inset-x-3 bottom-3 z-20 flex justify-around rounded-3xl border border-primary/25 bg-surface/95 py-2 shadow-[0_16px_40px_rgba(0,0,0,.55)] backdrop-blur lg:hidden">
+        className="fixed inset-x-3 bottom-3 z-20 flex justify-around rounded-3xl border border-primary/25 bg-surface py-2 shadow-[0_16px_40px_rgba(0,0,0,.55)] lg:hidden">
         {LIENS.map(l => (
           <Link key={l.href} href={l.href} aria-label={l.nom} aria-current={actif(l.href) ? "page" : undefined}
             className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1 text-[0.55rem] font-semibold tracking-tight transition ${

@@ -48,7 +48,7 @@ body {
 @keyframes cc-apparition { from { opacity: 0; transform: translateY(24px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes cc-brillance { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(240%) skewX(-18deg); } }
 @keyframes cc-sortie-pack { 0% { transform: translateY(46%) scale(.92); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
-@keyframes cc-holo { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes cc-holo { 0% { transform: translateX(-18%); opacity: .75; } 50% { transform: translateX(18%); opacity: 1; } 100% { transform: translateX(-18%); opacity: .75; } }
 .cc-dechire { animation: cc-dechire .55s ease-in forwards; }
 .cc-sachet-pret { animation: cc-sachet 1.6s ease-in-out infinite; }
 .cc-apparition { animation: cc-apparition .45s ease-out both; }
@@ -89,12 +89,12 @@ body {
 .cc-holo {
   background: linear-gradient(115deg,#f6e27a,#ff9de2,#7fe7ff,#a8ffb0,#f6e27a,#c9a8ff,#f6e27a);
   background-size: 300% 300%;
-  animation: cc-holo 4s ease-in-out infinite;
 }
 .cc-holo-voile {
   background: linear-gradient(115deg,transparent 20%,rgba(255,157,226,.28) 38%,rgba(127,231,255,.32) 50%,rgba(246,226,122,.28) 62%,transparent 80%);
   background-size: 300% 300%;
   animation: cc-holo 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 /* Dashboard : place pour la sidebar desktop et la nav basse mobile */
@@ -105,7 +105,7 @@ body {
 /* Surbrillance des blocs interactifs (demande Matteo) : bordure dorée
    lumineuse sur les côtés, soulèvement, ombre nette. Souris, tactile, clavier. */
 .cc-bloc {
-  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, outline-color .22s ease;
+  transition: transform .22s ease;
   outline: 2px solid transparent;
   outline-offset: 3px;
 }
@@ -124,7 +124,7 @@ body {
   box-shadow: 0 18px 42px rgba(0,0,0,.6), 0 0 0 1px rgba(212,175,55,.9),
     -14px 0 34px -12px rgba(212,175,55,.8), 14px 0 34px -12px rgba(212,175,55,.8);
 }
-.cc-bouton { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
+.cc-bouton { transition: transform .18s ease; }
 @media (hover: hover) {
   .cc-bouton:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212,175,55,.45); }
 }
@@ -158,12 +158,11 @@ body {
     radial-gradient(120% 55% at 50% 0%, rgba(255,255,255,.35), transparent 55%),
     repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 3px, transparent 3px 26px),
     linear-gradient(180deg, rgba(0,0,0,.15) 0%, transparent 45%, rgba(0,0,0,.55) 100%);
-  filter: blur(1px);
 }
 .cc-halo-joueur {
   background: radial-gradient(60% 46% at 50% 42%, rgba(246,226,122,.55), rgba(212,175,55,.18) 55%, transparent 75%);
 }
-.cc-tilt { transition: transform .18s ease-out; transform-style: preserve-3d; will-change: transform; }
+.cc-tilt { transition: transform .18s ease-out; transform-style: preserve-3d; }
 @media (prefers-reduced-motion: reduce) {
   .cc-tilt { transition: none; transform: none !important; }
 }
@@ -190,7 +189,7 @@ body {
 }
 
 /* Joueur en action : lignes de vitesse diagonales animées */
-@keyframes cc-vitesse { from { background-position: 0 0; } to { background-position: -220px 90px; } }
+@keyframes cc-vitesse { from { transform: translate(0,0); } to { transform: translate(-220px,90px); } }
 .cc-vitesse {
   background-image: repeating-linear-gradient(115deg, transparent 0 34px, rgba(255,255,255,.16) 34px 36px, transparent 36px 74px, rgba(246,226,122,.14) 74px 75px);
   background-size: 220px 90px;
@@ -220,7 +219,6 @@ body {
 }
 .cc-pack-sol {
   background: radial-gradient(ellipse at center, rgba(0,0,0,.92) 0%, rgba(212,175,55,.20) 42%, transparent 72%);
-  filter: blur(5px);
 }
 
 /* Confettis d'ouverture (Matteo 2026-12-22, corrigés 2026-12-23) : fontaine
@@ -232,7 +230,7 @@ body {
   45% { opacity: 1; transform: translate(calc(var(--dx) * .72), var(--dy)) rotate(calc(var(--rot) * .55)) scale(1); }
   100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 210px)) rotate(var(--rot)) scale(.92); }
 }
-.cc-confetti { animation: cc-confetti 1.9s cubic-bezier(.18,.65,.35,1) both; will-change: transform, opacity; }
+.cc-confetti { animation: cc-confetti 1.9s cubic-bezier(.18,.65,.35,1) both; }
 @keyframes cc-halo-icone { 0% { opacity: 0; transform: scale(.55); } 30% { opacity: 1; } 100% { opacity: .85; transform: scale(1.12); } }
 .cc-halo-icone { animation: cc-halo-icone 1.2s ease-out both;
   background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(246,226,122,.65) 38%, rgba(212,175,55,.18) 62%, transparent 74%); }
@@ -281,8 +279,8 @@ body {
   background-size: 100% 90px;
   mix-blend-mode: screen;
 }
-@keyframes cc-diamant { 0%,100% { transform: rotate(45deg) scale(1); filter: brightness(1); }
-  50% { transform: rotate(45deg) scale(1.35); filter: brightness(1.7); } }
+@keyframes cc-diamant { 0%,100% { transform: rotate(45deg) scale(1); opacity: .85; }
+  50% { transform: rotate(45deg) scale(1.35); opacity: 1; } }
 .cc-diamant { width: 1.7%; aspect-ratio: 1; border-radius: 18%;
   animation: cc-diamant 2.6s ease-in-out infinite; }
 @keyframes cc-reflet-bordure { 0% { transform: translateX(-130%) skewX(-16deg); }
@@ -346,9 +344,9 @@ body {
   50% { opacity: .95; transform: translate(-50%,-50%) scale(1.09); } }
 .cc-halo-pulse { animation: cc-halo-pulse 3.4s ease-in-out infinite;
   background: radial-gradient(circle, rgba(246,226,122,.5) 0%, rgba(212,175,55,.22) 42%, transparent 70%); }
-@keyframes cc-poussieres { 0% { background-position: 0 0, 30px 40px; opacity: .5; }
-  50% { opacity: .95; } 100% { background-position: 0 -120px, 30px -80px; opacity: .5; } }
-.cc-poussieres { animation: cc-poussieres 7s linear infinite;
+@keyframes cc-poussieres { 0% { transform: translateY(0); opacity: .5; }
+  50% { opacity: .95; } 100% { transform: translateY(-60px); opacity: .5; } }
+.cc-poussieres { animation: cc-poussieres 7s ease-in-out infinite alternate;
   background-image:
     radial-gradient(1.8px 1.8px at 22% 30%, rgba(246,226,122,.95) 50%, transparent 52%),
     radial-gradient(1.3px 1.3px at 74% 62%, rgba(255,243,176,.9) 50%, transparent 52%),
@@ -388,14 +386,21 @@ body {
   94% { opacity: .25; }
   100% { transform: perspective(760px) rotateY(-26deg) rotateX(8deg) scale(1.24) translateY(18px); opacity: 1; }
 }
-.cc-boucle-carte { animation: cc-boucle-carte 6.5s ease-in-out infinite; transform-style: preserve-3d; will-change: transform; }
+.cc-boucle-carte { animation: cc-boucle-carte 6.5s ease-in-out infinite; transform-style: preserve-3d; }
 /* Reflets holographiques irisés qui glissent le long des bordures */
-@keyframes cc-bordure-holo { 0% { background-position: 0% 50%; opacity: .85; }
-  50% { background-position: 100% 50%; opacity: 1; } 100% { background-position: 0% 50%; opacity: .85; } }
+@keyframes cc-bordure-holo { 0%,100% { opacity: .88; } 50% { opacity: 1; } }
 .cc-bordure-holo { padding: 3px; border-radius: 1.35rem;
   background: linear-gradient(135deg,#f6e27a,#ff8ac2,#7fe7ff,#8affd1,#f6e27a,#c8a2ff,#f6e27a);
   background-size: 300% 300%; animation: cc-bordure-holo 4.5s ease-in-out infinite;
   box-shadow: 0 0 42px rgba(246,226,122,.45), 0 0 90px rgba(127,231,255,.22); }
 @media (prefers-reduced-motion: reduce) {
   .cc-boucle-carte, .cc-bordure-holo { animation: none; }
+}
+
+/* Fluidite point 4 (Matteo 2026-12-25) : animations transform/opacity
+   uniquement, aucun flou en direct, aucune animation sur carte cachee. */
+@media (prefers-reduced-motion: reduce) {
+  .cc-apparition, .cc-carte-sort, .cc-pack-tombe, .cc-dechire-gauche,
+  .cc-dechire-droite, .cc-lumiere, .cc-etincelle, .cc-dechire,
+  .cc-sortie-pack, .cc-halo-icone { animation: none; }
 }
