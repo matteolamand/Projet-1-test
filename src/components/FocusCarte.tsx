@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import CarteAlbum, { DosInfos } from "@/components/CarteAlbum";
 import type { CarteAlbum as Carte } from "@/lib/cartes-ldc";
+import { NIVEAUX_CARTES, niveauAffiche } from "@/lib/config-jeu";
 
 // Mode focus album (demande Matteo 2026-12-23) : la carte collectionnée
 // s'agrandit en plein écran sur fond assombri, deuxième tap = retournement
@@ -17,6 +18,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce }
     return () => window.removeEventListener("keydown", touche);
   }, [onFermer]);
   const nom = carte.info?.nomComplet ?? carte.joueur;
+  const niveau = niveauForce ?? niveauAffiche(exemplaires, carte.categorie);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4-sm"
       role="dialog" aria-modal="true" aria-label={`Carte de ${nom} en plein écran`}
@@ -42,7 +44,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce }
             <span className="cc-face block" aria-hidden={retournee}>
               <CarteAlbum joueur={carte.joueur} club={carte.club} poste={carte.poste}
                 photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
-                exemplaires={exemplaires} info={carte.info} categorie={carte.categorie}
+                exemplaires={exemplaires} mention="" info={carte.info} categorie={carte.categorie}
                 numeroMaillot={carte.numeroMaillot} tiltActif={!retournee} vivante={!retournee} eager niveauForce={niveauForce} />
             </span>
             <span className="cc-face cc-face-dos block" aria-hidden={!retournee}>
@@ -53,7 +55,11 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce }
           </span>
         </button>
         </div>
-        <p className="mt-5 text-center font-display font-bold text-[#f6e27a]">
+        {/* Point 5 : pastille niveau sous la carte, hors retournement. */}
+        <p className="mt-4 rounded-full bg-white/10 px-4 py-1.5 text-center text-sm font-bold text-[#fadfb5] ring-1 ring-white/15">
+          {NIVEAUX_CARTES[niveau - 1].nom} · {exemplaires} exemplaire{exemplaires > 1 ? "s" : ""}
+        </p>
+        <p className="mt-4 text-center font-display font-bold text-[#f6e27a]">
           {retournee ? "👆 Touche la carte pour revenir sur la face" : "👆 Touche la carte pour la retourner"}
         </p>
         <button type="button" onClick={onFermer}

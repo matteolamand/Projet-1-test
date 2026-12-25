@@ -91,7 +91,7 @@ export default function AlbumPage({ id }: { id: string }) {
         {album.id === "icones"
           ? "Les légendes du football : une carte Icône peut tomber dans n'importe quel pack, à n'importe quelle position (1 pack sur 25), avec confettis blancs et dorés !"
 : album.id === "stars-signees"
-          ? "Le meilleur joueur de chaque club, en carte sobre signée à l'or : une Star signée peut tomber dans n'importe quel pack (1 pack sur 15), avec badge NEW si c'est ta première !"
+          ? "Le meilleur joueur de chaque club, en carte sobre signée à l'or : une Star signée peut tomber dans n'importe quel pack (1 pack sur 15), avec la mention « Nouveau » sous la carte si c'est ta première !"
           : "Les entraîneurs des 36 clubs : une carte Coach peut tomber dans n'importe quel pack (1 pack sur 10)."}
       </p>
       <Link href="/albums/ligue-des-champions" className="cc-bouton mt-4 inline-block rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">

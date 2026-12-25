@@ -71,9 +71,9 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
     ? `${nomNiveau} · ${exemplaires} exemplaire${exemplaires > 1 ? "s" : ""}` : undefined);
   return (
     <div ref={refCarte} onPointerMove={incliner} onPointerLeave={redresser}
-      className={`cc-carte-anim relative [container-type:inline-size] ${grand ? "w-64 sm:w-72" : "w-full"} ${inclinable ? "cc-tilt" : ""}`}
-      style={{ boxShadow: "0 18px 34px rgba(0,0,0,.65)", borderRadius: "6%" }}>
-      <div className="relative aspect-[5/7] overflow-hidden rounded-[6%] [&_svg]:block [&_svg]:h-full [&_svg]:w-full">
+      className={`cc-carte-anim relative flex flex-col [container-type:inline-size] ${grand ? "w-64 sm:w-72" : "w-full"} ${inclinable ? "cc-tilt" : ""}`}>
+      <div className="relative aspect-[5/7] overflow-hidden rounded-[6%] [&_svg]:block [&_svg]:h-full [&_svg]:w-full"
+        style={{ boxShadow: "0 18px 34px rgba(0,0,0,.65)" }}>
         {inconnu ? (
           <>
             <CarteNiveau joueur="À DÉCOUVRIR" club="À découvrir" niveau={1} />
@@ -89,12 +89,14 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
             style={{ textShadow: "0 2px 10px rgba(0,0,0,.95)" }}>{nomComplet}</p>
         )}
         {vivante && !inconnu && <span aria-hidden className="cc-eclat-carte pointer-events-none absolute inset-0 z-40" />}
-        {!inconnu && texteMention && (
-          <p className="absolute left-1/2 top-[8.5%] z-40 max-w-[92%] -translate-x-1/2 truncate rounded-full bg-black/55 px-[3cqw] py-[0.6cqw] text-[3cqw] font-bold text-[#fadfb5]">
-            {texteMention}
-          </p>
-        )}
       </div>
+      {/* Point 5 etiquettes : la pastille niveau/exemplaires vit SOUS la
+          carte, jamais dessus ni en chevauchement. */}
+      {!inconnu && texteMention && (
+        <p className="mx-auto mt-2 max-w-full truncate rounded-full bg-white/10 px-3 py-1 text-center text-[11px] font-bold leading-tight text-[#fadfb5] ring-1 ring-white/15">
+          {texteMention}
+        </p>
+      )}
     </div>
   );
 }

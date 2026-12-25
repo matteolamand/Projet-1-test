@@ -3,7 +3,7 @@ import { useState } from "react";
 import OuverturePack, { type CarteTiree } from "@/components/OuverturePack";
 
 // Démo d'ouverture sur la page d'aperçu : aucun pack réel consommé,
-// cartes d'exemple dont une Icône et des nouveautés (badge NEW).
+// cartes d'exemple dont une Icône et des nouveautés (mention « Nouveau » sous la carte).
 export default function DemoOuverture({ cartes }: { cartes: CarteTiree[] }) {
   const [ouvert, setOuvert] = useState(false);
   return (

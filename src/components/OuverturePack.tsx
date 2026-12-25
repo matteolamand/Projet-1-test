@@ -100,11 +100,17 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
     setPart(dir);
     timers.current.push(setTimeout(() => { setIndex(i => i + 1); setPart(0); }, reduit ? 40 : 280));
   }
-  const mention = (c: CarteTiree) =>
-    c.categorie === "icone" ? "★ Carte Icône"
-    : c.categorie === "star" ? "✍️ Star signée"
-    : c.categorie === "coach" ? "🧠 Carte Coach"
-    : c.nouveau ? "✨ Nouveau" : c.palierMonte ? `⬆️ ${c.palier}` : `Doublon ×${c.exemplaires}`;
+  // Point 5 etiquettes : UNE seule mention par carte, toujours hors de
+  // la carte (sous elle), aucun badge pose dessus. « Nouveau » n'apparait
+  // qu'une fois, combine a la categorie si besoin.
+  const mention = (c: CarteTiree) => {
+    const categorie = c.categorie === "icone" ? "★ Carte Icône"
+      : c.categorie === "star" ? "✍️ Star signée"
+      : c.categorie === "coach" ? "🧠 Carte Coach" : null;
+    const etat = c.nouveau ? "✨ Nouveau"
+      : c.palierMonte ? `⬆️ ${c.palier}` : `Doublon ×${c.exemplaires}`;
+    return categorie ? `${categorie} · ${etat}` : etat;
+  };
   const rendreCarte = (c: CarteTiree) => (
     <CarteAlbum grand numero={c.numero} joueur={c.joueur} club={c.club}
       poste={c.poste} photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
@@ -150,15 +156,15 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
               } : undefined}
               aria-label={`${carte.info?.nomComplet ?? carte.joueur} — glisse ou touche pour ${index + 1 >= cartes.length ? "le récap" : "la carte suivante"}`}>
               <span key={index} className="cc-entree-carte block">{rendreCarte(carte)}</span>
-              {carte.nouveau && (
-                <span className="absolute -left-3 -top-3 z-40 rounded-full bg-[#ff2e7e] px-4 py-1.5 font-display text-sm font-black uppercase tracking-widest text-white ring-2 ring-white/80">
-                  Nouveau
-                </span>
-              )}
             </button>
             <p className="mt-6 text-center font-display text-2xl font-black text-white">
               {carte.info?.nomComplet ?? carte.joueur}
-              <span className="ml-2 text-base font-semibold text-[#fadfb5]">{mention(carte)}</span>
+            </p>
+            <p className={`mt-2 rounded-full px-4 py-1.5 text-center font-display text-sm font-black uppercase tracking-widest ring-1 ${
+              carte.nouveau
+                ? "bg-[#ff2e7e] text-white ring-white/80"
+                : "bg-white/10 text-[#fadfb5] ring-white/15"}`}>
+              {mention(carte)}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <p className="font-display font-bold text-[#f6e27a]">
@@ -178,16 +184,17 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
             <p className="mt-1 text-sm text-white/70">{albumNom}</p>
             <div className="mt-6 grid w-full min-w-0 grid-cols-2 gap-3 sm:grid-cols-5">
               {cartes.map((c, i) => (
-                <div key={i} className="cc-apparition relative min-w-0" style={{ animationDelay: `${i * 90}ms` }}>
+                <div key={i} className="cc-apparition min-w-0" style={{ animationDelay: `${i * 90}ms` }}>
                   <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste}
                     photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
                     exemplaires={c.exemplaires} mention="" info={c.info} categorie={c.categorie}
                     numeroMaillot={c.numeroMaillot} niveauForce={c.niveauCarte} />
-                  {c.nouveau && (
-                    <span className="absolute -left-2 -top-2 z-40 rounded-full bg-[#ff2e7e] px-3 py-1 font-display text-[11px] font-black uppercase tracking-widest text-white ring-2 ring-white/80">
-                      Nouveau
-                    </span>
-                  )}
+                  <p className={`mx-auto mt-2 w-fit max-w-full truncate rounded-full px-3 py-1 text-center font-display text-[11px] font-black uppercase tracking-widest ring-1 ${
+                    c.nouveau
+                      ? "bg-[#ff2e7e] text-white ring-white/80"
+                      : "bg-white/10 text-[#fadfb5] ring-white/15"}`}>
+                    {mention(c)}
+                  </p>
                 </div>
               ))}
             </div>
