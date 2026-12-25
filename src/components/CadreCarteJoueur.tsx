@@ -24,6 +24,8 @@ export type CadreCarteJoueurProps = {
   couleurCadre?: string;
   couleurCadre2?: string;
   couleurCadre3?: string;
+  /** Intérieur transparent : les images du joueur sont rendues dessous. */
+  fondTransparent?: boolean;
 };
 
 /** SVG officiel de la bibliothèque flag-icons, selon le code pays. */
@@ -52,6 +54,7 @@ export default function CadreCarteJoueur({
   couleurCadre,
   couleurCadre2,
   couleurCadre3,
+  fondTransparent = false,
 }: CadreCarteJoueurProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   let svg = CADRE_CARTE_SVG;
@@ -83,7 +86,9 @@ export default function CadreCarteJoueur({
   // Logo du club à la place du placeholder LOGO du fichier, centré au
   // milieu du panneau droit (462,357) et réduit à 36×36 à la demande de
   // Matteo (2026-12-25) ; sans logo, placeholder d'origine réduit aussi.
-  const logo = logoClub
+  const logo = logoClub === ""
+    ? ""
+    : logoClub
     ? `<image href="${echapper(logoClub)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>`
     : `<circle cx="462" cy="357" r="17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4"/><text x="462" y="360" text-anchor="middle" font-family="Kanit,sans-serif" font-size="9" font-weight="700" fill="#fff" filter="url(#sh-${uid})">LOGO</text>`;
   svg = svg.replace("%%LOGO%%", logo);
@@ -95,6 +100,16 @@ export default function CadreCarteJoueur({
     .replace("%%NOM%%", echapper(nom))
     .replace("%%ARIA%%", echapper(`Cadre de carte ${prenom} ${nom}, numéro ${numero}, poste ${poste}`));
 
+  if (fondTransparent) {
+    svg = svg
+      .replace('<rect width="500" height="700" rx="30" fill="#05060a"/>', "")
+      .replace(/<path d="M57\.9,60\.6[^>]*fill="url\(#glow-[^)]+\)"\/>/, "");
+  }
+  // Nom long : police réduite pour tenir dans le bandeau sans déborder.
+  const longueurNom = `${prenom} ${nom}`.trim().length;
+  if (longueurNom > 17) {
+    svg = svg.replace('font-size="38"', `font-size="${Math.max(22, Math.floor(38 * 17 / longueurNom))}"`);
+  }
   const style = {
     ...(couleurCadre ? { "--club-1": couleurCadre } : {}),
     ...(couleurCadre2 ? { "--club-2": couleurCadre2 } : {}),

@@ -64,3 +64,37 @@ export const DRAPEAUX: Record<string, string> = {
   "Mali": "🇲🇱", "Cameroun": "🇨🇲", "Guinée": "🇬🇳", "Angola": "🇦🇴", "Venezuela": "🇻🇪",
   "Paraguay": "🇵🇾", "Chili": "🇨🇱", "Corée du Sud": "🇰🇷", "Australie": "🇦🇺", "Gambie": "🇬🇲",
 };
+
+// Code pays flag-icons par nationalité (FR/EN mélangés dans les données).
+export const CODES_PAYS: Record<string, string> = {
+  "France": "fr", "Espagne": "es", "Spain": "es", "Allemagne": "de", "Germany": "de",
+  "Italie": "it", "Italy": "it", "Brésil": "br", "Brazil": "br", "Angleterre": "gb-eng",
+  "England": "gb-eng", "Portugal": "pt", "Belgique": "be", "Belgium": "be",
+  "The Netherlands": "nl", "Netherlands": "nl", "Pays-Bas": "nl", "Norvège": "no", "Norway": "no",
+  "Argentine": "ar", "Argentina": "ar", "Suède": "se", "Sweden": "se", "Danemark": "dk",
+  "Denmark": "dk", "Czechia": "cz", "Tchéquie": "cz", "Uruguay": "uy", "Turquie": "tr",
+  "Turkey": "tr", "Grèce": "gr", "Greece": "gr", "Maroc": "ma", "Morocco": "ma",
+  "Croatie": "hr", "Croatia": "hr", "Nigéria": "ng", "Nigeria": "ng", "Japon": "jp", "Japan": "jp",
+  "Colombie": "co", "Colombia": "co", "Canada": "ca", "Équateur": "ec", "Ecuador": "ec",
+  "United States": "us", "États-Unis": "us", "Sénégal": "sn", "Senegal": "sn", "Suisse": "ch",
+  "Switzerland": "ch", "Slovaquie": "sk", "Slovakia": "sk", "Pologne": "pl", "Poland": "pl",
+  "Kazakhstan": "kz", "Israël": "il", "Israel": "il", "Hongrie": "hu", "Hungary": "hu",
+  "Ghana": "gh", "Azerbaïdjan": "az", "Azerbaijan": "az", "Autriche": "at", "Austria": "at",
+  "Égypte": "eg", "Egypt": "eg", "Ukraine": "ua", "Tunisie": "tn", "Tunisia": "tn",
+  "Serbie": "rs", "Serbia": "rs", "Russia": "ru", "Russie": "ru", "Roumanie": "ro", "Romania": "ro",
+  "Monténégro": "me", "Montenegro": "me", "Ivory Coast": "ci", "Côte d'Ivoire": "ci",
+  "Géorgie": "ge", "Georgia": "ge", "Gabon": "ga", "Chypre": "cy", "Cyprus": "cy",
+  "Cape Verde": "cv", "Cap-Vert": "cv", "Belarus": "by", "Biélorussie": "by", "Algérie": "dz",
+  "Algeria": "dz", "Écosse": "gb-sct", "Scotland": "gb-sct", "Slovénie": "si", "Slovenia": "si",
+  "RD Congo": "cd", "Congo": "cg", "Peru": "pe", "Pérou": "pe", "Pays de Galles": "gb-wls",
+  "Wales": "gb-wls", "Mozambique": "mz", "Mexique": "mx", "Mexico": "mx", "Irlande": "ie",
+  "Ireland": "ie", "Finlande": "fi", "Finland": "fi", "Islande": "is", "Iceland": "is",
+  "Albanie": "al", "Albania": "al", "Bosnie": "ba", "Bosnie-Herzégovine": "ba",
+  "Bosnia and Herzegovina": "ba", "Kosovo": "xk", "Mali": "ml", "Cameroun": "cm",
+  "Cameroon": "cm", "Guinée": "gn", "Guinea": "gn", "Angola": "ao", "Venezuela": "ve",
+  "Paraguay": "py", "Chili": "cl", "Chile": "cl", "Corée du Sud": "kr", "Australie": "au",
+  "Australia": "au", "Gambie": "gm", "Arménie": "am", "Armenia": "am", "Burkina Faso": "bf",
+  "Iran": "ir", "Central African Republic": "cf", "République centrafricaine": "cf",
+};
+export const codePays = (nationalite?: string) =>
+  nationalite ? CODES_PAYS[nationalite] : undefined;
