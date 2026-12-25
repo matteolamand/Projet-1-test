@@ -69,25 +69,27 @@ export default function CadreCarteJoueur({
       .split(`href="#${id}"`).join(`href="#${id}-${uid}"`);
   }
 
-  // Drapeau : pt = celui du fichier, à l'identique. Autre pays =
-  // flag-icons officiel recadré dans le même hexagone clippé.
+  // Drapeau : flag-icons officiel pour tous les pays, Portugal compris
+  // (harmonisation v3, demande Matteo 2026-12-25), recadré dans le
+  // même hexagone clippé.
   const code = pays.toLowerCase();
-  if (code !== "pt") {
+  {
     const drapeau = sourceDrapeau(code);
     const debut = svg.indexOf("%%DRAPEAU_DEBUT%%");
     const fin = svg.indexOf("%%DRAPEAU_FIN%%");
-    // Hexagone 132×42 : drapeau PLEIN CADRE, centré, zoom modéré
-    // (demande Matteo 2026-12-25, après rejet du drapeau entier
-    // petit). Image 132×78 centrée sur l'hexagone (centre 250,41) :
-    // elle remplit toute la largeur, l'élément central du drapeau
-    // (écusson, étoile, croix) reste visible et centré, sans le
-    // zoom extrême du slice 132×99 qui coupait plus de la moitié
-    // du drapeau (Géorgie, Espagne, Maroc illisibles). Léger
-    // écrasement vertical assumé, comme le Portugal de référence
-    // (fond plein + emblème centré). Planche pt/ge/es/ma/fr/
-    // gb-eng/hr/jp vérifiée visuellement avant choix.
+    // Hexagone 132×42 : drapeau PLEINE LARGEUR, hauteur quasi
+    // entière visible, centré, pas trop zoomé (v3, demande Matteo
+    // 2026-12-25 : en 132×78 on ne voyait plus le rouge de
+    // l'Espagne et la Géorgie était beaucoup trop grosse).
+    // Image 132×48 centrée sur l'hexagone (centre 250,41) : seules
+    // ~3 unités sont rognées en haut et en bas, les bandes rouges
+    // espagnoles haut/bas et les croix géorgiennes restent
+    // lisibles à taille raisonnable, l'emblème central est centré.
+    // Variantes 42/48/54/60/78 comparées en planche pt/ge/es/ma/
+    // fr/gb-eng/hr/jp regardée avant choix : 48 = meilleur
+    // équilibre plein cadre / couleurs et emblèmes lisibles.
     const remplacement = drapeau
-      ? `<g clip-path="url(#fc-${uid})"><image href="${echapper(drapeau)}" x="184" y="2" width="132" height="78" preserveAspectRatio="none"/></g>`
+      ? `<g clip-path="url(#fc-${uid})"><image href="${echapper(drapeau)}" x="184" y="17" width="132" height="48" preserveAspectRatio="none"/></g>`
       : "";
     svg = svg.slice(0, debut) + remplacement + svg.slice(fin);
   }
