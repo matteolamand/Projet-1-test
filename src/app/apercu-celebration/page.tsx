@@ -3,6 +3,8 @@ import CarteAlbum from "@/components/CarteAlbum";
 import CarteNouveauDesign from "@/components/CarteNouveauDesign";
 import DemoOuverture from "@/components/DemoOuverture";
 import DemoFocus from "@/components/DemoFocus";
+import CadreCarteJoueur from "@/components/CadreCarteJoueur";
+import { LOGOS_CLUBS } from "@/lib/logos-clubs";
 import { Pack3DDemo } from "@/components/OuverturePack";
 import { ALBUMS, PALIERS } from "@/lib/albums";
 import type { CarteTiree } from "@/components/OuverturePack";
@@ -52,6 +54,28 @@ export default function Apercu() {
           carte Icône qui arrive dos visible, se retourne lentement, puis s&apos;incline au doigt
           avec reflet holographique.
         </p>
+
+        <section className="mt-10 overflow-hidden rounded-[var(--radius-card)] bg-[#0a0a0c] px-4 py-10 ring-1 ring-[#d4af37]/50">
+          <h2 className="text-center font-display text-3xl font-black text-[#f6e27a]">Étape 1 — Cadre SVG vide (nouvelle carte joueur)</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-white/80">
+            Voici uniquement le cadre, refait de zéro en un seul SVG (ratio 5:7) :
+            bord noir, double liseré or granuleux, panneaux bleu nuit en biseau,
+            drapeau du Portugal dans l&apos;hexagone en haut, numéro 25 à gauche,
+            logo PSG à droite, rayures or au-dessus et en dessous des panneaux,
+            poste LB en trapèze et nom en bas. L&apos;intérieur est volontairement
+            vide : les images et effets (portrait, explosion, joueur en action,
+            rochers) arrivent à l&apos;étape 2, après ta validation du cadre.
+          </p>
+          <div className="mx-auto mt-8 w-[min(88vw,460px)]">
+            <CadreCarteJoueur numero={25} pays="PT" poste="LB" prenom="Nuno" nom="MENDES"
+              logoClub={LOGOS_CLUBS["Paris Saint-Germain"]} />
+          </div>
+          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-white/60">
+            Les couleurs des panneaux sont des variables : elles changeront selon
+            le club. Dis-moi si le cadre te convient, ou ce qu&apos;il faut ajuster,
+            avant que j&apos;ajoute les images.
+          </p>
+        </section>
 
         <section className="mt-10 overflow-hidden rounded-[var(--radius-card)] bg-black px-4 py-10 ring-1 ring-[#d4af37]/50">
           <h2 className="text-center font-display text-3xl font-black text-[#f6e27a]">✍️ Aperçu Star signée célébration — Ousmane Dembélé</h2>
