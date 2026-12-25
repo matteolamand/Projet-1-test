@@ -4,6 +4,8 @@ import CarteNouveauDesign from "@/components/CarteNouveauDesign";
 import DemoOuverture from "@/components/DemoOuverture";
 import DemoFocus from "@/components/DemoFocus";
 import CadreCarteJoueur from "@/components/CadreCarteJoueur";
+import CarteNiveau from "@/components/CarteNiveau";
+import { NIVEAUX_CARTES } from "@/lib/config-jeu";
 import { LOGOS_CLUBS } from "@/lib/logos-clubs";
 import { Pack3DDemo } from "@/components/OuverturePack";
 import { ALBUMS, PALIERS } from "@/lib/albums";
@@ -54,6 +56,51 @@ export default function Apercu() {
           carte Icône qui arrive dos visible, se retourne lentement, puis s&apos;incline au doigt
           avec reflet holographique.
         </p>
+
+        <section className="mt-10 overflow-hidden rounded-[var(--radius-card)] bg-[#0a0a0c] px-4 py-10 ring-1 ring-[#d4af37]/50">
+          <h2 className="text-center font-display text-3xl font-black text-[#f6e27a]">Étape 1 — Les 8 niveaux de cartes</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-white/80">
+            Même joueur, Nuno Mendes, aux 8 niveaux : Bronze, Argent et Or aux
+            couleurs du club, puis Or noir, Émeraude, Rubis, Diamant et
+            Holographique en couleurs fixes, avec 1 à 8 étoiles. Aperçu
+            seulement pour l&apos;instant : ton album actuel ne change pas.
+          </p>
+          {(() => { const c = ldc.find(x => x.id === "ldc-paris-saint-germain-nuno-mendes");
+            return c ? (
+            <div className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4">
+              {NIVEAUX_CARTES.map(n => (
+                <figure key={n.niveau}>
+                  <CarteNiveau joueur={c.joueur} club={c.club} niveau={n.niveau}
+                    numero={25} poste="LB" nationalite={c.info?.nationalite}
+                    portrait={c.photo}
+                    action="https://r2.thesportsdb.com/images/media/player/render/30a21v1659776719.png" />
+                  <figcaption className="mt-2 text-center text-sm font-bold">
+                    Niveau {n.niveau} — {n.nom}
+                    <span className="block text-xs font-semibold text-[#f6e27a]">{"★".repeat(n.etoiles)}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>) : null; })()}
+          <h3 className="mt-10 text-center font-display text-xl font-black">Les couleurs de chaque club (niveau 3 Or)</h3>
+          <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-white/80">
+            Cadre et fond prennent les couleurs du club : Marseille, Monaco,
+            Madrid et Arsenal ci-dessous, et les 36 clubs de Ligue des
+            champions sont déjà dans la configuration.
+          </p>
+          <div className="mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4">
+            {[["ldc-marseille-greenwood", "RW"], ["ldc-monaco-akliouche", "RW"],
+              ["ldc-real-madrid-mbappe", "ST"], ["ldc-arsenal-saliba", "CB"]].map(([id, poste]) => {
+              const c = ldc.find(x => x.id === id);
+              return c ? (
+                <figure key={c.id}>
+                  <CarteNiveau joueur={c.joueur} club={c.club} niveau={3}
+                    numero={c.numeroMaillot} poste={poste as string}
+                    nationalite={c.info?.nationalite} portrait={c.photo} />
+                  <figcaption className="mt-2 text-center text-sm font-bold">{c.club}</figcaption>
+                </figure>) : null;
+            })}
+          </div>
+        </section>
 
         <section className="mt-10 overflow-hidden rounded-[var(--radius-card)] bg-[#0a0a0c] px-4 py-10 ring-1 ring-[#d4af37]/50">
           <h2 className="text-center font-display text-3xl font-black text-[#f6e27a]">Cadre SVG validé, appliqué à toutes les cartes</h2>

@@ -1,0 +1,89 @@
+"use client";
+import { useId, type CSSProperties } from "react";
+import { GABARITS_NIVEAUX } from "./cartes-niveaux-templates";
+import { couleursNiveauxClub } from "@/lib/config-jeu";
+import { codePays } from "@/lib/couleurs-clubs";
+import { logoClub } from "@/lib/logos-clubs";
+
+// Composant carte unique 8 niveaux (prompt Matteo 2026-12-25, étape 1) :
+// reçoit joueur, club, niveau (1 Bronze … 8 Holographique). SVG en ligne
+// réutilisé tel quel depuis ses fichiers, id uniques par carte, image de
+// fond et police partagées. Niveaux 1-3 aux couleurs du club (variables
+// --club-1/2/3 + filtre teinte), niveaux 4-8 fixes. Drapeau flag-icons
+// recadré slice sans déformation (les drapeaux encadrés de Matteo ont leur
+// propre hexagone doré, incompatible avec celui du gabarit).
+const IDS = ["gold", "paillettes", "navy", "navy2", "deep", "panel", "glow", "sh",
+  "fc", "fenetre", "decor", "teinte", "irise", "teinte-holo", "drapeau",
+  "joueur", "numero", "poste", "nom", "etoiles", "eclats"];
+const echapper = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+function drapeauUrl(code?: string): string | undefined {
+  if (!code) return undefined;
+  try {
+    const mod = require(`flag-icons/flags/4x3/${code}.svg`);
+    return typeof mod === "string" ? mod : mod.default?.src ?? mod.src;
+  } catch { return undefined; }
+}
+/** tableValues du filtre teinte : 5 couleurs → canaux R/G/B de 0 à 1. */
+function tableTeinte(couleurs: string[], facteur: number): [string, string, string] {
+  const canaux: number[][] = [[], [], []];
+  for (const hex of couleurs) {
+    const n = parseInt(hex.slice(1), 16);
+    [n >> 16, (n >> 8) & 255, n & 255].forEach((v, i) =>
+      canaux[i].push(Math.min(1, (v / 255) * facteur)));
+  }
+  return canaux.map(c => c.map(v => v.toFixed(3)).join(" ")) as [string, string, string];
+}
+export default function CarteNiveau({ joueur, club, niveau, numero, poste, nationalite,
+  portrait, action, logo }: {
+  joueur: string; club: string; niveau: number; numero?: number | string;
+  poste?: string; nationalite?: string; portrait?: string; action?: string; logo?: string;
+}) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const niv = Math.max(1, Math.min(8, niveau));
+  let svg = GABARITS_NIVEAUX[niv - 1];
+  const mots = joueur.trim().split(/\s+/);
+  const prenom = mots.length > 1 ? mots[0] : "";
+  const nom = (mots.length > 1 ? mots.slice(1).join(" ") : mots[0]).toUpperCase();
+  const tailleNom = Math.max(20, Math.min(38, Math.floor(340 / Math.max(6, joueur.length * 0.62))));
+  svg = svg
+    .replace(/(<text id="numero"[^>]*>)[^<]*(<\/text>)/, `$1${echapper(String(numero ?? ""))}$2`)
+    .replace(/(<text id="poste"[^>]*>)[^<]*(<\/text>)/, `$1${echapper(poste ?? "")}$2`)
+    .replace(/(<text id="nom"[^>]*font-size=")38(")/, `$1${tailleNom}$2`)
+    .replace(/(<text id="nom"[^>]*>)<tspan>[^<]*<\/tspan><tspan>[^<]*<\/tspan>/,
+      `$1<tspan>${echapper(prenom ? prenom + " " : "")}</tspan><tspan>${echapper(nom)}</tspan>`);
+  // Drapeau nationalité, slice sans déformation dans l'hexagone du gabarit.
+  const flag = drapeauUrl(codePays(nationalite) ?? nationalite?.toLowerCase());
+  svg = svg.replace(/<image href="__DRAPEAU__"[^>]*\/>/, flag
+    ? `<image href="${echapper(flag)}" x="214" y="20" width="72" height="42" preserveAspectRatio="xMidYMid slice"/>`
+    : "");
+  // Logo du club à la place du repère LOGO (36x36 centré, comme validé).
+  const badge = logo ?? logoClub(club, joueur, "joueur");
+  if (badge) svg = svg.replace(
+    /<circle cx="462" cy="357"[^>]*\/><text[^>]*>LOGO<\/text>/,
+    `<image href="${echapper(badge)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>`);
+  // Photo détourée, aucun filtre de couleur : grand portrait + petite action.
+  const images = [
+    portrait ? `<image href="${echapper(portrait)}" x="70" y="64" width="360" height="420" preserveAspectRatio="xMidYMax meet"/>` : "",
+    action ? `<image href="${echapper(action)}" x="155" y="330" width="190" height="262" preserveAspectRatio="xMidYMax meet"/>` : "",
+  ].join("");
+  svg = svg.replace(/(<g id="joueur"[^>]*>)<\/g>/, `$1${images}</g>`);
+  // Teinte du fond aux couleurs du club (niveaux 1 à 3 seulement).
+  // Paris niveaux 1-2 sans rouge : valeurs déjà dans les fichiers, on ne
+  // touche pas. Autres clubs : niveau 2-3 = table, niveau 1 = table x 0,75.
+  if (niv <= 3 && club !== "Paris Saint-Germain") {
+    const [r, g, b] = tableTeinte(couleursNiveauxClub(club).teinte, niv === 1 ? 0.75 : 1);
+    let i = 0;
+    svg = svg.replace(/tableValues="[^"]+"/g, () => `tableValues="${[r, g, b][i++]}"`);
+  }
+  for (const id of IDS) {
+    svg = svg.split(`id="${id}"`).join(`id="${id}-${uid}"`)
+      .split(`url(#${id})`).join(`url(#${id}-${uid})`)
+      .split(`href="#${id}"`).join(`href="#${id}-${uid}"`);
+  }
+  const cc = couleursNiveauxClub(club).cadre;
+  const style = niv <= 3
+    ? { "--club-1": cc[0], "--club-2": cc[1], "--club-3": cc[2] } as CSSProperties
+    : undefined;
+  return <div style={style} role="img" aria-label={`${joueur}, ${club}, niveau ${niv}`}
+    dangerouslySetInnerHTML={{ __html: svg }} />;
+}
