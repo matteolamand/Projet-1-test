@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from "react";
 import { CADRE_CARTE_SVG } from "./cadre-carte-template";
+import { DRAPEAUX_ENCADRES } from "@/lib/drapeaux-encadres";
 
 /**
  * Cadre de la carte joueur — ÉTAPE 1 (prompt de Matteo, 2026-12-25).
@@ -69,31 +70,40 @@ export default function CadreCarteJoueur({
       .split(`href="#${id}"`).join(`href="#${id}-${uid}"`);
   }
 
-  // Drapeau : flag-icons officiel pour tous les pays, Portugal compris
-  // (harmonisation v3, demande Matteo 2026-12-25), recadré dans le
-  // même hexagone clippé.
+  // Drapeau encadré fourni par Matteo (2026-12-25, document
+  // drapeaux-encadres.svg : hexagone doré pailleté, drapeau entier
+  // centré) : un fichier public/drapeaux-encadres/<code>.svg par
+  // code utilisé, extrait par scripts/extraire-drapeaux-encadres.py
+  // et mis en cache par le navigateur. Affiché en 100×64 réels,
+  // centré sur le haut du cadre (250,36) — le groupe drapeau du
+  // gabarit est réduit par une transformation (échelle ~0,68),
+  // d'où les coordonnées locales 147×94 en (176,5,-6). L'ancien
+  // contour d'hexagone allongé du gabarit est retiré pour ne pas
+  // se superposer. Repli flag-icons pleine largeur 132×48 (v3)
+  // si le code n'est pas dans le document.
   const code = pays.toLowerCase();
   {
-    const drapeau = sourceDrapeau(code);
     const debut = svg.indexOf("%%DRAPEAU_DEBUT%%");
-    const fin = svg.indexOf("%%DRAPEAU_FIN%%");
-    // Hexagone 132×42 : drapeau PLEINE LARGEUR, hauteur quasi
-    // entière visible, centré, pas trop zoomé (v3, demande Matteo
-    // 2026-12-25 : en 132×78 on ne voyait plus le rouge de
-    // l'Espagne et la Géorgie était beaucoup trop grosse).
-    // Image 132×48 centrée sur l'hexagone (centre 250,41) : seules
-    // ~3 unités sont rognées en haut et en bas, les bandes rouges
-    // espagnoles haut/bas et les croix géorgiennes restent
-    // lisibles à taille raisonnable, l'emblème central est centré.
-    // Variantes 42/48/54/60/78 comparées en planche pt/ge/es/ma/
-    // fr/gb-eng/hr/jp regardée avant choix : 48 = meilleur
-    // équilibre plein cadre / couleurs et emblèmes lisibles.
-    const remplacement = drapeau
-      ? `<g clip-path="url(#fc-${uid})"><image href="${echapper(drapeau)}" x="184" y="17" width="132" height="48" preserveAspectRatio="none"/></g>`
-      : "";
-    svg = svg.slice(0, debut) + remplacement + svg.slice(fin);
+    const fin = svg.indexOf("%%DRAPEAU_FIN%%") + "%%DRAPEAU_FIN%%".length;
+    let remplacement = "";
+    if (DRAPEAUX_ENCADRES.has(code)) {
+      remplacement =
+        `<image href="/drapeaux-encadres/${code}.svg" x="176.5" y="-6" width="147" height="94"/>`;
+      // Retire les deux paths de l'ancien contour d'hexagone qui
+      // suivent immédiatement le marqueur de fin.
+      const apres = svg.slice(fin).replace(
+        /^(<path d="M190\.2,47\.5[^>]+\/><path d="M190\.2,47\.5[^>]+\/>)/,
+        "",
+      );
+      svg = svg.slice(0, debut) + remplacement + apres;
+    } else {
+      const drapeau = code ? sourceDrapeau(code) : undefined;
+      remplacement = drapeau
+        ? `<g clip-path="url(#fc-${uid})"><image href="${echapper(drapeau)}" x="184" y="17" width="132" height="48" preserveAspectRatio="none"/></g>`
+        : "";
+      svg = svg.slice(0, debut) + remplacement + svg.slice(fin);
+    }
   }
-  svg = svg.replace("%%DRAPEAU_DEBUT%%", "").replace("%%DRAPEAU_FIN%%", "");
 
   // Logo du club à la place du placeholder LOGO du fichier, centré au
   // milieu du panneau droit (462,357) et réduit à 36×36 à la demande de
