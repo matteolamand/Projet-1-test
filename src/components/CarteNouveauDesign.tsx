@@ -5,6 +5,7 @@ import { codePays, couleursClub } from "@/lib/couleurs-clubs";
 import { CLUB_LEGENDE_ICONE, logoClub } from "@/lib/logos-clubs";
 import { nationaliteFr, posteFr } from "@/lib/traductions";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
+import { photoSiVisible } from "@/lib/licences-photos";
 import CadreCarteJoueur from "./CadreCarteJoueur";
 
 // Carte joueur généralisée (validation Matteo 2026-12-25) : le cadre SVG
@@ -69,6 +70,10 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
   const code = codePoste ?? CODES_POSTE[posteFr(poste ?? info?.poste) ?? ""] ?? (categorie === "coach" ? "COACH" : undefined);
   const matchs = info?.carriere?.reduce((s, e) => s + (e.matchs ?? 0), 0) ?? 0;
   const buts = info?.carriere?.reduce((s, e) => s + (e.buts ?? 0), 0) ?? 0;
+  // Réglage licences (config-jeu.ts) : masquer les photos sans licence
+  // vérifiée. Désactivé par défaut, les photos restent visibles.
+  photo = photoSiVisible(photo); photoAction = photoSiVisible(photoAction);
+  portrait = photoSiVisible(portrait); action = photoSiVisible(action);
   const imgDerriere = pleinCadre ? undefined : portrait ?? (photoContain !== false && photoAction && photoAction !== photo ? photoAction : undefined);
   const imgDevant = pleinCadre ? undefined : action ?? (photoContain === false ? undefined : photo);
   const imgPlein = pleinCadre ? (photoAction ?? photo) : !imgDevant && !imgDerriere ? photo : undefined;
@@ -109,14 +114,18 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
         {imgDerriere && !inconnu && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imgDerriere} alt="" aria-hidden loading={eager ? "eager" : "lazy"}
+            // Buste carré : mêmes proportions que le placement exact
+            // x=42 y=192 width=416 height=416 (viewBox 500x700) demandé
+            // par Matteo, ancré en bas au centre (xMidYMax meet).
             className={portrait
-              ? "absolute left-1/2 top-[2%] h-[62%] max-w-none -translate-x-1/2 object-contain object-top"
+              ? "absolute left-[8.4%] top-[27.43%] h-[59.43%] w-[83.2%] max-w-none object-contain object-bottom"
               : "absolute inset-x-0 top-0 h-[72%] w-full scale-110 object-cover object-[50%_14%]"}
             style={{ filter: portrait
                 ? "drop-shadow(0 14px 26px rgba(0,0,0,.85)) saturate(1.22) contrast(1.08) brightness(1.05)"
                 : "brightness(.72) saturate(1.15) contrast(1.06)",
-              maskImage: "linear-gradient(180deg,#000 72%,transparent 98%)",
-              WebkitMaskImage: "linear-gradient(180deg,#000 72%,transparent 98%)" }} />
+              ...(portrait ? {} : {
+                maskImage: "linear-gradient(180deg,#000 72%,transparent 98%)",
+                WebkitMaskImage: "linear-gradient(180deg,#000 72%,transparent 98%)" }) }} />
         )}
         {imgPlein && !inconnu && (
           // eslint-disable-next-line @next/next/no-img-element

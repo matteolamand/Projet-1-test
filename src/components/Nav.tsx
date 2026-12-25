@@ -39,6 +39,10 @@ export default function Nav() {
           </Link>
         ))}
         <div className="mt-auto flex flex-col items-center gap-2">
+          <Link href="/credits" aria-label="Crédits photos"
+            className="flex w-16 flex-col items-center rounded-2xl px-1 py-2.5 text-[0.65rem] font-semibold text-muted transition hover:bg-surface-high hover:text-primary-bright">
+            <span className="text-xl" aria-hidden>📷</span>Crédits
+          </Link>
           {email && solde !== null && (
             <Link href="/boutique" aria-label={`Solde : ${solde} Coins — boutique`}
               className="flex w-16 flex-col items-center rounded-2xl bg-primary/15 px-1 py-2 text-[0.65rem] font-bold text-primary-bright transition hover:bg-primary/25">
@@ -64,6 +68,7 @@ export default function Nav() {
       <header className="sticky top-0 z-10 border-b border-primary/15 bg-background/85 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold text-primary-bright"><Logo taille={24} /> CardCollector</Link>
+          <Link href="/credits" className="rounded-full bg-surface-high px-3 py-2 text-sm font-semibold text-muted">📷 Crédits</Link>
           <div className="flex items-center gap-2">
             {email && solde !== null && (
               <Link href="/boutique" className="rounded-full bg-primary/15 px-3 py-2 text-sm font-bold text-primary-bright">🪙 {solde}</Link>
