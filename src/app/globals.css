@@ -295,32 +295,28 @@ body {
   .cc-reflet-bordure { opacity: 0; }
 }
 
-/* Pack foil façon booster réel (exemple Matteo 2026-12-24) : sertissages
-   striés haut/bas, film brillant froissé, bords dorés, plaque titre. */
-.cc-sertissage {
-  background:
-    linear-gradient(180deg, rgba(255,243,176,.35), rgba(212,175,55,.12) 30%, rgba(0,0,0,.75) 78%, rgba(246,226,122,.28)),
-    repeating-linear-gradient(180deg, #3a2f18 0 2px, #0a0907 2px 4px, rgba(212,175,55,.5) 4px 5px, #171208 5px 7px);
-  box-shadow: inset 0 0 0 1px rgba(212,175,55,.55), inset 14px 0 22px -14px rgba(0,0,0,.95),
-    inset -14px 0 22px -14px rgba(0,0,0,.95);
+/* Sachet métallisé noir mat et or (point 2, Matteo 2026-12-25) : bords
+   crantés haut/bas (clip-path en dents), sertissages striés, film mat
+   métallisé, reflet qui suit le doigt. Ni plaque ovale ni faux 3D. */
+.cc-sachet-crante {
+  clip-path: polygon(0.0% 0%, 4.2% 1.6%, 8.3% 0%, 12.5% 1.6%, 16.7% 0%, 20.8% 1.6%, 25.0% 0%, 29.2% 1.6%, 33.3% 0%, 37.5% 1.6%, 41.7% 0%, 45.8% 1.6%, 50.0% 0%, 54.2% 1.6%, 58.3% 0%, 62.5% 1.6%, 66.7% 0%, 70.8% 1.6%, 75.0% 0%, 79.2% 1.6%, 83.3% 0%, 87.5% 1.6%, 91.7% 0%, 95.8% 1.6%, 100.0% 0%, 100.0% 100%, 95.8% 98.4%, 91.7% 100%, 87.5% 98.4%, 83.3% 100%, 79.2% 98.4%, 75.0% 100%, 70.8% 98.4%, 66.7% 100%, 62.5% 98.4%, 58.3% 100%, 54.2% 98.4%, 50.0% 100%, 45.8% 98.4%, 41.7% 100%, 37.5% 98.4%, 33.3% 100%, 29.2% 98.4%, 25.0% 100%, 20.8% 98.4%, 16.7% 100%, 12.5% 98.4%, 8.3% 100%, 4.2% 98.4%, 0.0% 100%);
 }
-.cc-film-foil {
+.cc-crantage {
   background:
-    linear-gradient(112deg, transparent 26%, rgba(255,255,255,.20) 38%, rgba(246,226,122,.10) 44%, transparent 56%),
-    linear-gradient(68deg, transparent 58%, rgba(255,255,255,.14) 70%, transparent 82%),
-    repeating-linear-gradient(97deg, rgba(255,255,255,.035) 0 2px, transparent 2px 9px),
-    radial-gradient(115% 58% at 50% 26%, rgba(246,226,122,.16), transparent 58%),
-    linear-gradient(90deg, #b8860b 0%, #f6e27a 2.5%, #241d12 6%, #0a0908 16%, #050505 50%, #0a0908 84%, #241d12 94%, #f6e27a 97.5%, #b8860b 100%);
-  box-shadow: inset 0 0 0 1px rgba(212,175,55,.5), inset 20px 0 30px -18px rgba(0,0,0,.95),
-    inset -20px 0 30px -18px rgba(0,0,0,.95), 0 38px 64px -18px rgba(0,0,0,.94),
-    0 0 52px -10px rgba(212,175,55,.4);
+    linear-gradient(180deg, rgba(255,243,176,.30), rgba(212,175,55,.10) 35%, rgba(0,0,0,.72) 80%, rgba(246,226,122,.22)),
+    repeating-linear-gradient(90deg, #2b2110 0 2px, #070605 2px 4px, rgba(212,175,55,.55) 4px 5px, #120d06 5px 8px);
+  box-shadow: inset 16px 0 24px -16px rgba(0,0,0,.95), inset -16px 0 24px -16px rgba(0,0,0,.95);
 }
-.cc-plaque-titre {
-  background: linear-gradient(165deg,#2a2113,#0d0b07 55%,#1c150a);
-  border: 2px solid transparent;
-  background-clip: padding-box;
-  box-shadow: 0 0 0 2px #d4af37, 0 0 0 4px rgba(122,85,16,.85), 0 14px 28px rgba(0,0,0,.75),
-    inset 0 1px 0 rgba(246,226,122,.5);
+.cc-sachet-metal {
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255,243,176,.07) 44%, transparent 58%),
+    radial-gradient(120% 60% at 50% 34%, rgba(246,226,122,.13), transparent 60%),
+    linear-gradient(90deg, #8a6414 0%, #d4af37 1.6%, #1c150a 4.5%, #0a0908 14%, #050505 50%, #0a0908 86%, #1c150a 95.5%, #d4af37 98.4%, #8a6414 100%);
+  box-shadow: inset 22px 0 30px -20px rgba(0,0,0,.95), inset -22px 0 30px -20px rgba(0,0,0,.95),
+    inset 0 18px 26px -20px rgba(246,226,122,.35), inset 0 -18px 26px -20px rgba(0,0,0,.9);
+}
+.cc-sachet-reflet {
+  background: linear-gradient(108deg, transparent 36%, rgba(255,243,176,.16) 47%, rgba(212,175,55,.07) 53%, transparent 64%);
 }
 /* Rayons de lumière jaillissant en haut à l'ouverture (vidéo Pokémon,
    couleurs noir et doré) */
