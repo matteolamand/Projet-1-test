@@ -18,6 +18,7 @@ export default function Nav() {
   const pathname = usePathname();
   const [email, setEmail] = useState<string | null>(null);
   const [solde, setSolde] = useState<number | null>(null);
+  const [menuCompte, setMenuCompte] = useState(false);
   useEffect(() => {
     const e = session(); setEmail(e);
     if (e) mesCoins().then(d => setSolde(d.solde)).catch(() => {});
@@ -64,21 +65,52 @@ export default function Nav() {
         </div>
       </aside>
 
-      {/* Barre du haut — mobile et tablette */}
-      <header className="sticky top-0 z-10 border-b border-primary/15 bg-background/85 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold text-primary-bright"><Logo taille={24} /> CardCollector</Link>
-          <Link href="/credits" className="rounded-full bg-surface-high px-3 py-2 text-sm font-semibold text-muted">📷 Crédits</Link>
-          <div className="flex items-center gap-2">
-            {email && solde !== null && (
-              <Link href="/boutique" className="rounded-full bg-primary/15 px-3 py-2 text-sm font-bold text-primary-bright">🪙 {solde}</Link>
-            )}
-            {email ? (
-              <button onClick={async () => { await deconnecter(); location.href = "/"; }} className="rounded-full bg-surface-high px-4 py-2 text-sm">
-                {email.split("@")[0]} · Déconnexion
-              </button>
-            ) : (
-              <Link href="/connexion" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary">Connexion</Link>
+      {/* Barre du haut — mobile et tablette : adaptative, pseudo et
+          déconnexion dans le menu compte (correction Matteo 2026-12-25,
+          l'en-tête faisait 459 px et décalait toute la page à 375 px) */}
+      <header className="sticky top-0 z-30 border-b border-primary/15 bg-background/85 backdrop-blur lg:hidden">
+        <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center gap-2 px-3 py-3">
+          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2 font-display text-base font-bold text-primary-bright">
+            <Logo taille={24} />
+            <span className="truncate">CardCollector</span>
+          </Link>
+          {email && solde !== null && (
+            <Link href="/boutique" aria-label={`Solde : ${solde} Coins — boutique`}
+              className="shrink-0 rounded-full bg-primary/15 px-2.5 py-2 text-sm font-bold text-primary-bright">🪙 {solde}</Link>
+          )}
+          <div className="relative shrink-0">
+            <button onClick={() => setMenuCompte(m => !m)} aria-expanded={menuCompte}
+              aria-label={email ? "Menu compte" : "Menu"}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-high text-lg text-primary-bright ring-1 ring-primary/25">
+              👤
+            </button>
+            {menuCompte && (
+              <>
+                <button aria-hidden tabIndex={-1} onClick={() => setMenuCompte(false)}
+                  className="fixed inset-0 z-10 cursor-default" />
+                <div className="absolute right-0 top-full z-20 mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-primary/25 bg-surface p-2 shadow-[0_18px_44px_rgba(0,0,0,.6)]">
+                  {email && (
+                    <p className="truncate px-3 py-2 font-display text-sm font-bold text-primary-bright">
+                      {email.split("@")[0]}
+                    </p>
+                  )}
+                  <Link href="/credits" onClick={() => setMenuCompte(false)}
+                    className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-muted hover:bg-surface-high hover:text-primary-bright">
+                    📷 Crédits photos
+                  </Link>
+                  {email ? (
+                    <button onClick={async () => { await deconnecter(); location.href = "/"; }}
+                      className="block w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-muted hover:bg-surface-high hover:text-primary-bright">
+                      👋 Déconnexion
+                    </button>
+                  ) : (
+                    <Link href="/connexion" onClick={() => setMenuCompte(false)}
+                      className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-primary-bright hover:bg-surface-high">
+                      🔑 Connexion
+                    </Link>
+                  )}
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -89,9 +121,10 @@ export default function Nav() {
         className="fixed inset-x-3 bottom-3 z-20 flex justify-around rounded-3xl border border-primary/25 bg-surface/95 py-2 shadow-[0_16px_40px_rgba(0,0,0,.55)] backdrop-blur lg:hidden">
         {LIENS.map(l => (
           <Link key={l.href} href={l.href} aria-label={l.nom} aria-current={actif(l.href) ? "page" : undefined}
-            className={`flex flex-col items-center gap-0.5 rounded-2xl px-2 py-1 text-[0.6rem] font-semibold transition ${
+            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1 text-[0.55rem] font-semibold tracking-tight transition ${
               actif(l.href) ? "bg-primary text-on-primary" : "text-muted hover:text-primary-bright"}`}>
-            <span className="text-lg" aria-hidden>{l.icone}</span>{l.nom}
+            <span className="text-lg" aria-hidden>{l.icone}</span>
+            <span className="max-w-full truncate">{l.nom}</span>
           </Link>
         ))}
       </nav>

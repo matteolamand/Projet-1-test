@@ -443,9 +443,9 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
         {phase === "recap" && (
           <>
             <h2 className="text-center font-display text-3xl font-black text-white">🎴 Ton pack {albumNom}</h2>
-            <div className="mt-6 grid w-full grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="mt-6 grid w-full min-w-0 grid-cols-2 gap-3 sm:grid-cols-5">
               {cartes.map((c, i) => (
-                <div key={i} className="cc-apparition relative" style={{ animationDelay: `${i * 120}ms` }}>
+                <div key={i} className="cc-apparition relative min-w-0" style={{ animationDelay: `${i * 120}ms` }}>
                   <CarteAlbum numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste} photo={c.photo} photoAction={c.photoAction}
                     photoContain={c.photoContain} exemplaires={c.exemplaires} mention={mention(c)} info={c.info} categorie={c.categorie} numeroMaillot={c.numeroMaillot} niveauForce={c.niveauCarte} />
                   {c.nouveau && (

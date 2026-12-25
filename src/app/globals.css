@@ -30,6 +30,10 @@
   --font-signature: var(--font-great-vibes);
 }
 
+/* Aucun défilement horizontal (correction Matteo 2026-12-25, mobile 375) */
+html, body { overflow-x: clip; max-width: 100%; }
+img, svg, video { max-width: 100%; }
+
 body {
   background:
     radial-gradient(1100px 500px at 50% -10%, rgba(212,175,55,.14), transparent 60%),
