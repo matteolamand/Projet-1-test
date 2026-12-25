@@ -3,9 +3,9 @@
 // Pour chaque photo : valeur du champ strCreativeCommons de TheSportsDB
 // (null = champ absent ou joueur non retrouvé, jamais inventé), source,
 // auteur et licence quand la source les fournit. verifiee = licence libre
-// confirmée pour cette URL précise. Couverture : 44/1313
-// photos vérifiées, strCreativeCommons Yes 55, No 6,
-// inconnu 1252, auteur connu 54.
+// confirmée pour cette URL précise. Couverture : 48/1313
+// photos vérifiées, strCreativeCommons Yes 63, No 8,
+// inconnu 1242, auteur connu 62.
 import { PHOTOS } from "./config-jeu";
 export interface LicencePhoto {
   joueur: string; club?: string; source: string;
@@ -1212,9 +1212,12 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Federico Valverde",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
-  "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "creativeCommons": "Yes",
+  "auteur": "Real Madrid",
+  "licence": "CC BY 3.0",
+  "attribution": "By Real Madrid - ? Fede Valverde's dream journey: From Peñarol to rising Real Madrid star!, CC BY 3.0, https://commons.wikimedia.org/w/index.php?curid=112533704",
+  "fiche": "https://www.thesportsdb.com/player/34164200",
+  "verifiee": true
  },
  "https://r2.thesportsdb.com/images/media/player/cutout/6uj1nl1665653279.png": {
   "joueur": "Ricardo Izecson dos Santos Leite",
@@ -1348,9 +1351,12 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Jude Bellingham",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
-  "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "creativeCommons": "Yes",
+  "auteur": "Bryan Berlin",
+  "licence": "CC BY-SA 4.0",
+  "attribution": "By Bryan Berlin - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=194964000",
+  "fiche": "https://www.thesportsdb.com/player/34171882",
+  "verifiee": true
  },
  "https://r2.thesportsdb.com/images/media/player/cutout/7ijvor1759225087.png": {
   "joueur": "Jonas Rouhi",
@@ -1604,17 +1610,20 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Dean Huijsen",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
-  "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "creativeCommons": "Yes",
+  "auteur": "AFC Bournemouth",
+  "licence": "CC BY 3.0",
+  "attribution": "By AFC Bournemouth - YouTube: \"I can't wait to help the club progress!\" | Dean Huijsen' first interview as an AFC Bournemouth man (Time: 2m8s) – View/save archived versions on archive.org, CC BY 3.0, https://commons.wikimedia.org/w/index.php?curid=151615986",
+  "fiche": "https://www.thesportsdb.com/player/34227523",
+  "verifiee": true
  },
  "https://r2.thesportsdb.com/images/media/player/cutout/8ov2ro1788113887.png": {
   "joueur": "Aurélien Tchouaméni",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
-  "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "creativeCommons": "No",
+  "fiche": "https://www.thesportsdb.com/player/34168133",
+  "verifiee": false
  },
  "https://r2.thesportsdb.com/images/media/player/cutout/8pqtpk1793966356.png": {
   "joueur": "Alexandre Brito",
@@ -2290,9 +2299,12 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Álvaro Carreras",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
-  "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "creativeCommons": "Yes",
+  "auteur": "Sport Lisboa e Benfica",
+  "licence": "CC BY 3.0",
+  "attribution": "By Sport Lisboa e Benfica - - CONFERÊNCIA DE IMPRENSA | ANTEVISÃO #SLBATM, CC BY 3.0, https://commons.wikimedia.org/w/index.php?curid=153606973",
+  "fiche": "https://www.thesportsdb.com/player/34216135",
+  "verifiee": true
  },
  "https://r2.thesportsdb.com/images/media/player/cutout/coq2n81797440934.png": {
   "joueur": "Lamine Camara",
@@ -7397,9 +7409,13 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Federico Valverde",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
+  "creativeCommons": "Yes",
+  "auteur": "Real Madrid",
+  "licence": "CC BY 3.0",
+  "attribution": "By Real Madrid - ? Fede Valverde's dream journey: From Peñarol to rising Real Madrid star!, CC BY 3.0, https://commons.wikimedia.org/w/index.php?curid=112533704",
+  "fiche": "https://www.thesportsdb.com/player/34164200",
   "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "note": "URL absente de la fiche actuelle du joueur"
  },
  "https://r2.thesportsdb.com/images/media/player/thumb/39a9bn1586639520.jpg": {
   "joueur": "Johann Georg Friedrich Grim",
@@ -7882,9 +7898,13 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Álvaro Carreras",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
+  "creativeCommons": "Yes",
+  "auteur": "Sport Lisboa e Benfica",
+  "licence": "CC BY 3.0",
+  "attribution": "By Sport Lisboa e Benfica - - CONFERÊNCIA DE IMPRENSA | ANTEVISÃO #SLBATM, CC BY 3.0, https://commons.wikimedia.org/w/index.php?curid=153606973",
+  "fiche": "https://www.thesportsdb.com/player/34216135",
   "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "note": "URL absente de la fiche actuelle du joueur"
  },
  "https://r2.thesportsdb.com/images/media/player/thumb/78w0nk1723488335.jpg/medium": {
   "joueur": "Santiago Mouriño",
@@ -8642,9 +8662,10 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Aurélien Tchouaméni",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
+  "creativeCommons": "No",
+  "fiche": "https://www.thesportsdb.com/player/34168133",
   "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "note": "URL absente de la fiche actuelle du joueur"
  },
  "https://r2.thesportsdb.com/images/media/player/thumb/d1c0956bbe09371f4fae8628dc08915b.jpg/medium": {
   "joueur": "Tomáš Holeš",
@@ -9006,9 +9027,13 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Dean Huijsen",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
+  "creativeCommons": "Yes",
+  "auteur": "AFC Bournemouth",
+  "licence": "CC BY 3.0",
+  "attribution": "By AFC Bournemouth - YouTube: \"I can't wait to help the club progress!\" | Dean Huijsen' first interview as an AFC Bournemouth man (Time: 2m8s) – View/save archived versions on archive.org, CC BY 3.0, https://commons.wikimedia.org/w/index.php?curid=151615986",
+  "fiche": "https://www.thesportsdb.com/player/34227523",
   "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "note": "URL absente de la fiche actuelle du joueur"
  },
  "https://r2.thesportsdb.com/images/media/player/thumb/gc4moq1779382831.jpg/medium": {
   "joueur": "Nathaniel Brown",
@@ -9681,9 +9706,13 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "joueur": "Jude Bellingham",
   "club": "Real Madrid",
   "source": "TheSportsDB",
-  "creativeCommons": null,
+  "creativeCommons": "Yes",
+  "auteur": "Bryan Berlin",
+  "licence": "CC BY-SA 4.0",
+  "attribution": "By Bryan Berlin - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=194964000",
+  "fiche": "https://www.thesportsdb.com/player/34171882",
   "verifiee": false,
-  "note": "licence pas encore collectée (limite API), relancer le script"
+  "note": "URL absente de la fiche actuelle du joueur"
  },
  "https://r2.thesportsdb.com/images/media/player/thumb/rm3tj11741979331.jpg/medium": {
   "joueur": "Julián Álvarez",

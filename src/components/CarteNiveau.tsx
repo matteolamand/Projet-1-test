@@ -59,9 +59,9 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
     : "");
   // Logo du club à la place du repère LOGO (36x36 centré, comme validé).
   const badge = logo ?? logoClub(club, joueur, "joueur");
-  if (badge) svg = svg.replace(
+  svg = svg.replace(
     /<circle cx="462" cy="357"[^>]*\/><text[^>]*>LOGO<\/text>/,
-    `<image href="${echapper(badge)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>`);
+    badge ? `<image href="${echapper(badge)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>` : "");
   // Photo détourée, aucun filtre de couleur. Buste (souvent carré) placé
   // exactement comme demandé par Matteo (2026-12-25) : x=42 y=192
   // width=416 height=416, ancré en bas au centre. Petite action devant.

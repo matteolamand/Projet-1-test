@@ -62,8 +62,8 @@ export default function Apercu() {
           <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-white/80">
             Même joueur, Nuno Mendes, aux 8 niveaux : Bronze, Argent et Or aux
             couleurs du club, puis Or noir, Émeraude, Rubis, Diamant et
-            Holographique en couleurs fixes, avec 1 à 8 étoiles. Aperçu
-            seulement pour l&apos;instant : ton album actuel ne change pas.
+            Holographique en couleurs fixes, avec 1 à 8 étoiles. Ces designs
+            sont maintenant appliqués à toutes les cartes de ton album.
           </p>
           {(() => { const c = ldc.find(x => x.id === "ldc-paris-saint-germain-nuno-mendes");
             return c ? (

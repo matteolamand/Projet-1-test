@@ -95,15 +95,16 @@ export const ALBUMS: Album[] = [
   { id: "stades", nom: "Stades", icone: "🏟️", actif: false, cartes: [] },
   { id: "ballon-dor", nom: "Ballon d'Or", icone: "🥇", actif: false, cartes: [] },
 ];
-// Niveaux de rareté par doublons (noms validés par Matteo) : même design de
-// base, le joueur devient plus vivant et la couleur évolue avec les exemplaires.
+// Niveaux affichés par exemplaires (nouveaux designs 8 niveaux, Matteo
+// 2026-12-25) : 1 Bronze, 3 Argent, 6 Or, 10 Or noir, 20 Émeraude,
+// 35 Rubis. Diamant/Holographique réservés aux améliorations (étapes 2-3).
 export const PALIERS = [
-  { niveau: 1, nom: "Recrue", seuil: 1, couleur: "#7bc47f", fond: "linear-gradient(150deg, #2d4d31 0%, #1c3520 100%)", texte: "#fadfb5", reflet: false },
-  { niveau: 2, nom: "Titulaire", seuil: 3, couleur: "#6ea8ff", fond: "linear-gradient(150deg, #122e76 0%, #0b1d4d 100%)", texte: "#eaf1ff", reflet: false },
-  { niveau: 3, nom: "Star", seuil: 6, couleur: "#d18be0", fond: "linear-gradient(150deg, #4F1C51 0%, #2e0f30 100%)", texte: "#f7e8ff", reflet: true },
-  { niveau: 4, nom: "Élite", seuil: 10, couleur: "#fadfb5", fond: "linear-gradient(150deg, #333333 0%, #000000 100%)", texte: "#fadfb5", reflet: true },
-  { niveau: 5, nom: "Légende", seuil: 20, couleur: "#ffd700", fond: "linear-gradient(150deg, #8a6414 0%, #d4af37 55%, #f6e27a 100%)", texte: "#2a1f00", reflet: true },
-  { niveau: 6, nom: "GOAT", seuil: 35, couleur: "#7fe7ff", fond: "linear-gradient(150deg, #a5c8ff 0%, #e8fbff 45%, #b9f2ff 70%, #d9c8ff 100%)", texte: "#0b2a3a", reflet: true },
+  { niveau: 1, nom: "Bronze", seuil: 1, couleur: "#7bc47f", fond: "linear-gradient(150deg, #2d4d31 0%, #1c3520 100%)", texte: "#fadfb5", reflet: false },
+  { niveau: 2, nom: "Argent", seuil: 3, couleur: "#6ea8ff", fond: "linear-gradient(150deg, #122e76 0%, #0b1d4d 100%)", texte: "#eaf1ff", reflet: false },
+  { niveau: 3, nom: "Or", seuil: 6, couleur: "#d18be0", fond: "linear-gradient(150deg, #4F1C51 0%, #2e0f30 100%)", texte: "#f7e8ff", reflet: true },
+  { niveau: 4, nom: "Or noir", seuil: 10, couleur: "#fadfb5", fond: "linear-gradient(150deg, #333333 0%, #000000 100%)", texte: "#fadfb5", reflet: true },
+  { niveau: 5, nom: "Émeraude", seuil: 20, couleur: "#ffd700", fond: "linear-gradient(150deg, #8a6414 0%, #d4af37 55%, #f6e27a 100%)", texte: "#2a1f00", reflet: true },
+  { niveau: 6, nom: "Rubis", seuil: 35, couleur: "#7fe7ff", fond: "linear-gradient(150deg, #a5c8ff 0%, #e8fbff 45%, #b9f2ff 70%, #d9c8ff 100%)", texte: "#0b2a3a", reflet: true },
 ];
 export function palier(exemplaires: number) {
   let actuel = null as null | typeof PALIERS[number];

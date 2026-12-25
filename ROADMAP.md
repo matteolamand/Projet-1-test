@@ -80,3 +80,5 @@
 - [x] 8 niveaux de cartes étape 1/4 affichage (2026-12-25, prompt Matteo) : composant CarteNiveau joueur/club/niveau, SVG inline tels quels id uniques, fond+police partagés, drapeau flag-icons slice, logo club, photo détourée portrait+action, niveaux 1-3 couleurs club (36 clubs config-jeu.ts une ligne/club) 4-8 fixes ; aperçu Nuno 8 niveaux + 4 clubs sur /apercu-celebration, album inchangé ; STOP avant étape 2 albums/boosters
 
 - [x] Licences photos + page /credits + réglage masquage + bustes carrés (2026-12-25) : strCreativeCommons/source/auteur/licence par photo, couverture initiale 44/1313 vérifiées (collecte TheSportsDB interrompue par limite API, script reprenable à relancer), défaut photos visibles. Étape 1 des 8 niveaux toujours en attente de validation, étape 2 non commencée.
+
+- [x] 2026-12-25 : designs 8 niveaux généralisés aux vraies cartes ; collecte licences avancée à 48/1313 vérifiées, à poursuivre petit à petit. Étapes 2-4 du prompt (albums/boosters, points/améliorations, animations) à venir.

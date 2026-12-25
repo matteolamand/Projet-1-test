@@ -11,6 +11,17 @@ export const NIVEAUX_CARTES = [
   { niveau: 7, nom: "Diamant", etoiles: 7, couleursClub: false },
   { niveau: 8, nom: "Holographique", etoiles: 8, couleursClub: false },
 ] as const;
+// Niveau affiché en attendant points/améliorations (étapes 2-3) :
+// seuils d'exemplaires, Diamant/Holographique réservés aux améliorations.
+export const SEUILS_NIVEAU_AFFICHE = [1, 3, 6, 10, 20, 35];
+export const NIVEAU_FIXE_CATEGORIE = { icone: 7, star: 6, coach: 4 } as const;
+export function niveauAffiche(exemplaires: number, categorie: string = "joueur"): number {
+  if (categorie in NIVEAU_FIXE_CATEGORIE)
+    return NIVEAU_FIXE_CATEGORIE[categorie as keyof typeof NIVEAU_FIXE_CATEGORIE];
+  let n = 1;
+  SEUILS_NIVEAU_AFFICHE.forEach((seuil, i) => { if (exemplaires >= seuil) n = i + 1; });
+  return n;
+}
 // Coût en points pour passer au niveau suivant (index = niveau actuel).
 export const COUTS_AMELIORATION = [0, 50, 100, 200, 350, 600, 1000, 2000];
 export const CATEGORIES_JOUEURS = [
@@ -32,6 +43,7 @@ export const PHOTOS = { masquerSansLicenceVerifiee: false };
 // valeurs du prompt ; les 32 autres clubs LDC adaptés de leurs tons réels.
 export interface CouleursNiveaux { cadre: [string, string, string]; teinte: [string, string, string, string, string] }
 export const CLUBS_NIVEAUX: Record<string, CouleursNiveaux> = {
+  "À découvrir": { cadre: ["#3a3a3a", "#262626", "#141414"], teinte: ["#050505", "#141414", "#2e2e2e", "#4a4a4a", "#8a8a8a"] },
   "Paris Saint-Germain": { cadre: ["#1d477c", "#132f5a", "#0b1a36"], teinte: ["#01030c", "#08205a", "#2344a4", "#d93655", "#ffe3e3"] },
   "Real Madrid": { cadre: ["#5b4d96", "#3f3470", "#251e47"], teinte: ["#05040c", "#241c4d", "#6a5ba8", "#cfc8ee", "#ffffff"] },
   "FC Barcelone": { cadre: ["#a50044", "#5c1251", "#08102a"], teinte: ["#02050d", "#08102a", "#a50044", "#a50044", "#edbb00"] },
