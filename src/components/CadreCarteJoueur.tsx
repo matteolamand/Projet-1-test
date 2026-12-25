@@ -76,13 +76,18 @@ export default function CadreCarteJoueur({
     const drapeau = sourceDrapeau(code);
     const debut = svg.indexOf("%%DRAPEAU_DEBUT%%");
     const fin = svg.indexOf("%%DRAPEAU_FIN%%");
-    // Hexagone 132×42 : le drapeau 4:3 est affiché EN ENTIER (meet,
-    // jamais rogné ni déformé), centré avec une marge et un fin
-    // liseré or, sur un fond du même drapeau atténué qui remplit
-    // l'hexagone. Avant : slice 132×99 seul, plus de la moitié du
-    // drapeau était coupée (Géorgie, Espagne, Maroc illisibles).
+    // Hexagone 132×42 : drapeau PLEIN CADRE, centré, zoom modéré
+    // (demande Matteo 2026-12-25, après rejet du drapeau entier
+    // petit). Image 132×78 centrée sur l'hexagone (centre 250,41) :
+    // elle remplit toute la largeur, l'élément central du drapeau
+    // (écusson, étoile, croix) reste visible et centré, sans le
+    // zoom extrême du slice 132×99 qui coupait plus de la moitié
+    // du drapeau (Géorgie, Espagne, Maroc illisibles). Léger
+    // écrasement vertical assumé, comme le Portugal de référence
+    // (fond plein + emblème centré). Planche pt/ge/es/ma/fr/
+    // gb-eng/hr/jp vérifiée visuellement avant choix.
     const remplacement = drapeau
-      ? `<g clip-path="url(#fc-${uid})"><rect x="184" y="20" width="132" height="42" fill="url(#deep-${uid})"/><image href="${echapper(drapeau)}" x="184" y="8" width="132" height="99" preserveAspectRatio="xMidYMid slice" opacity="0.35"/><image href="${echapper(drapeau)}" x="224" y="21.5" width="52" height="39" preserveAspectRatio="xMidYMid meet"/><rect x="224" y="21.5" width="52" height="39" fill="none" stroke="#c9a24a" stroke-width="1"/></g>`
+      ? `<g clip-path="url(#fc-${uid})"><image href="${echapper(drapeau)}" x="184" y="2" width="132" height="78" preserveAspectRatio="none"/></g>`
       : "";
     svg = svg.slice(0, debut) + remplacement + svg.slice(fin);
   }
