@@ -76,8 +76,13 @@ export default function CadreCarteJoueur({
     const drapeau = sourceDrapeau(code);
     const debut = svg.indexOf("%%DRAPEAU_DEBUT%%");
     const fin = svg.indexOf("%%DRAPEAU_FIN%%");
+    // Hexagone 132×42 : le drapeau 4:3 est affiché EN ENTIER (meet,
+    // jamais rogné ni déformé), centré avec une marge et un fin
+    // liseré or, sur un fond du même drapeau atténué qui remplit
+    // l'hexagone. Avant : slice 132×99 seul, plus de la moitié du
+    // drapeau était coupée (Géorgie, Espagne, Maroc illisibles).
     const remplacement = drapeau
-      ? `<g clip-path="url(#fc-${uid})"><image href="${echapper(drapeau)}" x="184" y="8" width="132" height="99" preserveAspectRatio="xMidYMid slice"/></g>`
+      ? `<g clip-path="url(#fc-${uid})"><rect x="184" y="20" width="132" height="42" fill="url(#deep-${uid})"/><image href="${echapper(drapeau)}" x="184" y="8" width="132" height="99" preserveAspectRatio="xMidYMid slice" opacity="0.35"/><image href="${echapper(drapeau)}" x="224" y="21.5" width="52" height="39" preserveAspectRatio="xMidYMid meet"/><rect x="224" y="21.5" width="52" height="39" fill="none" stroke="#c9a24a" stroke-width="1"/></g>`
       : "";
     svg = svg.slice(0, debut) + remplacement + svg.slice(fin);
   }
