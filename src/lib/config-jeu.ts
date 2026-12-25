@@ -21,6 +21,11 @@ export const CATEGORIES_JOUEURS = [
 ] as const;
 export const POINTS = { missionJour: 10, miniJeuGagne: 5, miniJeuxMaxParJour: 3, clubComplete: 200 };
 export const BOOSTERS = { parJourParAlbum: 2, cartesParBooster: 5 };
+// Photos joueurs : licences collectées dans licences-photos.ts (page
+// /credits). masquerSansLicenceVerifiee = true pour ne plus afficher que
+// les photos dont la licence libre est confirmée (silhouette sinon).
+// Défaut false : photos visibles, le temps de juger la couverture.
+export const PHOTOS = { masquerSansLicenceVerifiee: false };
 // Couleurs des clubs (niveaux 1 à 3) : cadre = --club-1/2/3,
 // teinte = 5 couleurs du fond, du plus sombre au plus clair.
 // Ajouter un club = ajouter une ligne. Paris/Marseille/Monaco/Madrid :

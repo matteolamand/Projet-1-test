@@ -4,6 +4,7 @@ import { GABARITS_NIVEAUX } from "./cartes-niveaux-templates";
 import { couleursNiveauxClub } from "@/lib/config-jeu";
 import { codePays } from "@/lib/couleurs-clubs";
 import { logoClub } from "@/lib/logos-clubs";
+import { photoSiVisible } from "@/lib/licences-photos";
 
 // Composant carte unique 8 niveaux (prompt Matteo 2026-12-25, étape 1) :
 // reçoit joueur, club, niveau (1 Bronze … 8 Holographique). SVG en ligne
@@ -61,10 +62,15 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
   if (badge) svg = svg.replace(
     /<circle cx="462" cy="357"[^>]*\/><text[^>]*>LOGO<\/text>/,
     `<image href="${echapper(badge)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>`);
-  // Photo détourée, aucun filtre de couleur : grand portrait + petite action.
+  // Photo détourée, aucun filtre de couleur. Buste (souvent carré) placé
+  // exactement comme demandé par Matteo (2026-12-25) : x=42 y=192
+  // width=416 height=416, ancré en bas au centre. Petite action devant.
+  // Réglage licences : photo masquée si sans licence vérifiée (config).
+  const buste = photoSiVisible(portrait);
+  const actionVisible = photoSiVisible(action);
   const images = [
-    portrait ? `<image href="${echapper(portrait)}" x="70" y="64" width="360" height="420" preserveAspectRatio="xMidYMax meet"/>` : "",
-    action ? `<image href="${echapper(action)}" x="155" y="330" width="190" height="262" preserveAspectRatio="xMidYMax meet"/>` : "",
+    buste ? `<image href="${echapper(buste)}" x="42" y="192" width="416" height="416" preserveAspectRatio="xMidYMax meet"/>` : "",
+    actionVisible ? `<image href="${echapper(actionVisible)}" x="155" y="330" width="190" height="262" preserveAspectRatio="xMidYMax meet"/>` : "",
   ].join("");
   svg = svg.replace(/(<g id="joueur"[^>]*>)<\/g>/, `$1${images}</g>`);
   // Teinte du fond aux couleurs du club (niveaux 1 à 3 seulement).
