@@ -21,11 +21,11 @@ const CODES_POSTE: Record<string, string> = {
   "Ailier droit": "RW", "Ailier": "W", "Avant-centre": "ST",
   "Attaquant": "ST", "Attaquant de soutien": "SS", "Entraîneur": "COACH",
 };
-export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait, action,
+export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait,
   info, numeroMaillot, codePoste, poste, pays, categorie = "joueur", eager = false,
   exemplaires, mention, grand = false, photoContain, tiltActif = true, vivante = false, pleinCadre = false }: {
   joueur: string; club: string; photo?: string; photoAction?: string;
-  portrait?: string; action?: string; info?: InfoJoueur;
+  portrait?: string; info?: InfoJoueur;
   numeroMaillot?: number; codePoste?: string; poste?: string;
   bordure?: "or"; pays?: "PT" | "FR";
   categorie?: "joueur" | "icone" | "coach" | "star"; eager?: boolean;
@@ -45,8 +45,6 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
     ?? (categorie === "coach" ? "COACH" : undefined);
   const buste = pleinCadre ? (photoAction ?? photo)
     : portrait ?? (photoContain === false ? photoAction ?? photo : photo);
-  const petiteAction = pleinCadre ? undefined
-    : action ?? (photoAction && photoAction !== buste ? photoAction : undefined);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const refCarte = useRef<HTMLDivElement>(null);
   const inclinable = tiltActif && !inconnu && (vivante || niveau >= 7);
@@ -71,7 +69,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
         ) : (
           <CarteNiveau joueur={nomComplet} club={clubCadre} niveau={niveau}
             numero={numeroMaillot} poste={code} nationalite={nationalite}
-            portrait={buste} action={petiteAction} logo={logo} />
+            portrait={buste} logo={logo} />
         )}
         {!inconnu && categorie === "star" && (
           <p aria-hidden className="absolute inset-x-[14%] bottom-[16.5%] z-20 truncate text-center font-signature text-[9cqw] leading-none text-[#f6e27a]"

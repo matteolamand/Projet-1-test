@@ -35,9 +35,9 @@ function tableTeinte(couleurs: string[], facteur: number): [string, string, stri
   return canaux.map(c => c.map(v => v.toFixed(3)).join(" ")) as [string, string, string];
 }
 export default function CarteNiveau({ joueur, club, niveau, numero, poste, nationalite,
-  portrait, action, logo }: {
+  portrait, logo }: {
   joueur: string; club: string; niveau: number; numero?: number | string;
-  poste?: string; nationalite?: string; portrait?: string; action?: string; logo?: string;
+  poste?: string; nationalite?: string; portrait?: string; logo?: string;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const niv = Math.max(1, Math.min(8, niveau));
@@ -64,14 +64,13 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
     badge ? `<image href="${echapper(badge)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>` : "");
   // Photo détourée, aucun filtre de couleur. Buste (souvent carré) placé
   // exactement comme demandé par Matteo (2026-12-25) : x=42 y=192
-  // width=416 height=416, ancré en bas au centre. Petite action devant.
+  // width=416 height=416, ancré en bas au centre. Buste seul : la petite
+  // photo d'action devant a été retirée à la demande de Matteo (2026-12-25).
   // Réglage licences : photo masquée si sans licence vérifiée (config).
   const buste = photoSiVisible(portrait);
-  const actionVisible = photoSiVisible(action);
-  const images = [
-    buste ? `<image href="${echapper(buste)}" x="42" y="192" width="416" height="416" preserveAspectRatio="xMidYMax meet"/>` : "",
-    actionVisible ? `<image href="${echapper(actionVisible)}" x="155" y="330" width="190" height="262" preserveAspectRatio="xMidYMax meet"/>` : "",
-  ].join("");
+  const images = buste
+    ? `<image href="${echapper(buste)}" x="42" y="192" width="416" height="416" preserveAspectRatio="xMidYMax meet"/>`
+    : "";
   svg = svg.replace(/(<g id="joueur"[^>]*>)<\/g>/, `$1${images}</g>`);
   // Teinte du fond aux couleurs du club (niveaux 1 à 3 seulement).
   // Paris niveaux 1-2 sans rouge : valeurs déjà dans les fichiers, on ne

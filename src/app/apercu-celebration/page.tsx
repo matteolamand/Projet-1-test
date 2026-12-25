@@ -72,8 +72,7 @@ export default function Apercu() {
                 <figure key={n.niveau}>
                   <CarteNiveau joueur={c.joueur} club={c.club} niveau={n.niveau}
                     numero={25} poste="LB" nationalite={c.info?.nationalite}
-                    portrait={c.photo}
-                    action="https://r2.thesportsdb.com/images/media/player/render/30a21v1659776719.png" />
+                    portrait={c.photo} />
                   <figcaption className="mt-2 text-center text-sm font-bold">
                     Niveau {n.niveau} — {n.nom}
                     <span className="block text-xs font-semibold text-[#f6e27a]">{"★".repeat(n.etoiles)}</span>
@@ -185,7 +184,7 @@ export default function Apercu() {
               if (!c) return null;
               return (
                 <CarteNouveauDesign key={id} joueur={c.joueur} club={c.club} portrait={c.photo}
-                  action={action} info={c.info} numeroMaillot={numeroMaillot}
+                  info={c.info} numeroMaillot={numeroMaillot}
                   codePoste={codePoste} bordure={bordure} pays={pays} eager />
               );
             })}
