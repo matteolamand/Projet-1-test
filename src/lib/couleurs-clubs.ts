@@ -41,6 +41,21 @@ export const COULEURS_CLUBS: Record<string, CouleursClub> = {
   "Qarabağ": c("linear-gradient(165deg,#2a2a2a,#050505 75%)", "#ffffff", "#c8a028", "#ffffff", "#1c1c1c", "#7a5c14"),
   "Kairat Almaty": c("linear-gradient(165deg,#4a3d00,#0a0a0a 80%)", "#ffd200", "#000000", "#111111", "#e8c400", "#111111"),
   "Union Saint-Gilloise": c("linear-gradient(165deg,#4a3d00,#0a1e4a 85%)", "#ffd200", "#0055a4", "#111111", "#e8c400", "#0a2a63"),
+  "Lille": c("linear-gradient(165deg,#8f0f1d,#0a1e4a 80%)", "#e30613", "#ffffff", "#ffffff", "#c8102e", "#0a1e4a"),
+  "Lyon": c("linear-gradient(165deg,#1b2a6b,#070d24 80%)", "#da291c", "#ffffff", "#ffffff", "#1b2a6b", "#da291c"),
+  "Nice": c("linear-gradient(165deg,#8f0f1d,#080808 80%)", "#e30613", "#ffffff", "#ffffff", "#c8102e", "#111111"),
+  "Lens": c("linear-gradient(165deg,#8f6a00,#4a0509 85%)", "#ffd200", "#e30613", "#ffffff", "#e8c400", "#c8102e"),
+  "Strasbourg": c("linear-gradient(165deg,#1a5a8f,#081e33 75%)", "#2faee0", "#ffffff", "#ffffff", "#1a7ab8", "#082f4d"),
+  "Toulouse": c("linear-gradient(165deg,#3c1a5c,#12061f 80%)", "#9b6dd6", "#ffffff", "#ffffff", "#5b2a86", "#2a1245"),
+  "Brest": c("linear-gradient(165deg,#8f0f1d,#38060c 80%)", "#e30613", "#ffffff", "#ffffff", "#c8102e", "#5c0a10"),
+  "Rennes": c("linear-gradient(165deg,#8f0f1d,#080808 80%)", "#e30613", "#ffffff", "#ffffff", "#c8102e", "#111111"),
+  "Auxerre": c("linear-gradient(165deg,#124a86,#041a33 80%)", "#7fb6f7", "#ffffff", "#ffffff", "#1f6fc4", "#0a2f57"),
+  "Angers": c("linear-gradient(165deg,#2e2e2e,#050505 80%)", "#ffffff", "#d9d9d9", "#ffffff", "#1c1c1c", "#3a3a3a"),
+  "Nantes": c("linear-gradient(165deg,#6b5a00,#04391f 85%)", "#ffe667", "#0d8a4a", "#ffffff", "#e8c400", "#0d8a4a"),
+  "Le Havre": c("linear-gradient(165deg,#1b2a6b,#0a3d5a 85%)", "#7fb6d9", "#ffffff", "#ffffff", "#1b2a6b", "#7fb6d9"),
+  "Lorient": c("linear-gradient(165deg,#8f4208,#2e1402 80%)", "#f49a4a", "#ffffff", "#ffffff", "#e86a10", "#5c2a05"),
+  "Paris FC": c("linear-gradient(165deg,#1b2a6b,#070d24 80%)", "#7fb6d9", "#ffffff", "#ffffff", "#1b2a6b", "#2a3f8f"),
+  "Metz": c("linear-gradient(165deg,#52142a,#1c060f 80%)", "#c44a72", "#ffffff", "#ffffff", "#7a1f3d", "#3a0f1e"),
 };
 export const COULEURS_DEFAUT = c("linear-gradient(165deg,#2d4d31,#0d1f12 75%)", "#d4af37", "#fadfb5", "#fadfb5", "#2d4d31", "#122e76");
 export const couleursClub = (club: string) => COULEURS_CLUBS[club] ?? COULEURS_DEFAUT;
@@ -97,7 +112,7 @@ export const CODES_PAYS: Record<string, string> = {
   "Iran": "ir", "Afrique du Sud": "za", "Curaçao": "cw",
   "Guinée équatoriale": "gq", "Irlande du Nord": "gb-nir", "Liberia": "lr",
   "Luxembourg": "lu", "Macédoine du Nord": "mk", "Ouzbékistan": "uz",
-  "Panama": "pa", "Zimbabwe": "zw", "Central African Republic": "cf", "République centrafricaine": "cf",
+  "Panama": "pa", "Burundi": "bi", "Bénin": "bj", "Comores": "km", "Guadeloupe": "gp", "Guinée-Bissau": "gw", "Guyane": "gf", "Haïti": "ht", "Indonésie": "id", "Jordanie": "jo", "Mauritanie": "mr", "Sierra Leone": "sl", "Tanzanie": "tz", "Thaïlande": "th", "Togo": "tg", "Arabie saoudite": "sa", "Zimbabwe": "zw", "Central African Republic": "cf", "République centrafricaine": "cf",
 };
 export const codePays = (nationalite?: string) =>
   nationalite ? CODES_PAYS[nationalite] : undefined;

@@ -32,6 +32,25 @@ export const CATEGORIES_JOUEURS = [
 ] as const;
 export const POINTS = { missionJour: 10, miniJeuGagne: 5, miniJeuxMaxParJour: 3, clubComplete: 200 };
 export const BOOSTERS = { parJourParAlbum: 2, cartesParBooster: 5 };
+// Étape 2 (albums et boosters) : saison en cours, albums à boosters propres.
+// Les collections se renouvellent chaque saison : changer SAISON_ACTUELLE
+// repart sur des albums vides, la Vitrine garde les cartes améliorées.
+export const SAISON_ACTUELLE = "2025-2026";
+export const ALBUMS_BOOSTERS = ["ligue-des-champions", "ligue-1"] as const;
+// Catégories de tirage (section 5 du prompt) : chances par carte tirée.
+// Classement initial documenté dans albums.ts (Icônes nommées ci-dessous,
+// Stars = meilleur joueur de chaque club + compléments, Confirmés = titulaires
+// probables suivants, reste Effectif), modifiable ici par identifiant de carte.
+export const CATEGORIES_OVERRIDES: Record<string, string> = {};
+export const ICONES_TIRAGE: Record<string, string[]> = {
+  "ligue-des-champions": ["Dembélé", "Mbappé", "Lamine Yamal", "Kane", "Salah", "Haaland", "Bellingham", "Vinícius", "Rodri", "Pedri"],
+  "ligue-1": ["Dembélé", "Kvaratskhelia", "Hakimi", "Vitinha", "Greenwood", "Akliouche", "Olivier Giroud", "Florian Thauvin", "Emmanuel Emegha", "Corentin Tolisso"],
+};
+export function tirerCategorie(rng: () => number = Math.random): string {
+  const r = rng(); let cumul = 0;
+  for (const c of CATEGORIES_JOUEURS) { cumul += c.chance; if (r < cumul) return c.id; }
+  return "effectif";
+}
 // Photos joueurs : licences collectées dans licences-photos.ts (page
 // /credits). masquerSansLicenceVerifiee = true pour ne plus afficher que
 // les photos dont la licence libre est confirmée (silhouette sinon).
@@ -80,6 +99,21 @@ export const CLUBS_NIVEAUX: Record<string, CouleursNiveaux> = {
   "Qarabağ": { cadre: ["#1c1c1c", "#4b3c18", "#372909"], teinte: ["#100c03", "#372909", "#1c1c1c", "#ffffff", "#c8a028"] },
   "Kairat Almaty": { cadre: ["#e8c400", "#7c6a08", "#080808"], teinte: ["#020202", "#080808", "#e8c400", "#ffd200", "#f9f0bf"] },
   "Union Saint-Gilloise": { cadre: ["#e8c400", "#797732", "#04132d"], teinte: ["#01060e", "#04132d", "#e8c400", "#ffd200", "#f9f0bf"] },
+  "Lille": { cadre: ["#c8102e", "#0a1e4a", "#050d24"], teinte: ["#02050d", "#050d24", "#c8102e", "#e30613", "#ffffff"] },
+  "Lyon": { cadre: ["#1b2a6b", "#101c4a", "#070d24"], teinte: ["#02040d", "#070d24", "#1b2a6b", "#da291c", "#ffffff"] },
+  "Nice": { cadre: ["#c8102e", "#1c1c1c", "#080808"], teinte: ["#020202", "#080808", "#c8102e", "#e30613", "#ffffff"] },
+  "Lens": { cadre: ["#e8c400", "#c8102e", "#4a0509"], teinte: ["#0c0102", "#4a0509", "#e8c400", "#ffd200", "#fff0ec"] },
+  "Strasbourg": { cadre: ["#1f8fc4", "#12658f", "#0a3d5a"], teinte: ["#010810", "#0a3d5a", "#1f8fc4", "#7fd6f7", "#ffffff"] },
+  "Toulouse": { cadre: ["#5b2a86", "#3c1a5c", "#1c0a30"], teinte: ["#05020d", "#1c0a30", "#5b2a86", "#9b6dd6", "#ffffff"] },
+  "Brest": { cadre: ["#c8102e", "#7a0c12", "#38060c"], teinte: ["#0d0102", "#38060c", "#c8102e", "#e30613", "#ffffff"] },
+  "Rennes": { cadre: ["#c8102e", "#1c1c1c", "#080808"], teinte: ["#020202", "#080808", "#c8102e", "#e30613", "#ffffff"] },
+  "Auxerre": { cadre: ["#1f6fc4", "#124a86", "#08294d"], teinte: ["#01060d", "#08294d", "#1f6fc4", "#7fb6f7", "#ffffff"] },
+  "Angers": { cadre: ["#1c1c1c", "#2e2e2e", "#080808"], teinte: ["#020202", "#080808", "#1c1c1c", "#ffffff", "#d9d9d9"] },
+  "Nantes": { cadre: ["#e8c400", "#0d8a4a", "#04391f"], teinte: ["#000a05", "#04391f", "#e8c400", "#ffe667", "#f0fff5"] },
+  "Le Havre": { cadre: ["#1b2a6b", "#7fb6d9", "#0a3d5a"], teinte: ["#010810", "#0a3d5a", "#1b2a6b", "#7fb6d9", "#ffffff"] },
+  "Lorient": { cadre: ["#e86a10", "#a84808", "#4a2002"], teinte: ["#0d0501", "#4a2002", "#e86a10", "#f49a4a", "#fff0ec"] },
+  "Paris FC": { cadre: ["#1b2a6b", "#101c4a", "#070d24"], teinte: ["#02040d", "#070d24", "#1b2a6b", "#7fb6d9", "#ffffff"] },
+  "Metz": { cadre: ["#7a1f3d", "#52142a", "#2a0a16"], teinte: ["#0d0206", "#2a0a16", "#7a1f3d", "#c44a72", "#ffffff"] },
   "Saint-Étienne": { cadre: ["#14834a", "#0d5e36", "#073a21"], teinte: ["#000a05", "#04391f", "#0d8a4a", "#63d890", "#f0fff5"] },
 };
 export const couleursNiveauxClub = (club: string) =>

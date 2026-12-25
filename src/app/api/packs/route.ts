@@ -1,51 +1,58 @@
 import { NextResponse } from "next/server";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
-import { ALBUMS, PACK_TAILLE, PROBA_COACH, PROBA_ICONE, PROBA_STAR, palier } from "@/lib/albums";
+import { ALBUMS, palier } from "@/lib/albums";
 import { consommerPack, etatPacks } from "@/lib/packs-serveur";
+import { tirerBooster } from "@/lib/tirage";
+import { NIVEAUX_CARTES, SAISON_ACTUELLE } from "@/lib/config-jeu";
+
+// Ouverture d'un booster (étape 2) : album à boosters propre (Ligue des
+// champions ou Ligue 1), 5 cartes de cet album uniquement, tirées selon
+// les catégories. Première carte d'un joueur : niveau 1 Bronze, 0 point.
+// Les doublons ne montent plus le niveau automatiquement : les points et
+// améliorations arrivent à l'étape 3. Collection existante préservée :
+// les exemplaires d'avant gardent leur niveau affiché par seuils.
 export async function POST(req: Request) {
   const email = await emailSession();
-  if (!email) return NextResponse.json({ erreur: "Connecte-toi pour ouvrir un pack." }, { status: 401 });
+  if (!email) return NextResponse.json({ erreur: "Connecte-toi pour ouvrir un booster." }, { status: 401 });
   const { album: albumId } = await req.json().catch(() => ({}));
-  const album = ALBUMS.find(a => a.id === albumId && a.actif);
-  if (!album) return NextResponse.json({ erreur: "Album indisponible." }, { status: 404 });
+  const album = ALBUMS.find(a => a.id === albumId && a.actif && a.boosters);
+  if (!album) return NextResponse.json({ erreur: "Album sans boosters : choisis Ligue des champions ou Ligue 1." }, { status: 404 });
   const db = await getDb();
   if (!db) return NextResponse.json({ erreur: "Base de données indisponible." }, { status: 503 });
-  const sourcePaiement = await consommerPack(db, email);
+  const sourcePaiement = await consommerPack(db, email, album.id);
   if (!sourcePaiement)
-    return NextResponse.json({ erreur: "Plus de packs pour le moment : ton prochain pack offert arrive dans moins de 12 h, ou gagne des Coins en jouant !" }, { status: 429 });
-  // Tirage serveur : cartes de l'album, avec une carte Icône possible
-  // (1 pack sur 25), une Star signée possible (1 pack sur 15) et une
-  // carte Coach possible (1 pack sur 10), chacune à une position
-  // aléatoire parmi les 5, communes à tous les albums.
-  const tirees = Array.from({ length: PACK_TAILLE }, () =>
-    album.cartes[Math.floor(Math.random() * album.cartes.length)]);
-  const positionsLibres = [0, 1, 2, 3, 4];
-  const placerSpeciale = (cartes: typeof tirees) => {
-    if (!cartes.length || !positionsLibres.length) return;
-    const pos = positionsLibres.splice(Math.floor(Math.random() * positionsLibres.length), 1)[0];
-    tirees[pos] = cartes[Math.floor(Math.random() * cartes.length)];
-  };
-  if (Math.random() < PROBA_ICONE)
-    placerSpeciale(ALBUMS.find(a => a.id === "icones")?.cartes ?? []);
-  if (Math.random() < PROBA_STAR)
-    placerSpeciale(ALBUMS.find(a => a.id === "stars-signees")?.cartes ?? []);
-  if (Math.random() < PROBA_COACH)
-    placerSpeciale(ALBUMS.find(a => a.id === "coachs")?.cartes ?? []);
+    return NextResponse.json({ erreur: "Plus de boosters pour cet album aujourd'hui : les 2 boosters quotidiens reviennent à minuit, ou gagne des Coins en jouant !" }, { status: 429 });
+  const tirees = tirerBooster(album.cartes);
   const resultat = [];
   for (const carte of tirees) {
     const avant = await db.collection("exemplaires").findOne({ email, carteId: carte.id });
     const nombre = (avant?.nombre ?? 0) + 1;
+    const nouveau = nombre === 1;
+    const niveauCarte = nouveau ? 1 : (avant?.niveau ?? palier(nombre).actuel?.niveau ?? 1);
     await db.collection("exemplaires").updateOne(
       { email, carteId: carte.id },
-      { $set: { email, carteId: carte.id, album: carte.album ?? album.id, club: carte.club, joueur: carte.joueur, nombre } },
+      { $set: { email, carteId: carte.id, album: album.id, saison: SAISON_ACTUELLE,
+          club: carte.club, joueur: carte.joueur, nombre, niveau: niveauCarte,
+          categorieTirage: carte.categorieTirage ?? "effectif" } },
       { upsert: true });
-    const { actuel } = palier(nombre);
-    const palierAvant = palier(nombre - 1).actuel;
-    resultat.push({ ...carte, exemplaires: nombre, nouveau: nombre === 1,
-      palier: actuel ? `Niveau ${actuel.niveau} — ${actuel.nom}` : null, palierMonte: !!actuel && actuel.nom !== palierAvant?.nom });
+    if (niveauCarte > 1) {
+      // Vitrine permanente : toute carte améliorée y reste pour toujours,
+      // même après le renouvellement de saison (améliorations étape 3).
+      await db.collection("vitrine").updateOne(
+        { email, carteId: carte.id },
+        { $set: { email, carteId: carte.id, album: album.id, saison: SAISON_ACTUELLE,
+            club: carte.club, joueur: carte.joueur, niveau: niveauCarte, maj: new Date() } },
+        { upsert: true });
+    }
+    resultat.push({ ...carte, exemplaires: nombre, nouveau, niveauCarte,
+      points: 0,
+      palier: `Niveau ${niveauCarte} — ${NIVEAUX_CARTES[niveauCarte - 1].nom}`,
+      palierMonte: false });
   }
-  await db.collection("packs").insertOne({ email, album: album.id, cartes: tirees.map(c => c.id), sourcePaiement, date: new Date() });
-  const apres = await etatPacks(db, email);
-  return NextResponse.json({ ok: true, cartes: resultat, packsRestants: apres.total, packs: apres, sourcePaiement });
+  await db.collection("packs").insertOne({ email, album: album.id, saison: SAISON_ACTUELLE,
+    cartes: tirees.map(c => c.id), sourcePaiement, date: new Date() });
+  const apres = await etatPacks(db, email, album.id);
+  return NextResponse.json({ ok: true, cartes: resultat, packsRestants: apres.total,
+    packs: apres, sourcePaiement, saison: SAISON_ACTUELLE });
 }

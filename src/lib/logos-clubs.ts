@@ -1,6 +1,7 @@
-// Logos (badges) des clubs, source TheSportsDB strBadge, récupérés et
-// inspectés visuellement en planche le 2026-12-23 (39/39 : 36 clubs LDC
-// + Santos, Manchester United, Milan AC pour les Icônes). Affichés en
+// Logos (badges) des clubs, source TheSportsDB strBadge : 36 clubs LDC
+// inspectés en planche le 2026-12-23 + Santos/Manchester United/Milan AC,
+// puis 15 clubs Ligue 1 ajoutés le 2026-12-25 (recherche par nom, ligue
+// vérifiée ; Lille via « Lille OSC » pour éviter le club de hockey). Affichés en
 // fond de carte à ~50 % de transparence (demande Matteo). Droits des
 // logos de clubs à vérifier avant lancement commercial.
 export const LOGOS_CLUBS: Record<string, string> = {
@@ -40,6 +41,21 @@ export const LOGOS_CLUBS: Record<string, string> = {
   "Qarabağ": "https://r2.thesportsdb.com/images/media/team/badge/f9h2by1725001244.png",
   "Kairat Almaty": "https://r2.thesportsdb.com/images/media/team/badge/sz5y1m1579285078.png",
   "Union Saint-Gilloise": "https://r2.thesportsdb.com/images/media/team/badge/ljszp41654601742.png",
+  "Lille": "https://r2.thesportsdb.com/images/media/team/badge/2giize1534005340.png",
+  "Lyon": "https://r2.thesportsdb.com/images/media/team/badge/blk9771656932845.png",
+  "Nice": "https://r2.thesportsdb.com/images/media/team/badge/msy7ly1621593859.png",
+  "Lens": "https://r2.thesportsdb.com/images/media/team/badge/qwlanu1797909084.png",
+  "Strasbourg": "https://r2.thesportsdb.com/images/media/team/badge/b8k77w1766625501.png",
+  "Toulouse": "https://r2.thesportsdb.com/images/media/team/badge/17eqox1688449282.png",
+  "Brest": "https://r2.thesportsdb.com/images/media/team/badge/z69be41598797026.png",
+  "Rennes": "https://r2.thesportsdb.com/images/media/team/badge/ypturx1473504818.png",
+  "Auxerre": "https://r2.thesportsdb.com/images/media/team/badge/lzdtbf1658753355.png",
+  "Angers": "https://r2.thesportsdb.com/images/media/team/badge/ix6q4w1678808069.png",
+  "Nantes": "https://r2.thesportsdb.com/images/media/team/badge/mla9x61678808018.png",
+  "Le Havre": "https://r2.thesportsdb.com/images/media/team/badge/aikowk1546475003.png",
+  "Lorient": "https://r2.thesportsdb.com/images/media/team/badge/sxsttw1473504748.png",
+  "Paris FC": "https://r2.thesportsdb.com/images/media/team/badge/yuvtsy1447594254.png",
+  "Metz": "https://r2.thesportsdb.com/images/media/team/badge/1iuew61688452857.png",
   "Santos": "https://r2.thesportsdb.com/images/media/team/badge/vv5llz1797525921.png",
   "Manchester United": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png",
   "Milan AC": "https://r2.thesportsdb.com/images/media/team/badge/wvspur1448806617.png",

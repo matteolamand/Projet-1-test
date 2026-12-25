@@ -216,8 +216,8 @@ export default function Home() {
                 </div>
                 <div className="rounded-2xl bg-surface-high px-2 py-3">
                   <p className="text-lg" aria-hidden>🎴</p>
-                  <p className="font-display font-bold">{connecte ? packsRestants : "12 h"}</p>
-                  <p className="text-[0.65rem] text-muted">{connecte ? "Packs dispo" : "Pack offert"}</p>
+                  <p className="font-display font-bold">{connecte ? packsRestants : "2 / jour"}</p>
+                  <p className="text-[0.65rem] text-muted">{connecte ? "Boosters dispo" : "Boosters / album"}</p>
                 </div>
                 <div className="rounded-2xl bg-surface-high px-2 py-3">
                   <p className="text-lg" aria-hidden>🥇</p>

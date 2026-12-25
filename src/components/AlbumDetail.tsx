@@ -17,9 +17,10 @@ import PackOffert from "@/components/PackOffert";
 export default function AlbumPage({ id }: { id: string }) {
   const album = ALBUMS.find(a => a.id === id);
   const [exemplaires, setExemplaires] = useState<Record<string, number>>({});
+  const [niveaux, setNiveaux] = useState<Record<string, number>>({});
   const [connecte, setConnecte] = useState<boolean | null>(null);
   const [packsRestants, setPacksRestants] = useState(0);
-  const [packOffert, setPackOffert] = useState<{ offerts: number; prochainPackOffert: string | null } | null>(null);
+  const [packOffert, setPackOffert] = useState<{ offerts: number; bonus?: number; achetes?: number; prochainResetBoosters?: string | null; boostersParAlbum?: Record<string, { restants: number; parJour: number; prochainReset: string }> } | null>(null);
   const [tirage, setTirage] = useState<CarteTiree[] | null>(null);
   const [message, setMessage] = useState("");
   const [clubChoisi, setClubChoisi] = useState<string | null>(null);
@@ -27,14 +28,15 @@ export default function AlbumPage({ id }: { id: string }) {
   const carteFocus = focusId ? album?.cartes.find(c => c.id === focusId) : undefined;
 
   const charger = () => mesAlbums().then(d => {
-    setExemplaires(d.exemplaires); setConnecte(d.connecte); setPacksRestants(d.packsRestants); setPackOffert(d.packs ?? null);
+    setExemplaires(d.exemplaires); setNiveaux(d.niveaux ?? {}); setConnecte(d.connecte); setPackOffert(d.packs ?? null);
+    setPacksRestants(d.packs ? (d.packs.boostersParAlbum?.[id]?.restants ?? 0) + (d.packs.offerts ?? 0) + (d.packs.bonus ?? 0) + (d.packs.achetes ?? 0) : 0);
   }).catch(() => {});
   useEffect(() => { charger(); }, []);
 
   if (!album || !album.actif) return <><Nav /><main className="p-8 text-muted">Album indisponible. <Link className="text-primary" href="/albums">Retour aux albums</Link></main></>;
 
   const clubs = [...new Set(album.cartes.map(c => c.club))];
-  const parEquipe = album.id === "ligue-des-champions";
+  const parEquipe = !!album.boosters;
   const possedees = album.cartes.filter(c => exemplaires[c.id]).length;
   const pct = album.cartes.length ? Math.round(possedees / album.cartes.length * 100) : 0;
   const indexClub = clubChoisi ? clubs.indexOf(clubChoisi) : -1;
@@ -52,24 +54,33 @@ export default function AlbumPage({ id }: { id: string }) {
   const blocPack = parEquipe ? (
     <div className="cc-bloc mt-6 rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-primary/40">
       <p className="text-4xl">🎴</p>
-      <h2 className="mt-2 font-display text-2xl font-bold">Pack {album.nom}</h2>
+      <h2 className="mt-2 font-display text-2xl font-bold">Booster {album.nom}</h2>
       <p className="mt-1 text-sm text-muted">
-        5 cartes au hasard parmi les {album.cartes.length} joueurs des effectifs complets.
-        Une carte <strong className="text-[#f6e27a]">★ Icône</strong> peut s'y cacher (1 pack sur 25),
-        une <strong className="text-[#f6e27a]">✍️ Star signée</strong> aussi (1 pack sur 15),
-        et une carte <strong className="text-[#f6e27a]">🧠 Coach</strong> (1 pack sur 10) !
+        <strong className="text-[#f6e27a]">2 boosters offerts par jour</strong> pour cet album,
+        5 cartes parmi les {album.cartes.length} joueurs, saison {album.saison}.
+        Chances par carte : <strong className="text-[#f6e27a]">Icône 1 %</strong>,
+        <strong className="text-[#f6e27a]"> Star 6 %</strong>,
+        <strong className="text-[#f6e27a]"> Confirmé 18 %</strong>, Effectif 75 %.
+        Première carte d&apos;un joueur : niveau 1 Bronze.
       </p>
+      {connecte && packOffert?.boostersParAlbum?.[album.id] && (
+        <p className="mt-2 text-sm font-semibold text-primary-bright">
+          🎴 Boosters du jour : {packOffert.boostersParAlbum[album.id].restants} / {packOffert.boostersParAlbum[album.id].parJour} restant{packOffert.boostersParAlbum[album.id].restants > 1 ? "s" : ""}
+          {(packOffert.offerts ?? 0) + (packOffert.bonus ?? 0) + (packOffert.achetes ?? 0) > 0 &&
+            ` · + ${(packOffert.offerts ?? 0) + (packOffert.bonus ?? 0) + (packOffert.achetes ?? 0)} en stock (bonus/Coins)`}
+        </p>
+      )}
       {connecte ? (
         <button onClick={pack} disabled={packsRestants <= 0}
           className="cc-bouton mt-4 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary disabled:opacity-40">
-          Ouvrir un pack ({packsRestants} disponible{packsRestants > 1 ? "s" : ""})
+          Ouvrir un booster ({packsRestants} disponible{packsRestants > 1 ? "s" : ""})
         </button>
       ) : (
         <Link href="/inscription" className="cc-bouton mt-4 inline-block rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
-          Créer un compte pour ouvrir des packs
+          Créer un compte pour ouvrir des boosters
         </Link>
       )}
-      {connecte && packOffert && <PackOffert offerts={packOffert.offerts} prochain={packOffert.prochainPackOffert} onPret={charger} />}
+      {connecte && packOffert && <PackOffert offerts={packOffert.boostersParAlbum?.[album.id]?.restants ?? 0} prochain={packOffert.prochainResetBoosters ?? null} onPret={charger} />}
       {message && <p className="mt-3 text-sm text-red-400">{message}</p>}
     </div>
   ) : (
@@ -146,7 +157,7 @@ export default function AlbumPage({ id }: { id: string }) {
                       <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/45">
                         <div className="h-full bg-[#d4af37] transition-all" style={{ width: `${pctClub}%` }} />
                       </div>
-                      <p className="mt-3 font-label text-[11px] font-bold uppercase tracking-[0.2em] text-[#f6e27a]">Voir l'équipe →</p>
+                      <p className="mt-3 font-label text-[11px] font-bold uppercase tracking-[0.2em] text-[#f6e27a]">Voir l&apos;équipe →</p>
                     </div>
                   </button>
                 );
@@ -157,7 +168,7 @@ export default function AlbumPage({ id }: { id: string }) {
           <>
             {parEquipe && clubChoisi ? navEquipe(false) : blocPack}
             <div className="mt-8 flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-muted">Niveaux par doublons :</span>
+              <span className="font-semibold text-muted">Niveaux (améliorations à l&apos;étape 3) :</span>
               {PALIERS.map(p => (
                 <span key={p.nom} className="rounded-full px-3 py-1 font-bold ring-1"
                   style={{ background: p.fond, color: p.texte, ["--tw-ring-color" as string]: p.couleur }}>
@@ -175,7 +186,7 @@ export default function AlbumPage({ id }: { id: string }) {
                   <CarteAlbum numero={carte.numero} joueur={carte.joueur} club={carte.club}
                     poste={carte.poste} photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
                     exemplaires={exemplaires[carte.id]} info={carte.info} categorie={carte.categorie}
-                    numeroMaillot={carte.numeroMaillot} />
+                    numeroMaillot={carte.numeroMaillot} niveauForce={niveaux[carte.id]} />
                 </button>
               ) : (
                 <CarteAlbum key={carte.id} numero={carte.numero} joueur={carte.joueur} club={carte.club}
@@ -188,7 +199,7 @@ export default function AlbumPage({ id }: { id: string }) {
         )}
 
         {carteFocus && (
-          <FocusCarte carte={carteFocus} exemplaires={exemplaires[carteFocus.id] ?? 1}
+          <FocusCarte carte={carteFocus} exemplaires={exemplaires[carteFocus.id] ?? 1} niveauForce={niveaux[carteFocus.id]}
             onFermer={() => setFocusId(null)} />
         )}
       </main>

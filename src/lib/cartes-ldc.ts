@@ -2,7 +2,7 @@
 // photo : URL d'une photo licenciée du joueur, à brancher plus tard (API foot / droits d'image).
 // Sans photo, la carte affiche une silhouette + initiales dans la zone photo.
 import type { InfoJoueur } from "./infos-joueurs";
-export interface CarteAlbum { id: string; album: string; club: string; joueur: string; numero: number; poste?: string; photo?: string; photoContain?: boolean; photoAction?: string; photoType?: "celebration" | "plein-cadre"; info?: InfoJoueur; numeroMaillot?: number; categorie?: "joueur" | "icone" | "coach" | "star" }
+export interface CarteAlbum { id: string; album: string; club: string; joueur: string; numero: number; poste?: string; photo?: string; photoContain?: boolean; photoAction?: string; photoType?: "celebration" | "plein-cadre"; info?: InfoJoueur; numeroMaillot?: number; categorie?: "joueur" | "icone" | "coach" | "star"; categorieTirage?: "icone" | "star" | "confirme" | "effectif" }
 export const CARTES_LDC: CarteAlbum[] = [
  {
   "id": "ldc-paris-saint-germain-donnarumma",

@@ -23,18 +23,18 @@ const CODES_POSTE: Record<string, string> = {
 };
 export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait,
   info, numeroMaillot, codePoste, poste, pays, categorie = "joueur", eager = false,
-  exemplaires, mention, grand = false, photoContain, tiltActif = true, vivante = false, pleinCadre = false }: {
+  exemplaires, mention, grand = false, photoContain, tiltActif = true, vivante = false, pleinCadre = false, niveauForce }: {
   joueur: string; club: string; photo?: string; photoAction?: string;
   portrait?: string; info?: InfoJoueur;
   numeroMaillot?: number; codePoste?: string; poste?: string;
   bordure?: "or"; pays?: "PT" | "FR";
   categorie?: "joueur" | "icone" | "coach" | "star"; eager?: boolean;
   exemplaires?: number; mention?: string; grand?: boolean;
-  photoContain?: boolean; tiltActif?: boolean; vivante?: boolean; pleinCadre?: boolean;
+  photoContain?: boolean; tiltActif?: boolean; vivante?: boolean; pleinCadre?: boolean; niveauForce?: number;
 }) {
   void eager;
   const inconnu = exemplaires === 0;
-  const niveau = niveauAffiche(exemplaires ?? 1, categorie);
+  const niveau = niveauForce ?? niveauAffiche(exemplaires ?? 1, categorie);
   const nomNiveau = NIVEAUX_CARTES[niveau - 1].nom;
   const clubCadre = categorie === "icone" ? (CLUB_LEGENDE_ICONE[joueur] ?? club) : club;
   const nomComplet = info?.nomComplet ?? joueur;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import { classement, mesAlbums } from "@/lib/store";
-interface AlbumInfo { id: string; nom: string; icone: string; actif: boolean; total: number; possedees: number }
+interface AlbumInfo { id: string; nom: string; icone: string; actif: boolean; total: number; possedees: number; saison?: string | null; boosters?: boolean; booster?: { restants: number; parJour: number } | null }
 export default function Albums() {
   const [albums, setAlbums] = useState<AlbumInfo[]>([]);
   const [connecte, setConnecte] = useState<boolean | null>(null);
@@ -18,7 +18,7 @@ export default function Albums() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">Mode collection</p>
         <h1 className="mt-2 font-display text-4xl font-black">Mes albums</h1>
-        <p className="mt-2 text-muted">Une carte par joueur participant, un album par compétition. Complète-les à 100 % !</p>
+        <p className="mt-2 text-muted">Une carte par joueur participant, un album par compétition, 2 boosters offerts par jour et par album. Complète-les à 100 % !</p>
         {moi && (
           <p className="mt-4 inline-block rounded-full bg-primary/15 px-4 py-2 text-sm font-semibold text-primary-bright">
             🏆 Tu es #{moi.rang} au classement avec {moi.points} points
@@ -27,6 +27,11 @@ export default function Albums() {
         {connecte === false && (
           <p className="mt-4 text-muted">Connecte-toi pour suivre ta progression. <Link className="text-primary" href="/connexion">Connexion →</Link></p>
         )}
+        <Link href="/vitrine" className="cc-bloc mt-6 block rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/40 transition hover:ring-primary/70">
+          <span className="text-3xl">🏛️</span>
+          <h2 className="mt-2 font-display text-xl font-bold">Ma Vitrine</h2>
+          <p className="mt-1 text-sm text-muted">Tes cartes améliorées, conservées pour toujours, même après le renouvellement de saison.</p>
+        </Link>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {albums.map(a => {
             const pct = a.total ? Math.round(a.possedees / a.total * 100) : 0;
@@ -41,7 +46,10 @@ export default function Albums() {
                 <h2 className="mt-3 font-display text-xl font-bold">{a.nom}</h2>
                 {a.actif ? (
                   <>
-                    <p className="mt-1 text-sm text-muted">{a.possedees} / {a.total} cartes · {pct} %</p>
+                    <p className="mt-1 text-sm text-muted">{a.possedees} / {a.total} cartes · {pct} %{a.saison ? ` · saison ${a.saison}` : ""}</p>
+                    {a.boosters && a.booster && (
+                      <p className="mt-1 text-sm font-semibold text-primary-bright">🎴 Boosters du jour : {a.booster.restants} / {a.booster.parJour}</p>
+                    )}
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                       <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
                     </div>

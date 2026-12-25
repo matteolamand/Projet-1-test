@@ -6,6 +6,8 @@ import { PHOTOS_ACTION_LDC } from "./photos-action-ldc";
 import { PHOTOS_COMPLEMENT_LDC } from "./photos-complement-ldc";
 import { CARTES_COACHS, CARTES_EFFECTIFS, CARTES_ICONES } from "./cartes-speciales";
 import { NUMEROS_MAILLOT } from "./numeros-maillot";
+import { CARTES_LIGUE1_AUTRES } from "./cartes-ligue1";
+import { CATEGORIES_OVERRIDES, ICONES_TIRAGE, SAISON_ACTUELLE } from "./config-jeu";
 
 // Album enrichi des photos TheSportsDB mises en cache (silhouette si absente).
 const CARTES_LDC: CarteAlbum[] = [...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map(c => {
@@ -75,15 +77,69 @@ export const CARTES_STARS: CarteAlbum[] = STARS_LDC.flatMap(([club, id], i) => {
   return base ? [{ ...base, id: `star-${id.slice(4)}`, album: "stars-signees",
     numero: i + 1, categorie: "star" as const }] : [];
 });
-export interface Album { id: string; nom: string; icone: string; actif: boolean; cartes: CarteAlbum[] }
+// Album Ligue 1 (étape 2, 2026-12-25) : 18 clubs, saison 2025-2026.
+// PSG/Marseille/Monaco repris des cartes LDC enrichies (photos, infos,
+// numéros) avec des identifiants propres « l1-… » : une carte Ligue 1 ne
+// compte pas dans l'album LDC et réciproquement. Les 15 autres clubs
+// viennent de cartes-ligue1.ts ; photo réutilisée si le joueur est déjà
+// connu de l'album LDC (même nom complet), sinon silhouette honnête.
+const CLUBS_L1 = ["Paris Saint-Germain", "Marseille", "Monaco", "Lille", "Lyon", "Nice", "Lens", "Strasbourg", "Toulouse", "Brest", "Rennes", "Auxerre", "Angers", "Nantes", "Le Havre", "Lorient", "Paris FC", "Metz"];
+const normaliserNom = (n: string) => n.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const parNomComplet = new Map(CARTES_LDC.filter(c => c.info?.nomComplet).map(c => [normaliserNom(c.info!.nomComplet!), c]));
+const CARTES_L1_BRUTES: CarteAlbum[] = [
+  ...CARTES_LDC.filter(c => ["Paris Saint-Germain", "Marseille", "Monaco"].includes(c.club))
+    .map(c => ({ ...c, id: `l1-${c.id.slice(4)}`, album: "ligue-1" })),
+  ...CARTES_LIGUE1_AUTRES.map(c => {
+    const connu = parNomComplet.get(normaliserNom(c.info?.nomComplet ?? c.joueur));
+    return connu?.photo ? { ...c, photo: connu.photo, photoContain: connu.photoContain,
+      info: { ...connu.info, ...c.info } } : c;
+  }),
+].sort((a, b) => CLUBS_L1.indexOf(a.club) - CLUBS_L1.indexOf(b.club))
+ .map((c, i) => ({ ...c, numero: i + 1 }));
+
+// Catégories de tirage par album (section 5 du prompt, classement initial
+// documenté et modifiable dans config-jeu.ts) : Icônes nommées (10 max),
+// Stars = meilleur joueur de chaque club (liste STARS_LDC pour la LDC,
+// premier joueur non-Icône de chaque club pour la Ligue 1) complétées
+// jusqu'à ~40, Confirmés = joueurs suivants de chaque effectif jusqu'à
+// ~90, reste Effectif. CATEGORIES_OVERRIDES prime sur tout.
+type CategorieTirage = NonNullable<CarteAlbum["categorieTirage"]>;
+function classerCategories(cartes: CarteAlbum[], albumId: string): CarteAlbum[] {
+  const icones = new Set(ICONES_TIRAGE[albumId] ?? []);
+  const clubs = [...new Set(cartes.map(c => c.club))];
+  const parClub = clubs.map(club => cartes.filter(c => c.club === club));
+  const rang = new Map<string, number>();
+  parClub.forEach(liste => liste.forEach((c, i) => rang.set(c.id, i)));
+  const starsLdc = new Set(STARS_LDC.map(([, id]) => id));
+  const cat = new Map<string, CategorieTirage>();
+  for (const c of cartes) if (icones.has(c.joueur) || icones.has(c.info?.nomComplet ?? "")) cat.set(c.id, "icone");
+  // Stars : meilleur de chaque club d'abord, puis 2e joueur, jusqu'à 40.
+  for (let r = 0; r < 4 && [...cat.values()].filter(v => v === "star").length < 40; r++)
+    for (const liste of parClub) {
+      const c = liste.find(x => !cat.has(x.id) && (r === 0 ? (albumId !== "ligue-des-champions" || starsLdc.has(x.id) || rang.get(x.id) === 0) : rang.get(x.id) === r));
+      if (c && [...cat.values()].filter(v => v === "star").length < 40) cat.set(c.id, "star");
+    }
+  // Confirmés : joueurs suivants de chaque effectif, jusqu'à 90.
+  for (let r = 0; r < 12 && [...cat.values()].filter(v => v === "confirme").length < 90; r++)
+    for (const liste of parClub) {
+      const c = liste[r];
+      if (c && !cat.has(c.id) && [...cat.values()].filter(v => v === "confirme").length < 90) cat.set(c.id, "confirme");
+    }
+  return cartes.map(c => ({ ...c,
+    categorieTirage: (CATEGORIES_OVERRIDES[c.id] as CategorieTirage | undefined) ?? cat.get(c.id) ?? "effectif" }));
+}
+const CARTES_LDC_CLASSEES = classerCategories(CARTES_LDC, "ligue-des-champions");
+const CARTES_L1 = classerCategories(CARTES_L1_BRUTES, "ligue-1");
+
+export interface Album { id: string; nom: string; icone: string; actif: boolean; cartes: CarteAlbum[]; saison?: string; boosters?: boolean }
 export const ALBUMS: Album[] = [
-  { id: "ligue-des-champions", nom: "Ligue des champions", icone: "🏆", actif: true, cartes: CARTES_LDC },
+  { id: "ligue-des-champions", nom: "Ligue des champions", icone: "🏆", actif: true, cartes: CARTES_LDC_CLASSEES, saison: SAISON_ACTUELLE, boosters: true },
+  { id: "ligue-1", nom: "Ligue 1", icone: "🇫🇷", actif: true, cartes: CARTES_L1, saison: SAISON_ACTUELLE, boosters: true },
   { id: "icones", nom: "Icônes", icone: "★", actif: true, cartes: CARTES_ICONES.map(c => ({ ...c, ...(NUMEROS_MAILLOT[c.id] !== undefined ? { numeroMaillot: NUMEROS_MAILLOT[c.id] } : {}) })) },
   { id: "coachs", nom: "Coachs", icone: "🧠", actif: true, cartes: CARTES_COACHS },
   { id: "stars-signees", nom: "Stars signées", icone: "✍️", actif: true, cartes: CARTES_STARS },
   { id: "ligue-europa", nom: "Ligue Europa", icone: "🟠", actif: false, cartes: [] },
   { id: "ligue-conference", nom: "Ligue Conférence", icone: "🟢", actif: false, cartes: [] },
-  { id: "ligue-1", nom: "Ligue 1", icone: "🇫🇷", actif: false, cartes: [] },
   { id: "premier-league", nom: "Premier League", icone: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", actif: false, cartes: [] },
   { id: "liga", nom: "Liga", icone: "🇪🇸", actif: false, cartes: [] },
   { id: "serie-a", nom: "Serie A", icone: "🇮🇹", actif: false, cartes: [] },

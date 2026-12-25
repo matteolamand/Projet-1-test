@@ -7,8 +7,8 @@ import type { CarteAlbum as Carte } from "@/lib/cartes-ldc";
 // s'agrandit en plein écran sur fond assombri, deuxième tap = retournement
 // dos infos joueur (français, sans miroir), tap dos = retour face, croix
 // haut-droite, bouton retour, Échap et tap sur le fond pour fermer.
-export default function FocusCarte({ carte, exemplaires, onFermer }: {
-  carte: Carte; exemplaires: number; onFermer: () => void;
+export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce }: {
+  carte: Carte; exemplaires: number; onFermer: () => void; niveauForce?: number;
 }) {
   const [retournee, setRetournee] = useState(false);
   useEffect(() => {
@@ -41,7 +41,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer }: {
               <CarteAlbum joueur={carte.joueur} club={carte.club} poste={carte.poste}
                 photo={carte.photo} photoAction={carte.photoAction} photoContain={carte.photoContain}
                 exemplaires={exemplaires} info={carte.info} categorie={carte.categorie}
-                numeroMaillot={carte.numeroMaillot} tiltActif={!retournee} vivante={!retournee} eager />
+                numeroMaillot={carte.numeroMaillot} tiltActif={!retournee} vivante={!retournee} eager niveauForce={niveauForce} />
             </span>
             <span className="cc-face cc-face-dos block" aria-hidden={!retournee}>
               <span className="block aspect-[72/100]">
