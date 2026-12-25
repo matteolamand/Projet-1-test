@@ -3,7 +3,7 @@ import { CADRE_CARTE_SVG } from "./cadre-carte-template";
 
 /**
  * Cadre de la carte joueur — ÉTAPE 1 (prompt de Matteo, 2026-12-25).
- * Le SVG est celui fourni par Matteo (réalisé avec Claude), repris à
+ * Le SVG final est celui fourni par Matteo (réalisé avec Claude), repris à
  * l'identique : paths, dégradés, drapeau Portugal et police Kanit
  * embarquée inchangés. Seuls les éléments qui varient par joueur/club
  * sont paramétrés : numéro, logo, drapeau (code pays), poste, nom et
@@ -58,7 +58,7 @@ export default function CadreCarteJoueur({
 
   // Identifiants uniques par instance (dégradés, clip, drapeau) :
   // aucun effet visuel, évite les collisions si plusieurs cartes.
-  for (const id of ["gold", "navy2", "navy", "deep", "panel", "glow", "sh", "fc",
+  for (const id of ["gold", "navy2", "navy", "deep", "panel", "glow", "sh", "paillettes", "fc",
     "pt-a", "pt-b", "pt-c", "pt-d", "pt-e", "pt-f"]) {
     svg = svg
       .split(`id="${id}"`).join(`id="${id}-${uid}"`)
