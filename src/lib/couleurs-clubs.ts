@@ -94,7 +94,10 @@ export const CODES_PAYS: Record<string, string> = {
   "Cameroon": "cm", "Guinée": "gn", "Guinea": "gn", "Angola": "ao", "Venezuela": "ve",
   "Paraguay": "py", "Chili": "cl", "Chile": "cl", "Corée du Sud": "kr", "Australie": "au",
   "Australia": "au", "Gambie": "gm", "Arménie": "am", "Armenia": "am", "Burkina Faso": "bf",
-  "Iran": "ir", "Central African Republic": "cf", "République centrafricaine": "cf",
+  "Iran": "ir", "Afrique du Sud": "za", "Curaçao": "cw",
+  "Guinée équatoriale": "gq", "Irlande du Nord": "gb-nir", "Liberia": "lr",
+  "Luxembourg": "lu", "Macédoine du Nord": "mk", "Ouzbékistan": "uz",
+  "Panama": "pa", "Zimbabwe": "zw", "Central African Republic": "cf", "République centrafricaine": "cf",
 };
 export const codePays = (nationalite?: string) =>
   nationalite ? CODES_PAYS[nationalite] : undefined;
