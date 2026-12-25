@@ -59,8 +59,8 @@ export default function Apercu() {
           <h2 className="text-center font-display text-3xl font-black text-[#f6e27a]">Étape 1 — Cadre SVG vide (nouvelle carte joueur)</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-white/80">
             Voici uniquement le cadre, refait de zéro en un seul SVG (ratio 5:7) :
-            bord noir, double liseré or granuleux, panneaux bleu nuit en biseau,
-            drapeau du Portugal dans l&apos;hexagone en haut, numéro 25 à gauche,
+            bord noir, double contour or métallique, panneaux bleu nuit en relief
+            biseauté, drapeau officiel du Portugal dans l&apos;hexagone en haut, numéro 25 à gauche,
             logo PSG à droite, rayures or au-dessus et en dessous des panneaux,
             poste LB en trapèze et nom en bas. L&apos;intérieur est volontairement
             vide : les images et effets (portrait, explosion, joueur en action,
