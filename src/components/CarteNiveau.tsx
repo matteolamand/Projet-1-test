@@ -67,9 +67,17 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
   // photo d'action devant a été retirée à la demande de Matteo (2026-12-25).
   // Réglage licences : photo masquée si sans licence vérifiée (config).
   const buste = photoSiVisible(portrait);
+  // Sans bonne photo (absente, douteuse avérée ou licence non libre) :
+  // silhouette honnête aux couleurs du club, jamais un mauvais visage.
+  const teintes = teintePoussiereClub(club).teinte;
+  const silhouette = club === "À découvrir" ? "" :
+    `<g opacity="0.9"><circle cx="250" cy="330" r="72" fill="${teintes[2]}"/>` +
+    `<path d="M118 608c8-96 62-148 132-148s124 52 132 148z" fill="${teintes[2]}"/>` +
+    `<circle cx="250" cy="330" r="72" fill="none" stroke="${teintes[3]}" stroke-width="3" opacity="0.65"/>` +
+    `<path d="M118 608c8-96 62-148 132-148s124 52 132 148" fill="none" stroke="${teintes[3]}" stroke-width="3" opacity="0.65"/></g>`;
   const images = buste
     ? `<image decoding="async" href="${echapper(buste)}" x="42" y="192" width="416" height="416" preserveAspectRatio="xMidYMax meet"/>`
-    : "";
+    : silhouette;
   svg = svg.replace(/(<g id="joueur"[^>]*>)<\/g>/, `$1${images}</g>`);
   // Teinte du fond aux couleurs du club (niveaux 1 à 3 seulement).
   // Paris niveaux 1-2 sans rouge : valeurs déjà dans les fichiers, on ne

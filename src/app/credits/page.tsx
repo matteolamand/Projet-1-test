@@ -2,6 +2,8 @@ import Nav from "@/components/Nav";
 import { LICENCES_PHOTOS } from "@/lib/licences-photos";
 import CreditsListe from "@/components/CreditsListe";
 import { PHOTOS } from "@/lib/config-jeu";
+import { CORRECTIONS_PHOTOS } from "@/lib/photos-audit";
+import { ALBUMS } from "@/lib/albums";
 
 export const metadata = { title: "Crédits photos — CardCollector" };
 
@@ -72,6 +74,21 @@ export default function Credits() {
           </strong>{" "}
           (réglage <code>PHOTOS.masquerSansLicenceVerifiee</code> dans la configuration du jeu).
         </p>
+
+        <section className="mt-8 rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/20">
+          <h2 className="font-display text-xl font-black">Audit des maillots (point 6)</h2>
+          <p className="mt-2 text-sm text-muted">
+            Chaque photo doit montrer le maillot du club de la carte.{" "}
+            {Object.keys(CORRECTIONS_PHOTOS).length} photos douteuses avérées ont été
+            corrigées quand une photo au bon maillot existait, sinon remplacées par une
+            silhouette aux couleurs du club (homonymes, ancien club, sélection nationale,
+            licence « No »). Une licence simplement pas encore collectée ne retire pas la
+            photo : la collecte TheSportsDB est limitée et se poursuit petit à petit.{" "}
+            {ALBUMS.filter(a => a.actif).reduce((n, a) => n + a.cartes.filter(c => !c.photo).length, 0)} cartes
+            sont en silhouette, liste complète dans{" "}
+            <a className="text-primary hover:underline" href="/audit-photos.json">audit-photos.json</a>.
+          </p>
+        </section>
 
         <CreditsListe />
       </main>

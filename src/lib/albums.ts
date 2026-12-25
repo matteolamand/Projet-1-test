@@ -8,9 +8,22 @@ import { CARTES_COACHS, CARTES_EFFECTIFS, CARTES_ICONES } from "./cartes-special
 import { NUMEROS_MAILLOT } from "./numeros-maillot";
 import { CARTES_LIGUE1_AUTRES } from "./cartes-ligue1";
 import { CATEGORIES_OVERRIDES, ICONES_TIRAGE, SAISON_ACTUELLE } from "./config-jeu";
+import { CORRECTIONS_PHOTOS } from "./photos-audit";
+
+// Audit photos point 6 : photo douteuse avérée corrigée ou retirée
+// (silhouette aux couleurs du club), voir photos-audit.ts.
+function appliquerAuditPhotos<T extends CarteAlbum>(cartes: T[]): T[] {
+  return cartes.map(c => {
+    const correction = CORRECTIONS_PHOTOS[c.id];
+    if (!correction) return c;
+    return correction.photo
+      ? { ...c, photo: correction.photo, photoAction: undefined, photoContain: true }
+      : { ...c, photo: undefined, photoAction: undefined, photoContain: false };
+  });
+}
 
 // Album enrichi des photos TheSportsDB mises en cache (silhouette si absente).
-const CARTES_LDC: CarteAlbum[] = [...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map(c => {
+const CARTES_LDC: CarteAlbum[] = appliquerAuditPhotos([...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map(c => {
   const p = PHOTOS_LDC[c.id];
   const info = INFOS_JOUEURS[c.id];
   const celebration = PHOTOS_CELEBRATION_LDC[c.id];
@@ -28,7 +41,7 @@ const CARTES_LDC: CarteAlbum[] = [...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map
     ...(action ? { photoAction: action, photoType: celebration?.type } : {}),
     ...(info ? { info, poste: c.poste ?? p?.poste ?? info.poste } : {}),
   };
-});
+}));
 // Album Stars signées (Matteo 2026-12-24) : le meilleur joueur de chaque
 // club LDC, 36 cartes sobres façon référence Baturina (cadre doré épais,
 // photo action plein cadre, nom + signature dorée stylisée — pas la vraie
@@ -86,7 +99,7 @@ export const CARTES_STARS: CarteAlbum[] = STARS_LDC.flatMap(([club, id], i) => {
 const CLUBS_L1 = ["Paris Saint-Germain", "Marseille", "Monaco", "Lille", "Lyon", "Nice", "Lens", "Strasbourg", "Toulouse", "Brest", "Rennes", "Auxerre", "Angers", "Nantes", "Le Havre", "Lorient", "Paris FC", "Metz"];
 const normaliserNom = (n: string) => n.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const parNomComplet = new Map(CARTES_LDC.filter(c => c.info?.nomComplet).map(c => [normaliserNom(c.info!.nomComplet!), c]));
-const CARTES_L1_BRUTES: CarteAlbum[] = [
+const CARTES_L1_BRUTES: CarteAlbum[] = appliquerAuditPhotos([
   ...CARTES_LDC.filter(c => ["Paris Saint-Germain", "Marseille", "Monaco"].includes(c.club))
     .map(c => ({ ...c, id: `l1-${c.id.slice(4)}`, album: "ligue-1" })),
   ...CARTES_LIGUE1_AUTRES.map(c => {
@@ -95,7 +108,7 @@ const CARTES_L1_BRUTES: CarteAlbum[] = [
       info: { ...connu.info, ...c.info } } : c;
   }),
 ].sort((a, b) => CLUBS_L1.indexOf(a.club) - CLUBS_L1.indexOf(b.club))
- .map((c, i) => ({ ...c, numero: i + 1 }));
+ .map((c, i) => ({ ...c, numero: i + 1 })));
 
 // Catégories de tirage par album (section 5 du prompt, classement initial
 // documenté et modifiable dans config-jeu.ts) : Icônes nommées (10 max),
@@ -135,8 +148,8 @@ export interface Album { id: string; nom: string; icone: string; actif: boolean;
 export const ALBUMS: Album[] = [
   { id: "ligue-des-champions", nom: "Ligue des champions", icone: "🏆", actif: true, cartes: CARTES_LDC_CLASSEES, saison: SAISON_ACTUELLE, boosters: true },
   { id: "ligue-1", nom: "Ligue 1", icone: "🇫🇷", actif: true, cartes: CARTES_L1, saison: SAISON_ACTUELLE, boosters: true },
-  { id: "icones", nom: "Icônes", icone: "★", actif: true, cartes: CARTES_ICONES.map(c => ({ ...c, ...(NUMEROS_MAILLOT[c.id] !== undefined ? { numeroMaillot: NUMEROS_MAILLOT[c.id] } : {}) })) },
-  { id: "coachs", nom: "Coachs", icone: "🧠", actif: true, cartes: CARTES_COACHS },
+  { id: "icones", nom: "Icônes", icone: "★", actif: true, cartes: appliquerAuditPhotos(CARTES_ICONES).map(c => ({ ...c, ...(NUMEROS_MAILLOT[c.id] !== undefined ? { numeroMaillot: NUMEROS_MAILLOT[c.id] } : {}) })) },
+  { id: "coachs", nom: "Coachs", icone: "🧠", actif: true, cartes: appliquerAuditPhotos(CARTES_COACHS) },
   { id: "stars-signees", nom: "Stars signées", icone: "✍️", actif: true, cartes: CARTES_STARS },
   { id: "ligue-europa", nom: "Ligue Europa", icone: "🟠", actif: false, cartes: [] },
   { id: "ligue-conference", nom: "Ligue Conférence", icone: "🟢", actif: false, cartes: [] },
