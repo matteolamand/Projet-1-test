@@ -9,6 +9,18 @@ interface Manche {
   indices: Indice[]; totalIndices: number; essaisRestants: number; pointsPotentiels: number;
   choix: string[]; choixRates: string[];
 }
+type Mode = "facile" | "intermediaire" | "difficile";
+interface ConfigMode {
+  id: Mode; label: string; description: string; pointsManche: number;
+  penaliteEssai: number; coutIndice: number; pointsMinManche: number;
+  seuilPack1: number; seuilPack2: number; coinsDiviseur: number;
+  seuilPointsCommuns: number; pointsCommuns: number;
+}
+const MODES: ConfigMode[] = [
+  { id: "facile", label: "Facile", description: "Stars reconnaissables, indices directs, récompenses réduites.", pointsManche: 60, penaliteEssai: 15, coutIndice: 8, pointsMinManche: 15, seuilPack1: 240, seuilPack2: 9999, coinsDiviseur: 10, seuilPointsCommuns: 9999, pointsCommuns: 0 },
+  { id: "intermediaire", label: "Intermédiaire", description: "Joueurs variés, indices progressifs, récompenses actuelles.", pointsManche: 100, penaliteEssai: 25, coutIndice: 12, pointsMinManche: 25, seuilPack1: 300, seuilPack2: 450, coinsDiviseur: 5, seuilPointsCommuns: 300, pointsCommuns: 5 },
+  { id: "difficile", label: "Difficile", description: "Joueurs moins connus, indices indirects d'abord, récompenses supérieures.", pointsManche: 150, penaliteEssai: 35, coutIndice: 15, pointsMinManche: 25, seuilPack1: 350, seuilPack2: 600, coinsDiviseur: 3, seuilPointsCommuns: 350, pointsCommuns: 10 },
+];
 interface Resultat {
   correct: boolean; mancheFinie: boolean; reponse?: string; points?: number; score?: number;
   terminee?: boolean; packsBonus?: number; coinsGagnes?: number; pointsGagnes?: number;
@@ -25,13 +37,15 @@ export default function Jeu() {
   const [score, setScore] = useState(0);
   const [erreur, setErreur] = useState("");
   const [enCours, setEnCours] = useState(false);
+  const [mode, setMode] = useState<Mode>("intermediaire");
+  const config = MODES.find(m => m.id === mode) ?? MODES[1];
   const connecte = typeof window !== "undefined" && !!session();
 
   async function demarrer() {
     if (enCours) return;
     setErreur(""); setEnCours(true);
     try {
-      const d = await nouvellePartie();
+      const d = await nouvellePartie(mode);
       setPartieId(d.partieId); setManches(d.manches);
       setIndex(0); setMessage(""); setResultat(null); setScore(0);
     } catch (e) { setErreur(e instanceof Error ? e.message : "Erreur."); }
@@ -62,7 +76,7 @@ export default function Jeu() {
       const r: Resultat = await repondreJeu(partieId, index, action, choix);
       majManche(r);
       if (!r.mancheFinie) {
-        setMessage(`❌ Pas lui ! −25 points. Il reste ${r.essaisRestants} réponse${(r.essaisRestants ?? 0) > 1 ? "s" : ""} possible${(r.essaisRestants ?? 0) > 1 ? "s" : ""} pour ${r.pointsPotentiels} points.`);
+        setMessage(`❌ Pas lui ! −${config.penaliteEssai} points. Il reste ${r.essaisRestants} réponse${(r.essaisRestants ?? 0) > 1 ? "s" : ""} possible${(r.essaisRestants ?? 0) > 1 ? "s" : ""} pour ${r.pointsPotentiels} points.`);
         return;
       }
       setResultat(r); setScore(r.score ?? score); setMessage("");
@@ -82,16 +96,29 @@ export default function Jeu() {
         <p className="mt-2 text-muted">
           Un joueur mystère te parle à la première personne, avec des indices qui changent
           à chaque manche : un club où il a joué, sa nationalité, un moment important,
-          un coéquipier, des statistiques… Choisis parmi 4 joueurs.
-          Chaque indice en plus coûte 12 points. Une mauvaise réponse coûte 25 points : 100 au départ, 75 après un faux, 50 après deux, 25 après trois (plancher).
-          300 points = 1 pack bonus, 450 = 2 packs, plus des Coins et +5 points communs si tu gagnes.
+          un coéquipier, des statistiques… Choisis ton niveau, puis parmi 4 joueurs.
+          Les leurres sont filtrés pour qu&apos;un indice ne désigne pas presque toutes les réponses :
+          par exemple, une nationalité révélée ne peut pas arriver avec trois joueurs de ce pays.
         </p>
 
         {!partieId ? (
           <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-10 text-center ring-1 ring-white/10">
             <p className="text-5xl">⚽</p>
-            <p className="mt-3 font-display text-xl font-bold">5 manches, jusqu&apos;à 100 points par manche</p>
-            <p className="mt-2 text-sm text-muted">Joueurs variés, pas que des stars : à toi de doser les indices.</p>
+            <p className="mt-3 font-display text-xl font-bold">5 manches, jusqu&apos;à {config.pointsManche} points par manche</p>
+            <div className="mx-auto mt-5 grid max-w-2xl grid-cols-1 gap-3 text-left sm:grid-cols-3" role="radiogroup" aria-label="Niveau de difficulté">
+              {MODES.map(m => (
+                <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => setMode(m.id)}
+                  className={`rounded-2xl p-4 ring-1 transition ${mode === m.id ? "bg-primary text-on-primary ring-primary" : "bg-background ring-white/10 hover:ring-primary/60"}`}>
+                  <span className="font-display text-lg font-black">{m.label}</span>
+                  <span className={`mt-1 block text-sm ${mode === m.id ? "" : "text-muted"}`}>{m.description}</span>
+                  <span className="mt-2 block text-xs font-semibold">{m.pointsManche} pts/manche · faux −{m.penaliteEssai} · indice −{m.coutIndice}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-muted">
+              {config.seuilPack1} points = 1 pack bonus{config.seuilPack2 < 9999 ? `, ${config.seuilPack2} = 2 packs` : ""}, Coins selon le score
+              {config.pointsCommuns ? ` et +${config.pointsCommuns} points communs dès ${config.seuilPointsCommuns} points` : ", sans points communs en facile"}.
+            </p>
             {connecte ? (
               <button onClick={demarrer} disabled={enCours} className="mt-5 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary disabled:opacity-40">Commencer la partie</button>
             ) : (
@@ -102,7 +129,7 @@ export default function Jeu() {
         ) : resultat?.terminee ? (
           <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-10 text-center ring-1 ring-primary/40">
             <p className="text-5xl">🏁</p>
-            <h2 className="mt-3 font-display text-3xl font-black">{resultat.score} / 500 points</h2>
+            <h2 className="mt-3 font-display text-3xl font-black">{resultat.score} / {config.pointsManche * 5} points</h2><p className="mt-1 text-sm text-muted">Mode {config.label}</p>
             <p className="mt-2 text-muted">Meilleur score : {resultat.meilleurScore}</p>
             {!!resultat.coinsGagnes && <p className="mt-2 font-semibold text-primary-bright">🪙 +{resultat.coinsGagnes} Coins gagnés !</p>}
             {!!resultat.pointsGagnes && <p className="mt-1 font-semibold text-primary-bright">⭐ +{resultat.pointsGagnes} points communs à tous tes albums !</p>}
@@ -110,8 +137,9 @@ export default function Jeu() {
               <p className="mt-4 font-semibold text-primary-bright">
                 🎴 +{resultat.packsBonus} pack{resultat.packsBonus > 1 ? "s" : ""} bonus !
               </p>
-            ) : <p className="mt-4 text-muted">Encore un effort : 300 points pour gagner un pack bonus.</p>}
+            ) : <p className="mt-4 text-muted">Encore un effort : {config.seuilPack1} points pour gagner un pack bonus.</p>}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {MODES.map(m => <button key={m.id} onClick={() => setMode(m.id)} className={`rounded-full px-4 py-3 font-semibold ring-1 ${mode === m.id ? "bg-primary text-on-primary ring-primary" : "bg-surface-high ring-white/10"}`}>{m.label}</button>)}
               <button onClick={demarrer} className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Rejouer</button>
               <Link href="/albums" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Ouvrir mes packs</Link>
             </div>
@@ -135,7 +163,7 @@ export default function Jeu() {
 
             {!resultat && manche.indices.length < manche.totalIndices && (
               <button onClick={indiceSuivant} disabled={enCours} className="mx-auto mt-4 block text-sm text-primary disabled:opacity-40">
-                💡 Indice suivant ({manche.indices.length + 1}/{manche.totalIndices}, −12 points)
+                💡 Indice suivant ({manche.indices.length + 1}/{manche.totalIndices}, −{config.coutIndice} points)
               </button>
             )}
             {message && <p className="mt-4 text-center font-semibold text-red-300">{message}</p>}

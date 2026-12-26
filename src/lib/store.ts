@@ -35,7 +35,7 @@ export const ouvrirPack = (album: string) => api("/api/packs", { method: "POST",
 export const ameliorerCarte = (carteId: string, album: string, niveauAttendu: number) =>
   api("/api/ameliorer", { method: "POST", body: JSON.stringify({ carteId, album, niveauAttendu }) });
 // Points communs à tous les albums : aucun choix d'album pour les gains.
-export const nouvellePartie = () => api("/api/jeu/nouvelle", { method: "POST" });
+export const nouvellePartie = (mode: string = "intermediaire") => api("/api/jeu/nouvelle", { method: "POST", body: JSON.stringify({ mode }) });
 export const repondreJeu = (partieId: string, manche: number, action: "indice" | "reponse" | "abandon", choix?: string) =>
   api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, action, choix }) });
 export const classement = () => api("/api/classement");

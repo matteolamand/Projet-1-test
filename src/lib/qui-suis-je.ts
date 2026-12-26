@@ -29,6 +29,57 @@ export const COUT_INDICE = 12; // par indice supplémentaire
 export const PENALITE_ESSAI = 25; // par mauvaise réponse (Matteo : 100 → 75 → 50 → 25)
 export const POINTS_MIN_MANCHE = 25; // plancher, même avec des indices payants
 
+export type ModeQuiSuisJe = "facile" | "intermediaire" | "difficile";
+export interface ConfigModeQuiSuisJe {
+  id: ModeQuiSuisJe;
+  label: string;
+  description: string;
+  pointsManche: number;
+  penaliteEssai: number;
+  coutIndice: number;
+  pointsMinManche: number;
+  seuilPack1: number;
+  seuilPack2: number;
+  coinsDiviseur: number;
+  seuilPointsCommuns: number;
+  pointsCommuns: number;
+  maxMemeNationalite: number;
+  maxMemeFamillePoste: number;
+  maxMemeClubCite: number;
+}
+// Trois niveaux inspirés des questionnaires foot classiques, sans reprendre
+// leurs textes : facile = stars et indices directs, intermédiaire = le jeu
+// actuel, difficile = joueurs moins connus et indices d'abord indirects.
+export const MODES_QUI_SUIS_JE: Record<ModeQuiSuisJe, ConfigModeQuiSuisJe> = {
+  facile: {
+    id: "facile", label: "Facile",
+    description: "Stars reconnaissables, indices directs, récompenses réduites.",
+    pointsManche: 60, penaliteEssai: 15, coutIndice: 8, pointsMinManche: 15,
+    seuilPack1: 240, seuilPack2: 9999, coinsDiviseur: 10,
+    seuilPointsCommuns: 9999, pointsCommuns: 0,
+    maxMemeNationalite: 0, maxMemeFamillePoste: 1, maxMemeClubCite: 0,
+  },
+  intermediaire: {
+    id: "intermediaire", label: "Intermédiaire",
+    description: "Joueurs variés, indices progressifs, récompenses actuelles.",
+    pointsManche: 100, penaliteEssai: 25, coutIndice: 12, pointsMinManche: 25,
+    seuilPack1: 300, seuilPack2: 450, coinsDiviseur: 5,
+    seuilPointsCommuns: 300, pointsCommuns: 5,
+    maxMemeNationalite: 1, maxMemeFamillePoste: 2, maxMemeClubCite: 1,
+  },
+  difficile: {
+    id: "difficile", label: "Difficile",
+    description: "Joueurs moins connus, indices indirects d'abord, récompenses supérieures.",
+    pointsManche: 150, penaliteEssai: 35, coutIndice: 15, pointsMinManche: 25,
+    seuilPack1: 350, seuilPack2: 600, coinsDiviseur: 3,
+    seuilPointsCommuns: 350, pointsCommuns: 10,
+    maxMemeNationalite: 1, maxMemeFamillePoste: 2, maxMemeClubCite: 1,
+  },
+};
+export const normaliserModeQuiSuisJe = (mode: unknown): ModeQuiSuisJe =>
+  mode === "facile" || mode === "difficile" ? mode : "intermediaire";
+export const configModeQuiSuisJe = (mode?: unknown) => MODES_QUI_SUIS_JE[normaliserModeQuiSuisJe(mode)];
+
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
@@ -191,6 +242,7 @@ function candidatsIndices(
   j: JoueurMystere,
   aleatoire: () => number,
   nomsExclus: Set<string>,
+  mode: ModeQuiSuisJe = "intermediaire",
 ): CandidatIndice[] {
   const candidats: CandidatIndice[] = [];
   const ajouter = (type: string, titre: string, texte: string, revelation: number) => {
@@ -208,11 +260,20 @@ function candidatsIndices(
   }
 
   if (j.poste && !j.poste.includes("non précisé")) {
-    ajouter("poste", "Poste", choisir([
-      `Je joue comme ${j.poste.toLowerCase()}.`,
-      `Mon poste de prédilection : ${j.poste.toLowerCase()}.`,
-      `Sur le terrain, on me place surtout comme ${j.poste.toLowerCase()}.`,
-    ], aleatoire), 1);
+    if (mode === "difficile") {
+      const secteur = famillePoste(j.poste);
+      const libelle = secteur === "gardien" ? "dans les buts" : secteur === "defense" ? "dans le secteur défensif" : secteur === "milieu" ? "dans l'entrejeu" : "dans le secteur offensif";
+      ajouter("poste", "Secteur", choisir([
+        `Je joue surtout ${libelle}.`,
+        `Mon secteur de prédilection se situe ${libelle}.`,
+      ], aleatoire), 1);
+    } else {
+      ajouter("poste", "Poste", choisir([
+        `Je joue comme ${j.poste.toLowerCase()}.`,
+        `Mon poste de prédilection : ${j.poste.toLowerCase()}.`,
+        `Sur le terrain, on me place surtout comme ${j.poste.toLowerCase()}.`,
+      ], aleatoire), 1);
+    }
   }
 
   if (anneeNaissance || j.taille) {
@@ -254,6 +315,19 @@ function candidatsIndices(
         ], aleatoire), 2.1);
   }
 
+  if (anneeNaissance) {
+    const decennie = Math.floor(anneeNaissance / 10) * 10;
+    ajouter("decennie", "Génération", choisir([
+      `Je suis né dans les années ${decennie}.`,
+      `J'appartiens à la génération née dans les années ${decennie}.`,
+    ], aleatoire), 0.8);
+  }
+  if (j.clubs.length >= 4) {
+    ajouter("changements", "Voyages", choisir([
+      `J'ai changé de club ${j.clubs.length - 1} fois dans le parcours connu.`,
+      `Mon parcours connu compte ${j.clubs.length - 1} changements de club.`,
+    ], aleatoire), 1.05);
+  }
   if (clubsUniques.length >= 3) {
     ajouter("nombre-clubs", "Parcours", choisir([
       `Mon parcours compte ${clubsUniques.length} clubs différents.`,
@@ -338,22 +412,30 @@ export function indicesJoueur(
   j: JoueurMystere,
   aleatoire: () => number = Math.random,
   nomsExclus: string[] = [],
+  modeBrut: ModeQuiSuisJe = "intermediaire",
 ): IndiceQuiSuisJe[] {
-  const candidats = candidatsIndices(j, aleatoire, new Set(nomsExclus.map(norm)));
+  const mode = normaliserModeQuiSuisJe(modeBrut);
+  const candidats = candidatsIndices(j, aleatoire, new Set(nomsExclus.map(norm)), mode);
   const final = candidats.find(c => c.type === "final");
+  const directs = ["club", "moment", "coequipier", "statistique", "parcours", "longevite", "nationalite"];
+  const indirects = ["decennie", "epoque", "nombre-clubs", "changements", "poste"];
+  const ajustement = (c: CandidatIndice) => {
+    if (mode === "facile") return directs.includes(c.type) ? -18 : 12;
+    if (mode === "difficile") return indirects.includes(c.type) ? -18 : directs.includes(c.type) ? 18 : 4;
+    return 0;
+  };
   const autres = candidats
     .filter(c => c.type !== "final")
-    .map(c => ({ candidat: c, score: c.revelation * 10 + aleatoire() * 15 }))
+    .map(c => ({ candidat: c, score: c.revelation * 10 + ajustement(c) + aleatoire() * 15 }))
     .sort((a, b) => a.score - b.score)
     .map(({ candidat }) => candidat);
 
-  // Ouverture tirée parmi plusieurs types (pondérée vers le générique, sans
-  // exclure un club, un moment ou un coéquipier) pour ne pas répéter la même
-  // première question à chaque manche.
-  const poidsOuverture: Record<string, number> = {
-    poste: 3, nationalite: 3, epoque: 2.5, "nombre-clubs": 2, club: 3,
-    depart: 1, retour: 1, longevite: 1, statistique: 0.8, coequipier: 0.8, moment: 0.7,
-  };
+  const poidsOuverture: Record<string, number> = mode === "facile"
+    ? { club: 5, moment: 4, coequipier: 4, statistique: 3, nationalite: 3, parcours: 2, longevite: 2 }
+    : mode === "difficile"
+      ? { decennie: 5, epoque: 4, "nombre-clubs": 4, changements: 4, poste: 3 }
+      : { poste: 3, nationalite: 3, epoque: 2.5, "nombre-clubs": 2, club: 3,
+          depart: 1, retour: 1, longevite: 1, statistique: 0.8, coequipier: 0.8, moment: 0.7 };
   const ouverture = autres
     .filter(c => poidsOuverture[c.type])
     .map(c => ({ candidat: c, cle: Math.pow(Math.max(aleatoire(), 1e-9), 1 / poidsOuverture[c.type]) }))
@@ -361,24 +443,24 @@ export function indicesJoueur(
   const selection: CandidatIndice[] = ouverture ? [ouverture] : [];
   const parType = new Map<string, number>();
   if (ouverture) parType.set(ouverture.type, 1);
+  const cible = mode === "difficile" ? 6 : 5;
   for (const candidat of autres) {
     if (candidat === ouverture) continue;
-    if (selection.length >= 6) break;
+    if (selection.length >= cible) break;
     const deja = parType.get(candidat.type) ?? 0;
     if (deja >= (candidat.type === "club" ? 2 : 1)) continue;
+    // En difficile, les indices directs arrivent après au moins deux indirects.
+    if (mode === "difficile" && selection.length < 2 && directs.includes(candidat.type)) continue;
     selection.push(candidat);
     parType.set(candidat.type, deja + 1);
   }
-  // Réserver une place tardive à un indice « signature » quand les données le
-  // permettent : moment important, coéquipier, statistique ou parcours précis.
   const signatures = autres.filter(c =>
     ["moment", "coequipier", "statistique", "parcours"].includes(c.type) && !selection.includes(c));
-  if (signatures.length && aleatoire() < 0.88) {
+  if (signatures.length && aleatoire() < 0.9) {
     const signature = choisir(signatures, aleatoire);
-    if (selection.length >= 6) selection[selection.length - 1] = signature;
+    if (selection.length >= cible) selection[selection.length - 1] = signature;
     else selection.push(signature);
   }
-  // Garantir au moins un indice de club et un indice qui n'en parle pas.
   if (!selection.some(c => ["club", "depart", "parcours", "retour", "longevite"].includes(c.type))) {
     const club = autres.find(c => c.type === "club" && !selection.includes(c));
     if (club) selection[selection.length - 1] = club;
@@ -387,15 +469,14 @@ export function indicesJoueur(
     const autre = autres.find(c => !["club", "depart", "parcours", "retour", "longevite"].includes(c.type) && !selection.includes(c));
     if (autre) selection[selection.length - 1] = autre;
   }
-  // Pas de tri strict par révélation : l'ordre déjà pondéré par le score
-  // (révélation + aléa) fait varier l'ouverture tout en restant progressif.
   const resultat = final ? [...selection, final] : selection;
   return resultat.map(({ type, titre, texte }) => ({ type, titre, texte }));
 }
 
-export function pointsPotentiels(indicesReveles: number, essaisRates: number): number {
-  return Math.max(POINTS_MIN_MANCHE,
-    POINTS_MANCHE - COUT_INDICE * Math.max(0, indicesReveles - 1) - PENALITE_ESSAI * essaisRates);
+export function pointsPotentiels(indicesReveles: number, essaisRates: number, modeBrut: ModeQuiSuisJe = "intermediaire"): number {
+  const config = configModeQuiSuisJe(modeBrut);
+  return Math.max(config.pointsMinManche,
+    config.pointsManche - config.coutIndice * Math.max(0, indicesReveles - 1) - config.penaliteEssai * essaisRates);
 }
 
 const ALIAS_NATIONALITES: Record<string, string> = {
@@ -466,23 +547,53 @@ function melanger<T>(valeurs: T[], aleatoire: () => number): T[] {
 }
 
 /**
- * Quatre réponses générées côté serveur : la bonne et trois leurres proches
- * (poste, nationalité, époque et clubs). Le petit aléa évite de toujours
- * proposer les mêmes leurres, sans faire entrer de joueurs hors sujet.
+ * Quatre réponses générées côté serveur, avec garde-fous anti-ambiguïté.
+ * Un indice ne doit pas désigner presque toutes les réponses : au plus un
+ * autre joueur de la même nationalité (zéro en facile), au plus un leurre
+ * ayant porté un même club de la cible (zéro en facile), et un nombre borné
+ * de leurres dans le même secteur de poste. Ainsi, « Argentine » ne peut plus
+ * arriver avec trois Argentins proposés.
  */
 export function choixReponses(
   cible: JoueurMystere,
   aleatoire: () => number = Math.random,
   exclusions: string[] = [],
+  modeBrut: ModeQuiSuisJe = "intermediaire",
 ): string[] {
+  const config = configModeQuiSuisJe(modeBrut);
   const exclus = new Set([cible.nom, ...exclusions].map(norm));
-  const leurres = POOL_QUI_SUIS_JE
+  const candidats = POOL_QUI_SUIS_JE
     .filter(j => !exclus.has(norm(j.nom)))
-    .map(j => ({ joueur: j, score: scorePlausibilite(cible, j) + aleatoire() * 14 }))
+    .map(j => ({ joueur: j, score: scorePlausibilite(cible, j) + (config.id === "facile" && j.star ? 35 : config.id === "difficile" && !j.star ? 18 : 0) + aleatoire() * 14 }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, 3)
-    .map(({ joueur }) => joueur.nom);
-  return melanger([cible.nom, ...leurres], aleatoire);
+    .map(({ joueur }) => joueur);
+  const leurres: JoueurMystere[] = [];
+  const memeNationalite = (j: JoueurMystere) =>
+    nationaliteCanonique(j.nationalite) === nationaliteCanonique(cible.nationalite);
+  const memeFamille = (j: JoueurMystere) => famillePoste(j.poste) === famillePoste(cible.poste);
+  const clubsCible = [...new Set(cible.clubs.map(clubCanonique))];
+  const partageClub = (j: JoueurMystere, club: string) =>
+    j.clubs.some(c => clubCanonique(c) === club);
+  const acceptable = (j: JoueurMystere, niveau: number) => {
+    if (leurres.some(x => norm(x.nom) === norm(j.nom))) return false;
+    // La nationalité n'est jamais relâchée au-delà d'un seul autre joueur.
+    const maxNationalite = niveau >= 3 ? Math.max(1, config.maxMemeNationalite) : config.maxMemeNationalite;
+    if (memeNationalite(j) && leurres.filter(memeNationalite).length >= maxNationalite) return false;
+    const maxFamille = niveau >= 2 ? 3 : config.maxMemeFamillePoste;
+    if (memeFamille(j) && leurres.filter(memeFamille).length >= maxFamille) return false;
+    const maxClub = niveau >= 1 ? Math.max(1, config.maxMemeClubCite) : config.maxMemeClubCite;
+    for (const club of clubsCible) {
+      if (partageClub(j, club) && leurres.filter(x => partageClub(x, club)).length >= maxClub) return false;
+    }
+    return true;
+  };
+  for (let niveau = 0; niveau <= 3 && leurres.length < 3; niveau++) {
+    for (const candidat of candidats) {
+      if (leurres.length >= 3) break;
+      if (acceptable(candidat, niveau)) leurres.push(candidat);
+    }
+  }
+  return melanger([cible.nom, ...leurres.map(j => j.nom)], aleatoire);
 }
 
 // Réponse libre tolérante conservée pour les parties déjà commencées avant
@@ -499,10 +610,16 @@ export function reponseCorrecte(saisie: string, nom: string): boolean {
   return parties.length > 1 && s.split(" ").every(m => parties.includes(m)) && s.includes(nomFamille);
 }
 
-// 5 manches mélangées : 2 stars max, le reste joueurs moins évidents.
-export function tirerManches(aleatoire: () => number = Math.random): JoueurMystere[] {
-  const melanger = (a: JoueurMystere[]) => [...a].sort(() => aleatoire() - 0.5);
-  const stars = melanger(POOL_QUI_SUIS_JE.filter(j => j.star));
-  const autres = melanger(POOL_QUI_SUIS_JE.filter(j => !j.star));
-  return melanger([...stars.slice(0, 2), ...autres.slice(0, 3)]);
+// 5 manches selon le mode : facile = stars, intermédiaire = 2 stars max,
+// difficile = joueurs moins connus uniquement.
+export function tirerManches(
+  aleatoire: () => number = Math.random,
+  modeBrut: ModeQuiSuisJe = "intermediaire",
+): JoueurMystere[] {
+  const mode = normaliserModeQuiSuisJe(modeBrut);
+  const stars = melanger(POOL_QUI_SUIS_JE.filter(j => j.star), aleatoire);
+  const autres = melanger(POOL_QUI_SUIS_JE.filter(j => !j.star), aleatoire);
+  if (mode === "facile") return stars.slice(0, 5);
+  if (mode === "difficile") return autres.slice(0, 5);
+  return melanger([...stars.slice(0, 2), ...autres.slice(0, 3)], aleatoire);
 }

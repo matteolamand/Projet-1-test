@@ -86,13 +86,13 @@ export async function crediterMissionJour(db: Db, email: string,
 // Mini-jeu gagné : 5 points, 3 fois par jour au total (tous albums).
 // La clé par partie empêche tout double crédit sur la même partie.
 export async function crediterMiniJeu(db: Db, email: string,
-  jeu: string, partieId: string): Promise<{ credite: boolean; restantsAujourdhui: number }> {
+  jeu: string, partieId: string, montant: number = POINTS.miniJeuGagne): Promise<{ credite: boolean; restantsAujourdhui: number }> {
   const jour = jourParis();
   const deja = await collTx(db).countDocuments(
     { email, saison: SAISON_ACTUELLE, source: "mini-jeu", jour });
   if (deja >= POINTS.miniJeuxMaxParJour)
     return { credite: false, restantsAujourdhui: 0 };
-  const credite = await crediterPoints(db, email, POINTS.miniJeuGagne, "mini-jeu",
+  const credite = await crediterPoints(db, email, montant, "mini-jeu",
     `minijeu:${partieId}`, `Mini-jeu gagné : ${jeu}`);
   return { credite, restantsAujourdhui: Math.max(0,
     POINTS.miniJeuxMaxParJour - deja - (credite ? 1 : 0)) };
