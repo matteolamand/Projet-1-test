@@ -1,8 +1,9 @@
 // Refonte « Qui suis-je ? » (2026-12-26, demande Matteo) : principe conservé,
 // mais joueurs plus variés/difficiles, indices progressifs variés (pas que
 // club après club, départ très jeune d'abord), 3 essais par manche avec
-// pénalité au lieu de perdre au premier faux. Logique pure, testable ;
-// l'état (indices révélés, essais) vit côté serveur dans la partie Mongo.
+// pénalité au lieu de perdre au premier faux. Quatre réponses plausibles
+// générées côté serveur, la réponse libre étant jugée trop compliquée.
+// Logique pure, testable ; l'état vit côté serveur dans la partie Mongo.
 import { CARRIERES } from "./carrieres";
 import { FAITS_MARQUANTS } from "./faits-marquants";
 import { INFOS_JOUEURS } from "./infos-joueurs";
@@ -103,7 +104,95 @@ export function pointsPotentiels(indicesReveles: number, essaisRates: number): n
     POINTS_MANCHE - COUT_INDICE * Math.max(0, indicesReveles - 1) - PENALITE_ESSAI * essaisRates);
 }
 
-// Réponse libre tolérante : nom complet, nom de famille seul, sans accents.
+const ALIAS_NATIONALITES: Record<string, string> = {
+  "the netherlands": "pays bas",
+  "netherlands": "pays bas",
+  "holland": "pays bas",
+  "czechia": "tchequie",
+  "republique tcheque": "tchequie",
+  "usa": "etats unis",
+  "united states": "etats unis",
+};
+
+const nationaliteCanonique = (nationalite: string) => {
+  const n = norm(nationalite);
+  return ALIAS_NATIONALITES[n] ?? n;
+};
+
+function famillePoste(poste: string): string {
+  const p = norm(poste);
+  if (p.includes("gardien") || p.includes("goalkeeper")) return "gardien";
+  if (p.includes("defenseur") || p.includes("defender") || p.includes("back")) return "defense";
+  if (p.includes("milieu") || p.includes("midfield")) return "milieu";
+  if (
+    p.includes("attaquant") || p.includes("avant centre") || p.includes("ailier") ||
+    p.includes("wing") || p.includes("attacker") || p.includes("forward") || p.includes("striker")
+  ) return "attaque";
+  return p;
+}
+
+const anneeNaissance = (j: JoueurMystere) =>
+  j.dateNaissance ? Number(j.dateNaissance.slice(0, 4)) : null;
+
+function scorePlausibilite(cible: JoueurMystere, candidat: JoueurMystere): number {
+  let score = 0;
+  if (norm(candidat.poste) === norm(cible.poste)) score += 72;
+  else if (famillePoste(candidat.poste) === famillePoste(cible.poste)) score += 48;
+
+  if (nationaliteCanonique(candidat.nationalite) === nationaliteCanonique(cible.nationalite)) score += 32;
+
+  const anneeCible = anneeNaissance(cible);
+  const anneeCandidat = anneeNaissance(candidat);
+  if (anneeCible && anneeCandidat) {
+    const ecart = Math.abs(anneeCible - anneeCandidat);
+    if (ecart <= 2) score += 26;
+    else if (ecart <= 5) score += 19;
+    else if (ecart <= 10) score += 11;
+    else if (ecart <= 15) score += 4;
+  } else {
+    score += 5;
+  }
+
+  const clubsCible = new Set(cible.clubs.map(norm));
+  const clubsCommuns = candidat.clubs.filter(club => clubsCible.has(norm(club))).length;
+  score += Math.min(36, clubsCommuns * 18);
+  if (norm(candidat.clubs[0]) === norm(cible.clubs[0])) score += 12;
+  if (norm(candidat.clubs[candidat.clubs.length - 1]) === norm(cible.clubs[cible.clubs.length - 1])) score += 8;
+  if (candidat.star === cible.star) score += 6;
+  return score;
+}
+
+function melanger<T>(valeurs: T[], aleatoire: () => number): T[] {
+  const copie = [...valeurs];
+  for (let i = copie.length - 1; i > 0; i--) {
+    const j = Math.floor(aleatoire() * (i + 1));
+    [copie[i], copie[j]] = [copie[j], copie[i]];
+  }
+  return copie;
+}
+
+/**
+ * Quatre réponses générées côté serveur : la bonne et trois leurres proches
+ * (poste, nationalité, époque et clubs). Le petit aléa évite de toujours
+ * proposer les mêmes leurres, sans faire entrer de joueurs hors sujet.
+ */
+export function choixReponses(
+  cible: JoueurMystere,
+  aleatoire: () => number = Math.random,
+  exclusions: string[] = [],
+): string[] {
+  const exclus = new Set([cible.nom, ...exclusions].map(norm));
+  const leurres = POOL_QUI_SUIS_JE
+    .filter(j => !exclus.has(norm(j.nom)))
+    .map(j => ({ joueur: j, score: scorePlausibilite(cible, j) + aleatoire() * 14 }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(({ joueur }) => joueur.nom);
+  return melanger([cible.nom, ...leurres], aleatoire);
+}
+
+// Réponse libre tolérante conservée pour les parties déjà commencées avant
+// le retour aux quatre choix : nom complet ou nom de famille, sans accents.
 export function reponseCorrecte(saisie: string, nom: string): boolean {
   const s = norm(saisie ?? "");
   if (!s) return false;

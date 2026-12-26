@@ -4,11 +4,12 @@ import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { crediterCoins } from "@/lib/coins-serveur";
 import { crediterMiniJeu } from "@/lib/points-serveur";
-import { ESSAIS_MAX, pointsPotentiels, reponseCorrecte } from "@/lib/qui-suis-je";
+import { ESSAIS_MAX, POOL_QUI_SUIS_JE, choixReponses, pointsPotentiels, reponseCorrecte } from "@/lib/qui-suis-je";
 
-// Refonte 2026-12-26 : actions "indice" (révèle le suivant, score potentiel
-// dégressif) et "reponse" (3 essais, pénalité par faux, manche perdue
-// seulement au 3e essai raté ou abandon). Tout est recalculé côté serveur.
+// Actions "indice" (révèle le suivant, score potentiel dégressif) et
+// "reponse" parmi quatre choix plausibles (3 essais, −15 et choix désactivé
+// par faux, manche perdue seulement au 3e essai raté ou abandon).
+// Tout est recalculé côté serveur.
 export async function POST(req: Request) {
   const email = await emailSession();
   if (!email) return NextResponse.json({ erreur: "Connecte-toi pour jouer." }, { status: 401 });
@@ -22,6 +23,13 @@ export async function POST(req: Request) {
   if (!m || m.repondu || !Array.isArray(m.indices))
     return NextResponse.json({ erreur: "Manche déjà jouée." }, { status: 409 });
 
+  // Compatibilité avec une partie commencée avant le retour aux quatre choix.
+  if (!Array.isArray(m.choix) || m.choix.length !== 4) {
+    const joueur = POOL_QUI_SUIS_JE.find(j => j.nom === m.joueur);
+    m.choix = joueur ? choixReponses(joueur) : [m.joueur];
+  }
+  if (!Array.isArray(m.choixRates)) m.choixRates = [];
+
   if (action === "indice") {
     if (m.indicesReveles < m.indices.length) m.indicesReveles += 1;
     await db.collection("parties").updateOne({ _id: partie._id }, { $set: { manches: partie.manches } });
@@ -29,12 +37,21 @@ export async function POST(req: Request) {
       indices: m.indices.slice(0, m.indicesReveles), totalIndices: m.indices.length,
       essaisRestants: ESSAIS_MAX - m.essaisRates,
       pointsPotentiels: pointsPotentiels(m.indicesReveles, m.essaisRates),
+      choix: m.choix, choixRates: m.choixRates,
     });
   }
 
   const abandon = action === "abandon";
-  const correct = !abandon && reponseCorrecte(String(choix ?? ""), m.joueur);
-  if (!correct && !abandon) m.essaisRates += 1;
+  const choixNom = String(choix ?? "");
+  if (!abandon && !m.choix.includes(choixNom))
+    return NextResponse.json({ erreur: "Choisis un des quatre joueurs proposés." }, { status: 400 });
+  if (!abandon && m.choixRates.includes(choixNom))
+    return NextResponse.json({ erreur: "Tu as déjà essayé ce joueur." }, { status: 409 });
+  const correct = !abandon && reponseCorrecte(choixNom, m.joueur);
+  if (!correct && !abandon) {
+    m.essaisRates += 1;
+    m.choixRates.push(choixNom);
+  }
   const mancheFinie = correct || abandon || m.essaisRates >= ESSAIS_MAX;
   if (!mancheFinie) {
     await db.collection("parties").updateOne({ _id: partie._id }, { $set: { manches: partie.manches } });
@@ -42,6 +59,7 @@ export async function POST(req: Request) {
       correct: false, mancheFinie: false, essaisRestants: ESSAIS_MAX - m.essaisRates,
       pointsPotentiels: pointsPotentiels(m.indicesReveles, m.essaisRates),
       indices: m.indices.slice(0, m.indicesReveles), totalIndices: m.indices.length,
+      choix: m.choix, choixRates: m.choixRates,
     });
   }
 
@@ -67,7 +85,7 @@ export async function POST(req: Request) {
     .sort({ score: -1 }).limit(1).toArray();
   return NextResponse.json({
     correct, mancheFinie: true, reponse: m.joueur, points: m.points, score, terminee,
-    packsBonus, coinsGagnes, pointsGagnes,
+    packsBonus, coinsGagnes, pointsGagnes, choix: m.choix, choixRates: m.choixRates,
     meilleurScore: Math.max(score, meilleur[0]?.score ?? 0),
   });
 }
