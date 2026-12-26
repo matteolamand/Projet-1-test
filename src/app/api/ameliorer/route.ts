@@ -7,7 +7,7 @@ import { ameliorerCarte, estAlbumPoints } from "@/lib/points-serveur";
 
 // Améliorer une carte d'un niveau (étape 3) : le joueur choisit la carte,
 // on monte d'un niveau à la fois, coûts 50/100/200/350/600/1000/2000
-// points de l'album de la carte. Serveur fait foi : possession, niveau
+// points communs à tous les albums. Serveur fait foi : possession, niveau
 // actuel et solde vérifiés, débit atomique, Vitrine permanente.
 export async function POST(req: Request) {
   const email = await emailSession();

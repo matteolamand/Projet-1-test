@@ -30,7 +30,7 @@ export default function Vitrine() {
         <h1 className="mt-2 font-display text-4xl font-black">🏛️ Ma Vitrine</h1>
         <p className="mt-2 text-muted">
           Tes cartes améliorées, conservées pour toujours — même quand les albums
-          se renouvellent à chaque saison. Améliore une carte depuis son album avec les points de cet album, elle restera ici pour toujours.
+          se renouvellent à chaque saison. Améliore une carte depuis son album avec tes points communs à tous les albums, elle restera ici pour toujours.
         </p>
         {connecte === false && (
           <p className="mt-4 text-muted">Connecte-toi pour voir ta Vitrine. <Link className="text-primary" href="/connexion">Connexion →</Link></p>

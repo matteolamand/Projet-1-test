@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import Nav from "@/components/Nav";
-import ChoixAlbumPoints from "@/components/ChoixAlbumPoints";
 import { nouvellePartieIndices, repondreIndices, session } from "@/lib/store";
 
 interface Manche { indices: { icone: string; texte: string }[]; choix: string[] }
@@ -41,7 +40,6 @@ export default function QuatreIndices() {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
         <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
         <h1 className="mt-2 font-display text-4xl font-black">🖼️ 4 indices 1 joueur</h1>
-        <ChoixAlbumPoints />
         <p className="mt-2 text-muted">
           Club, nationalité, poste, fait marquant : 4 indices révélés un par un.
           Réponds tôt pour marquer 100 points, chaque indice supplémentaire en coûte 20.

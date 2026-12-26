@@ -52,13 +52,13 @@ export async function POST(req: Request) {
             club: carte.club, joueur: carte.joueur, niveau: niveauCarte, maj: new Date() } },
         { upsert: true });
     }
-    // Doublon : points automatiques selon la catégorie, dans l'album.
+    // Doublon : points automatiques selon la catégorie, solde commun.
     let points = 0;
     if (!nouveau && albumPoints) {
       points = pointsDoublon(carte.categorieTirage);
-      const credite = await crediterPoints(db, email, albumPoints, points, "doublon",
+      const credite = await crediterPoints(db, email, points, "doublon",
         `doublon:${packId.toString()}:${index}:${carte.id}`,
-        `Doublon ${carte.joueur} (${carte.categorieTirage ?? "effectif"})`);
+        `Doublon ${carte.joueur} (${carte.categorieTirage ?? "effectif"})`, albumPoints);
       if (credite) pointsGagnes += points; else points = 0;
     }
     resultat.push({ ...carte, exemplaires: nombre, nouveau, niveauCarte,
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       palier: `Niveau ${niveauCarte} — ${NIVEAUX_CARTES[niveauCarte - 1].nom}`,
       palierMonte: false });
   }
-  // Mission du jour de l'album (+10, une fois par jour) et clubs
+  // Mission du jour globale (+10, une fois par jour) et clubs
   // complétés par ce booster (+200, une fois par saison et par club).
   let missionPoints = 0;
   const clubsCompletes: string[] = [];
@@ -91,5 +91,5 @@ export async function POST(req: Request) {
   return NextResponse.json({ ok: true, cartes: resultat, packsRestants: apres.total,
     packs: apres, sourcePaiement, saison: SAISON_ACTUELLE,
     pointsGagnes, missionPoints, clubsCompletes,
-    soldePoints: albumPoints ? await soldePoints(db, email, albumPoints) : 0 });
+    soldePoints: await soldePoints(db, email) });
 }

@@ -4,7 +4,7 @@ import { getDb } from "@/lib/mongodb";
 import { ALBUMS, palier } from "@/lib/albums";
 import { etatPacks } from "@/lib/packs-serveur";
 import { POINTS, SAISON_ACTUELLE } from "@/lib/config-jeu";
-import { estAlbumPoints, missionJourFaite, soldesPoints } from "@/lib/points-serveur";
+import { missionJourFaite, soldePoints } from "@/lib/points-serveur";
 
 // Collection de la saison en cours. Migration douce : les exemplaires
 // d'avant l'étape 2 (sans saison) comptent pour la saison actuelle ;
@@ -17,8 +17,8 @@ export async function GET() {
   let niveaux: Record<string, number> = {};
   let vitrine: { carteId: string; album: string; niveau: number; saison?: string }[] = [];
   let packs = null as null | Awaited<ReturnType<typeof etatPacks>>;
-  let pointsParAlbum: Record<string, number> = {};
-  let missions: Record<string, { faite: boolean; points: number }> = {};
+  let pointsCommuns: number | null = null;
+  let mission: { faite: boolean; points: number } | null = null;
   if (email && db) {
     const docs = await db.collection("exemplaires").find({ email }).toArray();
     const saisonDocs = docs.filter(d => !d.saison || d.saison === SAISON_ACTUELLE);
@@ -36,20 +36,18 @@ export async function GET() {
     }
     vitrine = [...enVitrine.values()].sort((a, b) => b.niveau - a.niveau);
     packs = await etatPacks(db, email);
-    pointsParAlbum = await soldesPoints(db, email);
-    missions = Object.fromEntries(await Promise.all(Object.keys(pointsParAlbum).map(async a =>
-      [a, { faite: estAlbumPoints(a) ? await missionJourFaite(db, email, a) : false,
-        points: POINTS.missionJour }])));
+    pointsCommuns = await soldePoints(db, email);
+    mission = { faite: await missionJourFaite(db, email), points: POINTS.missionJour };
   }
   return NextResponse.json({
     connecte: !!email, exemplaires, niveaux, vitrine, saison: SAISON_ACTUELLE,
-    pointsParAlbum, missions,
+    pointsCommuns, mission,
     packsRestants: packs?.totalTousAlbums ?? 0, packs,
     albums: ALBUMS.map(a => ({ id: a.id, nom: a.nom, icone: a.icone, actif: a.actif,
       total: a.cartes.length, saison: a.saison ?? null, boosters: !!a.boosters,
       booster: packs?.boostersParAlbum[a.id] ?? null,
-      points: pointsParAlbum[a.id] ?? null,
-      mission: missions[a.id] ?? null,
+      points: a.boosters ? pointsCommuns : null,
+      mission: a.boosters ? mission : null,
       possedees: a.cartes.filter(c => exemplaires[c.id]).length })),
   });
 }

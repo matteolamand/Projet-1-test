@@ -11,7 +11,7 @@ import { ameliorerCarte } from "@/lib/store";
 // haut-droite, bouton retour, Échap et tap sur le fond pour fermer.
 // Étape 3 : panneau Améliorer sous la carte (albums à boosters) — jauge
 // de progression vers le niveau suivant, aperçu du prochain niveau,
-// confirmation avant de dépenser les points de l'album.
+// confirmation avant de dépenser les points communs.
 export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
   albumId, soldePoints, onAmeliore }: {
   carte: Carte; exemplaires: number; onFermer: () => void; niveauForce?: number;
@@ -110,7 +110,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
                       Prochain niveau : {niveau + 1} {NIVEAUX_CARTES[niveau].nom}
                     </p>
                     <p className="mt-1 text-sm text-white/70">
-                      Coût : <strong className="text-[#f6e27a]">{cout} points</strong> de cet album
+                      Coût : <strong className="text-[#f6e27a]">{cout} points</strong> communs à tous tes albums
                       {" "}(tu en as {solde}).
                     </p>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10"

@@ -51,7 +51,7 @@ export default function Albums() {
                       <p className="mt-1 text-sm font-semibold text-primary-bright">🎴 Boosters du jour : {a.booster.restants} / {a.booster.parJour}</p>
                     )}
                     {a.boosters && a.points !== null && a.points !== undefined && (
-                      <p className="mt-1 text-sm font-semibold text-[#f6e27a]">⭐ {a.points} points{a.mission ? (a.mission.faite ? " · ✅ mission du jour faite" : ` · 🎯 mission du jour +${a.mission.points}`) : ""}</p>
+                      <p className="mt-1 text-sm font-semibold text-[#f6e27a]">⭐ {a.points} points communs{a.mission ? (a.mission.faite ? " · ✅ mission du jour faite" : ` · 🎯 mission du jour +${a.mission.points}`) : ""}</p>
                     )}
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                       <div className="h-full origin-left bg-primary transition-transform" style={{ transform: `scaleX(${pct / 100})` }} />

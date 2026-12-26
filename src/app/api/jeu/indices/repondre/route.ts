@@ -3,11 +3,11 @@ import { ObjectId } from "mongodb";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { crediterCoins } from "@/lib/coins-serveur";
-import { crediterMiniJeu, estAlbumPoints } from "@/lib/points-serveur";
+import { crediterMiniJeu } from "@/lib/points-serveur";
 export async function POST(req: Request) {
   const email = await emailSession();
   if (!email) return NextResponse.json({ erreur: "Connecte-toi pour jouer." }, { status: 401 });
-  const { partieId, manche, choix, indices, album } = await req.json().catch(() => ({}));
+  const { partieId, manche, choix, indices } = await req.json().catch(() => ({}));
   const db = await getDb();
   if (!db || !ObjectId.isValid(partieId ?? ""))
     return NextResponse.json({ erreur: "Partie introuvable." }, { status: 404 });
@@ -22,16 +22,15 @@ export async function POST(req: Request) {
   const terminee = partie.manches.every((x: { repondu: boolean }) => x.repondu);
   let packsBonus = 0;
   let coinsGagnes = 0;
-  let pointsAlbum = 0;
-  const albumPoints = estAlbumPoints(album) ? album : "ligue-des-champions";
+  let pointsGagnes = 0;
   if (terminee) {
     packsBonus = score >= 450 ? 2 : score >= 300 ? 1 : 0;
     if (packsBonus)
       await db.collection("bonus_packs").insertOne({ email, nombre: packsBonus, source: "4-indices", date: new Date() });
-    // Mini-jeu gagné (score >= 300) : +5 points dans l'album choisi, 3/jour max.
+    // Mini-jeu gagné (score >= 300) : +5 points solde commun, 3/jour au total.
     if (score >= 300) {
-      const r = await crediterMiniJeu(db, email, albumPoints, "4 indices 1 joueur", partie._id.toString());
-      if (r.credite) pointsAlbum = 5;
+      const r = await crediterMiniJeu(db, email, "4 indices 1 joueur", partie._id.toString());
+      if (r.credite) pointsGagnes = 5;
     }
     coinsGagnes = Math.round(score / 5);
     if (coinsGagnes) await crediterCoins(db, email, coinsGagnes, "4-indices", "Mini-jeu 4 indices 1 joueur");
@@ -40,6 +39,6 @@ export async function POST(req: Request) {
   const meilleur = await db.collection("parties").find({ email, jeu: "4-indices", terminee: true })
     .sort({ score: -1 }).limit(1).toArray();
   return NextResponse.json({ correct, reponse: m.joueur, points, score, terminee, packsBonus, coinsGagnes,
-    pointsAlbum, albumPoints,
+    pointsGagnes,
     meilleurScore: Math.max(score, meilleur[0]?.score ?? 0) });
 }

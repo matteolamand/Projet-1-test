@@ -1,4 +1,4 @@
-// Tests étape 3 : points par album, doublons, mission, mini-jeux,
+// Tests étape 3 + correction : points communs, migration, doublons, mission, mini-jeux,
 // club complété, coûts d'amélioration, idempotence, Vitrine.
 // Fausse base Mongo en mémoire (mêmes opérations que points-serveur).
 // Lancer : npx jiti scripts/test-etape3.mjs
@@ -41,6 +41,8 @@ function fausseDb() {
           if (!options.upsert) return { matchedCount: 0 };
           doc = {}; docs.push(doc);
         }
+        if (options.upsert && Object.keys(doc).length === 0)
+          for (const [k, v] of Object.entries(maj.$setOnInsert ?? {})) doc[k] = v;
         for (const [k, v] of Object.entries(maj.$set ?? {})) doc[k] = v;
         for (const [k, v] of Object.entries(maj.$inc ?? {})) doc[k] = (doc[k] ?? 0) + v;
         return { matchedCount: 1 };
@@ -65,32 +67,34 @@ assert.equal(coutAmelioration(7), 2000);
 assert.equal(coutAmelioration(8), null);
 
 const db = fausseDb();
-// Soldes séparés par album + idempotence des crédits.
-assert.equal(await crediterPoints(db, email, LDC, 30, "doublon", "doublon:p1:0:x"), true);
-assert.equal(await crediterPoints(db, email, LDC, 30, "doublon", "doublon:p1:0:x"), false,
+// Migration : anciens soldes par album additionnés une seule fois.
+await db.collection("points_albums").insertOne(
+  { email, album: LDC, saison: "2025-2026", solde: 30 });
+await db.collection("points_albums").insertOne(
+  { email, album: L1, saison: "2025-2026", solde: 20 });
+assert.equal(await soldePoints(db, email), 50, "migration 30 + 20");
+assert.equal(await soldePoints(db, email), 50, "migration idempotente");
+// Crédit commun + idempotence.
+assert.equal(await crediterPoints(db, email, 30, "doublon", "doublon:p1:0:x", "", LDC), true);
+assert.equal(await crediterPoints(db, email, 30, "doublon", "doublon:p1:0:x", "", LDC), false,
   "même clé = pas de double crédit");
-assert.equal(await soldePoints(db, email, LDC), 30);
-assert.equal(await soldePoints(db, email, L1), 0, "soldes séparés par album");
-// Mission du jour : une fois par jour et par album.
+assert.equal(await soldePoints(db, email), 80);
+// Mission du jour globale : une fois par jour au total.
 assert.equal(await crediterMissionJour(db, email, LDC), true);
-assert.equal(await crediterMissionJour(db, email, LDC), false);
-assert.equal(await crediterMissionJour(db, email, L1), true);
-assert.equal(await soldePoints(db, email, LDC), 40);
-assert.equal(await soldePoints(db, email, L1), 10);
-// Mini-jeu gagné : +5, 3 fois par jour et par album max, clé par partie.
+assert.equal(await crediterMissionJour(db, email, L1), false, "mission globale, pas par album");
+assert.equal(await soldePoints(db, email), 90);
+// Mini-jeu gagné : +5, 3 fois par jour au total, clé par partie.
 for (let i = 1; i <= 3; i++) {
-  const r = await crediterMiniJeu(db, email, L1, "Morpion foot", `partie-${i}`);
+  const r = await crediterMiniJeu(db, email, "Morpion foot", `partie-${i}`);
   assert.equal(r.credite, true, `mini-jeu ${i} crédité`);
 }
-assert.equal((await crediterMiniJeu(db, email, L1, "Morpion foot", "partie-4")).credite, false,
-  "4e mini-jeu du jour refusé");
-assert.equal((await crediterMiniJeu(db, email, LDC, "Quiz éclair", "partie-4")).credite, true,
-  "limite par album, pas globale");
-assert.equal(await soldePoints(db, email, L1), 25);
-// Club complété : +200 une fois par saison et par club.
+assert.equal((await crediterMiniJeu(db, email, "Quiz éclair", "partie-4")).credite, false,
+  "4e mini-jeu du jour refusé, limite globale");
+assert.equal(await soldePoints(db, email), 105);
+// Club complété : +200 une fois par saison et par club, solde commun.
 assert.equal(await crediterClubComplete(db, email, LDC, "Paris Saint-Germain"), true);
 assert.equal(await crediterClubComplete(db, email, LDC, "Paris Saint-Germain"), false);
-assert.equal(await soldePoints(db, email, LDC), 245);
+assert.equal(await soldePoints(db, email), 305);
 
 // Amélioration : possession, solde, niveau attendu, Vitrine.
 const carte = { id: "ldc-test-joueur", club: "Paris Saint-Germain", joueur: "Test" };
@@ -101,26 +105,29 @@ await db.collection("exemplaires").insertOne(
 r = await ameliorerCarte(db, email, LDC, carte, 2);
 assert.equal(r.ok, false); assert.equal(r.statut, 409, "niveau attendu faux refusé");
 r = await ameliorerCarte(db, email, LDC, carte, 1);
-assert.deepEqual([r.ok, r.niveau, r.cout, r.solde], [true, 2, 50, 195], "Bronze → Argent 50 pts");
+assert.deepEqual([r.ok, r.niveau, r.cout, r.solde], [true, 2, 50, 255], "Bronze → Argent 50 pts");
 r = await ameliorerCarte(db, email, LDC, carte, 1);
 assert.equal(r.ok, false, "double amélioration même niveau refusée");
-assert.equal(await soldePoints(db, email, LDC), 195, "pas de double débit");
+assert.equal(await soldePoints(db, email), 255, "pas de double débit");
 r = await ameliorerCarte(db, email, LDC, carte, 2);
-assert.deepEqual([r.ok, r.niveau, r.cout, r.solde], [true, 3, 100, 95], "Argent → Or 100 pts");
+assert.deepEqual([r.ok, r.niveau, r.cout, r.solde], [true, 3, 100, 155], "Argent → Or 100 pts");
 r = await ameliorerCarte(db, email, LDC, carte, 3);
-assert.equal(r.ok, false); assert.equal(r.statut, 402, "solde insuffisant (200 > 95)");
-// Les points Ligue 1 ne paient pas une carte LDC et réciproquement.
-r = await ameliorerCarte(db, email, L1, carte, 3);
-assert.equal(r.ok, false, "mauvais album refusé par le solde");
+assert.equal(r.ok, false); assert.equal(r.statut, 402, "solde insuffisant (200 > 155)");
+// Le solde commun paie une carte de n'importe quel album : crédit
+// d'origine Ligue 1, amélioration d'une carte LDC ensuite possible.
+await crediterPoints(db, email, 100, "doublon", "doublon:p3:0:z", "", L1);
+r = await ameliorerCarte(db, email, LDC, carte, 3);
+assert.deepEqual([r.ok, r.niveau, r.cout, r.solde], [true, 4, 200, 55],
+  "points communs utilisables sur une carte LDC");
 // Vitrine permanente à jour au niveau atteint.
 const vitrine = await db.collection("vitrine").findOne({ email, carteId: carte.id });
-assert.equal(vitrine?.niveau, 3, "Vitrine au niveau 3");
+assert.equal(vitrine?.niveau, 4, "Vitrine au niveau 4");
 // Ancien exemplaire sans niveau stocké : migration douce.
-await crediterPoints(db, email, L1, 200, "doublon", "doublon:p2:0:y");
+await crediterPoints(db, email, 200, "doublon", "doublon:p2:0:y", "", L1);
 await db.collection("exemplaires").insertOne(
   { email, carteId: "l1-ancien", album: L1, nombre: 6 });
 r = await ameliorerCarte(db, email, L1, { id: "l1-ancien", club: "Lille", joueur: "Ancien" }, 3);
 assert.deepEqual([r.ok, r.niveau, r.cout], [true, 4, 200],
   "ancien niveau par seuils conservé puis amélioré");
-console.log("Étape 3 OK : barèmes, soldes séparés, mission, mini-jeux 3/jour/album,",
+console.log("Points communs OK : migration additionnée, mission globale, mini-jeux 3/jour au total,",
   "club complété, coûts 50→2000, idempotence, Vitrine, migration.");

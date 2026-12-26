@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import Nav from "@/components/Nav";
-import ChoixAlbumPoints from "@/components/ChoixAlbumPoints";
 import { nouvellePartie, repondreJeu, session } from "@/lib/store";
 
 interface Manche { clubs: string[]; poste: string; nationalite: string; choix: string[] }
@@ -47,7 +46,6 @@ export default function Jeu() {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
         <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
         <h1 className="mt-2 font-display text-4xl font-black">🕵️ Qui suis-je ?</h1>
-        <ChoixAlbumPoints />
         <p className="mt-2 text-muted">
           Retrouve le joueur à partir des clubs de sa carrière, dans l'ordre.
           Moins tu utilises d'indices, plus tu marques de points. 300 points = 1 pack bonus, 450 = 2 packs !

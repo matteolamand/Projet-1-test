@@ -31,10 +31,10 @@ export const CATEGORIES_JOUEURS = [
   { id: "confirme", nom: "Confirmé", max: 90, chance: 0.18, pointsDoublon: 10 },
   { id: "effectif", nom: "Effectif", max: null, chance: 0.75, pointsDoublon: 5 },
 ] as const;
-// Étape 3 points par album : mission du jour = ouvrir 1 booster de
-// l'album (+10, une fois par jour et par album) ; mini-jeu gagné +5
-// (3 fois par jour et par album max, album choisi par le joueur) ;
-// club complété +200 une fois par saison. Voir points-serveur.ts.
+// Points COMMUNS à tous les albums (correction Matteo 2026-12-26) :
+// mission du jour = ouvrir 1 booster (+10, une fois par jour au total) ;
+// mini-jeu gagné +5 (3 fois par jour au total) ; club complété +200 une
+// fois par saison et par club. Voir points-serveur.ts.
 export const POINTS = { missionJour: 10, miniJeuGagne: 5, miniJeuxMaxParJour: 3, clubComplete: 200 };
 export const BOOSTERS = { parJourParAlbum: 2, cartesParBooster: 5 };
 // Étape 2 (albums et boosters) : saison en cours, albums à boosters propres.
