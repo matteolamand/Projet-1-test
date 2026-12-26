@@ -43,18 +43,26 @@ export default function Apercu() {
           <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-white/80">
             Même joueur, Nuno Mendes : Bronze, Argent, Or, Or noir, Émeraude,
             Rubis, Diamant et Holographique, avec 1 à 8 étoiles. Le cadre
-            change avec le niveau, pas avec le club.
+            change avec le niveau, pas avec le club. Étape 4, les animations
+            par niveau tournent ici en démo ; dans le jeu, seule la carte
+            ouverte en grand (focus, ouverture) est animée, jamais les
+            grilles d&apos;album.
           </p>
           {nuno && (
             <div className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4">
               {NIVEAUX_CARTES.map(n => (
                 <figure key={n.niveau}>
-                  <CarteNiveau joueur={nuno.joueur} club={nuno.club} niveau={n.niveau}
+                  <CarteNiveau animee joueur={nuno.joueur} club={nuno.club} niveau={n.niveau}
                     numero={25} poste="LB" nationalite={nuno.info?.nationalite}
                     portrait={nuno.photo} />
                   <figcaption className="mt-2 text-center text-sm font-bold">
                     Niveau {n.niveau} — {n.nom}
                     <span className="block text-xs font-semibold text-[#f6e27a]">{"★".repeat(n.etoiles)}</span>
+                    <span className="block text-xs font-semibold text-white/70">
+                      {["Aucune animation", "Aucune animation", "Reflet qui balaie",
+                        "Particules dorées + halo", "Halo émeraude", "Halo rubis",
+                        "Éclats qui scintillent", "Couleurs à l'inclinaison"][n.niveau - 1]}
+                    </span>
                   </figcaption>
                 </figure>
               ))}

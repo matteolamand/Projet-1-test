@@ -112,8 +112,10 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
       : `Doublon ×${c.exemplaires}${c.points ? ` · +${c.points} points` : ""}`;
     return categorie ? `${categorie} · ${etat}` : etat;
   };
+  // Étape 4 : seule la carte ouverte en grand est animée selon son
+  // niveau (vivante), jamais les 5 du récap ni les grilles d'album.
   const rendreCarte = (c: CarteTiree) => (
-    <CarteAlbum grand numero={c.numero} joueur={c.joueur} club={c.club}
+    <CarteAlbum grand vivante numero={c.numero} joueur={c.joueur} club={c.club}
       poste={c.poste} photo={c.photo} photoAction={c.photoAction} photoContain={c.photoContain}
       exemplaires={c.exemplaires} mention="" info={c.info} categorie={c.categorie}
       numeroMaillot={c.numeroMaillot} niveauForce={c.niveauCarte} />

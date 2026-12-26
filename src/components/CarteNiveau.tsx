@@ -34,9 +34,13 @@ function tableTeinte(couleurs: string[], facteur: number): [string, string, stri
   return canaux.map(c => c.map(v => v.toFixed(3)).join(" ")) as [string, string, string];
 }
 export default function CarteNiveau({ joueur, club, niveau, numero, poste, nationalite,
-  portrait, logo }: {
+  portrait, logo, animee = false }: {
   joueur: string; club: string; niveau: number; numero?: number | string;
   poste?: string; nationalite?: string; portrait?: string; logo?: string;
+  // Étape 4 animations par niveau : vrai seulement pour la carte ouverte
+  // en grand (focus, ouverture une par une) et l'aperçu démo, jamais
+  // dans les grilles d'album (fluidité téléphone).
+  animee?: boolean;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const niv = Math.max(1, Math.min(8, niveau));
@@ -92,6 +96,27 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
       .split(`url(#${id})`).join(`url(#${id}-${uid})`)
       .split(`href="#${id}"`).join(`href="#${id}-${uid}"`);
   }
-  return <div role="img" aria-label={`${joueur}, ${club}, niveau ${niv}`}
-    dangerouslySetInnerHTML={{ __html: svg }} />;
+  // Niveau 7 Diamant animé : les éclats du gabarit scintillent (CSS).
+  if (animee && niv === 7) {
+    svg = svg.replace(`<g id="eclats-${uid}">`, `<g id="eclats-${uid}" class="cc-eclats-anim">`);
+  }
+  if (!animee || niv <= 2) {
+    // Bronze et Argent : aucune animation (prompt section 8).
+    return <div role="img" aria-label={`${joueur}, ${club}, niveau ${niv}`}
+      dangerouslySetInnerHTML={{ __html: svg }} />;
+  }
+  return (
+    <div role="img" aria-label={`${joueur}, ${club}, niveau ${niv}`}
+      className="cc-anim-carte">
+      <div dangerouslySetInnerHTML={{ __html: svg }} />
+      {niv === 3 && <span aria-hidden className="cc-anim-voile cc-anim-reflet-or" />}
+      {niv === 4 && <>
+        <span aria-hidden className="cc-anim-voile cc-anim-halo cc-anim-halo-or" />
+        <span aria-hidden className="cc-anim-voile cc-anim-particules-or" />
+      </>}
+      {niv === 5 && <span aria-hidden className="cc-anim-voile cc-anim-halo cc-anim-halo-emeraude" />}
+      {niv === 6 && <span aria-hidden className="cc-anim-voile cc-anim-halo cc-anim-halo-rubis" />}
+      {niv === 8 && <span aria-hidden className="cc-anim-voile cc-anim-holo" />}
+    </div>
+  );
 }

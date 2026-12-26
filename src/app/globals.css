@@ -404,3 +404,71 @@ body {
   .cc-dechire-droite, .cc-lumiere, .cc-etincelle, .cc-dechire,
   .cc-sortie-pack, .cc-halo-icone { animation: none; }
 }
+
+/* Étape 4/4 animations par niveau (prompt Matteo section 8, 2026-12-26).
+   Bronze/Argent : aucune. Or : reflet qui balaie. Or noir : particules
+   dorées + halo. Émeraude/Rubis : halo couleur de la pierre. Diamant :
+   éclats du groupe SVG qui scintillent. Holographique : couleurs qui
+   bougent à l'inclinaison (variables --cc-holo-x/y posées par le tilt
+   souris/doigt et le gyroscope quand il est disponible).
+   Transform/opacity uniquement, aucune animation sur carte cachée :
+   ces classes ne sont posées que sur la carte ouverte en grand
+   (focus, ouverture une par une) et sur l'aperçu démo des 8 niveaux,
+   jamais dans les grilles d'album. */
+.cc-anim-carte { position: relative; overflow: hidden; border-radius: 6%; }
+.cc-anim-carte > svg { display: block; width: 100%; height: auto; }
+.cc-anim-voile { position: absolute; inset: 0; pointer-events: none; }
+/* Niveau 3 Or : reflet doré qui balaie la carte en boucle douce */
+@keyframes cc-anim-reflet-or {
+  0% { transform: translateX(-150%) skewX(-18deg); opacity: 0; }
+  15% { opacity: 1; }
+  45%, 100% { transform: translateX(280%) skewX(-18deg); opacity: 0; }
+}
+.cc-anim-reflet-or { overflow: hidden;
+  background: linear-gradient(100deg, transparent 38%, rgba(255,243,176,.38) 48%, rgba(212,175,55,.30) 53%, transparent 63%);
+  animation: cc-anim-reflet-or 3.4s ease-in-out infinite; }
+/* Halo de pierre (4 or, 5 émeraude, 6 rubis) : lueur des bords qui pulse */
+@keyframes cc-anim-halo { 0%,100% { opacity: .45; transform: scale(1); }
+  50% { opacity: .95; transform: scale(1.025); } }
+.cc-anim-halo { border-radius: 6%; animation: cc-anim-halo 3s ease-in-out infinite; }
+.cc-anim-halo-or { background: radial-gradient(88% 88% at 50% 50%, transparent 58%, rgba(246,226,122,.34) 88%, rgba(212,175,55,.55) 100%);
+  box-shadow: inset 0 0 34px rgba(212,175,55,.55); }
+.cc-anim-halo-emeraude { background: radial-gradient(88% 88% at 50% 50%, transparent 58%, rgba(52,255,170,.30) 88%, rgba(0,180,110,.52) 100%);
+  box-shadow: inset 0 0 34px rgba(0,200,130,.55); }
+.cc-anim-halo-rubis { background: radial-gradient(88% 88% at 50% 50%, transparent 58%, rgba(255,80,110,.30) 88%, rgba(200,10,55,.52) 100%);
+  box-shadow: inset 0 0 34px rgba(220,20,70,.55); }
+/* Niveau 4 Or noir : particules dorées qui montent lentement */
+@keyframes cc-anim-particules { 0% { transform: translateY(4%); opacity: .35; }
+  50% { opacity: .95; } 100% { transform: translateY(-7%); opacity: .35; } }
+.cc-anim-particules-or { animation: cc-anim-particules 5.5s ease-in-out infinite alternate;
+  background-image:
+    radial-gradient(2.2px 2.2px at 16% 78%, rgba(246,226,122,.98) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 34% 34%, rgba(255,243,176,.95) 50%, transparent 52%),
+    radial-gradient(2px 2px at 58% 66%, rgba(212,175,55,.98) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 76% 22%, rgba(255,255,255,.9) 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 88% 84%, rgba(246,226,122,.95) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 46% 12%, rgba(255,243,176,.9) 50%, transparent 52%);
+  background-size: 170px 240px, 140px 200px; }
+/* Niveau 7 Diamant : les éclats du groupe SVG scintillent en décalé.
+   Opacité seule : un transform CSS écraserait le translate de chaque
+   éclat dans le gabarit. */
+@keyframes cc-anim-eclat { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+.cc-eclats-anim path { animation: cc-anim-eclat 2.2s ease-in-out infinite; }
+.cc-eclats-anim path:nth-child(2n) { animation-delay: .55s; }
+.cc-eclats-anim path:nth-child(3n) { animation-delay: 1.1s; }
+.cc-eclats-anim path:nth-child(4n) { animation-delay: 1.65s; }
+/* Niveau 8 Holographique : voile irisé qui dérive tout seul et suit
+   l'inclinaison (--cc-holo-x/y entre -1 et 1, posées sans re-rendu). */
+@keyframes cc-anim-holo-derive { 0%,100% { opacity: .5; } 50% { opacity: .85; } }
+.cc-anim-holo { mix-blend-mode: overlay; opacity: .65;
+  background: linear-gradient(115deg, transparent 8%, rgba(255,120,200,.55) 30%, rgba(110,220,255,.55) 48%, rgba(150,255,190,.5) 62%, rgba(246,226,122,.55) 78%, transparent 94%);
+  transform: translate(calc(var(--cc-holo-x, 0) * 26%), calc(var(--cc-holo-y, 0) * 14%)) scale(1.45);
+  transition: transform .16s ease-out;
+  animation: cc-anim-holo-derive 4.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cc-anim-reflet-or, .cc-anim-halo, .cc-anim-particules-or,
+  .cc-eclats-anim path, .cc-anim-holo { animation: none; transition: none; }
+  .cc-anim-reflet-or { opacity: 0; }
+  .cc-anim-halo, .cc-anim-particules-or { opacity: .55; }
+  .cc-anim-holo { opacity: .45; transform: scale(1.45); }
+}

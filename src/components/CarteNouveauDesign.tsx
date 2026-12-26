@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { CLUB_LEGENDE_ICONE, logoClub } from "@/lib/logos-clubs";
 import { nationaliteFr, posteFr } from "@/lib/traductions";
 import type { InfoJoueur } from "@/lib/infos-joueurs";
@@ -48,6 +48,28 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
   const refCarte = useRef<HTMLDivElement>(null);
   const rafTilt = useRef(0);
   const inclinable = tiltActif && !inconnu && (vivante || niveau >= 7);
+  // Étape 4 : niveau 8 Holographique ouvert en grand, les couleurs
+  // bougent à l'inclinaison du téléphone (gyroscope quand le navigateur
+  // le donne sans permission ; iOS demande une permission explicite,
+  // on ne la force pas : le doigt/souris prend le relais) ou de la souris.
+  const holoVivante = vivante && !inconnu && niveau === 8;
+  useEffect(() => {
+    if (!holoVivante || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const surOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null || raf) return;
+      const gamma = Math.max(-1, Math.min(1, e.gamma / 35));
+      const beta = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const el = refCarte.current; if (!el) return;
+        el.style.setProperty("--cc-holo-x", String(gamma));
+        el.style.setProperty("--cc-holo-y", String(beta));
+      });
+    };
+    window.addEventListener("deviceorientation", surOrientation);
+    return () => { window.removeEventListener("deviceorientation", surOrientation); if (raf) cancelAnimationFrame(raf); };
+  }, [holoVivante]);
   // Inclinaison en transform direct sur le DOM, throttlee par rAF :
   // aucun re-rendu React (donc aucun re-rendu du SVG) par mouvement.
   function incliner(e: React.PointerEvent) {
@@ -60,12 +82,20 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
       const x = ((clientY - r.top) / r.height - .5) * -14;
       const y = ((clientX - r.left) / r.width - .5) * 16;
       el.style.transform = `perspective(700px) rotateX(${x}deg) rotateY(${y}deg)`;
+      if (niveau === 8) {
+        el.style.setProperty("--cc-holo-x", String(((clientX - r.left) / r.width - .5) * 2));
+        el.style.setProperty("--cc-holo-y", String(((clientY - r.top) / r.height - .5) * 2));
+      }
     });
   }
   function redresser() {
     if (rafTilt.current) cancelAnimationFrame(rafTilt.current);
     rafTilt.current = 0;
-    if (refCarte.current) refCarte.current.style.transform = "";
+    if (refCarte.current) {
+      refCarte.current.style.transform = "";
+      refCarte.current.style.removeProperty("--cc-holo-x");
+      refCarte.current.style.removeProperty("--cc-holo-y");
+    }
   }
   const texteMention = mention ?? (exemplaires !== undefined && !inconnu
     ? `${nomNiveau} · ${exemplaires} exemplaire${exemplaires > 1 ? "s" : ""}` : undefined);
@@ -82,13 +112,12 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
         ) : (
           <CarteNiveau joueur={nomComplet} club={clubCadre} niveau={niveau}
             numero={numeroMaillot} poste={code} nationalite={nationalite}
-            portrait={buste} logo={logo} />
+            portrait={buste} logo={logo} animee={vivante} />
         )}
         {!inconnu && categorie === "star" && (
           <p aria-hidden className="absolute inset-x-[14%] bottom-[16.5%] z-20 truncate text-center font-signature text-[9cqw] leading-none text-[#f6e27a]"
             style={{ textShadow: "0 2px 10px rgba(0,0,0,.95)" }}>{nomComplet}</p>
         )}
-        {vivante && !inconnu && <span aria-hidden className="cc-eclat-carte pointer-events-none absolute inset-0 z-40" />}
       </div>
       {/* Point 5 etiquettes : la pastille niveau/exemplaires vit SOUS la
           carte, jamais dessus ni en chevauchement. */}
