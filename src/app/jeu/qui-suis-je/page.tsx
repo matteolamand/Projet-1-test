@@ -19,7 +19,7 @@ interface ConfigMode {
 const MODES: ConfigMode[] = [
   { id: "facile", label: "Facile", description: "Stars reconnaissables, indices directs, récompenses réduites.", pointsManche: 60, penaliteEssai: 15, coutIndice: 8, pointsMinManche: 15, seuilPack1: 240, seuilPack2: 9999, coinsDiviseur: 10, seuilPointsCommuns: 9999, pointsCommuns: 0 },
   { id: "intermediaire", label: "Intermédiaire", description: "Joueurs variés, indices progressifs, récompenses actuelles.", pointsManche: 100, penaliteEssai: 25, coutIndice: 12, pointsMinManche: 25, seuilPack1: 300, seuilPack2: 450, coinsDiviseur: 5, seuilPointsCommuns: 300, pointsCommuns: 5 },
-  { id: "difficile", label: "Difficile", description: "Joueurs moins connus, indices indirects d'abord, récompenses supérieures.", pointsManche: 150, penaliteEssai: 35, coutIndice: 15, pointsMinManche: 25, seuilPack1: 350, seuilPack2: 600, coinsDiviseur: 3, seuilPointsCommuns: 350, pointsCommuns: 10 },
+  { id: "difficile", label: "Difficile", description: "Stars et confirmés mélangés, indices ciblés moins évidents, récompenses supérieures.", pointsManche: 125, penaliteEssai: 25, coutIndice: 10, pointsMinManche: 25, seuilPack1: 325, seuilPack2: 550, coinsDiviseur: 4, seuilPointsCommuns: 325, pointsCommuns: 8 },
 ];
 interface Resultat {
   correct: boolean; mancheFinie: boolean; reponse?: string; points?: number; score?: number;
@@ -97,8 +97,9 @@ export default function Jeu() {
           Un joueur mystère te parle à la première personne, avec des indices qui changent
           à chaque manche : un club où il a joué, sa nationalité, un moment important,
           un coéquipier, des statistiques… Choisis ton niveau, puis parmi 4 joueurs.
-          Les leurres sont filtrés pour qu&apos;un indice ne désigne pas presque toutes les réponses :
-          par exemple, une nationalité révélée ne peut pas arriver avec trois joueurs de ce pays.
+          Les quatre réponses ont toujours quatre nationalités différentes et quatre postes exacts
+          différents, et aucun leurre n&apos;a joué dans un club du joueur mystère : un indice
+          nationalité, poste ou club ne peut donc désigner qu&apos;une seule réponse.
         </p>
 
         {!partieId ? (

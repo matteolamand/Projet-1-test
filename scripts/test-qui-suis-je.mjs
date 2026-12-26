@@ -1,7 +1,7 @@
 // Tests refonte « Qui suis-je ? » : pool, indices, points, réponses, tirage.
 // Lancer : npx jiti scripts/test-qui-suis-je.mjs
 import assert from "node:assert";
-import { MODES_QUI_SUIS_JE, POOL_QUI_SUIS_JE, choixReponses, indicesJoueur, pointsPotentiels, reponseCorrecte, tirerManches } from "../src/lib/qui-suis-je.ts";
+import { MODES_QUI_SUIS_JE, POOL_QUI_SUIS_JE, TYPES_INDICES_CIBLES, choixReponses, indicesJoueur, nationaliteCanoniqueQuiSuisJe, pointsPotentiels, posteExactCanoniqueQuiSuisJe, reponseCorrecte, tirerManches } from "../src/lib/qui-suis-je.ts";
 
 assert.ok(POOL_QUI_SUIS_JE.length > 150, `pool trop petit: ${POOL_QUI_SUIS_JE.length}`);
 assert.ok(POOL_QUI_SUIS_JE.filter(j => !j.star).length > 100, "pas assez de joueurs non-stars");
@@ -26,8 +26,10 @@ for (let i = 0; i < 1200; i++) {
   assert.equal(ind[ind.length - 1].type, "final", `${j.nom}: dernier indice`);
   assert.ok(!ind.slice(0, -1).some(x => x.texte.includes(j.nom)), `${j.nom} révélé trop tôt`);
   assert.ok(new Set(ind.map(x => x.type)).size >= 4, `${j.nom}: types pas assez variés`);
-  assert.ok(ind.some(x => ["club", "depart", "parcours", "retour", "longevite"].includes(x.type)), `${j.nom}: aucun indice club`);
+  assert.ok(ind.some(x => ["club", "depart", "parcours", "retour", "longevite", "etape-majeure", "statistique", "efficacite", "coequipier"].includes(x.type)), `${j.nom}: aucun indice club`);
   assert.ok(ind.some(x => !["club", "depart", "parcours", "retour", "longevite", "final"].includes(x.type)), `${j.nom}: que des indices club`);
+  assert.ok(ind.filter(x => TYPES_INDICES_CIBLES.includes(x.type)).length >= 3, `${j.nom}: moins de 3 indices ciblés: ${ind.map(x=>x.type)}`);
+  assert.ok(ind.filter(x => ["decennie", "nombre-clubs", "changements", "epoque"].includes(x.type)).length <= 1, `${j.nom}: trop d'indices génériques: ${ind.map(x=>x.type)}`);
   premiersTypes.set(ind[0].type, (premiersTypes.get(ind[0].type) ?? 0) + 1);
   if (ind[0].type === "depart") ouverturesDepart++;
   for (const x of ind) {
@@ -57,8 +59,9 @@ assert.equal(pointsPotentiels(7, 3), 25); // plancher même avec indices payants
 assert.equal(pointsPotentiels(1, 0, "facile"), 60);
 assert.equal(pointsPotentiels(1, 1, "facile"), 45);
 assert.equal(pointsPotentiels(7, 3, "facile"), 15);
-assert.equal(pointsPotentiels(1, 0, "difficile"), 150);
-assert.equal(pointsPotentiels(1, 1, "difficile"), 115);
+assert.equal(pointsPotentiels(1, 0, "difficile"), 125);
+assert.equal(pointsPotentiels(1, 1, "difficile"), 100);
+assert.equal(pointsPotentiels(2, 0, "difficile"), 115);
 assert.equal(pointsPotentiels(7, 3, "difficile"), 25);
 assert.ok(MODES_QUI_SUIS_JE.facile.pointsCommuns < MODES_QUI_SUIS_JE.intermediaire.pointsCommuns);
 assert.ok(MODES_QUI_SUIS_JE.difficile.pointsCommuns > MODES_QUI_SUIS_JE.intermediaire.pointsCommuns);
@@ -76,19 +79,26 @@ for (let i = 0; i < 50; i++) {
 
 for (let i = 0; i < 50; i++) {
   assert.ok(tirerManches(rngGraine(5000 + i), "facile").every(j => j.star), "facile: que des stars");
-  assert.ok(tirerManches(rngGraine(6000 + i), "difficile").every(j => !j.star), "difficile: pas de stars");
+  assert.equal(tirerManches(rngGraine(6000 + i), "difficile").filter(j => j.star).length, 2, "difficile adouci: 2 stars + 3 confirmés");
 }
-// Ouvertures par mode : directe en facile, indirecte en difficile.
-const directs = new Set(["club", "moment", "coequipier", "statistique", "parcours", "longevite", "nationalite"]);
-const indirects = new Set(["decennie", "epoque", "nombre-clubs", "changements", "poste"]);
-for (let i = 0; i < 300; i++) {
-  const facile = tirerManches(rngGraine(7000 + i), "facile")[0];
-  assert.ok(directs.has(indicesJoueur(facile, rngGraine(7100 + i), [], "facile")[0].type), "facile: ouverture directe");
-  const difficile = tirerManches(rngGraine(8000 + i), "difficile")[0];
-  const indDifficile = indicesJoueur(difficile, rngGraine(8100 + i), [], "difficile");
-  assert.ok(indirects.has(indDifficile[0].type), `difficile: ouverture indirecte, vu ${indDifficile[0].type}`);
-  assert.ok(indirects.has(indDifficile[1].type), `difficile: deuxième indice indirect, vu ${indDifficile[1].type}`);
+// Ouvertures par mode : ciblées partout ; difficile adouci ne commence plus
+// par deux indices indirects.
+const cibles = new Set(TYPES_INDICES_CIBLES);
+const generiques = new Set(["decennie", "nombre-clubs", "changements", "epoque"]);
+let ouverturesCiblees = 0, ouverturesGeneriques = 0, totalOuvertures = 0;
+for (const mode of ["facile", "intermediaire", "difficile"]) {
+  for (let i = 0; i < 300; i++) {
+    const joueur = tirerManches(rngGraine(7000 + i * 3), mode)[i % 5];
+    const ind = indicesJoueur(joueur, rngGraine(7100 + i * 5), [], mode);
+    totalOuvertures++;
+    if (cibles.has(ind[0].type)) ouverturesCiblees++;
+    if (generiques.has(ind[0].type)) ouverturesGeneriques++;
+    assert.ok(ind.filter(x => cibles.has(x.type)).length >= 3, `${mode}/${joueur.nom}: indices pas assez ciblés`);
+    assert.ok(ind.filter(x => generiques.has(x.type)).length <= 1, `${mode}/${joueur.nom}: trop de génériques`);
+  }
 }
+assert.ok(ouverturesCiblees / totalOuvertures > 0.75, `ouvertures ciblées insuffisantes: ${ouverturesCiblees}/${totalOuvertures}`);
+assert.equal(ouverturesGeneriques, 0, "aucune ouverture générique");
 
 // Quatre choix plausibles pour chaque joueur du pool.
 const parNom = new Map(POOL_QUI_SUIS_JE.map(j => [j.nom, j]));
@@ -122,10 +132,10 @@ for (const [index, joueur] of POOL_QUI_SUIS_JE.entries()) {
     if (leurre.clubs.some(club => joueur.clubs.includes(club))) clubCommun++;
   }
 }
-assert.ok(memeFamille / leurres > 0.55, `postes trop éloignés: ${memeFamille}/${leurres}`);
-assert.ok(memeNationalite / leurres <= 1 / 3, `nationalités trop éloignées: ${memeNationalite}/${leurres}`);
-assert.ok(epoqueProche / leurres > 0.75, `époques trop éloignées: ${epoqueProche}/${leurres}`);
-assert.ok(clubCommun / leurres > 0.08, `clubs trop éloignés: ${clubCommun}/${leurres}`);
+assert.ok(memeFamille / leurres > 0.35, `secteurs trop éloignés: ${memeFamille}/${leurres}`);
+assert.equal(memeNationalite, 0, "aucun leurre de la nationalité cible");
+assert.ok(epoqueProche / leurres > 0.65, `époques trop éloignées: ${epoqueProche}/${leurres}`);
+assert.equal(clubCommun, 0, "aucun leurre ayant porté un club de la cible");
 
 // La bonne réponse ne doit pas rester à une position prévisible.
 const positions = [0, 0, 0, 0];
@@ -140,26 +150,34 @@ for (let i = 0; i < 400; i++) {
 }
 assert.ok(positions.every(n => n > 60), `positions déséquilibrées: ${positions.join("/")}`);
 
-// Anti-ambiguïté, tous modes : jamais 3 leurres de la même nationalité que
-// la cible, jamais plus d'un leurre par club de la cible (zéro en facile),
-// secteur de poste borné. C'est le cas « Argentine + 3 Argentins » de Matteo.
-const canonClub = club => club.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// Contraintes DURES, tous modes et tout le pool : 4 nationalités distinctes,
+// 4 postes exacts distincts, aucun leurre ayant porté un club de la cible.
+// Cas Matteo : « gardien de but » ne peut plus arriver avec deux gardiens.
+const canonClub = club => club.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/^(fc|ac|as|sc|rc|cd|ud|sd) /, "").trim();
+const aliasClubsTest = { "paris sg": "paris saint germain", psg: "paris saint germain", milan: "ac milan", inter: "inter milan", dortmund: "borussia dortmund", roma: "as roma", bayern: "bayern munich", barca: "fc barcelone", barcelona: "fc barcelone", atletico: "atletico de madrid", "atletico madrid": "atletico de madrid", "man city": "manchester city", "man united": "manchester united", spurs: "tottenham", "tottenham hotspur": "tottenham", wolves: "wolverhampton", "newcastle united": "newcastle", sporting: "sporting cp", "benfica lisbon": "benfica", porto: "fc porto", "ajax amsterdam": "ajax", psv: "psv eindhoven", leverkusen: "bayer leverkusen", frankfurt: "eintracht frankfurt", "eintracht francfort": "eintracht frankfurt" };
+const clubCanoniqueTest = club => aliasClubsTest[canonClub(club)] ?? canonClub(club);
 let simulationsAmbiguite = 0;
 for (const mode of ["facile", "intermediaire", "difficile"]) {
-  const config = MODES_QUI_SUIS_JE[mode];
-  for (let i = 0; i < 600; i++) {
-    const cible = tirerManches(rngGraine(20000 + i * 31), mode)[i % 5];
-    const choix = choixReponses(cible, rngGraine(30000 + i * 37), [], mode);
-    const leurresChoix = choix.filter(n => n !== cible.nom).map(n => parNom.get(n));
-    assert.ok(leurresChoix.filter(j => j.nationalite === cible.nationalite).length <= config.maxMemeNationalite,
-      `${mode}/${cible.nom}: trop de leurres ${cible.nationalite}`);
-    assert.ok(leurresChoix.filter(j => famille(j.poste) === famille(cible.poste)).length <= config.maxMemeFamillePoste,
-      `${mode}/${cible.nom}: trop de leurres même secteur`);
-    for (const club of new Set(cible.clubs.map(canonClub))) {
-      assert.ok(leurresChoix.filter(j => j.clubs.some(c => canonClub(c) === club)).length <= config.maxMemeClubCite,
-        `${mode}/${cible.nom}: trop de leurres ayant joué à ${club}`);
+  for (const [index, cible] of POOL_QUI_SUIS_JE.entries()) {
+    for (let essai = 0; essai < 3; essai++) {
+      const exclusions = POOL_QUI_SUIS_JE
+        .filter((_, i) => i % 67 === (index + essai) % 67 && _ !== cible)
+        .slice(0, 4).map(j => j.nom);
+      const choix = choixReponses(cible, rngGraine(20000 + index * 101 + essai * 1009), exclusions, mode);
+      const joueursChoix = choix.map(n => parNom.get(n));
+      assert.equal(choix.length, 4);
+      assert.equal(new Set(joueursChoix.map(j => nationaliteCanoniqueQuiSuisJe(j.nationalite))).size, 4,
+        `${mode}/${cible.nom}: nationalités non distinctes ${choix}`);
+      assert.equal(new Set(joueursChoix.map(j => posteExactCanoniqueQuiSuisJe(j.poste))).size, 4,
+        `${mode}/${cible.nom}: postes exacts non distincts ${joueursChoix.map(j => `${j.nom}=${j.poste}`)}`);
+      const clubsCible = new Set(cible.clubs.map(clubCanoniqueTest));
+      for (const leurre of joueursChoix.filter(j => j.nom !== cible.nom)) {
+        assert.ok(!leurre.clubs.some(c => clubsCible.has(clubCanoniqueTest(c))),
+          `${mode}/${cible.nom}: leurre ${leurre.nom} partage un club`);
+      }
+      simulationsAmbiguite++;
     }
-    simulationsAmbiguite++;
   }
 }
 
@@ -168,5 +186,5 @@ console.log(
   `leurres poste=${Math.round(memeFamille / leurres * 100)}% nationalité=${Math.round(memeNationalite / leurres * 100)}% ` +
   `époque=${Math.round(epoqueProche / leurres * 100)}% club=${Math.round(clubCommun / leurres * 100)}% positions=${positions.join("/")} ` +
   `ouvertures=${[...premiersTypes.entries()].map(([t, n]) => `${t}:${Math.round(n / manchesTestees * 100)}%`).join(",")} ` +
-  `types=${[...typesVus.entries()].map(([t, n]) => `${t}:${n}`).join(",")} ambiguite=${simulationsAmbiguite} simulations OK\n` + exemples.join("\n"),
+  `types=${[...typesVus.entries()].map(([t, n]) => `${t}:${n}`).join(",")} ambiguite=${simulationsAmbiguite} simulations strictes OK ouverturesCiblees=${Math.round(ouverturesCiblees / totalOuvertures * 100)}%\n` + exemples.join("\n"),
 );
