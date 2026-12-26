@@ -39,9 +39,10 @@ export const nouvellePartie = (mode: string = "intermediaire") => api("/api/jeu/
 export const repondreJeu = (partieId: string, manche: number, action: "indice" | "reponse" | "abandon", choix?: string) =>
   api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, action, choix }) });
 export const classement = () => api("/api/classement");
-export const nouvellePartieMorpion = () => api("/api/jeu/morpion/nouvelle", { method: "POST" });
-export const repondreMorpion = (partieId: string, caseIndex: number, choix: string) =>
-  api("/api/jeu/morpion/repondre", { method: "POST", body: JSON.stringify({ partieId, caseIndex, choix }) });
+export const nouvellePartieMorpion = (mode: string = "intermediaire", adversaire: string = "ordinateur") =>
+  api("/api/jeu/morpion/nouvelle", { method: "POST", body: JSON.stringify({ mode, adversaire }) });
+export const repondreMorpion = (partieId: string, caseIndex: number, choix?: string, action: "repondre" | "timeout" = "repondre") =>
+  api("/api/jeu/morpion/repondre", { method: "POST", body: JSON.stringify({ partieId, caseIndex, choix, action }) });
 export const mesDuels = () => api("/api/duels");
 export const defier = (adversaire: string) => api("/api/duels", { method: "POST", body: JSON.stringify({ adversaire }) });
 export const questionsDuel = (id: string) => api(`/api/duels/repondre?id=${id}`);
