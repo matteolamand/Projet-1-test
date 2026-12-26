@@ -12,16 +12,20 @@ export async function POST() {
   if (!db) return NextResponse.json({ erreur: "Base de données indisponible." }, { status: 503 });
   const joueurs = tirerManches();
   const nomsManches = joueurs.map(j => j.nom);
-  const manches = joueurs.map(j => ({
-    joueur: j.nom,
-    indices: indicesJoueur(j),
-    indicesReveles: 1,
-    essaisRates: 0,
-    choix: choixReponses(j, Math.random, nomsManches),
-    choixRates: [] as string[],
-    repondu: false,
-    points: 0,
-  }));
+  const manches = joueurs.map(j => {
+    const choix = choixReponses(j, Math.random, nomsManches);
+    return {
+      joueur: j.nom,
+      // Les coéquipiers cités ne sont jamais parmi les réponses proposées.
+      indices: indicesJoueur(j, Math.random, choix),
+      indicesReveles: 1,
+      essaisRates: 0,
+      choix,
+      choixRates: [] as string[],
+      repondu: false,
+      points: 0,
+    };
+  });
   const r = await db.collection("parties").insertOne({ email, jeu: "qui-suis-je", manches, score: 0, terminee: false, date: new Date() });
   return NextResponse.json({
     partieId: r.insertedId.toString(),

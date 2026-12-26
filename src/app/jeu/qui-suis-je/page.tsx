@@ -80,8 +80,9 @@ export default function Jeu() {
         <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
         <h1 className="mt-2 font-display text-4xl font-black">🕵️ Qui suis-je ?</h1>
         <p className="mt-2 text-muted">
-          Un joueur mystère, des indices variés : club de départ très jeune, poste et époque,
-          nationalité, parcours, statistiques, fait marquant… Choisis parmi 4 joueurs.
+          Un joueur mystère te parle à la première personne, avec des indices qui changent
+          à chaque manche : un club où il a joué, sa nationalité, un moment important,
+          un coéquipier, des statistiques… Choisis parmi 4 joueurs.
           Chaque indice en plus coûte 12 points. Une mauvaise réponse coûte 25 points : 100 au départ, 75 après un faux, 50 après deux, 25 après trois (plancher).
           300 points = 1 pack bonus, 450 = 2 packs, plus des Coins et +5 points communs si tu gagnes.
         </p>

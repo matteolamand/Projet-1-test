@@ -7,13 +7,47 @@ assert.ok(POOL_QUI_SUIS_JE.length > 150, `pool trop petit: ${POOL_QUI_SUIS_JE.le
 assert.ok(POOL_QUI_SUIS_JE.filter(j => !j.star).length > 100, "pas assez de joueurs non-stars");
 assert.equal(new Set(POOL_QUI_SUIS_JE.map(j => j.nom.toLowerCase())).size, POOL_QUI_SUIS_JE.length);
 
-for (const j of POOL_QUI_SUIS_JE) {
-  const ind = indicesJoueur(j);
+// Indices variés à la première personne : types et ouvertures changent d'une
+// manche à l'autre, le départ n'est plus systématique, aucun nom révélé tôt.
+const rngGraine = graineInitiale => {
+  let graine = graineInitiale >>> 0;
+  return () => {
+    graine = (graine * 1664525 + 1013904223) >>> 0;
+    return graine / 4294967296;
+  };
+};
+const premiersTypes = new Map(), typesVus = new Map();
+let manchesTestees = 0, ouverturesDepart = 0, textesTresJeune = 0;
+for (let i = 0; i < 1200; i++) {
+  const j = POOL_QUI_SUIS_JE[i % POOL_QUI_SUIS_JE.length];
+  const ind = indicesJoueur(j, rngGraine(12345 + i * 7919));
+  manchesTestees++;
   assert.ok(ind.length >= 5 && ind.length <= 7, `${j.nom}: ${ind.length} indices`);
-  assert.equal(ind[0].titre, "Club de départ");
-  assert.ok(ind[0].texte.includes(j.clubs[0]));
-  assert.ok(!ind.slice(0, -1).some(i => i.texte.includes(j.nom)), `${j.nom} révélé trop tôt`);
+  assert.equal(ind[ind.length - 1].type, "final", `${j.nom}: dernier indice`);
+  assert.ok(!ind.slice(0, -1).some(x => x.texte.includes(j.nom)), `${j.nom} révélé trop tôt`);
+  assert.ok(new Set(ind.map(x => x.type)).size >= 4, `${j.nom}: types pas assez variés`);
+  assert.ok(ind.some(x => ["club", "depart", "parcours", "retour", "longevite"].includes(x.type)), `${j.nom}: aucun indice club`);
+  assert.ok(ind.some(x => !["club", "depart", "parcours", "retour", "longevite", "final"].includes(x.type)), `${j.nom}: que des indices club`);
+  premiersTypes.set(ind[0].type, (premiersTypes.get(ind[0].type) ?? 0) + 1);
+  if (ind[0].type === "depart") ouverturesDepart++;
+  for (const x of ind) {
+    typesVus.set(x.type, (typesVus.get(x.type) ?? 0) + 1);
+    if (x.texte.includes("débuté très jeune")) textesTresJeune++;
+    assert.ok(/\b(je|j'|mon|ma|mes|on me|on retient)\b/i.test(x.texte), `pas à la première personne: ${x.texte}`);
+  }
 }
+assert.ok(premiersTypes.size >= 5, `ouvertures trop répétitives: ${[...premiersTypes]}`);
+assert.ok(Math.max(...premiersTypes.values()) / manchesTestees < 0.4, `ouverture dominante: ${[...premiersTypes]}`);
+assert.ok(ouverturesDepart / manchesTestees < 0.12, `départ trop souvent en premier: ${ouverturesDepart}/${manchesTestees}`);
+assert.ok(textesTresJeune / manchesTestees < 0.12, `« débuté très jeune » trop répété: ${textesTresJeune}`);
+for (const type of ["club", "nationalite", "poste", "moment", "statistique", "coequipier", "parcours"])
+  assert.ok((typesVus.get(type) ?? 0) > 20, `type ${type} trop rare: ${typesVus.get(type) ?? 0}`);
+
+// Exemples lisibles pour le rapport, avec graine fixe.
+const exemples = ["Kylian Mbappé", "Mohamed Salah", "Achraf Hakimi"]
+  .map(nom => POOL_QUI_SUIS_JE.find(j => j.nom === nom))
+  .filter(Boolean)
+  .map((j, i) => `${j.nom}: ${indicesJoueur(j, rngGraine(777 + i)).map(x => x.texte).join(" | ")}`);
 assert.equal(pointsPotentiels(1, 0), 100);
 assert.equal(pointsPotentiels(2, 0), 88);
 assert.equal(pointsPotentiels(1, 1), 75);
@@ -85,5 +119,7 @@ assert.ok(positions.every(n => n > 60), `positions déséquilibrées: ${position
 console.log(
   `OK pool=${POOL_QUI_SUIS_JE.length} stars=${POOL_QUI_SUIS_JE.filter(j => j.star).length} ` +
   `leurres poste=${Math.round(memeFamille / leurres * 100)}% nationalité=${Math.round(memeNationalite / leurres * 100)}% ` +
-  `époque=${Math.round(epoqueProche / leurres * 100)}% club=${Math.round(clubCommun / leurres * 100)}% positions=${positions.join("/")}`,
+  `époque=${Math.round(epoqueProche / leurres * 100)}% club=${Math.round(clubCommun / leurres * 100)}% positions=${positions.join("/")} ` +
+  `ouvertures=${[...premiersTypes.entries()].map(([t, n]) => `${t}:${Math.round(n / manchesTestees * 100)}%`).join(",")} ` +
+  `types=${[...typesVus.entries()].map(([t, n]) => `${t}:${n}`).join(",")}\n` + exemples.join("\n"),
 );
