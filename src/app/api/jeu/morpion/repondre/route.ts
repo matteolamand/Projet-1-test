@@ -27,6 +27,9 @@ export async function POST(req: Request) {
     .findOne({ _id: new ObjectId(partieId), email, jeu: "morpion" });
   if (!partie || partie.terminee)
     return NextResponse.json({ erreur: "Partie terminée." }, { status: 409 });
+  if (partie.phase === "draft")
+    return NextResponse.json(
+      { erreur: "Termine d'abord le draft des critères." }, { status: 409 });
   if (!partie.grille?.cases?.[0]?.solutions)
     return NextResponse.json({ erreur: "Ancienne partie : relance une nouvelle grille." }, { status: 409 });
 

@@ -1,11 +1,15 @@
-// Tests refonte « Morpion foot » : critères, grilles jouables, validation
-// du croisement, règle un joueur une fois, ordinateur, barèmes.
+// Tests refonte « Morpion foot » : draft des critères tour à tour,
+// critères équipe/nation/coupe/coéquipier/poste, grilles jouables,
+// validation du croisement, règle un joueur une fois, ordinateur, barèmes.
 // Lancer : npx jiti scripts/test-morpion.mjs
 import assert from "node:assert";
 import {
-  MODES_MORPION, NOMS_JOUEURS_MORPION, PROFILS_MORPION,
-  correspond, coupOrdinateur, gagnant, genererGrille, ligneGagnante,
-  normaliserNomMorpion, satisfait, scoreMorpion, solutionsCase, trouverJoueur,
+  MODES_MORPION, NOMS_JOUEURS_MORPION, PALMARES_MORPION, PROFILS_MORPION,
+  appliquerChoixDraft, choixDraftOrdinateur, correspond, coupOrdinateur,
+  draftVideMorpion, emplacementDraft, gagnant, genererGrille,
+  grilleDepuisDraft, ligneGagnante, normaliserNomMorpion,
+  propositionsDraftMorpion, satisfait, scoreMorpion, solutionsCase,
+  trouverJoueur,
 } from "../src/lib/morpion-serveur.ts";
 
 const rngGraine = graineInitiale => {
@@ -27,6 +31,25 @@ assert.ok(correspond("Kylian Mbappe", club("Paris Saint-Germain"), nat("France",
 assert.ok(!correspond("Kylian Mbappé", club("Real Madrid"), nat("Espagne", "espagne")));
 assert.ok(!correspond("Joueur Inconnu", club("Real Madrid"), nat("France", "france")));
 assert.equal(trouverJoueur("haaland")?.nom, "Erling Haaland");
+// Coupe : palmarès limité documenté, croisement coupe × club et coupe × nation.
+assert.ok(correspond("Kylian Mbappé",
+  { type: "coupe", cle: "coupe-du-monde", valeur: "Vainqueur Coupe du Monde" },
+  club("Real Madrid")));
+assert.ok(!correspond("Erling Haaland",
+  { type: "coupe", cle: "coupe-du-monde", valeur: "Vainqueur Coupe du Monde" },
+  nat("Norvège", "norvege")));
+for (const [cle, { joueurs }] of Object.entries(PALMARES_MORPION))
+  assert.ok(PROFILS_MORPION.filter(p => p.coupes.has(cle)).length >= 4,
+    `palmarès ${cle} trop pauvre`);
+// « J'ai joué avec » : période commune datée dans le même club.
+assert.ok(correspond("Kylian Mbappé",
+  { type: "coequipier", cle: "gianluigi donnarumma", valeur: "Joué avec Gianluigi Donnarumma" },
+  club("Paris Saint-Germain")));
+assert.ok(!correspond("Gianluigi Donnarumma",
+  { type: "coequipier", cle: "gianluigi donnarumma", valeur: "Joué avec Gianluigi Donnarumma" },
+  club("Paris Saint-Germain")), "on ne joue pas avec soi-même");
+assert.ok(PROFILS_MORPION.filter(p => p.coequipiers.size >= 5).length >= 20,
+  "ancres coéquipier trop peu nombreuses");
 assert.equal(trouverJoueur(""), null);
 
 // Grilles : 3×3, critères distincts, minimum de solutions par mode, et
@@ -58,7 +81,7 @@ for (const mode of ["facile", "intermediaire", "difficile"]) {
     for (const c of [...g.lignes, ...g.colonnes]) typesVus.add(c.type);
     if (mode === "facile") {
       assert.ok(g.lignes.every(c => c.type === "club"));
-      assert.ok(g.colonnes.every(c => c.type === "nationalite"));
+      assert.ok(g.colonnes.every(c => ["nationalite", "coupe"].includes(c.type)));
     }
     g.cases.forEach((c, idx) => {
       assert.ok(c.solutions.length >= MODES_MORPION[mode].solutionsMinParCase,
@@ -75,7 +98,7 @@ for (const mode of ["facile", "intermediaire", "difficile"]) {
     assert.ok(cles.length === 6);
   }
 }
-assert.deepEqual([...typesVus].sort(), ["club", "nationalite", "poste"]);
+assert.ok(["club", "nationalite", "poste"].every(t => typesVus.has(t)));
 
 // Un joueur utilisé ne ressort plus des solutions d'une case.
 {
@@ -120,6 +143,52 @@ assert.equal(gagnant(plateau(["X",null,null,null,"O",null,null,null,null])), nul
   assert.ok(passes > 0 && passes < 40, `erreurs ordinateur facile: ${passes}/40`);
 }
 
+// Draft des critères : 6 choix tour à tour (colonne, ligne, colonne…),
+// propositions toujours complétables, ordinateur stratégique, grille finale
+// jouable par 9 joueurs différents. Simulé en local (choix aléatoires parmi
+// les propositions) et contre l'ordinateur.
+{
+  const typesDraft = new Set();
+  for (const mode of ["facile", "intermediaire", "difficile"]) {
+    for (let partie = 0; partie < 4; partie++) {
+      const rng = rngGraine(777 + partie * 331 + mode.length * 10000);
+      let draft = draftVideMorpion();
+      while (draft.etape < 6) {
+        const emplacement = emplacementDraft(draft.etape);
+        assert.equal(emplacement.axe, draft.etape % 2 === 0 ? "colonnes" : "lignes");
+        assert.equal(emplacement.symbole, draft.etape % 2 === 0 ? "X" : "O");
+        if (emplacement.symbole === "O" && partie % 2 === 1) {
+          const choix = choixDraftOrdinateur(draft, mode, rng);
+          assert.ok(choix, `${mode}: ordinateur sans choix au draft`);
+          draft = appliquerChoixDraft(draft, choix.critere);
+        } else {
+          const propositions = propositionsDraftMorpion(draft, mode, rng);
+          assert.ok(propositions.length >= 1,
+            `${mode}: aucune proposition à l'étape ${draft.etape}`);
+          for (const p of propositions) {
+            assert.ok(p.completion.cases.every(c =>
+              c.solutions.length >= MODES_MORPION[mode].solutionsMinParCase),
+              `${mode}: proposition non complétable ${p.critere.valeur}`);
+          }
+          const choisie = propositions[Math.floor(rng() * propositions.length)];
+          draft = appliquerChoixDraft(draft, choisie.critere);
+        }
+      }
+      const grille = grilleDepuisDraft(draft);
+      const cles = [...grille.lignes, ...grille.colonnes]
+        .map(c => `${c.type}:${c.cle}`);
+      assert.equal(new Set(cles).size, 6, "6 critères différents après draft");
+      for (const c of [...grille.lignes, ...grille.colonnes]) typesDraft.add(c.type);
+      assert.ok(grille.cases.every(c =>
+        c.solutions.length >= MODES_MORPION[mode].solutionsMinParCase));
+      assert.ok(appariement(grille.cases.map(c => c.solutions)),
+        `${mode}: grille draftée non remplissable par 9 joueurs différents`);
+    }
+  }
+  assert.ok(typesDraft.has("club") && typesDraft.has("nationalite"));
+  console.log(`Draft OK : 12 parties simulées, catégories ${[...typesDraft].join("/")}.`);
+}
+
 // Barèmes et récompenses croissants avec le niveau.
 assert.ok(scoreMorpion("difficile", "X", 3, 0) > scoreMorpion("intermediaire", "X", 3, 0));
 assert.ok(scoreMorpion("intermediaire", "X", 3, 0) > scoreMorpion("facile", "X", 3, 0));
@@ -130,4 +199,5 @@ assert.ok(MODES_MORPION.difficile.pointsCommuns > MODES_MORPION.intermediaire.po
 assert.ok(MODES_MORPION.facile.secondesParTour > MODES_MORPION.difficile.secondesParTour);
 
 console.log(`Morpion OK : pool ${PROFILS_MORPION.length} joueurs, ` +
-  `180 grilles testées (60/mode), critères ${[...typesVus].join("/")}.`);
+  `180 grilles testées (60/mode), critères ${[...typesVus].join("/")}, ` +
+  `ancres coéquipier ${PROFILS_MORPION.filter(p => p.coequipiers.size >= 5).length}.`);

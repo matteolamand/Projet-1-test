@@ -2,7 +2,7 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 const JEUX = [
   { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Joueur mystère en facile, intermédiaire ou difficile : indices variés à la première personne, leurres filtrés anti-ambiguïté, 4 réponses, 5 manches et récompenses selon le niveau." },
-  { href: "/jeu/morpion", icone: "❌⭕", nom: "Morpion foot", desc: "Football tic-tac-toe : croise clubs, nations et postes, nomme le joueur qui correspond aux deux critères, timer par tour, facile à difficile, contre l'ordinateur ou à 2 sur le même écran." },
+  { href: "/jeu/morpion", icone: "❌⭕", nom: "Morpion foot", desc: "Football tic-tac-toe : draftez tour à tour équipes, nations, coupes et « j'ai joué avec », puis nomme le joueur au croisement des critères, timer par tour, facile à difficile, contre l'ordinateur ou à 2 sur le même écran." },
   { href: "/jeu/quiz-eclair", icone: "⚡", nom: "Quiz éclair", desc: "10 questions foot en rafale, 10 secondes chacune, bonus de rapidité et séries. Packs bonus dès 600 points." },
   { href: "/jeu/4-indices", icone: "🖼️", nom: "4 indices 1 joueur", desc: "Club, nationalité, poste, fait marquant : 4 indices révélés un par un, un joueur à retrouver. Packs bonus dès 300 points." },
 ];

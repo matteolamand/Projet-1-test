@@ -1,11 +1,12 @@
 // Refonte « Morpion foot » (2026-12-26, Matteo : s'inspirer des sites de
-// football tic-tac-toe en ligne). Principes repris, sans copier code, textes
-// ni assets : grille 3×3 où chaque case est le croisement d'un critère de
-// ligne et d'un critère de colonne (clubs, nationalités, postes), on nomme
-// un vrai joueur qui satisfait les DEUX critères pour prendre la case, un
-// joueur ne peut servir qu'une fois par partie, trois cases alignées gagnent,
-// timer par tour et erreur = tour perdu. Données réelles du pool existant
-// (330 joueurs : carrieres.ts + fiches infos-joueurs), état côté serveur.
+// football tic-tac-toe en ligne, capture Box2Box). Principes repris, sans
+// copier code, textes ni assets : les deux joueurs draftent tour à tour les
+// 6 critères (3 colonnes + 3 lignes : équipe, nation, coupe, « j'ai joué
+// avec », poste), puis chaque case est le croisement d'un critère de ligne
+// et d'un critère de colonne. On nomme un vrai joueur qui satisfait les DEUX
+// critères pour prendre la case, un joueur ne peut servir qu'une fois par
+// partie, trois cases alignées gagnent, timer par tour et erreur = tour
+// perdu. Données réelles du pool existant, état côté serveur.
 import { ALBUMS } from "./albums";
 import {
   POOL_QUI_SUIS_JE,
@@ -39,7 +40,7 @@ export interface ConfigModeMorpion {
 export const MODES_MORPION: Record<ModeMorpion, ConfigModeMorpion> = {
   facile: {
     id: "facile", label: "Facile",
-    description: "Grands clubs × grandes nations, beaucoup de réponses possibles, 45 s par tour, ordinateur distrait.",
+    description: "Draft de critères profonds, beaucoup de réponses possibles, 45 s par tour, ordinateur distrait.",
     secondesParTour: 45, solutionsMinParCase: 3,
     scoreVictoire: 200, scoreNul: 100, scoreDefaite: 40,
     coinsVictoire: 30, coinsNul: 15, coinsDefaite: 5,
@@ -47,7 +48,7 @@ export const MODES_MORPION: Record<ModeMorpion, ConfigModeMorpion> = {
   },
   intermediaire: {
     id: "intermediaire", label: "Intermédiaire",
-    description: "Clubs, nations et postes mélangés, 30 s par tour, ordinateur qui bloque tes alignements.",
+    description: "Draft équipe/nation/coupe/coéquipier mélangés, 30 s par tour, ordinateur qui bloque tes alignements.",
     secondesParTour: 30, solutionsMinParCase: 2,
     scoreVictoire: 300, scoreNul: 150, scoreDefaite: 50,
     coinsVictoire: 60, coinsNul: 30, coinsDefaite: 10,
@@ -55,7 +56,7 @@ export const MODES_MORPION: Record<ModeMorpion, ConfigModeMorpion> = {
   },
   difficile: {
     id: "difficile", label: "Difficile",
-    description: "Croisements club × club possibles, réponses rares, 20 s par tour, ordinateur sans pitié.",
+    description: "Draft de critères rares, coupes et coéquipiers durs à croiser, 20 s par tour, ordinateur sans pitié.",
     secondesParTour: 20, solutionsMinParCase: 1,
     scoreVictoire: 450, scoreNul: 200, scoreDefaite: 60,
     coinsVictoire: 90, coinsNul: 40, coinsDefaite: 10,
@@ -126,7 +127,59 @@ export interface ProfilMorpion {
   nationalite: string;
   poste: string;
   star: boolean;
+  /** Clés de palmarès connues (voir PALMARES_MORPION, liste limitée). */
+  coupes: Set<string>;
+  /** Noms normalisés des coéquipiers déduits d'une période commune datée. */
+  coequipiers: Set<string>;
 }
+
+// Palmarès structuré mais VOLONTAIREMENT limité : vainqueurs connus des
+// grandes compétitions présents dans le pool, listés à la main. Ce n'est pas
+// exhaustif — un joueur absent d'une liste peut avoir gagné la compétition
+// sans que nos données le sachent, il sera alors refusé sur ce croisement
+// (même limite honnête que les carrières incomplètes). Aucun nom inventé :
+// seuls des vainqueurs avérés de la compétition nommée sont listés.
+export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[] }> = {
+  "coupe-du-monde": {
+    label: "Vainqueur Coupe du Monde",
+    joueurs: [
+      "Lionel Messi", "Ángel Di María", "Lautaro Martínez", "Julián Alvarez",
+      "Antoine Griezmann", "Paul Pogba", "N'Golo Kanté", "Kylian Mbappé",
+      "Ousmane Dembélé", "Benjamin Pavard", "Olivier Giroud", "Manuel Neuer",
+      "Toni Kroos", "Sergio Ramos", "Gerónimo Rulli", "Nicolás Tagliafico",
+      "Corentin Tolisso",
+    ],
+  },
+  euro: {
+    label: "Vainqueur de l'Euro",
+    joueurs: [
+      "Cristiano Ronaldo", "Bernardo Silva", "Lamine Yamal", "Rodri", "Pedri",
+      "Gianluigi Donnarumma", "Sergio Ramos",
+    ],
+  },
+  "ligue-des-champions": {
+    label: "Vainqueur Ligue des champions",
+    joueurs: [
+      "Cristiano Ronaldo", "Lionel Messi", "Neymar", "Luka Modrić", "Toni Kroos",
+      "Sergio Ramos", "Karim Benzema", "Gareth Bale", "Vinícius Júnior",
+      "Jude Bellingham", "Thibaut Courtois", "Federico Valverde", "Rodri",
+      "Erling Haaland", "Kevin De Bruyne", "Bernardo Silva", "Rúben Dias",
+      "Phil Foden", "Mohamed Salah", "Virgil van Dijk", "Alisson Becker",
+      "Trent Alexander-Arnold", "Robert Lewandowski", "Manuel Neuer",
+      "Ousmane Dembélé", "Achraf Hakimi", "Marquinhos", "Vitinha",
+      "Khvicha Kvaratskhelia", "Gianluigi Donnarumma", "Ángel Di María",
+      "Julián Alvarez", "N'Golo Kanté", "Eden Hazard", "Sadio Mané",
+      "Luis Suárez",
+    ],
+  },
+  "ballon-or": {
+    label: "Ballon d'Or",
+    joueurs: [
+      "Lionel Messi", "Cristiano Ronaldo", "Luka Modrić", "Karim Benzema",
+      "Rodri", "Ousmane Dembélé",
+    ],
+  },
+};
 
 // Pool élargi : carrières connues (330 joueurs) + effectifs réels des
 // albums Ligue des champions et Ligue 1 (club actuel, nationalité, poste,
@@ -149,6 +202,8 @@ function construireProfils(): ProfilMorpion[] {
       nationalite: nationaliteCanoniqueQuiSuisJe(nationalite),
       poste: famillePosteMorpion(poste),
       star,
+      coupes: new Set(),
+      coequipiers: new Set(),
     });
   };
   for (const j of POOL_QUI_SUIS_JE as JoueurMystere[])
@@ -169,11 +224,77 @@ function construireProfils(): ProfilMorpion[] {
 }
 export const PROFILS_MORPION: ProfilMorpion[] = construireProfils();
 
+// Palmarès : rattache chaque vainqueur listé à son profil du pool.
+{
+  const parNom = new Map(PROFILS_MORPION.map(p => [norm(p.nom), p]));
+  for (const [cle, { joueurs }] of Object.entries(PALMARES_MORPION))
+    for (const nom of joueurs) parNom.get(norm(nom))?.coupes.add(cle);
+}
+
+// « J'ai joué avec » : deux joueurs sont coéquipiers seulement si leurs
+// fiches datées montrent une période commune dans le même club, sans autre
+// club pendant le cœur de cette période (même règle stricte que les indices
+// « coéquipier » de Qui suis-je, qui écarte les prêts). Limite : seuls les
+// 330 joueurs aux carrières datées peuvent être reliés ; les effectifs
+// d'album sans carrière datée n'ont pas de coéquipiers connus.
+{
+  type Etape = { joueur: JoueurMystere; index: number; debut: number; fin: number };
+  const periode = (annees?: string) => {
+    const trouvees = annees?.match(/\d{4}/g)?.map(Number) ?? [];
+    if (!trouvees.length) return null;
+    return {
+      debut: trouvees[0],
+      fin: trouvees[1] ?? (/[–-]\s*$/.test((annees ?? "").trim()) ? 2026 : trouvees[0]),
+    };
+  };
+  const periodeEtape = (j: JoueurMystere, index: number) => {
+    const p = periode(j.etapes[index]?.annees);
+    if (!p) return null;
+    const suivante = j.etapes.slice(index + 1)
+      .map(e => periode(e.annees)).find((x): x is { debut: number; fin: number } => !!x);
+    return suivante && suivante.debut > p.debut
+      ? { debut: p.debut, fin: Math.min(p.fin, suivante.debut) } : p;
+  };
+  const parClub = new Map<string, Etape[]>();
+  for (const joueur of POOL_QUI_SUIS_JE as JoueurMystere[])
+    joueur.etapes.forEach((etape, index) => {
+      const p = periodeEtape(joueur, index);
+      if (!p || etape.matchs === 0) return;
+      const cle = clubCanoniqueMorpion(etape.club);
+      const liste = parClub.get(cle) ?? [];
+      liste.push({ joueur, index, ...p });
+      parClub.set(cle, liste);
+    });
+  const ailleurs = (j: JoueurMystere, club: string, debut: number, fin: number) =>
+    j.etapes.some((e, index) => {
+      if (clubCanoniqueMorpion(e.club) === club) return false;
+      const p = periodeEtape(j, index);
+      return !!p && p.debut < fin && p.fin > debut;
+    });
+  const parNom = new Map(PROFILS_MORPION.map(p => [norm(p.nom), p]));
+  for (const [club, etapes] of parClub)
+    for (let i = 0; i < etapes.length; i++)
+      for (let k = i + 1; k < etapes.length; k++) {
+        const a = etapes[i], b = etapes[k];
+        if (a.joueur.nom === b.joueur.nom) continue;
+        const debut = Math.max(a.debut, b.debut);
+        const fin = Math.min(a.fin, b.fin);
+        if (debut >= fin) continue;
+        if (ailleurs(a.joueur, club, debut, fin)
+          || ailleurs(b.joueur, club, debut, fin)) continue;
+        parNom.get(norm(a.joueur.nom))?.coequipiers.add(norm(b.joueur.nom));
+        parNom.get(norm(b.joueur.nom))?.coequipiers.add(norm(a.joueur.nom));
+      }
+}
+
 export const NOMS_JOUEURS_MORPION = PROFILS_MORPION.map(p => p.nom)
   .sort((a, b) => a.localeCompare(b, "fr"));
+const PROFIL_PAR_NOM = new Map(PROFILS_MORPION.map(p => [p.nom, p]));
 
+export type TypeCritereMorpion =
+  "club" | "nationalite" | "poste" | "coupe" | "coequipier";
 export interface Critere {
-  type: "club" | "nationalite" | "poste";
+  type: TypeCritereMorpion;
   /** Libellé affiché. */
   valeur: string;
   /** Clé canonique de comparaison. */
@@ -227,6 +348,20 @@ function poolsCriteres() {
         valeur: LIBELLES_NATIONALITES[cle] ?? e.libelle ?? cle, joueurs: e.joueurs })),
     postes: ["Gardien", "Défenseur", "Milieu", "Attaquant"]
       .map(v => ({ type: "poste" as const, cle: norm(v), valeur: v, joueurs: PROFILS_MORPION.filter(p => p.poste === v).length })),
+    coupes: Object.entries(PALMARES_MORPION)
+      .map(([cle, { label }]) => ({
+        type: "coupe" as const, cle, valeur: label,
+        joueurs: PROFILS_MORPION.filter(p => p.coupes.has(cle)).length,
+      }))
+      .filter(c => c.joueurs >= 4),
+    // Ancres « j'ai joué avec X » : joueurs aux coéquipiers connus assez
+    // nombreux pour croiser d'autres critères.
+    coequipiers: PROFILS_MORPION
+      .filter(p => p.coequipiers.size >= 5)
+      .map(p => ({
+        type: "coequipier" as const, cle: norm(p.nom),
+        valeur: `Joué avec ${p.nom}`, joueurs: p.coequipiers.size,
+      })),
   };
 }
 const LIBELLES_NATIONALITES: Record<string, string> = {
@@ -240,6 +375,8 @@ const POOLS = poolsCriteres();
 export function satisfait(profil: ProfilMorpion, critere: Critere): boolean {
   if (critere.type === "club") return profil.clubs.has(critere.cle);
   if (critere.type === "nationalite") return profil.nationalite === critere.cle;
+  if (critere.type === "coupe") return profil.coupes.has(critere.cle);
+  if (critere.type === "coequipier") return profil.coequipiers.has(critere.cle);
   return norm(profil.poste) === critere.cle;
 }
 
@@ -249,6 +386,8 @@ for (const p of PROFILS_MORPION) {
     ...[...p.clubs].map(c => `club:${c}`),
     `nationalite:${p.nationalite}`,
     `poste:${norm(p.poste)}`,
+    ...[...p.coupes].map(c => `coupe:${c}`),
+    ...[...p.coequipiers].map(c => `coequipier:${c}`),
   ];
   for (const cle of cles) {
     const liste = INDEX_CRITERES.get(cle) ?? [];
@@ -257,13 +396,22 @@ for (const p of PROFILS_MORPION) {
   }
 }
 
+const CACHE_SOLUTIONS = new Map<string, ProfilMorpion[]>();
 export function solutionsCase(
   ligne: Critere, colonne: Critere, utilises: Set<string> = new Set(),
 ): ProfilMorpion[] {
-  const a = INDEX_CRITERES.get(`${ligne.type}:${ligne.cle}`) ?? [];
-  const b = INDEX_CRITERES.get(`${colonne.type}:${colonne.cle}`) ?? [];
-  const [petite, autre] = a.length <= b.length ? [a, colonne] : [b, ligne];
-  return petite.filter(p => !utilises.has(norm(p.nom)) && satisfait(p, autre));
+  const cleCache = [`${ligne.type}:${ligne.cle}`, `${colonne.type}:${colonne.cle}`]
+    .sort().join("|");
+  let toutes = CACHE_SOLUTIONS.get(cleCache);
+  if (!toutes) {
+    const a = INDEX_CRITERES.get(`${ligne.type}:${ligne.cle}`) ?? [];
+    const b = INDEX_CRITERES.get(`${colonne.type}:${colonne.cle}`) ?? [];
+    const [petite, autre] = a.length <= b.length ? [a, colonne] : [b, ligne];
+    toutes = petite.filter(p => satisfait(p, autre));
+    CACHE_SOLUTIONS.set(cleCache, toutes);
+  }
+  return utilises.size
+    ? toutes.filter(p => !utilises.has(norm(p.nom))) : toutes;
 }
 
 /** Retrouve un joueur par nom complet ou nom de famille unique, accents ignorés. */
@@ -331,17 +479,28 @@ export interface GrilleMorpion {
 type PoolCritere = { type: Critere["type"]; cle: string; valeur: string; joueurs: number }[];
 
 function motifs(mode: ModeMorpion): [PoolCritere, PoolCritere][] {
-  if (mode === "facile") return [[POOLS.clubs, POOLS.nationalites]];
+  if (mode === "facile") return [
+    [POOLS.clubs, POOLS.nationalites],
+    [POOLS.clubs, POOLS.coupes],
+  ];
   if (mode === "intermediaire") return [
     [POOLS.clubs, POOLS.nationalites],
     [POOLS.clubs, POOLS.postes],
     [POOLS.nationalites, POOLS.postes],
+    [POOLS.clubs, POOLS.coupes],
+    [POOLS.nationalites, POOLS.coupes],
+    [POOLS.clubs, POOLS.coequipiers],
   ];
   return [
     [POOLS.clubs, POOLS.clubs],
     [POOLS.clubs, POOLS.nationalites],
     [POOLS.nationalites, POOLS.postes],
     [POOLS.clubs, POOLS.postes],
+    [POOLS.clubs, POOLS.coupes],
+    [POOLS.nationalites, POOLS.coupes],
+    [POOLS.clubs, POOLS.coequipiers],
+    [POOLS.nationalites, POOLS.coequipiers],
+    [POOLS.coequipiers, POOLS.coupes],
   ];
 }
 
@@ -402,6 +561,252 @@ export function genererGrille(
     };
   }
   throw new Error("Grille impossible à générer, réessaie.");
+}
+
+// --- Draft des critères (demande Matteo, capture Box2Box) -----------------
+// Les deux joueurs choisissent tour à tour un critère parmi des propositions
+// (équipe, nation, coupe, « j'ai joué avec », poste) jusqu'à remplir les
+// 3 colonnes et les 3 lignes. Ordre des emplacements : colonne 1 (X),
+// ligne 1 (O), colonne 2 (X), ligne 2 (O), colonne 3 (X), ligne 3 (O) —
+// chacun choisit donc 3 critères. Une proposition n'est offerte que si une
+// complétion jouable existe encore (chaque case ≥ solutionsMinParCase et
+// grille remplissable par 9 joueurs différents) : le draft ne peut pas
+// aboutir à une grille impossible.
+export interface DraftMorpion {
+  lignes: (Critere | null)[];
+  colonnes: (Critere | null)[];
+  /** Nombre de critères déjà choisis (0 à 6). */
+  etape: number;
+}
+export const draftVideMorpion = (): DraftMorpion => ({
+  lignes: [null, null, null], colonnes: [null, null, null], etape: 0,
+});
+/** Emplacement rempli à l'étape donnée, et joueur qui choisit. */
+export const emplacementDraft = (etape: number) => ({
+  axe: (etape % 2 === 0 ? "colonnes" : "lignes") as "colonnes" | "lignes",
+  index: Math.floor(etape / 2),
+  symbole: (etape % 2 === 0 ? "X" : "O") as Symbole,
+});
+export function appliquerChoixDraft(
+  draft: DraftMorpion, critere: Critere,
+): DraftMorpion {
+  const { axe, index } = emplacementDraft(draft.etape);
+  const suivant: DraftMorpion = {
+    lignes: [...draft.lignes], colonnes: [...draft.colonnes],
+    etape: draft.etape + 1,
+  };
+  suivant[axe][index] = critere;
+  return suivant;
+}
+
+type CriterePool = PoolCritere[number];
+const TOUS_CRITERES: CriterePool[] = [
+  ...POOLS.clubs, ...POOLS.nationalites, ...POOLS.postes,
+  ...POOLS.coupes, ...POOLS.coequipiers,
+];
+export const CRITERES_DRAFT_MORPION = TOUS_CRITERES;
+const cleCritere = (c: Critere) => `${c.type}:${c.cle}`;
+// Équilibre des catégories : pas plus de 3 clubs ni 2 critères d'une autre
+// catégorie, pour que la grille mélange vraiment les types de questions.
+const MAX_PAR_TYPE: Record<TypeCritereMorpion, number> = {
+  club: 3, nationalite: 2, poste: 1, coupe: 2, coequipier: 2,
+};
+
+const CRITERES_PAR_TYPE = new Map<TypeCritereMorpion, CriterePool[]>();
+for (const c of TOUS_CRITERES) {
+  const liste = CRITERES_PAR_TYPE.get(c.type) ?? [];
+  liste.push(c);
+  CRITERES_PAR_TYPE.set(c.type, liste);
+}
+// Échantillon de candidats par catégorie : tester tout le pool à chaque
+// emplacement serait trop lent côté serveur.
+function echantillonCriteres(aleatoire: () => number): CriterePool[] {
+  const quotas: Record<TypeCritereMorpion, number> = {
+    club: 26, nationalite: 16, poste: 4, coupe: 4, coequipier: 20,
+  };
+  const sortie: CriterePool[] = [];
+  for (const [type, pool] of CRITERES_PAR_TYPE) {
+    const copie = [...pool];
+    const n = Math.min(quotas[type], copie.length);
+    for (let i = 0; i < n; i++) {
+      const j = i + Math.floor(aleatoire() * (copie.length - i));
+      [copie[i], copie[j]] = [copie[j], copie[i]];
+      sortie.push(copie[i]);
+    }
+  }
+  return sortie;
+}
+
+function grilleDepuisAxes(lignes: Critere[], colonnes: Critere[]): GrilleMorpion {
+  const solutions = lignes.flatMap(l => colonnes.map(c => solutionsCase(l, c)));
+  return {
+    lignes, colonnes,
+    cases: solutions.map(s => ({
+      symbole: null, joueurPlace: null, solutions: s.map(p => p.nom),
+    })),
+  };
+}
+
+/**
+ * Cherche une complétion jouable du draft partiel par tirages guidés :
+ * chaque emplacement libre reçoit un critère compatible (assez de solutions
+ * face aux critères déjà posés sur l'autre axe), puis la grille complète
+ * doit être remplissable par 9 joueurs différents. Retourne null si aucun
+ * essai n'aboutit — la proposition testée n'est alors pas offerte.
+ */
+export function completerDraftMorpion(
+  draft: DraftMorpion,
+  modeBrut: ModeMorpion = "intermediaire",
+  aleatoire: () => number = Math.random,
+  essais = 110,
+): GrilleMorpion | null {
+  const config = configModeMorpion(modeBrut);
+  const min = config.solutionsMinParCase;
+  // Facile : critères profonds d'abord ; difficile : tirage libre, réponses
+  // rares bienvenues.
+  const poids = (c: CriterePool) => Math.pow(c.joueurs,
+    config.id === "facile" ? 1 : config.id === "intermediaire" ? 0.45 : 0)
+    * (0.25 + aleatoire());
+  for (let essai = 0; essai < essais; essai++) {
+    const lignes = [...draft.lignes];
+    const colonnes = [...draft.colonnes];
+    const utilises = new Set([...lignes, ...colonnes]
+      .filter((c): c is Critere => !!c).map(cleCritere));
+    const parType = new Map<string, number>();
+    for (const c of [...lignes, ...colonnes])
+      if (c) parType.set(c.type, (parType.get(c.type) ?? 0) + 1);
+    let ok = true;
+    for (let etape = draft.etape; etape < 6 && ok; etape++) {
+      const { axe, index } = emplacementDraft(etape);
+      const oppose = axe === "colonnes" ? lignes : colonnes;
+      const candidats = echantillonCriteres(aleatoire)
+        .filter(c => !utilises.has(cleCritere(c))
+          && (parType.get(c.type) ?? 0) < MAX_PAR_TYPE[c.type]
+          && oppose.every(o => !o || solutionsCase(c, o).length >= min))
+        .map(c => ({ c, score: poids(c) }))
+        .sort((a, b) => b.score - a.score)
+        .map(x => x.c);
+      // Un peu de hasard parmi les meilleurs pour varier les complétions.
+      const choix = candidats[Math.floor(Math.pow(aleatoire(), 2)
+        * Math.min(candidats.length, 12))];
+      if (!choix) { ok = false; break; }
+      const critere = { type: choix.type, cle: choix.cle, valeur: choix.valeur };
+      if (axe === "colonnes") colonnes[index] = critere;
+      else lignes[index] = critere;
+      utilises.add(cleCritere(critere));
+      parType.set(critere.type, (parType.get(critere.type) ?? 0) + 1);
+    }
+    if (!ok) continue;
+    const grille = grilleDepuisAxes(
+      lignes as Critere[], colonnes as Critere[]);
+    if (grille.cases.some(c => c.solutions.length < min)) continue;
+    const profils = grille.cases.map(c =>
+      c.solutions.map(nom => PROFIL_PAR_NOM.get(nom)!).filter(Boolean));
+    if (appariementPossible(profils)) return grille;
+  }
+  return null;
+}
+
+export interface PropositionDraft {
+  critere: Critere;
+  /** Une complétion jouable prouvant que ce choix ne bloque pas le draft. */
+  completion: GrilleMorpion;
+}
+
+/**
+ * Propositions pour le prochain choix du draft : échantillon par catégorie,
+ * ne garde que les critères dont une complétion jouable existe, au plus
+ * 2 par catégorie dans la sélection finale (8 propositions maximum).
+ */
+export function propositionsDraftMorpion(
+  draft: DraftMorpion,
+  modeBrut: ModeMorpion = "intermediaire",
+  aleatoire: () => number = Math.random,
+  maximum = 8,
+): PropositionDraft[] {
+  const config = configModeMorpion(modeBrut);
+  const deja = new Set([...draft.lignes, ...draft.colonnes]
+    .filter((c): c is Critere => !!c).map(cleCritere));
+  const parType = new Map<string, number>();
+  for (const c of [...draft.lignes, ...draft.colonnes])
+    if (c) parType.set(c.type, (parType.get(c.type) ?? 0) + 1);
+  const quotas: Record<TypeCritereMorpion, number> = config.id === "facile"
+    ? { club: 4, nationalite: 4, poste: 2, coupe: 3, coequipier: 4 }
+    : { club: 4, nationalite: 4, poste: 2, coupe: 3, coequipier: 5 };
+  const echantillon: CriterePool[] = [];
+  for (const type of Object.keys(quotas) as TypeCritereMorpion[]) {
+    if ((parType.get(type) ?? 0) >= MAX_PAR_TYPE[type]) continue;
+    const pool = TOUS_CRITERES.filter(c => c.type === type && !deja.has(cleCritere(c)));
+    const tries = config.id === "difficile"
+      ? melanger(pool, aleatoire)
+      : melanger([...pool].sort((a, b) => b.joueurs - a.joueurs)
+          .slice(0, Math.max(quotas[type] * 3, 12)), aleatoire);
+    echantillon.push(...tries.slice(0, quotas[type]));
+  }
+  const retenues: PropositionDraft[] = [];
+  const compteType = new Map<string, number>();
+  for (const candidat of melanger(echantillon, aleatoire)) {
+    if (retenues.length >= maximum) break;
+    if ((compteType.get(candidat.type) ?? 0) >= (candidat.type === "poste" ? 1 : 2)) continue;
+    const critere = { type: candidat.type, cle: candidat.cle, valeur: candidat.valeur };
+    const completion = completerDraftMorpion(
+      appliquerChoixDraft(draft, critere), config.id, aleatoire, 45);
+    if (!completion) continue;
+    retenues.push({ critere, completion });
+    compteType.set(candidat.type, (compteType.get(candidat.type) ?? 0) + 1);
+  }
+  // Filet de sécurité : si l'échantillon n'a presque rien donné, balayer
+  // tout le pool jusqu'à trouver de quoi choisir.
+  if (retenues.length < 3) {
+    for (const candidat of melanger(TOUS_CRITERES, aleatoire)) {
+      if (retenues.length >= 6) break;
+      if (deja.has(cleCritere(candidat))
+        || (parType.get(candidat.type) ?? 0) >= MAX_PAR_TYPE[candidat.type]
+        || retenues.some(r => cleCritere(r.critere) === cleCritere(candidat))) continue;
+      const critere = { type: candidat.type, cle: candidat.cle, valeur: candidat.valeur };
+      const completion = completerDraftMorpion(
+        appliquerChoixDraft(draft, critere), config.id, aleatoire, 18);
+      if (completion) retenues.push({ critere, completion });
+    }
+  }
+  return retenues;
+}
+
+/**
+ * Choix de l'ordinateur pendant le draft : stratégique selon le niveau.
+ * Facile : critères profonds (beaucoup de réponses, grille douce).
+ * Intermédiaire : équilibre profondeur / variété de catégorie.
+ * Difficile : critères rares (peu de solutions par case) et catégories
+ * coupe / coéquipier, plus dures à croiser pour l'adversaire.
+ */
+export function choixDraftOrdinateur(
+  draft: DraftMorpion,
+  modeBrut: ModeMorpion = "intermediaire",
+  aleatoire: () => number = Math.random,
+): PropositionDraft | null {
+  const config = configModeMorpion(modeBrut);
+  const propositions = propositionsDraftMorpion(draft, config.id, aleatoire, 8);
+  if (!propositions.length) return null;
+  const score = (p: PropositionDraft) => {
+    const comptes = p.completion.cases.map(c => c.solutions.length);
+    const moyenne = comptes.reduce((a, b) => a + b, 0) / comptes.length;
+    const minimum = Math.min(...comptes);
+    const bonusCategorie = p.critere.type === "coupe"
+      || p.critere.type === "coequipier" ? 1 : 0;
+    if (config.id === "facile") return moyenne + aleatoire() * 4;
+    if (config.id === "difficile")
+      return -moyenne - minimum * 2 + bonusCategorie * 6 + aleatoire() * 3;
+    return minimum * 3 + Math.min(moyenne, 12) + bonusCategorie * 4
+      + aleatoire() * 3;
+  };
+  return [...propositions].sort((a, b) => score(b) - score(a))[0];
+}
+
+/** Grille finale une fois les 6 critères draftés. */
+export function grilleDepuisDraft(draft: DraftMorpion): GrilleMorpion {
+  if (draft.etape < 6 || draft.lignes.some(c => !c) || draft.colonnes.some(c => !c))
+    throw new Error("Draft incomplet.");
+  return grilleDepuisAxes(draft.lignes as Critere[], draft.colonnes as Critere[]);
 }
 
 export const ALIGNEMENTS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];

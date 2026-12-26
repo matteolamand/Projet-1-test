@@ -2,13 +2,20 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Nav from "@/components/Nav";
-import { nouvellePartieMorpion, repondreMorpion, session } from "@/lib/store";
+import { choisirCritereMorpion, nouvellePartieMorpion, repondreMorpion, session } from "@/lib/store";
 
 // Morpion foot refondu (2026-12-26) dans l'esprit des sites de football
-// tic-tac-toe : chaque case croise un critère de ligne et un critère de
-// colonne, on tape le nom d'un joueur qui satisfait les deux, un joueur ne
-// sert qu'une fois, timer par tour, erreur = tour perdu.
-interface Critere { type: "club" | "nationalite" | "poste"; valeur: string }
+// tic-tac-toe : d'abord le DRAFT des critères (chaque joueur choisit tour à
+// tour équipe, nation, coupe, « j'ai joué avec » ou poste, jusqu'aux
+// 3 colonnes + 3 lignes), puis chaque case croise un critère de ligne et un
+// critère de colonne, on tape le nom d'un joueur qui satisfait les deux, un
+// joueur ne sert qu'une fois, timer par tour, erreur = tour perdu.
+interface Critere {
+  type: "club" | "nationalite" | "poste" | "coupe" | "coequipier";
+  valeur: string; cle: string;
+}
+interface Draft { lignes: (Critere | null)[]; colonnes: (Critere | null)[]; etape: number }
+interface Emplacement { axe: "colonnes" | "lignes"; index: number; symbole: "X" | "O" }
 interface Case { symbole: "X" | "O" | null; joueurPlace: string | null }
 interface Config {
   label: string; description: string; secondesParTour: number;
@@ -20,11 +27,17 @@ interface Fin {
 }
 
 const MODES = [
-  { id: "facile", label: "Facile", desc: "Grands clubs × grandes nations, 45 s par tour, ordinateur distrait. Victoire : 30 Coins." },
-  { id: "intermediaire", label: "Intermédiaire", desc: "Clubs, nations et postes mélangés, 30 s par tour. Victoire : 1 pack bonus, 60 Coins, +5 points communs." },
-  { id: "difficile", label: "Difficile", desc: "Club × club possible, réponses rares, 20 s par tour. Victoire : 1 pack bonus, 90 Coins, +8 points communs." },
+  { id: "facile", label: "Facile", desc: "Draft de critères profonds, 45 s par tour, ordinateur distrait. Victoire : 30 Coins." },
+  { id: "intermediaire", label: "Intermédiaire", desc: "Draft équipe/nation/coupe/coéquipier, 30 s par tour. Victoire : 1 pack bonus, 60 Coins, +5 points communs." },
+  { id: "difficile", label: "Difficile", desc: "Draft de critères rares, réponses rares, 20 s par tour. Victoire : 1 pack bonus, 90 Coins, +8 points communs." },
 ] as const;
-const ICONES: Record<string, string> = { club: "🏟️", nationalite: "🌍", poste: "🧭" };
+const ICONES: Record<string, string> = {
+  club: "🏟️", nationalite: "🌍", poste: "🧭", coupe: "🏆", coequipier: "🤝",
+};
+const CATEGORIES: Record<string, string> = {
+  club: "Équipe", nationalite: "Nation", poste: "Poste",
+  coupe: "Coupe", coequipier: "J'ai joué avec",
+};
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
@@ -33,8 +46,8 @@ export default function Morpion() {
   const [adversaire, setAdversaire] = useState<string>("ordinateur");
   const [partieId, setPartieId] = useState<string | null>(null);
   const [config, setConfig] = useState<Config | null>(null);
-  const [lignes, setLignes] = useState<Critere[]>([]);
-  const [colonnes, setColonnes] = useState<Critere[]>([]);
+  const [lignes, setLignes] = useState<(Critere | null)[]>([]);
+  const [colonnes, setColonnes] = useState<(Critere | null)[]>([]);
   const [cases, setCases] = useState<Case[]>([]);
   const [tour, setTour] = useState<"X" | "O">("X");
   const [erreurs, setErreurs] = useState({ X: 0, O: 0 });
@@ -48,6 +61,10 @@ export default function Morpion() {
   const [ligneGagnante, setLigneGagnante] = useState<number[] | null>(null);
   const [fin, setFin] = useState<Fin | null>(null);
   const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<"draft" | "jeu">("draft");
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [propositions, setPropositions] = useState<Critere[]>([]);
+  const [emplacement, setEmplacement] = useState<Emplacement | null>(null);
   const timeoutEnvoye = useRef(false);
   const connecte = typeof window !== "undefined" && !!session();
 
@@ -57,11 +74,32 @@ export default function Morpion() {
     try {
       const d = await nouvellePartieMorpion(mode, adversaire);
       setPartieId(d.partieId); setConfig(d.config);
+      setPhase(d.phase ?? "jeu"); setDraft(d.draft ?? null);
+      setPropositions(d.propositions ?? []); setEmplacement(d.emplacement ?? null);
       setLignes(d.lignes); setColonnes(d.colonnes); setCases(d.cases);
       setTour(d.tour); setErreurs(d.erreurs); setUtilises(d.utilises);
       setNomsJoueurs(d.nomsJoueurs ?? []); setDeadline(d.deadline);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); }
   }, [mode, adversaire]);
+
+  const choisirCritere = useCallback(async (critere: Critere) => {
+    if (!partieId || busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const d = await choisirCritereMorpion(partieId, critere.type, critere.cle);
+      setPhase(d.phase); setDraft(d.draft);
+      setPropositions(d.propositions ?? []); setEmplacement(d.emplacement ?? null);
+      setLignes(d.lignes); setColonnes(d.colonnes); setCases(d.cases);
+      setTour(d.tour); setDeadline(d.deadline);
+      const ordi = d.choixOrdi as Critere | null;
+      setMessage(d.phase === "jeu"
+        ? "🎯 Grille complète : à toi de jouer, tape sur une case !"
+        : ordi
+          ? `L'ordinateur choisit ${ICONES[ordi.type]} ${ordi.valeur}. À toi de choisir le prochain critère.`
+          : "Critère posé. Au joueur suivant de choisir.");
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); }
+    finally { setBusy(false); }
+  }, [partieId, busy]);
 
   const appliquer = useCallback((d: Record<string, unknown>, joueurTente?: string) => {
     setCases(d.cases as Case[]);
@@ -129,6 +167,10 @@ export default function Morpion() {
   const nomTour = adversaire === "local"
     ? (tour === "X" ? "Joueur 1 (✕)" : "Joueur 2 (○)")
     : "À toi (✕)";
+  const nomDraft = !emplacement ? ""
+    : adversaire === "local"
+      ? (emplacement.symbole === "X" ? "Joueur 1 (✕)" : "Joueur 2 (○)")
+      : "À toi (✕)";
 
   return (
     <>
@@ -137,10 +179,11 @@ export default function Morpion() {
         <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
         <h1 className="mt-2 font-display text-4xl font-black">❌⭕ Morpion foot</h1>
         <p className="mt-2 text-muted">
-          Chaque case croise un critère de ligne et un critère de colonne : nomme un joueur
-          qui correspond aux <em>deux</em> pour prendre la case. Un joueur ne peut servir
-          qu&apos;une fois par partie, une erreur ou le temps écoulé fait perdre le tour,
-          et trois cases alignées gagnent.
+          D&apos;abord, draft des critères : chacun choisit tour à tour une équipe, une nation,
+          une coupe, un « j&apos;ai joué avec » ou un poste, jusqu&apos;aux 3 colonnes et 3 lignes.
+          Ensuite, tape sur une case et nomme un joueur qui correspond aux <em>deux</em> critères
+          croisés. Un joueur ne peut servir qu&apos;une fois, une erreur ou le temps écoulé fait
+          perdre le tour, et trois cases alignées gagnent.
         </p>
 
         {!partieId ? (
@@ -190,9 +233,12 @@ export default function Morpion() {
           <>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] bg-surface px-5 py-4 ring-1 ring-white/10">
               <p className="font-semibold">
-                {fin ? "Partie terminée" : nomTour}
+                {fin ? "Partie terminée" : phase === "draft" ? `🎲 Draft des critères — ${nomDraft}` : nomTour}
                 <span className="ml-2 text-sm font-normal text-muted">
-                  {config?.label} · erreurs ✕ {erreurs.X} / ○ {erreurs.O}
+                  {config?.label}
+                  {phase === "draft"
+                    ? ` · critère ${(draft?.etape ?? 0) + 1}/6`
+                    : ` · erreurs ✕ ${erreurs.X} / ○ ${erreurs.O}`}
                 </span>
               </p>
               {secondes !== null && deadline && !fin && (
@@ -201,7 +247,7 @@ export default function Morpion() {
                 </p>
               )}
             </div>
-            {config && !fin && (
+            {config && !fin && phase === "jeu" && (
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-high">
                 <div className="h-full rounded-full bg-primary transition-[width] duration-300"
                   style={{ width: `${Math.min(100, ((secondes ?? config.secondesParTour) / config.secondesParTour) * 100)}%` }} />
@@ -210,24 +256,28 @@ export default function Morpion() {
 
             <div className="mt-5 grid grid-cols-[minmax(52px,72px)_repeat(3,minmax(0,1fr))] gap-1.5 sm:gap-2">
               <div />
-              {colonnes.map(c => (
-                <div key={`${c.type}-${c.valeur}`}
-                  className="flex items-center justify-center rounded-xl bg-surface-high px-1 py-2 text-center font-label text-[11px] font-bold uppercase leading-tight tracking-wide sm:text-xs">
-                  {ICONES[c.type]} {c.valeur}
+              {colonnes.map((c, ci) => (
+                <div key={`col-${ci}`}
+                  className={`flex items-center justify-center rounded-xl px-1 py-2 text-center font-label text-[11px] font-bold uppercase leading-tight tracking-wide sm:text-xs ${
+                    phase === "draft" && emplacement?.axe === "colonnes" && emplacement.index === ci
+                      ? "bg-primary/25 ring-2 ring-primary" : "bg-surface-high"}`}>
+                  {c ? `${ICONES[c.type]} ${c.valeur}` : "？"}
                 </div>
               ))}
               {lignes.map((ligne, li) => (
-                <Fragment key={`ligne-${ligne.valeur}`}>
+                <Fragment key={`ligne-${li}`}>
                   <div
-                    className="flex items-center justify-center rounded-xl bg-surface-high px-1 py-2 text-center font-label text-[11px] font-bold uppercase leading-tight tracking-wide sm:text-xs">
-                    {ICONES[ligne.type]} {ligne.valeur}
+                    className={`flex items-center justify-center rounded-xl px-1 py-2 text-center font-label text-[11px] font-bold uppercase leading-tight tracking-wide sm:text-xs ${
+                      phase === "draft" && emplacement?.axe === "lignes" && emplacement.index === li
+                        ? "bg-primary/25 ring-2 ring-primary" : "bg-surface-high"}`}>
+                    {ligne ? `${ICONES[ligne.type]} ${ligne.valeur}` : "？"}
                   </div>
                   {[0, 1, 2].map(ci => {
                     const i = li * 3 + ci;
                     const c = cases[i];
                     const gagne = ligneGagnante?.includes(i);
                     return (
-                      <button key={i} disabled={!!c?.symbole || !!fin || busy}
+                      <button key={i} disabled={phase !== "jeu" || !!c?.symbole || !!fin || busy}
                         onClick={() => { setSelection(i); setSaisie(""); }}
                         className={`flex min-h-24 flex-col items-center justify-center rounded-xl p-1.5 text-center ring-1 transition sm:min-h-32 ${
                           gagne ? "bg-primary/30 ring-2 ring-primary"
@@ -254,14 +304,40 @@ export default function Morpion() {
               ))}
             </div>
 
-            {message && <p className="mt-4 text-center font-semibold">{message}</p>}
-
-            {selection !== null && !fin && (
+            {phase === "draft" && emplacement && (
               <div className="mt-6 rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/40 sm:p-6">
                 <p className="text-center font-semibold">
-                  {ICONES[lignes[Math.floor(selection / 3)].type]} {lignes[Math.floor(selection / 3)].valeur}
+                  {nomDraft} : choisis le critère de la{" "}
+                  {emplacement.axe === "colonnes" ? "colonne" : "ligne"} {emplacement.index + 1}
+                </p>
+                <p className="mt-1 text-center text-sm text-muted">
+                  Équipe, nation, coupe, « j&apos;ai joué avec » ou poste — chaque proposition
+                  laisse une grille jouable.
+                </p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {propositions.map(c => (
+                    <button key={`${c.type}-${c.cle}`} disabled={busy}
+                      onClick={() => void choisirCritere(c)}
+                      className="rounded-2xl bg-background px-4 py-3 text-left ring-1 ring-white/10 transition hover:ring-primary disabled:opacity-40">
+                      <span className="text-xs font-bold uppercase tracking-wide text-primary-bright">
+                        {ICONES[c.type]} {CATEGORIES[c.type]}
+                      </span>
+                      <span className="block font-display font-bold">{c.valeur}</span>
+                    </button>
+                  ))}
+                </div>
+                {busy && <p className="mt-3 text-center text-sm text-muted">Choix en cours…</p>}
+              </div>
+            )}
+
+            {message && <p className="mt-4 text-center font-semibold">{message}</p>}
+
+            {phase === "jeu" && selection !== null && !fin && (
+              <div className="mt-6 rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/40 sm:p-6">
+                <p className="text-center font-semibold">
+                  {ICONES[lignes[Math.floor(selection / 3)]!.type]} {lignes[Math.floor(selection / 3)]!.valeur}
                   {" × "}
-                  {ICONES[colonnes[selection % 3].type]} {colonnes[selection % 3].valeur}
+                  {ICONES[colonnes[selection % 3]!.type]} {colonnes[selection % 3]!.valeur}
                   {" — qui correspond aux deux ?"}
                 </p>
                 <div className="relative mx-auto mt-4 max-w-md">
@@ -294,7 +370,7 @@ export default function Morpion() {
                 </div>
               </div>
             )}
-            {selection === null && !fin && (
+            {phase === "jeu" && selection === null && !fin && (
               <p className="mt-6 text-center text-muted">Choisis une case libre pour jouer ton tour.</p>
             )}
 

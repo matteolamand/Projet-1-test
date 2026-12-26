@@ -41,6 +41,8 @@ export const repondreJeu = (partieId: string, manche: number, action: "indice" |
 export const classement = () => api("/api/classement");
 export const nouvellePartieMorpion = (mode: string = "intermediaire", adversaire: string = "ordinateur") =>
   api("/api/jeu/morpion/nouvelle", { method: "POST", body: JSON.stringify({ mode, adversaire }) });
+export const choisirCritereMorpion = (partieId: string, type: string, cle: string) =>
+  api("/api/jeu/morpion/draft", { method: "POST", body: JSON.stringify({ partieId, type, cle }) });
 export const repondreMorpion = (partieId: string, caseIndex: number, choix?: string, action: "repondre" | "timeout" = "repondre") =>
   api("/api/jeu/morpion/repondre", { method: "POST", body: JSON.stringify({ partieId, caseIndex, choix, action }) });
 export const mesDuels = () => api("/api/duels");
