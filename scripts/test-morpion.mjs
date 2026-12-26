@@ -4,7 +4,9 @@
 // Lancer : npx jiti scripts/test-morpion.mjs
 import assert from "node:assert";
 import {
-  MODES_MORPION, NOMS_JOUEURS_MORPION, PALMARES_MORPION, PROFILS_MORPION,
+  ANCRES_DRAFT_MORPION, CLUBS_DRAFT_MORPION, CRITERES_DRAFT_MORPION,
+  MODES_MORPION, NATIONS_DRAFT_MORPION, NOMS_JOUEURS_MORPION,
+  PALMARES_MORPION, PROFILS_MORPION,
   appliquerChoixDraft, choixDraftOrdinateur, correspond, coupOrdinateur,
   draftVideMorpion, emplacementDraft, gagnant, genererGrille,
   grilleDepuisDraft, ligneGagnante, normaliserNomMorpion,
@@ -51,6 +53,33 @@ assert.ok(!correspond("Gianluigi Donnarumma",
 assert.ok(PROFILS_MORPION.filter(p => p.coequipiers.size >= 5).length >= 20,
   "ancres coéquipier trop peu nombreuses");
 assert.equal(trouverJoueur(""), null);
+
+// Pools curatés du draft (demande Matteo) : ~20 grands clubs, ~20 grandes
+// nations, coupes majeures, grands noms pour « j'ai joué avec ».
+{
+  const parType = t => CRITERES_DRAFT_MORPION.filter(c => c.type === t);
+  assert.equal(parType("club").length, CLUBS_DRAFT_MORPION.length);
+  assert.ok(parType("club").length >= 20 && parType("club").length <= 22);
+  assert.equal(parType("nationalite").length, NATIONS_DRAFT_MORPION.length);
+  assert.ok(parType("nationalite").length >= 20 && parType("nationalite").length <= 22);
+  assert.deepEqual(parType("coequipier").map(c => c.valeur.replace("Joué avec ", "")).sort(),
+    [...ANCRES_DRAFT_MORPION].sort());
+  for (const cle of ["ligue-des-champions", "ligue-europa", "coupe-du-monde",
+    "euro", "ligue-1", "premier-league", "liga", "serie-a", "bundesliga",
+    "copa-america", "ballon-or"])
+    assert.ok(parType("coupe").some(c => c.cle === cle), `coupe ${cle} absente du draft`);
+  // Exemples des nouvelles coupes, vainqueurs avérés.
+  const coupe = cle => ({ type: "coupe", cle, valeur: PALMARES_MORPION[cle].label });
+  assert.ok(correspond("Ademola Lookman", coupe("ligue-europa"), nat("Nigéria", "nigeria")));
+  assert.ok(correspond("Eden Hazard", coupe("ligue-1"), nat("Belgique", "belgique")));
+  assert.ok(correspond("Erling Haaland", coupe("premier-league"), nat("Norvège", "norvege")));
+  assert.ok(correspond("Lamine Yamal", coupe("liga"), nat("Espagne", "espagne")));
+  assert.ok(correspond("Victor Osimhen", coupe("serie-a"), nat("Nigéria", "nigeria")));
+  assert.ok(correspond("Harry Kane", coupe("bundesliga"), nat("Angleterre", "angleterre")));
+  assert.ok(correspond("Lionel Messi", coupe("copa-america"), nat("Argentine", "argentine")));
+  assert.ok(!correspond("Neymar", coupe("copa-america"), nat("Brésil", "bresil")),
+    "Neymar n'a pas gagné la Copa América");
+}
 
 // Grilles : 3×3, critères distincts, minimum de solutions par mode, et
 // remplissables par 9 joueurs différents (appariement vérifié en rejouant

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Nav from "@/components/Nav";
 import { choisirCritereMorpion, nouvellePartieMorpion, repondreMorpion, session } from "@/lib/store";
+import { logoClub } from "@/lib/logos-clubs";
 
 // Morpion foot refondu (2026-12-26) dans l'esprit des sites de football
 // tic-tac-toe : d'abord le DRAFT des critères (chaque joueur choisit tour à
@@ -40,6 +41,89 @@ const CATEGORIES: Record<string, string> = {
 };
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+
+// En-têtes visuels (demande Matteo) : logo du club, drapeau encadré de la
+// nation, trophée dessiné pour la coupe, initiales pour « joué avec »,
+// pictogramme de poste — toujours avec le libellé en dessous / en aria.
+const DRAPEAUX_NATIONS: Record<string, string> = {
+  france: "fr", espagne: "es", angleterre: "gb-eng", allemagne: "de",
+  portugal: "pt", bresil: "br", italie: "it", "pays bas": "nl",
+  belgique: "be", argentine: "ar", danemark: "dk", maroc: "ma",
+  suede: "se", croatie: "hr", uruguay: "uy", japon: "jp", suisse: "ch",
+  pologne: "pl", senegal: "sn", norvege: "no",
+};
+const COUPES_VISUEL: Record<string, { sigle: string; couleur: string }> = {
+  "ligue-des-champions": { sigle: "LDC", couleur: "#7db4ff" },
+  "ligue-europa": { sigle: "UEL", couleur: "#ffb35c" },
+  "coupe-du-monde": { sigle: "CDM", couleur: "#f6e27a" },
+  euro: { sigle: "EURO", couleur: "#8fe3c0" },
+  "ligue-1": { sigle: "L1", couleur: "#d7f75b" },
+  "premier-league": { sigle: "PL", couleur: "#c792ff" },
+  liga: { sigle: "LIGA", couleur: "#ff9d9d" },
+  "serie-a": { sigle: "SA", couleur: "#9dd8ff" },
+  bundesliga: { sigle: "BL", couleur: "#ff8f8f" },
+  "copa-america": { sigle: "COPA", couleur: "#7de8d8" },
+  "ballon-or": { sigle: "BO", couleur: "#ffd700" },
+};
+function VisuelCritere({ critere, taille = 40 }: { critere: Critere; taille?: number }) {
+  const style = { width: taille, height: taille };
+  if (critere.type === "club") {
+    const logo = logoClub(critere.valeur === "AC Milan" ? "Milan AC" : critere.valeur);
+    if (logo) return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={logo} alt="" aria-hidden style={style}
+        className="shrink-0 object-contain drop-shadow" loading="lazy" decoding="async" />
+    );
+  }
+  if (critere.type === "nationalite" && DRAPEAUX_NATIONS[critere.cle]) return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/drapeaux-encadres/${DRAPEAUX_NATIONS[critere.cle]}.svg`} alt="" aria-hidden
+      style={{ width: taille * 1.25, height: taille }}
+      className="shrink-0 object-contain" loading="lazy" decoding="async" />
+  );
+  if (critere.type === "coupe") {
+    const v = COUPES_VISUEL[critere.cle] ?? { sigle: "🏆", couleur: "#f6e27a" };
+    return (
+      <svg viewBox="0 0 48 48" style={style} className="shrink-0" aria-hidden role="img">
+        <path d="M14 6h20v6c0 7-4.5 12-10 12S14 19 14 12V6z" fill={v.couleur} opacity="0.92" />
+        <path d="M14 9H8c0 7 3.5 11 8 12M34 9h6c0 7-3.5 11-8 12" fill="none"
+          stroke={v.couleur} strokeWidth="3" strokeLinecap="round" />
+        <path d="M24 24v7M16 38h16M19 31h10l2 7H17l2-7z" fill={v.couleur} />
+        <text x="24" y="17" textAnchor="middle" fontSize={v.sigle.length > 3 ? 6.5 : 8}
+          fontWeight="900" fill="#171106">{v.sigle}</text>
+      </svg>
+    );
+  }
+  if (critere.type === "coequipier") {
+    const nom = critere.valeur.replace("Joué avec ", "");
+    const initiales = nom.split(" ").map(m => m[0]).slice(0, 2).join("");
+    return (
+      <span style={style} aria-hidden
+        className="flex shrink-0 items-center justify-center rounded-full bg-primary/20 font-display text-sm font-black text-primary-bright ring-1 ring-primary/50">
+        {initiales}
+      </span>
+    );
+  }
+  return <span style={style} aria-hidden className="flex shrink-0 items-center justify-center text-2xl">{ICONES[critere.type]}</span>;
+}
+function EnteteCritere({ critere, actif }: { critere: Critere | null; actif?: boolean }) {
+  return (
+    <div role={critere ? "img" : undefined}
+      aria-label={critere ? `${CATEGORIES[critere.type]} : ${critere.valeur}` : undefined}
+      title={critere?.valeur}
+      className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center ${
+        actif ? "bg-primary/25 ring-2 ring-primary" : "bg-surface-high"}`}>
+      {critere ? (
+        <>
+          <VisuelCritere critere={critere} taille={38} />
+          <span className="w-full break-words font-label text-[10px] font-bold uppercase leading-tight tracking-wide sm:text-[11px]">
+            {critere.valeur}
+          </span>
+        </>
+      ) : <span className="py-3 text-lg text-muted">？</span>}
+    </div>
+  );
+}
 
 export default function Morpion() {
   const [mode, setMode] = useState<string>("intermediaire");
@@ -254,24 +338,16 @@ export default function Morpion() {
               </div>
             )}
 
-            <div className="mt-5 grid grid-cols-[minmax(52px,72px)_repeat(3,minmax(0,1fr))] gap-1.5 sm:gap-2">
+            <div className="mt-5 grid grid-cols-[minmax(64px,84px)_repeat(3,minmax(0,1fr))] gap-1.5 sm:gap-2">
               <div />
               {colonnes.map((c, ci) => (
-                <div key={`col-${ci}`}
-                  className={`flex items-center justify-center rounded-xl px-1 py-2 text-center font-label text-[11px] font-bold uppercase leading-tight tracking-wide sm:text-xs ${
-                    phase === "draft" && emplacement?.axe === "colonnes" && emplacement.index === ci
-                      ? "bg-primary/25 ring-2 ring-primary" : "bg-surface-high"}`}>
-                  {c ? `${ICONES[c.type]} ${c.valeur}` : "？"}
-                </div>
+                <EnteteCritere key={`col-${ci}`} critere={c}
+                  actif={phase === "draft" && emplacement?.axe === "colonnes" && emplacement.index === ci} />
               ))}
               {lignes.map((ligne, li) => (
                 <Fragment key={`ligne-${li}`}>
-                  <div
-                    className={`flex items-center justify-center rounded-xl px-1 py-2 text-center font-label text-[11px] font-bold uppercase leading-tight tracking-wide sm:text-xs ${
-                      phase === "draft" && emplacement?.axe === "lignes" && emplacement.index === li
-                        ? "bg-primary/25 ring-2 ring-primary" : "bg-surface-high"}`}>
-                    {ligne ? `${ICONES[ligne.type]} ${ligne.valeur}` : "？"}
-                  </div>
+                  <EnteteCritere critere={ligne}
+                    actif={phase === "draft" && emplacement?.axe === "lignes" && emplacement.index === li} />
                   {[0, 1, 2].map(ci => {
                     const i = li * 3 + ci;
                     const c = cases[i];
@@ -318,11 +394,15 @@ export default function Morpion() {
                   {propositions.map(c => (
                     <button key={`${c.type}-${c.cle}`} disabled={busy}
                       onClick={() => void choisirCritere(c)}
-                      className="rounded-2xl bg-background px-4 py-3 text-left ring-1 ring-white/10 transition hover:ring-primary disabled:opacity-40">
-                      <span className="text-xs font-bold uppercase tracking-wide text-primary-bright">
-                        {ICONES[c.type]} {CATEGORIES[c.type]}
+                      aria-label={`${CATEGORIES[c.type]} : ${c.valeur}`}
+                      className="flex items-center gap-3 rounded-2xl bg-background px-4 py-3 text-left ring-1 ring-white/10 transition hover:ring-primary disabled:opacity-40">
+                      <VisuelCritere critere={c} taille={42} />
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold uppercase tracking-wide text-primary-bright">
+                          {CATEGORIES[c.type]}
+                        </span>
+                        <span className="block break-words font-display font-bold">{c.valeur}</span>
                       </span>
-                      <span className="block font-display font-bold">{c.valeur}</span>
                     </button>
                   ))}
                 </div>

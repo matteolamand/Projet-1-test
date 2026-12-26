@@ -179,6 +179,83 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Rodri", "Ousmane Dembélé",
     ],
   },
+  // Coupes ajoutées à la demande de Matteo (2026-12-26 soir) : vainqueurs
+  // avérés présents dans le pool, liste limitée et non exhaustive comme
+  // ci-dessus. Un croisement coupe × club reste deux faits séparés.
+  "ligue-europa": {
+    label: "Vainqueur Ligue Europa",
+    joueurs: [
+      "Eden Hazard", "N'Golo Kanté", "Olivier Giroud", "Paul Pogba",
+      "Ademola Lookman", "Charles De Ketelaere", "Gianluca Scamacca",
+      "Son Heung-min", "Cristian Romero", "James Maddison",
+      "Dominic Solanke", "Brennan Johnson", "Antoine Griezmann",
+      "Jan Oblak", "Koke",
+    ],
+  },
+  "ligue-1": {
+    label: "Champion de Ligue 1",
+    joueurs: [
+      "Kylian Mbappé", "Ousmane Dembélé", "Marquinhos", "Achraf Hakimi",
+      "Vitinha", "Khvicha Kvaratskhelia", "Neymar", "Ángel Di María",
+      "Olivier Giroud", "Eden Hazard", "Gianluigi Donnarumma",
+      "Fabián Ruiz", "Bradley Barcola", "Désiré Doué",
+      "Warren Zaïre-Emery", "Lucas Hernandez", "Edinson Cavani",
+      "Zlatan Ibrahimović",
+    ],
+  },
+  "premier-league": {
+    label: "Champion de Premier League",
+    joueurs: [
+      "Mohamed Salah", "Virgil van Dijk", "Alisson Becker",
+      "Trent Alexander-Arnold", "Erling Haaland", "Kevin De Bruyne",
+      "Bernardo Silva", "Rúben Dias", "Phil Foden", "N'Golo Kanté",
+      "Riyad Mahrez", "Eden Hazard", "Olivier Giroud", "Gabriel Jesus",
+      "Rodri", "İlkay Gündoğan",
+    ],
+  },
+  liga: {
+    label: "Champion de Liga",
+    joueurs: [
+      "Lionel Messi", "Cristiano Ronaldo", "Karim Benzema", "Luka Modrić",
+      "Toni Kroos", "Sergio Ramos", "Jude Bellingham", "Vinícius Júnior",
+      "Robert Lewandowski", "Lamine Yamal", "Pedri", "Luis Suárez",
+      "Jan Oblak", "Koke", "Marcos Llorente", "Thibaut Courtois",
+      "Federico Valverde", "Dani Carvajal", "Éder Militão",
+      "Antonio Rüdiger", "Frenkie de Jong", "Raphinha", "Jules Koundé",
+    ],
+  },
+  "serie-a": {
+    label: "Champion de Serie A",
+    joueurs: [
+      "Lautaro Martínez", "Alessandro Bastoni", "Federico Dimarco",
+      "Henrikh Mkhitaryan", "Paul Pogba", "Cristiano Ronaldo",
+      "Romelu Lukaku", "Victor Osimhen", "Khvicha Kvaratskhelia",
+      "Scott McTominay", "Hakan Çalhanoğlu", "Marcus Thuram",
+      "Denzel Dumfries", "Stefan de Vrij", "Matteo Darmian",
+      "Giovanni Di Lorenzo", "Stanislav Lobotka",
+      "André-Frank Zambo Anguissa", "Alex Meret", "Leonardo Spinazzola",
+      "Rafael Leão", "Olivier Giroud", "Zlatan Ibrahimović", "Sandro Tonali",
+    ],
+  },
+  bundesliga: {
+    label: "Champion de Bundesliga",
+    joueurs: [
+      "Harry Kane", "Jamal Musiala", "Manuel Neuer", "Joshua Kimmich",
+      "Florian Wirtz", "Jeremie Frimpong", "Jonathan Tah",
+      "Edmond Tapsoba", "Patrik Schick", "Lukas Hradecky",
+      "Robert Lewandowski", "Leroy Sané", "Serge Gnabry", "Leon Goretzka",
+      "Alphonso Davies", "Dayot Upamecano", "Kim Min-jae", "Michael Olise",
+    ],
+  },
+  "copa-america": {
+    label: "Vainqueur Copa América",
+    joueurs: [
+      "Lionel Messi", "Ángel Di María", "Lautaro Martínez",
+      "Julián Alvarez", "Alisson Becker", "Marquinhos", "Gabriel Jesus",
+      "Richarlison", "Éder Militão", "Cristian Romero",
+      "Alexis Mac Allister", "Enzo Fernández",
+    ],
+  },
 };
 
 // Pool élargi : carrières connues (330 joueurs) + effectifs réels des
@@ -301,6 +378,35 @@ export interface Critere {
   cle: string;
 }
 
+// Pools curatés du draft (demande Matteo, 2026-12-26 soir) : une vingtaine
+// de grands clubs d'Europe, une vingtaine de grandes nations, les coupes
+// majeures et des grands noms pour « j'ai joué avec ». Les autres clubs et
+// nations du pool restent des réponses possibles, mais ne sont plus proposés
+// comme critères du draft.
+export const CLUBS_DRAFT_MORPION = [
+  "paris saint germain", "real madrid", "fc barcelone", "bayern munich",
+  "liverpool", "manchester city", "arsenal", "chelsea", "manchester united",
+  "inter milan", "ac milan", "juventus", "borussia dortmund",
+  "atletico de madrid", "tottenham", "bayer leverkusen", "naples", "ajax",
+  "benfica", "marseille", "newcastle",
+];
+export const NATIONS_DRAFT_MORPION = [
+  "france", "espagne", "angleterre", "allemagne", "portugal", "bresil",
+  "italie", "pays bas", "belgique", "argentine", "danemark", "maroc",
+  "suede", "croatie", "uruguay", "japon", "suisse", "pologne", "senegal",
+  "norvege",
+];
+// Grands noms uniquement, avec au moins 3 coéquipiers connus par la règle
+// stricte des périodes communes datées (vérifié par les tests).
+export const ANCRES_DRAFT_MORPION = [
+  "Kylian Mbappé", "Gianluigi Donnarumma", "Alisson Becker", "Marquinhos",
+  "Ousmane Dembélé", "Thibaut Courtois", "Erling Haaland", "Mohamed Salah",
+  "Jude Bellingham", "Robert Lewandowski", "Manuel Neuer", "Jules Koundé",
+  "Cody Gakpo", "Ibrahima Konaté", "Ryan Gravenberch", "İlkay Gündoğan",
+  "Bruno Guimarães", "Nuno Mendes", "Antonio Rüdiger",
+  "Pierre-Emerick Aubameyang",
+];
+
 // Pools de critères assez profonds pour des grilles jouables.
 function poolsCriteres() {
   const clubs = new Map<string, { joueurs: number; variantes: Map<string, number> }>();
@@ -337,13 +443,13 @@ function poolsCriteres() {
       if (e && !e.libelle) e.libelle = carte.info.nationalite;
     }
   return {
-    clubs: [...clubs.entries()].filter(([cle, e]) => e.joueurs >= 8 && !/^(jong|u\d+|reserve)/.test(cle))
+    clubs: [...clubs.entries()].filter(([cle, e]) => CLUBS_DRAFT_MORPION.includes(cle) && e.joueurs >= 8)
       .map(([cle, e]) => ({
         type: "club" as const, cle, joueurs: e.joueurs,
         valeur: LIBELLES_CLUBS[cle]
           ?? [...e.variantes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? cle,
       })),
-    nationalites: [...nationalites.entries()].filter(([, e]) => e.joueurs >= 6)
+    nationalites: [...nationalites.entries()].filter(([cle, e]) => NATIONS_DRAFT_MORPION.includes(cle) && e.joueurs >= 6)
       .map(([cle, e]) => ({ type: "nationalite" as const, cle,
         valeur: LIBELLES_NATIONALITES[cle] ?? e.libelle ?? cle, joueurs: e.joueurs })),
     postes: ["Gardien", "Défenseur", "Milieu", "Attaquant"]
@@ -357,7 +463,7 @@ function poolsCriteres() {
     // Ancres « j'ai joué avec X » : joueurs aux coéquipiers connus assez
     // nombreux pour croiser d'autres critères.
     coequipiers: PROFILS_MORPION
-      .filter(p => p.coequipiers.size >= 5)
+      .filter(p => ANCRES_DRAFT_MORPION.includes(p.nom) && p.coequipiers.size >= 3)
       .map(p => ({
         type: "coequipier" as const, cle: norm(p.nom),
         valeur: `Joué avec ${p.nom}`, joueurs: p.coequipiers.size,
@@ -622,7 +728,7 @@ for (const c of TOUS_CRITERES) {
 // emplacement serait trop lent côté serveur.
 function echantillonCriteres(aleatoire: () => number): CriterePool[] {
   const quotas: Record<TypeCritereMorpion, number> = {
-    club: 26, nationalite: 16, poste: 4, coupe: 4, coequipier: 20,
+    club: 21, nationalite: 20, poste: 4, coupe: 11, coequipier: 20,
   };
   const sortie: CriterePool[] = [];
   for (const [type, pool] of CRITERES_PAR_TYPE) {
@@ -731,16 +837,16 @@ export function propositionsDraftMorpion(
   for (const c of [...draft.lignes, ...draft.colonnes])
     if (c) parType.set(c.type, (parType.get(c.type) ?? 0) + 1);
   const quotas: Record<TypeCritereMorpion, number> = config.id === "facile"
-    ? { club: 4, nationalite: 4, poste: 2, coupe: 3, coequipier: 4 }
-    : { club: 4, nationalite: 4, poste: 2, coupe: 3, coequipier: 5 };
+    ? { club: 4, nationalite: 4, poste: 2, coupe: 4, coequipier: 4 }
+    : { club: 4, nationalite: 4, poste: 2, coupe: 4, coequipier: 5 };
   const echantillon: CriterePool[] = [];
   for (const type of Object.keys(quotas) as TypeCritereMorpion[]) {
     if ((parType.get(type) ?? 0) >= MAX_PAR_TYPE[type]) continue;
     const pool = TOUS_CRITERES.filter(c => c.type === type && !deja.has(cleCritere(c)));
-    const tries = config.id === "difficile"
-      ? melanger(pool, aleatoire)
-      : melanger([...pool].sort((a, b) => b.joueurs - a.joueurs)
-          .slice(0, Math.max(quotas[type] * 3, 12)), aleatoire);
+    // Pool curaté tiré en entier : les 21 clubs, 20 nations, 11 coupes et
+    // 20 grands noms doivent tous pouvoir sortir, pas seulement les plus
+    // profonds. La complétion jouable reste le filtre.
+    const tries = melanger(pool, aleatoire);
     echantillon.push(...tries.slice(0, quotas[type]));
   }
   const retenues: PropositionDraft[] = [];
