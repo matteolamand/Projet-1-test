@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Nav from "@/components/Nav";
+import ChoixAlbumPoints from "@/components/ChoixAlbumPoints";
 import { nouvellePartieMorpion, repondreMorpion, session } from "@/lib/store";
 
 interface Critere { type: string; valeur: string }
@@ -40,6 +41,7 @@ export default function Morpion() {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
         <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
         <h1 className="mt-2 font-display text-4xl font-black">❌⭕ Morpion foot</h1>
+        <ChoixAlbumPoints />
         <p className="mt-2 text-muted">
           Pour placer ta croix, nomme un joueur qui correspond au club de la ligne <em>et</em> à la nationalité de la colonne.
           Victoire = 300 points et 1 pack bonus !

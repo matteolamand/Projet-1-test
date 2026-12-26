@@ -3,11 +3,12 @@ import { ObjectId } from "mongodb";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { crediterCoins } from "@/lib/coins-serveur";
+import { crediterMiniJeu, estAlbumPoints } from "@/lib/points-serveur";
 import { correspond, coupOrdinateur, gagnant } from "@/lib/morpion-serveur";
 export async function POST(req: Request) {
   const email = await emailSession();
   if (!email) return NextResponse.json({ erreur: "Connecte-toi pour jouer." }, { status: 401 });
-  const { partieId, caseIndex, choix } = await req.json().catch(() => ({}));
+  const { partieId, caseIndex, choix, album } = await req.json().catch(() => ({}));
   const db = await getDb();
   if (!db || !ObjectId.isValid(partieId ?? ""))
     return NextResponse.json({ erreur: "Partie introuvable." }, { status: 404 });
@@ -36,6 +37,12 @@ export async function POST(req: Request) {
   const packsBonus = resultat === "X" ? 1 : 0;
   if (terminee && packsBonus)
     await db.collection("bonus_packs").insertOne({ email, nombre: packsBonus, source: "morpion", date: new Date() });
+  const albumPoints = estAlbumPoints(album) ? album : "ligue-des-champions";
+  let pointsAlbum = 0;
+  if (resultat === "X") {
+    const r = await crediterMiniJeu(db, email, albumPoints, "Morpion foot", partie._id.toString());
+    if (r.credite) pointsAlbum = 5;
+  }
   const coinsGagnes = terminee ? (resultat === "X" ? 60 : resultat === "nul" ? 30 : 10) : 0;
   if (coinsGagnes) await crediterCoins(db, email, coinsGagnes, "morpion", "Morpion foot");
   await db.collection("parties").updateOne({ _id: partie._id },
@@ -43,7 +50,7 @@ export async function POST(req: Request) {
   const meilleur = await db.collection("parties").find({ email, jeu: "morpion", terminee: true })
     .sort({ score: -1 }).limit(1).toArray();
   return NextResponse.json({
-    correct, coupOrdi, resultat, score, terminee, packsBonus, coinsGagnes,
+    correct, coupOrdi, resultat, score, terminee, packsBonus, coinsGagnes, pointsAlbum, albumPoints,
     meilleurScore: Math.max(score, meilleur[0]?.score ?? 0),
     cases: grille.cases.map((c: { choix: string[]; symbole: string | null; joueurPlace: string | null }) =>
       ({ choix: c.choix, symbole: c.symbole, joueurPlace: c.joueurPlace })),

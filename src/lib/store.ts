@@ -32,13 +32,23 @@ export const placerOffre = (slug: string, montant: number) =>
 export interface EtatEnchere { slug: string; fin: number; terminee: boolean; offreActuelle: number; nbOffres: number; jeMene: boolean; jaiEncheri: boolean; pasMinimum: number }
 export const mesAlbums = () => api("/api/albums");
 export const ouvrirPack = (album: string) => api("/api/packs", { method: "POST", body: JSON.stringify({ album }) });
+export const ameliorerCarte = (carteId: string, album: string, niveauAttendu: number) =>
+  api("/api/ameliorer", { method: "POST", body: JSON.stringify({ carteId, album, niveauAttendu }) });
+// Album qui reçoit les points de mini-jeu gagné (choix du joueur, étape 3).
+export function albumPointsChoisi(): string {
+  try { const a = localStorage.getItem("cc-album-points");
+    return a === "ligue-1" ? a : "ligue-des-champions"; } catch { return "ligue-des-champions"; }
+}
+export function choisirAlbumPoints(album: string) {
+  try { localStorage.setItem("cc-album-points", album); } catch {}
+}
 export const nouvellePartie = () => api("/api/jeu/nouvelle", { method: "POST" });
 export const repondreJeu = (partieId: string, manche: number, choix: string, indices: number) =>
-  api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices }) });
+  api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices, album: albumPointsChoisi() }) });
 export const classement = () => api("/api/classement");
 export const nouvellePartieMorpion = () => api("/api/jeu/morpion/nouvelle", { method: "POST" });
 export const repondreMorpion = (partieId: string, caseIndex: number, choix: string) =>
-  api("/api/jeu/morpion/repondre", { method: "POST", body: JSON.stringify({ partieId, caseIndex, choix }) });
+  api("/api/jeu/morpion/repondre", { method: "POST", body: JSON.stringify({ partieId, caseIndex, choix, album: albumPointsChoisi() }) });
 export const mesDuels = () => api("/api/duels");
 export const defier = (adversaire: string) => api("/api/duels", { method: "POST", body: JSON.stringify({ adversaire }) });
 export const questionsDuel = (id: string) => api(`/api/duels/repondre?id=${id}`);
@@ -46,10 +56,10 @@ export const repondreDuel = (duelId: string, reponses: number[]) =>
   api("/api/duels/repondre", { method: "POST", body: JSON.stringify({ duelId, reponses }) });
 export const nouvellePartieIndices = () => api("/api/jeu/indices/nouvelle", { method: "POST" });
 export const repondreIndices = (partieId: string, manche: number, choix: string, indices: number) =>
-  api("/api/jeu/indices/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices }) });
+  api("/api/jeu/indices/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices, album: albumPointsChoisi() }) });
 export const nouvellePartieQuiz = () => api("/api/jeu/quiz/nouvelle", { method: "POST" });
 export const repondreQuiz = (partieId: string, choix: number) =>
-  api("/api/jeu/quiz/repondre", { method: "POST", body: JSON.stringify({ partieId, choix }) });
+  api("/api/jeu/quiz/repondre", { method: "POST", body: JSON.stringify({ partieId, choix, album: albumPointsChoisi() }) });
 export const mesCoins = () => api("/api/coins");
 export const acheterPackCoins = (quantite: number) =>
   api("/api/coins", { method: "POST", body: JSON.stringify({ quantite }) });

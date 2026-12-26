@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
+import ChoixAlbumPoints from "@/components/ChoixAlbumPoints";
 const JEUX = [
   { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Retrouve le joueur à partir des clubs de sa carrière, dans l'ordre. 5 manches, indices progressifs, packs bonus dès 300 points." },
   { href: "/jeu/morpion", icone: "❌⭕", nom: "Morpion foot", desc: "Club × nationalité : nomme le joueur qui correspond aux deux critères pour placer ta croix. Victoire = 1 pack bonus." },
@@ -14,6 +15,7 @@ export default function MiniJeux() {
         <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">Mode jeu</p>
         <h1 className="mt-2 font-display text-4xl font-black">Mini-jeux</h1>
         <p className="mt-2 text-muted">Joue, marque des points, gagne des Coins 🪙 et des packs bonus pour tes albums.</p>
+        <ChoixAlbumPoints />
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {JEUX.map(j => j.href === "#" ? (
             <div key={j.nom} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-6 opacity-60 ring-1 ring-white/10">

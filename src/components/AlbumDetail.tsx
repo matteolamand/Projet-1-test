@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
-import { ALBUMS, PALIERS } from "@/lib/albums";
+import { ALBUMS } from "@/lib/albums";
+import { COUTS_AMELIORATION, NIVEAUX_CARTES } from "@/lib/config-jeu";
 import { couleursClub } from "@/lib/couleurs-clubs";
 import CarteAlbum from "@/components/CarteAlbum";
 import FocusCarte from "@/components/FocusCarte";
@@ -25,10 +26,13 @@ export default function AlbumPage({ id }: { id: string }) {
   const [message, setMessage] = useState("");
   const [clubChoisi, setClubChoisi] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [pointsAlbum, setPointsAlbum] = useState(0);
+  const [mission, setMission] = useState<{ faite: boolean; points: number } | null>(null);
   const carteFocus = focusId ? album?.cartes.find(c => c.id === focusId) : undefined;
 
   const charger = () => mesAlbums().then(d => {
     setExemplaires(d.exemplaires); setNiveaux(d.niveaux ?? {}); setConnecte(d.connecte); setPackOffert(d.packs ?? null);
+    setPointsAlbum(d.pointsParAlbum?.[id] ?? 0); setMission(d.missions?.[id] ?? null);
     setPacksRestants(d.packs ? (d.packs.boostersParAlbum?.[id]?.restants ?? 0) + (d.packs.offerts ?? 0) + (d.packs.bonus ?? 0) + (d.packs.achetes ?? 0) : 0);
   }).catch(() => {});
   useEffect(() => { charger(); }, []);
@@ -47,6 +51,13 @@ export default function AlbumPage({ id }: { id: string }) {
     try {
       const d = await ouvrirPack(album!.id);
       setTirage(d.cartes); setPacksRestants(d.packsRestants); setPackOffert(d.packs ?? null);
+      if (typeof d.soldePoints === "number") setPointsAlbum(d.soldePoints);
+      const gains = [
+        d.pointsGagnes ? `+${d.pointsGagnes} points de doublons` : "",
+        d.missionPoints ? `+${d.missionPoints} points de mission du jour` : "",
+        ...(d.clubsCompletes ?? []).map((c: string) => `🏆 Club complété : ${c} (+200 points)`),
+      ].filter(Boolean);
+      if (gains.length) setMessage(`⭐ ${gains.join(" · ")}`);
       charger();
     } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); }
   }
@@ -61,13 +72,21 @@ export default function AlbumPage({ id }: { id: string }) {
         Chances par carte : <strong className="text-[#f6e27a]">Icône 1 %</strong>,
         <strong className="text-[#f6e27a]"> Star 6 %</strong>,
         <strong className="text-[#f6e27a]"> Confirmé 18 %</strong>, Effectif 75 %.
-        Première carte d&apos;un joueur : niveau 1 Bronze.
+        Première carte d&apos;un joueur : niveau 1 Bronze. Doublon : +100/30/10/5 points selon la catégorie (Icône/Star/Confirmé/Effectif), à dépenser pour améliorer tes cartes.
       </p>
       {connecte && packOffert?.boostersParAlbum?.[album.id] && (
         <p className="mt-2 text-sm font-semibold text-primary-bright">
           🎴 Boosters du jour : {packOffert.boostersParAlbum[album.id].restants} / {packOffert.boostersParAlbum[album.id].parJour} restant{packOffert.boostersParAlbum[album.id].restants > 1 ? "s" : ""}
           {(packOffert.offerts ?? 0) + (packOffert.bonus ?? 0) + (packOffert.achetes ?? 0) > 0 &&
             ` · + ${(packOffert.offerts ?? 0) + (packOffert.bonus ?? 0) + (packOffert.achetes ?? 0)} en stock (bonus/Coins)`}
+        </p>
+      )}
+      {connecte && (
+        <p className="mt-2 text-sm font-semibold text-[#f6e27a]">
+          ⭐ {pointsAlbum} points dans cet album
+          {mission && (mission.faite
+            ? " · ✅ Mission du jour faite (+10)"
+            : ` · 🎯 Mission du jour : ouvre un booster (+${mission.points} points)`)}
         </p>
       )}
       {connecte ? (
@@ -168,15 +187,14 @@ export default function AlbumPage({ id }: { id: string }) {
           <>
             {parEquipe && clubChoisi ? navEquipe(false) : blocPack}
             <div className="mt-8 flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-muted">Niveaux (améliorations à l&apos;étape 3) :</span>
-              {PALIERS.map(p => (
-                <span key={p.nom} className="rounded-full px-3 py-1 font-bold ring-1"
-                  style={{ background: p.fond, color: p.texte, ["--tw-ring-color" as string]: p.couleur }}>
-                  Niveau {p.niveau} {p.nom} · {p.seuil}+
+              <span className="font-semibold text-muted">⭐ {pointsAlbum} points · Niveaux et coût d&apos;amélioration :</span>
+              {NIVEAUX_CARTES.map(n => (
+                <span key={n.nom} className="rounded-full bg-white/10 px-3 py-1 font-bold ring-1 ring-white/15">
+                  {n.niveau} {n.nom}{n.niveau < 8 ? ` → ${COUTS_AMELIORATION[n.niveau]} pts` : ""}
                 </span>
               ))}
             </div>
-            <p className="mt-6 text-sm text-muted">👆 Touche une carte que tu possèdes : elle s&apos;agrandit en plein écran, touche-la encore pour la retourner et voir stats et carrière au dos.</p>
+            <p className="mt-6 text-sm text-muted">👆 Touche une carte que tu possèdes : elle s&apos;agrandit en plein écran, touche-la encore pour la retourner, et améliore-la avec tes points de l&apos;album.</p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {visibles.map(carte => (exemplaires[carte.id] ?? 0) > 0 ? (
                 <button key={carte.id} type="button"
@@ -200,6 +218,11 @@ export default function AlbumPage({ id }: { id: string }) {
 
         {carteFocus && (
           <FocusCarte carte={carteFocus} exemplaires={exemplaires[carteFocus.id] ?? 1} niveauForce={niveaux[carteFocus.id]}
+            albumId={parEquipe && connecte ? album.id : undefined}
+            soldePoints={parEquipe && connecte ? pointsAlbum : undefined}
+            onAmeliore={(carteId, niveau, solde) => {
+              setNiveaux(n => ({ ...n, [carteId]: niveau })); setPointsAlbum(solde); charger();
+            }}
             onFermer={() => setFocusId(null)} />
         )}
       </main>

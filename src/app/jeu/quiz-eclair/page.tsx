@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Nav from "@/components/Nav";
+import ChoixAlbumPoints from "@/components/ChoixAlbumPoints";
 import { nouvellePartieQuiz, repondreQuiz, session } from "@/lib/store";
 
 interface Question { question: string; reponses: string[] }
@@ -57,6 +58,7 @@ export default function QuizEclair() {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
         <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
         <h1 className="mt-2 font-display text-4xl font-black">⚡ Quiz éclair</h1>
+        <ChoixAlbumPoints />
         <p className="mt-2 text-muted">
           10 questions, 10 secondes chacune. 50 points par bonne réponse + bonus de rapidité.
           600 points = 1 pack bonus, 850 = 2 packs !

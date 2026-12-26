@@ -11,8 +11,9 @@ export const NIVEAUX_CARTES = [
   { niveau: 7, nom: "Diamant", etoiles: 7, poussiereClub: false },
   { niveau: 8, nom: "Holographique", etoiles: 8, poussiereClub: false },
 ] as const;
-// Niveau affiché en attendant points/améliorations (étapes 2-3) :
-// seuils d'exemplaires, Diamant/Holographique réservés aux améliorations.
+// Niveau de départ des cartes déjà obtenues avant l'étape 3 : seuils
+// d'exemplaires conservés (migration douce), ensuite le niveau stocké
+// en base fait foi et monte par améliorations payées en points.
 export const SEUILS_NIVEAU_AFFICHE = [1, 3, 6, 10, 20, 35];
 export const NIVEAU_FIXE_CATEGORIE = { icone: 7, star: 6, coach: 4 } as const;
 export function niveauAffiche(exemplaires: number, categorie: string = "joueur"): number {
@@ -30,6 +31,10 @@ export const CATEGORIES_JOUEURS = [
   { id: "confirme", nom: "Confirmé", max: 90, chance: 0.18, pointsDoublon: 10 },
   { id: "effectif", nom: "Effectif", max: null, chance: 0.75, pointsDoublon: 5 },
 ] as const;
+// Étape 3 points par album : mission du jour = ouvrir 1 booster de
+// l'album (+10, une fois par jour et par album) ; mini-jeu gagné +5
+// (3 fois par jour et par album max, album choisi par le joueur) ;
+// club complété +200 une fois par saison. Voir points-serveur.ts.
 export const POINTS = { missionJour: 10, miniJeuGagne: 5, miniJeuxMaxParJour: 3, clubComplete: 200 };
 export const BOOSTERS = { parJourParAlbum: 2, cartesParBooster: 5 };
 // Étape 2 (albums et boosters) : saison en cours, albums à boosters propres.

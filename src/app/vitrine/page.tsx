@@ -10,7 +10,7 @@ interface EntreeVitrine { carteId: string; album: string; niveau: number; saison
 
 // Vitrine permanente (étape 2) : les cartes améliorées y restent pour
 // toujours, même après le renouvellement de saison des albums.
-// Les améliorations elles-mêmes arrivent à l'étape 3 ; les cartes déjà
+// Améliorations étape 3 depuis le mode focus de l'album ; les cartes déjà
 // montées par les anciens seuils y figurent dès maintenant.
 export default function Vitrine() {
   const [entrees, setEntrees] = useState<EntreeVitrine[] | null>(null);
@@ -30,7 +30,7 @@ export default function Vitrine() {
         <h1 className="mt-2 font-display text-4xl font-black">🏛️ Ma Vitrine</h1>
         <p className="mt-2 text-muted">
           Tes cartes améliorées, conservées pour toujours — même quand les albums
-          se renouvellent à chaque saison. Les améliorations arrivent à l&apos;étape suivante.
+          se renouvellent à chaque saison. Améliore une carte depuis son album avec les points de cet album, elle restera ici pour toujours.
         </p>
         {connecte === false && (
           <p className="mt-4 text-muted">Connecte-toi pour voir ta Vitrine. <Link className="text-primary" href="/connexion">Connexion →</Link></p>

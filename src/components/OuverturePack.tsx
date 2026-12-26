@@ -12,7 +12,7 @@ export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
   photoContain?: boolean; photoAction?: string; info?: InfoJoueur;
   exemplaires: number; nouveau: boolean; niveauCarte?: number; palier: string | null;
-  palierMonte: boolean; categorie?: "joueur" | "icone" | "coach" | "star"; numeroMaillot?: number;
+  palierMonte: boolean; points?: number; categorie?: "joueur" | "icone" | "coach" | "star"; numeroMaillot?: number;
 }
 
 // Démo du sachet 3D (page d'aperçu) : rotation au doigt, face et dos
@@ -108,7 +108,8 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
       : c.categorie === "star" ? "✍️ Star signée"
       : c.categorie === "coach" ? "🧠 Carte Coach" : null;
     const etat = c.nouveau ? "✨ Nouveau"
-      : c.palierMonte ? `⬆️ ${c.palier}` : `Doublon ×${c.exemplaires}`;
+      : c.palierMonte ? `⬆️ ${c.palier}`
+      : `Doublon ×${c.exemplaires}${c.points ? ` · +${c.points} points` : ""}`;
     return categorie ? `${categorie} · ${etat}` : etat;
   };
   const rendreCarte = (c: CarteTiree) => (

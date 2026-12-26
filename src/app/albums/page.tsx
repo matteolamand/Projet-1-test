@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import { classement, mesAlbums } from "@/lib/store";
-interface AlbumInfo { id: string; nom: string; icone: string; actif: boolean; total: number; possedees: number; saison?: string | null; boosters?: boolean; booster?: { restants: number; parJour: number } | null }
+interface AlbumInfo { id: string; nom: string; icone: string; actif: boolean; total: number; possedees: number; saison?: string | null; boosters?: boolean; booster?: { restants: number; parJour: number } | null; points?: number | null; mission?: { faite: boolean; points: number } | null }
 export default function Albums() {
   const [albums, setAlbums] = useState<AlbumInfo[]>([]);
   const [connecte, setConnecte] = useState<boolean | null>(null);
@@ -49,6 +49,9 @@ export default function Albums() {
                     <p className="mt-1 text-sm text-muted">{a.possedees} / {a.total} cartes · {pct} %{a.saison ? ` · saison ${a.saison}` : ""}</p>
                     {a.boosters && a.booster && (
                       <p className="mt-1 text-sm font-semibold text-primary-bright">🎴 Boosters du jour : {a.booster.restants} / {a.booster.parJour}</p>
+                    )}
+                    {a.boosters && a.points !== null && a.points !== undefined && (
+                      <p className="mt-1 text-sm font-semibold text-[#f6e27a]">⭐ {a.points} points{a.mission ? (a.mission.faite ? " · ✅ mission du jour faite" : ` · 🎯 mission du jour +${a.mission.points}`) : ""}</p>
                     )}
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
                       <div className="h-full origin-left bg-primary transition-transform" style={{ transform: `scaleX(${pct / 100})` }} />
