@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
 const JEUX = [
-  { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Joueur mystère : club de départ, poste, nationalité, parcours, stats… 4 réponses au choix, 5 manches, 3 essais, indices payants, packs bonus dès 300 points." },
+  { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Joueur mystère : club de départ, poste, nationalité, parcours, stats… 4 réponses au choix, 5 manches, −25 par faux (100 → 75 → 50 → 25), indices payants, packs bonus dès 300 points." },
   { href: "/jeu/morpion", icone: "❌⭕", nom: "Morpion foot", desc: "Club × nationalité : nomme le joueur qui correspond aux deux critères pour placer ta croix. Victoire = 1 pack bonus." },
   { href: "/jeu/quiz-eclair", icone: "⚡", nom: "Quiz éclair", desc: "10 questions foot en rafale, 10 secondes chacune, bonus de rapidité et séries. Packs bonus dès 600 points." },
   { href: "/jeu/4-indices", icone: "🖼️", nom: "4 indices 1 joueur", desc: "Club, nationalité, poste, fait marquant : 4 indices révélés un par un, un joueur à retrouver. Packs bonus dès 300 points." },

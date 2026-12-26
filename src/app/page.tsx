@@ -7,7 +7,7 @@ import { PHOTOS_LDC } from "@/lib/photos-ldc";
 import PackOffert from "@/components/PackOffert";
 
 const JEUX = [
-  { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Joueur mystère : indices variés, 3 essais par manche.", degrade: "from-[#2d4d31] to-surface" },
+  { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Joueur mystère : indices variés, −25 points par faux.", degrade: "from-[#2d4d31] to-surface" },
   { href: "/jeu/morpion", icone: "❌⭕", nom: "Morpion foot", desc: "Grille clubs × nationalités contre l'ordinateur.", degrade: "from-[#122e76] to-surface" },
   { href: "/jeu/quiz-eclair", icone: "⚡", nom: "Quiz éclair", desc: "10 questions, 10 secondes chacune, bonus de rapidité.", degrade: "from-[#4F1C51] to-surface" },
   { href: "/jeu/4-indices", icone: "🖼️", nom: "4 indices 1 joueur", desc: "Club, nationalité, poste, fait marquant : à toi de trouver.", degrade: "from-[#5a3d00] to-surface" },

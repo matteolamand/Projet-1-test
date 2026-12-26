@@ -1,6 +1,6 @@
 // Refonte « Qui suis-je ? » (2026-12-26, demande Matteo) : principe conservé,
 // mais joueurs plus variés/difficiles, indices progressifs variés (pas que
-// club après club, départ très jeune d'abord), 3 essais par manche avec
+// club après club, départ très jeune d'abord), 4 réponses possibles par manche avec
 // pénalité au lieu de perdre au premier faux. Quatre réponses plausibles
 // générées côté serveur, la réponse libre étant jugée trop compliquée.
 // Logique pure, testable ; l'état vit côté serveur dans la partie Mongo.
@@ -21,11 +21,11 @@ export interface JoueurMystere {
   star: boolean;
 }
 
-export const ESSAIS_MAX = 3;
+export const ESSAIS_MAX = 4; // les 4 choix peuvent être essayés
 export const POINTS_MANCHE = 100;
 export const COUT_INDICE = 12; // par indice supplémentaire
-export const PENALITE_ESSAI = 15; // par mauvaise réponse
-export const POINTS_MIN_MANCHE = 10;
+export const PENALITE_ESSAI = 25; // par mauvaise réponse (Matteo : 100 → 75 → 50 → 25)
+export const POINTS_MIN_MANCHE = 25; // plancher, même avec des indices payants
 
 const norm = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();

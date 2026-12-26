@@ -16,8 +16,10 @@ for (const j of POOL_QUI_SUIS_JE) {
 }
 assert.equal(pointsPotentiels(1, 0), 100);
 assert.equal(pointsPotentiels(2, 0), 88);
-assert.equal(pointsPotentiels(1, 1), 85);
-assert.equal(pointsPotentiels(7, 2), 10);
+assert.equal(pointsPotentiels(1, 1), 75);
+assert.equal(pointsPotentiels(1, 2), 50);
+assert.equal(pointsPotentiels(1, 3), 25);
+assert.equal(pointsPotentiels(7, 3), 25); // plancher même avec indices payants
 assert.ok(reponseCorrecte("mbappe", "Kylian Mbappé"));
 assert.ok(reponseCorrecte("Kylian Mbappe", "Kylian Mbappé"));
 assert.ok(!reponseCorrecte("Mbappé", "Kylian Mbappé") === false);

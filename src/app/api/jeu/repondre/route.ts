@@ -7,8 +7,8 @@ import { crediterMiniJeu } from "@/lib/points-serveur";
 import { ESSAIS_MAX, POOL_QUI_SUIS_JE, choixReponses, pointsPotentiels, reponseCorrecte } from "@/lib/qui-suis-je";
 
 // Actions "indice" (révèle le suivant, score potentiel dégressif) et
-// "reponse" parmi quatre choix plausibles (3 essais, −15 et choix désactivé
-// par faux, manche perdue seulement au 3e essai raté ou abandon).
+// "reponse" parmi quatre choix plausibles (−25 et choix désactivé par faux ;
+// après 3 faux, le dernier choix peut encore rapporter 25 points).
 // Tout est recalculé côté serveur.
 export async function POST(req: Request) {
   const email = await emailSession();

@@ -62,7 +62,7 @@ export default function Jeu() {
       const r: Resultat = await repondreJeu(partieId, index, action, choix);
       majManche(r);
       if (!r.mancheFinie) {
-        setMessage(`❌ Pas lui ! Plus que ${r.essaisRestants} essai${(r.essaisRestants ?? 0) > 1 ? "s" : ""} (−15 points). Un indice de plus ?`);
+        setMessage(`❌ Pas lui ! −25 points. Il reste ${r.essaisRestants} réponse${(r.essaisRestants ?? 0) > 1 ? "s" : ""} possible${(r.essaisRestants ?? 0) > 1 ? "s" : ""} pour ${r.pointsPotentiels} points.`);
         return;
       }
       setResultat(r); setScore(r.score ?? score); setMessage("");
@@ -82,7 +82,7 @@ export default function Jeu() {
         <p className="mt-2 text-muted">
           Un joueur mystère, des indices variés : club de départ très jeune, poste et époque,
           nationalité, parcours, statistiques, fait marquant… Choisis parmi 4 joueurs.
-          Chaque indice en plus coûte 12 points, tu as 3 essais par manche (−15 par faux).
+          Chaque indice en plus coûte 12 points. Une mauvaise réponse coûte 25 points : 100 au départ, 75 après un faux, 50 après deux, 25 après trois (plancher).
           300 points = 1 pack bonus, 450 = 2 packs, plus des Coins et +5 points communs si tu gagnes.
         </p>
 
@@ -119,7 +119,7 @@ export default function Jeu() {
           <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-white/10">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
               <span>Manche {index + 1} / {manches.length}</span>
-              <span>Essais : {"⚽".repeat(manche.essaisRestants)}{"·".repeat(3 - manche.essaisRestants)}</span>
+              <span>Essais : {"⚽".repeat(manche.essaisRestants)}{"·".repeat(4 - manche.essaisRestants)}</span>
               <span>Score : <strong className="text-foreground">{score}</strong> · Manche : <strong className="text-primary-bright">{manche.pointsPotentiels} pts</strong></span>
             </div>
 
