@@ -4,30 +4,56 @@ import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { crediterCoins } from "@/lib/coins-serveur";
 import { crediterMiniJeu } from "@/lib/points-serveur";
+import { ESSAIS_MAX, pointsPotentiels, reponseCorrecte } from "@/lib/qui-suis-je";
+
+// Refonte 2026-12-26 : actions "indice" (révèle le suivant, score potentiel
+// dégressif) et "reponse" (3 essais, pénalité par faux, manche perdue
+// seulement au 3e essai raté ou abandon). Tout est recalculé côté serveur.
 export async function POST(req: Request) {
   const email = await emailSession();
   if (!email) return NextResponse.json({ erreur: "Connecte-toi pour jouer." }, { status: 401 });
-  const { partieId, manche, choix, indices } = await req.json().catch(() => ({}));
+  const { partieId, manche, action, choix } = await req.json().catch(() => ({}));
   const db = await getDb();
   if (!db || !ObjectId.isValid(partieId ?? ""))
     return NextResponse.json({ erreur: "Partie introuvable." }, { status: 404 });
   const partie = await db.collection("parties").findOne({ _id: new ObjectId(partieId), email });
   if (!partie || partie.terminee) return NextResponse.json({ erreur: "Partie terminée." }, { status: 409 });
   const m = partie.manches[manche];
-  if (!m || m.repondu) return NextResponse.json({ erreur: "Manche déjà jouée." }, { status: 409 });
-  const correct = choix === m.joueur;
-  const points = correct ? Math.max(20, 100 - 20 * Math.max(0, (indices ?? 1) - 1)) : 0;
-  m.repondu = true; m.points = points;
+  if (!m || m.repondu || !Array.isArray(m.indices))
+    return NextResponse.json({ erreur: "Manche déjà jouée." }, { status: 409 });
+
+  if (action === "indice") {
+    if (m.indicesReveles < m.indices.length) m.indicesReveles += 1;
+    await db.collection("parties").updateOne({ _id: partie._id }, { $set: { manches: partie.manches } });
+    return NextResponse.json({
+      indices: m.indices.slice(0, m.indicesReveles), totalIndices: m.indices.length,
+      essaisRestants: ESSAIS_MAX - m.essaisRates,
+      pointsPotentiels: pointsPotentiels(m.indicesReveles, m.essaisRates),
+    });
+  }
+
+  const abandon = action === "abandon";
+  const correct = !abandon && reponseCorrecte(String(choix ?? ""), m.joueur);
+  if (!correct && !abandon) m.essaisRates += 1;
+  const mancheFinie = correct || abandon || m.essaisRates >= ESSAIS_MAX;
+  if (!mancheFinie) {
+    await db.collection("parties").updateOne({ _id: partie._id }, { $set: { manches: partie.manches } });
+    return NextResponse.json({
+      correct: false, mancheFinie: false, essaisRestants: ESSAIS_MAX - m.essaisRates,
+      pointsPotentiels: pointsPotentiels(m.indicesReveles, m.essaisRates),
+      indices: m.indices.slice(0, m.indicesReveles), totalIndices: m.indices.length,
+    });
+  }
+
+  m.repondu = true;
+  m.points = correct ? pointsPotentiels(m.indicesReveles, m.essaisRates) : 0;
   const score = partie.manches.reduce((s: number, x: { points: number }) => s + x.points, 0);
   const terminee = partie.manches.every((x: { repondu: boolean }) => x.repondu);
-  let packsBonus = 0;
-  let coinsGagnes = 0;
-  let pointsGagnes = 0;
-  if (terminee) {
+  let packsBonus = 0, coinsGagnes = 0, pointsGagnes = 0;
+  if (terminee && !partie.recompensesVersees) {
     packsBonus = score >= 450 ? 2 : score >= 300 ? 1 : 0;
     if (packsBonus)
       await db.collection("bonus_packs").insertOne({ email, nombre: packsBonus, source: "qui-suis-je", date: new Date() });
-    // Mini-jeu gagné (score >= 300) : +5 points solde commun, 3/jour au total.
     if (score >= 300) {
       const r = await crediterMiniJeu(db, email, "Qui suis-je ?", partie._id.toString());
       if (r.credite) pointsGagnes = 5;
@@ -35,10 +61,13 @@ export async function POST(req: Request) {
     coinsGagnes = Math.round(score / 5);
     if (coinsGagnes) await crediterCoins(db, email, coinsGagnes, "qui-suis-je", "Mini-jeu Qui suis-je ?");
   }
-  await db.collection("parties").updateOne({ _id: partie._id }, { $set: { manches: partie.manches, score, terminee, packsBonus } });
+  await db.collection("parties").updateOne({ _id: partie._id },
+    { $set: { manches: partie.manches, score, terminee, packsBonus, recompensesVersees: terminee || !!partie.recompensesVersees } });
   const meilleur = await db.collection("parties").find({ email, jeu: "qui-suis-je", terminee: true })
     .sort({ score: -1 }).limit(1).toArray();
-  return NextResponse.json({ correct, reponse: m.joueur, points, score, terminee, packsBonus, coinsGagnes,
-    pointsGagnes,
-    meilleurScore: Math.max(score, meilleur[0]?.score ?? 0) });
+  return NextResponse.json({
+    correct, mancheFinie: true, reponse: m.joueur, points: m.points, score, terminee,
+    packsBonus, coinsGagnes, pointsGagnes,
+    meilleurScore: Math.max(score, meilleur[0]?.score ?? 0),
+  });
 }

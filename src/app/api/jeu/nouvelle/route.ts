@@ -1,21 +1,28 @@
 import { NextResponse } from "next/server";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
-import { CARRIERES } from "@/lib/carrieres";
-const melanger = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
+import { ESSAIS_MAX, POOL_QUI_SUIS_JE, indicesJoueur, pointsPotentiels, tirerManches } from "@/lib/qui-suis-je";
+
+// Refonte 2026-12-26 : état serveur (indices révélés, essais), le client ne
+// reçoit que les indices déjà révélés — jamais la réponse ni les suivants.
 export async function POST() {
   const email = await emailSession();
   if (!email) return NextResponse.json({ erreur: "Connecte-toi pour jouer." }, { status: 401 });
   const db = await getDb();
   if (!db) return NextResponse.json({ erreur: "Base de données indisponible." }, { status: 503 });
-  const joueurs = melanger(CARRIERES).slice(0, 5);
-  const manches = joueurs.map(j => {
-    const leurres = melanger(CARRIERES.filter(c => c.joueur !== j.joueur)).slice(0, 3).map(c => c.joueur);
-    return { joueur: j.joueur, choix: melanger([j.joueur, ...leurres]), repondu: false, points: 0 };
-  });
+  const joueurs = tirerManches();
+  const manches = joueurs.map(j => ({
+    joueur: j.nom, indices: indicesJoueur(j), indicesReveles: 1,
+    essaisRates: 0, repondu: false, points: 0,
+  }));
   const r = await db.collection("parties").insertOne({ email, jeu: "qui-suis-je", manches, score: 0, terminee: false, date: new Date() });
   return NextResponse.json({
     partieId: r.insertedId.toString(),
-    manches: joueurs.map((j, i) => ({ clubs: j.clubs, poste: j.poste, nationalite: j.nationalite, choix: manches[i].choix })),
+    // Noms du pool pour l'autocomplétion (aucune indication sur les réponses).
+    suggestions: POOL_QUI_SUIS_JE.map(j => j.nom).sort((a, b) => a.localeCompare(b, "fr")),
+    manches: manches.map(m => ({
+      indices: m.indices.slice(0, 1), totalIndices: m.indices.length,
+      essaisRestants: ESSAIS_MAX, pointsPotentiels: pointsPotentiels(1, 0),
+    })),
   });
 }

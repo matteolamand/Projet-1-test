@@ -36,8 +36,8 @@ export const ameliorerCarte = (carteId: string, album: string, niveauAttendu: nu
   api("/api/ameliorer", { method: "POST", body: JSON.stringify({ carteId, album, niveauAttendu }) });
 // Points communs à tous les albums : aucun choix d'album pour les gains.
 export const nouvellePartie = () => api("/api/jeu/nouvelle", { method: "POST" });
-export const repondreJeu = (partieId: string, manche: number, choix: string, indices: number) =>
-  api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices }) });
+export const repondreJeu = (partieId: string, manche: number, action: "indice" | "reponse" | "abandon", choix?: string) =>
+  api("/api/jeu/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, action, choix }) });
 export const classement = () => api("/api/classement");
 export const nouvellePartieMorpion = () => api("/api/jeu/morpion/nouvelle", { method: "POST" });
 export const repondreMorpion = (partieId: string, caseIndex: number, choix: string) =>
