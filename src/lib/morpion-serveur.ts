@@ -270,8 +270,11 @@ function construireProfils(): ProfilMorpion[] {
 export const PROFILS_MORPION: ProfilMorpion[] = construireProfils();
 
 // Coéquipiers des ancres dans le pool élargi : périodes communes datées
-// calculées par le collecteur (ex. un ancien du PSG ayant joué avec
-// Marquinhos). Symétrique, sans soi-même.
+// calculées par le collecteur, dans un même club OU dans la même sélection
+// senior (demande Matteo 2026-12-27 : Kane a joué avec Neuer au Bayern et
+// avec Bellingham en sélection anglaise, la sélection compte). Symétrique,
+// sans soi-même. Même nationalité sans chevauchement de périodes (Zidane
+// et Mbappé en équipe de France) ne relie jamais.
 {
   const parNom = new Map(PROFILS_MORPION.map(p => [norm(p.nom), p]));
   for (const [nom, , , , ancres] of JOUEURS_MORPION_ETENDUS) {
@@ -293,12 +296,12 @@ export const PROFILS_MORPION: ProfilMorpion[] = construireProfils();
       parNom.get(ALIAS_ETENDUS_MORPION.get(norm(nom)) ?? norm(nom))?.coupes.add(cle);
 }
 
-// « J'ai joué avec » : deux joueurs sont coéquipiers seulement si leurs
-// fiches datées montrent une période commune dans le même club, sans autre
-// club pendant le cœur de cette période (même règle stricte que les indices
-// « coéquipier » de Qui suis-je, qui écarte les prêts). Limite : seuls les
-// 330 joueurs aux carrières datées peuvent être reliés ; les effectifs
-// d'album sans carrière datée n'ont pas de coéquipiers connus.
+// « J'ai joué avec » entre les 330 joueurs aux fiches datées : période
+// commune dans le même club, sans autre club pendant le cœur de cette
+// période (même règle stricte que les indices « coéquipier » de Qui
+// suis-je, qui écarte les prêts). S'y ajoutent les coéquipiers d'ancres du
+// pool élargi ci-dessus (club ou sélection senior, périodes Wikidata qui
+// se chevauchent) et les coéquipiers actuels ci-dessous.
 {
   type Etape = { joueur: JoueurMystere; index: number; debut: number; fin: number };
   const periode = (annees?: string) => {
@@ -401,8 +404,8 @@ export const NATIONS_DRAFT_MORPION = [
   "suede", "croatie", "uruguay", "japon", "suisse", "pologne", "senegal",
   "norvege",
 ];
-// Grands noms uniquement, avec au moins 3 coéquipiers connus par la règle
-// stricte des périodes communes datées (vérifié par les tests).
+// Grands noms uniquement, avec au moins 3 coéquipiers connus par périodes
+// communes datées en club ou en sélection senior (vérifié par les tests).
 export const ANCRES_DRAFT_MORPION = [
   "Kylian Mbappé", "Gianluigi Donnarumma", "Alisson Becker", "Marquinhos",
   "Ousmane Dembélé", "Thibaut Courtois", "Erling Haaland", "Mohamed Salah",

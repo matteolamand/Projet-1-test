@@ -17,7 +17,10 @@
 // Pour chacun : nom (fr sinon en), pays sportif (P1532, sinon citoyenneté
 // P27 — P1532 donne Angleterre là où P27 donne Royaume-Uni), poste (P413),
 // clubs de carrière datés (P54). Les coéquipiers des 20 ancres du draft
-// sont déduits des périodes communes dans un même club. Homonymes de nom
+// sont déduits des périodes communes dans un même club OU dans la même
+// sélection senior (demande Matteo 2026-12-27 : Harry Kane a joué avec
+// Manuel Neuer au Bayern et avec Jude Bellingham en sélection anglaise,
+// les deux critères doivent valider Kane). Homonymes de nom
 // complet : seul le plus notable est gardé (les autres sont comptés).
 // Le palmarès reste géré par scripts/audit-palmares.mjs, relancé après
 // cette collecte pour croiser les vainqueurs avec le pool élargi.
@@ -185,8 +188,24 @@ for (const j of [...joueurs].sort((a, b) => b.sitelinks - a.sitelinks)) {
 const retenus = [...parNom.values()];
 console.log(`Après homonymes écartés (${homonymesEcartes}) : ${retenus.length}`);
 
-// Carrières datées (P54) par lots de 350 QID.
+// Carrières datées (P54) par lots de 350 QID. Les sélections seniors sont
+// gardées à part : elles ne sont pas des clubs de la carte, mais elles
+// prouvent « j'ai joué avec » quand les périodes se chevauchent.
 const periodesParQid = new Map();
+const selectionsParQid = new Map();
+const selectionSenior = label => {
+  const l = label.toLowerCase();
+  if (/under-\d|\bu\d{2}\b|youth|olympic|women|amateur|beach|futsal|national .* b team|reserve/.test(l))
+    return "";
+  if (!/national (association )?(football|soccer) team/.test(l)) return "";
+  // Clé = pays de la sélection (« England men's national association
+  // football team » -> « england »). Les libellés historiques distincts
+  // (West Germany, Soviet Union...) restent distincts : pas de fusion
+  // devinée entre sélections d'époques différentes.
+  return norm(label)
+    .replace(/\b(men s|national|association|football|soccer|team)\b/g, " ")
+    .replace(/\s+/g, " ").trim();
+};
 for (let i = 0; i < retenus.length; i += 350) {
   const lot = retenus.slice(i, i + 350);
   const valeurs = lot.map(j => `wd:${j.qid}`).join(" ");
@@ -207,19 +226,27 @@ for (let i = 0; i < retenus.length; i += 350) {
   for (const l of lignes) {
     const qid = l.p.split("/").pop();
     if (!l.equipeLabel || /^Q\d+$/.test(l.equipeLabel)) continue;
-    if (/national|under-\d|u\d{2}\b|youth|reserve|olympic/i.test(l.equipeLabel)) continue;
-    const liste = periodesParQid.get(qid) ?? [];
-    liste.push({
-      club: clubCanoniqueMorpion(l.equipeLabel),
+    const periode = {
       debut: l.debut ? Number(l.debut.slice(0, 4)) : null,
       fin: l.fin ? Number(l.fin.slice(0, 4)) : null,
-    });
+    };
+    const selection = selectionSenior(l.equipeLabel);
+    if (selection && periode.debut >= 1900 && periode.debut <= 2026) {
+      const liste = selectionsParQid.get(qid) ?? [];
+      liste.push({ selection, ...periode });
+      selectionsParQid.set(qid, liste);
+      continue;
+    }
+    if (/national|under-\d|u\d{2}\b|youth|reserve|olympic/i.test(l.equipeLabel)) continue;
+    const liste = periodesParQid.get(qid) ?? [];
+    liste.push({ club: clubCanoniqueMorpion(l.equipeLabel), ...periode });
     periodesParQid.set(qid, liste);
   }
 }
 
-// Coéquipiers des ancres du draft : période commune dans un même club.
-// Les périodes des ancres viennent des fiches Qui suis-je (datées).
+// Coéquipiers des ancres du draft : période commune dans un même club ou
+// dans la même sélection senior. Les périodes club des ancres viennent des
+// fiches Qui suis-je (datées), leurs périodes en sélection de Wikidata.
 const periodesAncre = new Map();
 for (const nomAncre of ANCRES_DRAFT_MORPION) {
   const fiche = POOL_QUI_SUIS_JE.find(j => norm(j.nom) === norm(nomAncre));
@@ -234,17 +261,82 @@ for (const nomAncre of ANCRES_DRAFT_MORPION) {
   }).filter(p => p.debut);
   periodesAncre.set(norm(nomAncre), periodes);
 }
+// Une période de sélection ouverte (sans fin Wikidata) ne vaut « encore
+// en sélection » que si le joueur est encore actif en club : sinon c'est
+// une fin inconnue (Maldini, sélection depuis 1988 sans fin renseignée)
+// et la borner au début évite de relier des générations différentes.
+// À l'inverse Kane (Angleterre depuis 2015, Bayern actuel) doit rester
+// relié à Bellingham (Angleterre depuis 2020).
+const actifParQid = qid => (periodesParQid.get(qid) ?? [])
+  .some(p => (p.fin ?? 0) >= 2025 || (!p.fin && p.debut >= 2020));
+const finSelection = (p, qid) =>
+  p.fin ?? (p.debut >= 2020 || actifParQid(qid) ? 2026 : p.debut);
+const selectionsAncre = new Map();
+const qidAncre = new Map();
+for (const nomAncre of ANCRES_DRAFT_MORPION) {
+  const motsAncre = norm(nomAncre).split(" ");
+  const ligne = lignesJoueurs.find(l => norm(l.nom) === norm(nomAncre))
+    // Variante Wikidata du nom (Erling Braut Haaland) : mots de l'ancre
+    // inclus dans le nom collecté, candidat le plus notable.
+    ?? lignesJoueurs.filter(l => motsAncre.every(m => norm(l.nom).split(" ").includes(m)))
+      .sort((a, b) => Number(b.sitelinks) - Number(a.sitelinks))[0];
+  const qid = ligne?.p.split("/").pop();
+  if (qid) qidAncre.set(norm(nomAncre), qid);
+  selectionsAncre.set(norm(nomAncre),
+    (qid ? selectionsParQid.get(qid) ?? [] : [])
+      .filter(p => p.debut)
+      .map(p => ({ ...p, fin: finSelection(p, qid) })));
+}
+// Certaines ancres sont absentes des lots carrières (poste non reconnu par
+// le collecteur : Nuno Mendes « arrière latéral », Aubameyang
+// « avant-centre ») : une requête ciblée récupère leurs sélections.
+{
+  const valeurs = [...new Set(qidAncre.values())].map(q => `wd:${q}`).join(" ");
+  const lignes = await sparql("selections:ancres", `
+    SELECT ?p ?equipeLabel ?debut ?fin WHERE {
+      VALUES ?p { ${valeurs} }
+      ?p p:P54 ?st. ?st ps:P54 ?equipe.
+      OPTIONAL { ?st pq:P580 ?debut }
+      OPTIONAL { ?st pq:P582 ?fin }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en".
+        ?equipe rdfs:label ?equipeLabel. }
+    }`);
+  for (const [nomAncre, qid] of qidAncre) {
+    const connues = selectionsAncre.get(nomAncre) ?? [];
+    for (const l of lignes.filter(x => x.p.endsWith("/" + qid))) {
+      const selection = selectionSenior(l.equipeLabel ?? "");
+      const debut = l.debut ? Number(l.debut.slice(0, 4)) : null;
+      if (!selection || !debut || debut < 1900 || debut > 2026) continue;
+      const periode = { selection, debut,
+        fin: l.fin ? Number(l.fin.slice(0, 4)) : null };
+      periode.fin = finSelection(periode, qid);
+      if (!connues.some(p => p.selection === selection && p.debut === debut))
+        connues.push(periode);
+    }
+    selectionsAncre.set(nomAncre, connues);
+  }
+}
+const chevauche = (p, a) => p.debut && a.debut
+  && p.debut <= a.fin
+  // Période club ouverte ancienne = fin inconnue, pas « jusqu'à aujourd'hui ».
+  && (p.fin ?? (p.debut >= 2020 ? 2026 : p.debut)) >= a.debut;
+const chevaucheSelection = (p, qid, a) => p.debut && a.debut
+  && p.debut <= a.fin && finSelection(p, qid) >= a.debut;
 const ancresCoequipiers = joueur => {
   const periodes = periodesParQid.get(joueur.qid) ?? [];
+  const selections = selectionsParQid.get(joueur.qid) ?? [];
   const ancres = [];
   for (const [nomAncre, periodesA] of periodesAncre) {
     if (nomAncre === norm(joueur.nom)) continue;
-    const commun = periodes.some(p => periodesA.some(a =>
-      p.club === a.club && p.debut && a.debut
-      && p.debut <= a.fin
-      // Période ouverte ancienne = fin inconnue, pas « jusqu'à aujourd'hui ».
-      && (p.fin ?? (p.debut >= 2020 ? 2026 : p.debut)) >= a.debut));
-    if (commun) ancres.push(nomAncre);
+    const communClub = periodes.some(p => periodesA.some(a =>
+      p.club === a.club && chevauche(p, a)));
+    // Même sélection senior + périodes qui se chevauchent : deux joueurs
+    // de la même nationalité mais de générations différentes (Zidane et
+    // Mbappé en équipe de France) ne sont jamais reliés.
+    const communSelection = selections.some(p =>
+      (selectionsAncre.get(nomAncre) ?? []).some(a =>
+        p.selection === a.selection && chevaucheSelection(p, joueur.qid, a)));
+    if (communClub || communSelection) ancres.push(nomAncre);
   }
   return ancres;
 };
@@ -259,6 +351,10 @@ const tuples = retenus
   .sort((a, b) => a[0].localeCompare(b[0], "fr"));
 console.log(`Joueurs avec carrière connue : ${tuples.length}`);
 console.log(`Avec coéquipier ancre connu : ${tuples.filter(t => t[4].length).length}`);
+console.log(`Avec sélection senior datée : ${tuples.filter(t => {
+  const j = parNom.get(norm(t[0]));
+  return j && (selectionsParQid.get(j.qid) ?? []).some(p => p.debut);
+}).length}`);
 
 let sortie = `// Pool Morpion élargi — GÉNÉRÉ par scripts/collecter-joueurs-morpion.mjs
 // le ${date}. Ne pas éditer à la main : relancer le script (voir son en-tête).
@@ -267,7 +363,8 @@ let sortie = `// Pool Morpion élargi — GÉNÉRÉ par scripts/collecter-joueur
 // (≥ 40 articles) tous clubs, Ballon d'Or — actifs et anciens. Aucune base
 // ouverte n'est exhaustive : un joueur peu notable peut manquer.
 // Tuple : [nom, nationalité, poste (famille), clubs canoniques de carrière,
-// ancres du draft dont il a été coéquipier (période commune datée)].
+// ancres du draft dont il a été coéquipier (période commune datée dans un
+// même club ou dans la même sélection senior)].
 
 export const JOUEURS_MORPION_ETENDUS: [string, string, string, string[], string[]][] = [
 `;

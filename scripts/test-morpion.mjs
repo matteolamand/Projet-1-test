@@ -203,6 +203,29 @@ assert.equal(trouverJoueur(""), null);
   assert.ok(correspond("Xavi", coupe("coupe-du-monde"), club("FC Barcelone"))
     || correspond("Xavi Hernández", coupe("coupe-du-monde"), club("FC Barcelone")),
     "Xavi champion du monde + Barça");
+  // Sélection senior compte pour « j'ai joué avec » (2026-12-27, Matteo :
+  // joué avec Bellingham + joué avec Neuer = Harry Kane, Neuer en club au
+  // Bayern, Bellingham en sélection anglaise).
+  const avec = nom => ({ type: "coequipier",
+    cle: normaliserNomMorpion(nom), valeur: `Joué avec ${nom}` });
+  assert.ok(correspond("Harry Kane", avec("Jude Bellingham"), avec("Manuel Neuer")),
+    "Kane : Bellingham en sélection + Neuer en club");
+  assert.ok(correspond("Jude Bellingham", avec("Harry Kane"), club("Real Madrid")),
+    "relation sélection symétrique");
+  assert.ok(correspond("Harry Kane", avec("Jude Bellingham"), nat("Angleterre", "angleterre")));
+  // Générations différentes, même sélection : jamais reliés.
+  assert.ok(!correspond("Zinedine Zidane", avec("Kylian Mbappé"), nat("France", "france")),
+    "Zidane et Mbappé, France mais générations différentes");
+  assert.ok(!correspond("Steven Gerrard", avec("Jude Bellingham"), nat("Angleterre", "angleterre")),
+    "Gerrard et Bellingham, Angleterre mais générations différentes");
+  assert.ok(!correspond("Paolo Maldini", avec("Gianluigi Donnarumma"), nat("Italie", "italie")),
+    "Maldini et Donnarumma, Italie mais générations différentes");
+  assert.ok(!correspond("Harry Kane", avec("Kylian Mbappé"), nat("Angleterre", "angleterre")),
+    "Kane n'a joué ni en club ni en sélection avec Mbappé");
+  console.log(`Coéquipiers sélection OK : ${PROFILS_MORPION.filter(p =>
+    p.coequipiers.size > 0).length} profils reliés, ancres ` +
+    ANCRES_DRAFT_MORPION.map(n => `${n.split(" ").pop()}:` +
+      (trouverJoueur(n)?.coequipiers.size ?? 0)).join(" "));
   // Anciens récents et coéquipier d'ancre via période commune.
   assert.ok(correspond("Fernando Torres",
     { type: "coequipier", cle: "gianluigi donnarumma", valeur: "Joué avec Gianluigi Donnarumma" },
