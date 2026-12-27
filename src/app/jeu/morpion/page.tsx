@@ -150,6 +150,9 @@ export default function Morpion() {
   const [propositions, setPropositions] = useState<Critere[]>([]);
   const [emplacement, setEmplacement] = useState<Emplacement | null>(null);
   const timeoutEnvoye = useRef(false);
+  // Garde synchrone anti double-soumission : le tap sur une suggestion valide
+  // immédiatement (demande Matteo), sans repasser par Entrée ni « Valider ».
+  const envoiEnCours = useRef(false);
   const connecte = typeof window !== "undefined" && !!session();
 
   const demarrer = useCallback(async () => {
@@ -210,18 +213,22 @@ export default function Morpion() {
     if (d.terminee) setFin(d as unknown as Fin);
   }, []);
 
-  const envoyer = useCallback(async (action: "repondre" | "timeout", caseForcee?: number) => {
+  const envoyer = useCallback(async (
+    action: "repondre" | "timeout", caseForcee?: number, nomForce?: string,
+  ) => {
     const caseIndex = caseForcee ?? selection;
-    if (!partieId || caseIndex === null || busy || fin) return;
-    if (action === "repondre" && !saisie.trim()) return;
+    const nom = (nomForce ?? saisie).trim();
+    if (!partieId || caseIndex === null || busy || fin || envoiEnCours.current) return;
+    if (action === "repondre" && !nom) return;
+    envoiEnCours.current = true;
     setBusy(true);
     try {
-      const d = await repondreMorpion(partieId, caseIndex, saisie.trim(), action);
-      appliquer(d, saisie.trim());
+      const d = await repondreMorpion(partieId, caseIndex, nom, action);
+      appliquer(d, nom);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Erreur.");
       timeoutEnvoye.current = false;
-    } finally { setBusy(false); }
+    } finally { envoiEnCours.current = false; setBusy(false); }
   }, [partieId, selection, saisie, busy, fin, appliquer]);
 
   // Compte à rebours du tour ; à zéro, le tour est perdu côté serveur.
@@ -430,9 +437,15 @@ export default function Morpion() {
                     <ul className="absolute inset-x-0 top-full z-10 mt-2 overflow-hidden rounded-2xl bg-surface-high ring-1 ring-white/15">
                       {suggestions.map(nom => (
                         <li key={nom}>
-                          <button onClick={() => setSaisie(nom)}
-                            className="w-full px-5 py-2.5 text-left font-semibold hover:bg-primary/15">
-                            {nom}
+                          <button type="button" disabled={busy}
+                            aria-label={`Choisir et valider ${nom}`}
+                            onClick={() => { setSaisie(nom); void envoyer("repondre", undefined, nom); }}
+                            className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left font-semibold transition hover:bg-primary/15 active:bg-primary/25 disabled:opacity-40">
+                            <span className="min-w-0 break-words">{nom}</span>
+                            <span aria-hidden
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary font-black text-on-primary">
+                              ✓
+                            </span>
                           </button>
                         </li>
                       ))}
@@ -445,6 +458,7 @@ export default function Morpion() {
                     Valider
                   </button>
                   <p className="mt-2 text-xs text-muted">
+                    Touche un joueur dans la liste ✓ : il est validé tout de suite.
                     Nom de famille accepté s&apos;il est unique. Erreur = tour perdu.
                   </p>
                 </div>
