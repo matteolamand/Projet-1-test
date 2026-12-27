@@ -8,6 +8,7 @@ import {
   MODES_MORPION, NATIONS_DRAFT_MORPION, NOMS_JOUEURS_MORPION,
   PALMARES_MORPION, PROFILS_MORPION,
   appliquerChoixDraft, choixDraftOrdinateur, correspond, coupOrdinateur,
+  criteresManquesMorpion,
   draftVideMorpion, emplacementDraft, gagnant, genererGrille,
   grilleDepuisDraft, ligneGagnante, normaliserNomMorpion,
   propositionsDraftMorpion, satisfait, scoreMorpion, solutionsCase,
@@ -53,6 +54,44 @@ assert.ok(!correspond("Gianluigi Donnarumma",
 assert.ok(PROFILS_MORPION.filter(p => p.coequipiers.size >= 5).length >= 20,
   "ancres coéquipier trop peu nombreuses");
 assert.equal(trouverJoueur(""), null);
+
+// Audit faux négatifs (2026-12-27, capture Matteo) : coéquipiers actuels
+// du même effectif, palmarès élargi, et refus factuellement justes.
+{
+  const psg = club("Paris Saint-Germain");
+  const nuno = { type: "coequipier", cle: "nuno mendes", valeur: "Joué avec Nuno Mendes" };
+  // Dembélé et Nuno Mendes sont coéquipiers actuels au PSG : doit valider.
+  assert.ok(correspond("Ousmane Dembélé", nuno, psg),
+    "Dembélé a joué avec Nuno Mendes au PSG");
+  assert.ok(correspond("Nuno Mendes",
+    { type: "coequipier", cle: "ousmane dembele", valeur: "Joué avec Ousmane Dembélé" }, psg));
+  assert.ok(!correspond("Nuno Mendes", nuno, psg), "pas avec soi-même");
+  assert.ok(PROFILS_MORPION.filter(p => p.coequipiers.size > 0).length > 1000,
+    "coéquipiers actuels reliés pour presque tout le pool");
+  const cdm = { type: "coupe", cle: "coupe-du-monde", valeur: "Vainqueur Coupe du Monde" };
+  const defenseur = { type: "poste", cle: "defenseur", valeur: "Défenseur" };
+  // Upamecano (finaliste 2022) et Cubarsí n'ont pas gagné la Coupe du
+  // Monde : refus juste, et le détail nomme le critère manquant.
+  for (const nom of ["Dayot Upamecano", "Pau Cubarsí"]) {
+    assert.ok(!correspond(nom, cdm, defenseur), `${nom} pas vainqueur CDM`);
+    assert.deepEqual(criteresManquesMorpion(nom, cdm, defenseur).map(c => c.cle),
+      ["coupe-du-monde"], `${nom} : seul le critère CDM manque`);
+  }
+  // Vrais défenseurs vainqueurs de la Coupe du Monde présents dans le pool.
+  for (const nom of ["Benjamin Pavard", "Lucas Hernandez", "Cristian Romero",
+    "Nicolás Otamendi", "Sergio Ramos", "Nahuel Molina"])
+    assert.ok(correspond(nom, cdm, defenseur), `${nom} vainqueur CDM défenseur`);
+  // Palmarès élargi : Euro 2024/2020, LDC PSG 2025 / Real 2024 / City 2023.
+  const coupe = cle => ({ type: "coupe", cle, valeur: PALMARES_MORPION[cle].label });
+  assert.ok(correspond("Nico Williams", coupe("euro"), nat("Espagne", "espagne")));
+  assert.ok(correspond("Alessandro Bastoni", coupe("euro"), nat("Italie", "italie")));
+  assert.ok(correspond("Nuno Mendes", coupe("ligue-des-champions"), psg));
+  assert.ok(correspond("Rodrygo", coupe("ligue-des-champions"), club("Real Madrid")));
+  assert.ok(correspond("Cole Palmer", coupe("ligue-des-champions"), club("Manchester City")));
+  // Arrivées après le titre : pas vainqueurs, refus juste.
+  assert.ok(!correspond("Jérémy Doku", coupe("ligue-des-champions"), club("Manchester City")),
+    "Doku arrivé à City après la LDC 2023");
+}
 
 // Pools curatés du draft (demande Matteo) : ~20 grands clubs, ~20 grandes
 // nations, coupes majeures, grands noms pour « j'ai joué avec ».

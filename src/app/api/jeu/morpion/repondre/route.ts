@@ -7,7 +7,7 @@ import { crediterMiniJeu } from "@/lib/points-serveur";
 import {
   MODES_MORPION, coupOrdinateur, gagnant, ligneGagnante,
   normaliserAdversaireMorpion, normaliserModeMorpion, normaliserNomMorpion,
-  satisfait, scoreMorpion, trouverJoueur,
+  criteresManquesMorpion, satisfait, scoreMorpion, trouverJoueur,
   type GrilleMorpion, type Symbole,
 } from "@/lib/morpion-serveur";
 
@@ -58,13 +58,22 @@ export async function POST(req: Request) {
   let correct = false;
   let raison: "ok" | "temps" | "deja-utilise" | "inconnu" | "hors-criteres" = "ok";
   let joueurPlace: string | null = null;
+  // Détail du refus : quel(s) critère(s) le joueur ne satisfait pas, pour
+  // que le message explique au lieu d'un vague « ne correspond pas »
+  // (ex. Upamecano sur « vainqueur Coupe du Monde × défenseur » : il est
+  // bien défenseur, mais n'a pas gagné la Coupe du Monde).
+  let criteresManques: string[] = [];
   if (action === "timeout" || tempsEcoule) {
     raison = "temps";
   } else {
     const joueur = trouverJoueur(typeof choix === "string" ? choix : "");
     if (!joueur) raison = "inconnu";
     else if (utilises.has(normaliserNomMorpion(joueur.nom))) raison = "deja-utilise";
-    else if (!satisfait(joueur, ligne) || !satisfait(joueur, colonne)) raison = "hors-criteres";
+    else if (!satisfait(joueur, ligne) || !satisfait(joueur, colonne)) {
+      raison = "hors-criteres";
+      criteresManques = criteresManquesMorpion(joueur.nom, ligne, colonne)
+        .map(c => c.valeur);
+    }
     else {
       correct = true;
       joueurPlace = joueur.nom;
@@ -148,7 +157,7 @@ export async function POST(req: Request) {
     .sort({ score: -1 }).limit(1).toArray();
 
   return NextResponse.json({
-    correct, raison, joueurPlace, coupOrdi, ordinateurPasse,
+    correct, raison, criteresManques, joueurPlace, coupOrdi, ordinateurPasse,
     resultat, ligneGagnante: ligneGagnante(grille.cases),
     terminee, score, packsBonus, coinsGagnes, pointsGagnes,
     tour: prochainTour, erreurs, utilises: [...utilises],

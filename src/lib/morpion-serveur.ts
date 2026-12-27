@@ -129,8 +129,12 @@ export interface ProfilMorpion {
   star: boolean;
   /** Clés de palmarès connues (voir PALMARES_MORPION, liste limitée). */
   coupes: Set<string>;
-  /** Noms normalisés des coéquipiers déduits d'une période commune datée. */
+  /** Noms normalisés des coéquipiers connus (voir règles ci-dessous). */
   coequipiers: Set<string>;
+  /** Club(s) actuel(s) : effectif d'album, sinon dernière étape sans fin. */
+  clubsActuels: Set<string>;
+  /** Club actuel selon l'effectif d'album (prioritaire, voir ci-dessous). */
+  clubsActuelsAlbum: Set<string>;
 }
 
 // Palmarès structuré mais VOLONTAIREMENT limité : vainqueurs connus des
@@ -148,6 +152,14 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Ousmane Dembélé", "Benjamin Pavard", "Olivier Giroud", "Manuel Neuer",
       "Toni Kroos", "Sergio Ramos", "Gerónimo Rulli", "Nicolás Tagliafico",
       "Corentin Tolisso",
+      // Audit faux négatifs (2026-12-27) : autres vainqueurs avérés
+      // présents dans le pool (France 2018, Argentine 2022, Allemagne 2014).
+      // Upamecano et Cubarsí n'en font pas partie : aucun des deux n'a
+      // gagné la Coupe du Monde à ce jour, ils restent refusés à raison.
+      "Lucas Hernandez", "Florian Thauvin", "Djibril Sidibé",
+      "Cristian Romero", "Nahuel Molina", "Nicolás Otamendi",
+      "Enzo Fernández", "Alexis Mac Allister", "Exequiel Palacios",
+      "Thiago Almada", "Mario Götze",
     ],
   },
   euro: {
@@ -155,6 +167,16 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
     joueurs: [
       "Cristiano Ronaldo", "Bernardo Silva", "Lamine Yamal", "Rodri", "Pedri",
       "Gianluigi Donnarumma", "Sergio Ramos",
+      // Espagne 2024, Italie 2020, Portugal 2016 (présents dans le pool).
+      "Nico Williams", "Dani Olmo", "Fabián Ruiz", "Mikel Merino",
+      "Marc Cucurella", "Dani Carvajal", "Aymeric Laporte",
+      "Robin Le Normand", "Unai Simón", "David Raya", "Martín Zubimendi",
+      "Álex Baena", "Ferran Torres", "Ayoze Pérez",
+      "Alessandro Bastoni", "Giovanni Di Lorenzo", "Leonardo Spinazzola",
+      "Alex Meret", "Nicolò Barella", "Jorginho", "Manuel Locatelli",
+      "Federico Chiesa", "Ciro Immobile", "Giacomo Raspadori",
+      "Francesco Acerbi", "Emerson Palmieri",
+      "Raphaël Guerreiro", "Anthony Lopes",
     ],
   },
   "ligue-des-champions": {
@@ -170,6 +192,21 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Khvicha Kvaratskhelia", "Gianluigi Donnarumma", "Ángel Di María",
       "Julián Alvarez", "N'Golo Kanté", "Eden Hazard", "Sadio Mané",
       "Luis Suárez",
+      // Effectifs vainqueurs récents présents dans le pool : PSG 2025,
+      // Real Madrid 2024, Manchester City 2023. Attention aux arrivées
+      // après le titre : Doku et Matheus Nunes (City, été 2023) ne sont
+      // pas vainqueurs et ne sont volontairement pas listés.
+      "Nuno Mendes", "Fabián Ruiz", "Bradley Barcola", "Désiré Doué",
+      "Warren Zaïre-Emery", "Lucas Hernandez", "João Neves",
+      "Willian Pacho", "Matvey Safonov", "Gonçalo Ramos", "Lee Kang-in",
+      "Senny Mayulu", "Lucas Beraldo", "Arnau Tenas",
+      "Dani Carvajal", "Éder Militão", "Antonio Rüdiger", "Ferland Mendy",
+      "Eduardo Camavinga", "Aurélien Tchouaméni", "Rodrygo", "Brahim Díaz",
+      "Arda Güler", "Andriy Lunin", "Kepa Arrizabalaga", "Lucas Vázquez",
+      "Fran García", "Dani Ceballos", "David Alaba",
+      "John Stones", "Nathan Aké", "Manuel Akanji", "Rico Lewis",
+      "Éderson", "Stefan Ortega", "Kalvin Phillips", "Cole Palmer",
+      "Riyad Mahrez", "Aymeric Laporte", "Mateo Kovačić",
     ],
   },
   "ballon-or": {
@@ -254,6 +291,7 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Julián Alvarez", "Alisson Becker", "Marquinhos", "Gabriel Jesus",
       "Richarlison", "Éder Militão", "Cristian Romero",
       "Alexis Mac Allister", "Enzo Fernández",
+      "Nahuel Molina", "Nicolás Otamendi", "Nicolás Tagliafico",
     ],
   },
 };
@@ -264,11 +302,14 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
 function construireProfils(): ProfilMorpion[] {
   const parNom = new Map<string, ProfilMorpion>();
   const ajouter = (nom: string, clubs: string[], nationalite: string,
-    poste: string, star: boolean) => {
+    poste: string, star: boolean, clubActuel?: string,
+    actuelAlbum = false) => {
     const cle = norm(nom);
     const existant = parNom.get(cle);
     if (existant) {
       clubs.forEach(c => existant.clubs.add(clubCanoniqueMorpion(c)));
+      if (clubActuel) (actuelAlbum ? existant.clubsActuelsAlbum
+        : existant.clubsActuels).add(clubCanoniqueMorpion(clubActuel));
       if (!existant.poste) existant.poste = famillePosteMorpion(poste);
       existant.star = existant.star || star;
       return;
@@ -281,10 +322,22 @@ function construireProfils(): ProfilMorpion[] {
       star,
       coupes: new Set(),
       coequipiers: new Set(),
+      clubsActuels: new Set(clubActuel && !actuelAlbum
+        ? [clubCanoniqueMorpion(clubActuel)] : []),
+      clubsActuelsAlbum: new Set(clubActuel && actuelAlbum
+        ? [clubCanoniqueMorpion(clubActuel)] : []),
     });
   };
-  for (const j of POOL_QUI_SUIS_JE as JoueurMystere[])
-    ajouter(j.nom, j.clubs, j.nationalite, j.poste, j.star);
+  for (const j of POOL_QUI_SUIS_JE as JoueurMystere[]) {
+    // Dernière étape sans années (ou ouverte « 2023– ») = club actuel.
+    // C'était le faux négatif Dembélé/Nuno Mendes : leurs étapes PSG
+    // actuelles n'ont pas d'années, la règle des périodes datées ne les
+    // reliait donc jamais alors qu'ils sont coéquipiers au PSG.
+    const derniere = j.etapes[j.etapes.length - 1];
+    const actuel = derniere && (!derniere.annees
+      || /[–-]\s*$/.test(derniere.annees.trim())) ? derniere.club : undefined;
+    ajouter(j.nom, j.clubs, j.nationalite, j.poste, j.star, actuel);
+  }
   for (const album of ALBUMS) {
     if (!["ligue-des-champions", "ligue-1"].includes(album.id)) continue;
     for (const carte of album.cartes) {
@@ -293,11 +346,26 @@ function construireProfils(): ProfilMorpion[] {
       ajouter(info.nomComplet,
         [carte.club, ...(info.carriere?.map(e => e.club) ?? [])],
         info.nationalite, info.poste ?? carte.poste ?? "",
-        carte.categorieTirage === "star" || carte.categorieTirage === "icone");
+        carte.categorieTirage === "star" || carte.categorieTirage === "icone",
+        carte.club, true);
     }
   }
-  return [...parNom.values()]
+  const profils = [...parNom.values()]
     .filter(p => p.poste && p.nationalite && !p.nationalite.includes("non precisee"));
+  // L'effectif d'album (saison en cours) fait foi pour le club actuel :
+  // la dernière étape sans années d'une fiche datée peut être périmée
+  // (Bellingham encore à Dortmund, Pavard encore à l'Inter...), ce qui
+  // créerait de faux coéquipiers actuels.
+  for (const p of profils) {
+    if (!p.clubsActuelsAlbum.size) continue;
+    // Quelques joueurs ont deux cartes d'album (ancienne carte conservée,
+    // homonyme) : si la fiche datée désigne l'un des deux clubs comme
+    // actuel, c'est celui-là qui fait foi.
+    const commun = [...p.clubsActuelsAlbum]
+      .filter(c => p.clubsActuels.has(c));
+    p.clubsActuels = new Set(commun.length ? commun : p.clubsActuelsAlbum);
+  }
+  return profils;
 }
 export const PROFILS_MORPION: ProfilMorpion[] = construireProfils();
 
@@ -362,6 +430,26 @@ export const PROFILS_MORPION: ProfilMorpion[] = construireProfils();
         parNom.get(norm(a.joueur.nom))?.coequipiers.add(norm(b.joueur.nom));
         parNom.get(norm(b.joueur.nom))?.coequipiers.add(norm(a.joueur.nom));
       }
+}
+
+// Coéquipiers actuels : deux joueurs du même effectif actuel (album de la
+// saison en cours ou dernière étape ouverte) ont joué ensemble. C'est la
+// correction du faux négatif signalé par Matteo le 2026-12-27 : Dembélé
+// refusé sur « joué avec Nuno Mendes × PSG » alors qu'ils sont coéquipiers
+// au PSG. S'ajoute à la règle des périodes datées ci-dessus, sans la
+// remplacer (les anciens coéquipiers restent connus).
+{
+  const parClubActuel = new Map<string, ProfilMorpion[]>();
+  for (const p of PROFILS_MORPION)
+    for (const club of p.clubsActuels) {
+      const liste = parClubActuel.get(club) ?? [];
+      liste.push(p);
+      parClubActuel.set(club, liste);
+    }
+  for (const effectif of parClubActuel.values())
+    for (const a of effectif)
+      for (const b of effectif)
+        if (a !== b) a.coequipiers.add(norm(b.nom));
 }
 
 export const NOMS_JOUEURS_MORPION = PROFILS_MORPION.map(p => p.nom)
@@ -531,6 +619,15 @@ export function trouverJoueur(saisie: string): ProfilMorpion | null {
     return mots[mots.length - 1] === n || norm(p.nom).endsWith(` ${n}`);
   });
   return parNomFamille.length === 1 ? parNomFamille[0] : null;
+}
+
+/** Critères du croisement que le joueur ne satisfait pas (message d'erreur). */
+export function criteresManquesMorpion(
+  joueur: string, a: Critere, b: Critere,
+): Critere[] {
+  const p = trouverJoueur(joueur);
+  if (!p) return [a, b];
+  return [a, b].filter(c => !satisfait(p, c));
 }
 
 export function correspond(joueur: string, a: Critere, b: Critere): boolean {

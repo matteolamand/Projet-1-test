@@ -201,7 +201,12 @@ export default function Morpion() {
       temps: "⏱️ Temps écoulé : tour perdu.",
       "deja-utilise": `❌ ${joueurTente ?? "Ce joueur"} est déjà sur la grille : un joueur ne sert qu'une fois.`,
       inconnu: `❌ Joueur introuvable dans la base du jeu : tour perdu.`,
-      "hors-criteres": `❌ ${joueurTente ?? "Ce joueur"} ne correspond pas aux deux critères : tour perdu.`,
+      "hors-criteres": (() => {
+        const manques = (d.criteresManques as string[] | undefined) ?? [];
+        return manques.length
+          ? `❌ ${joueurTente ?? "Ce joueur"} ne correspond pas à « ${manques.join(" » ni à « ")} » : tour perdu.`
+          : `❌ ${joueurTente ?? "Ce joueur"} ne correspond pas aux deux critères : tour perdu.`;
+      })(),
     };
     let texte = d.correct
       ? `✅ ${d.joueurPlace}, bien vu !`
