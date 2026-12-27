@@ -480,6 +480,9 @@ const LISTES_WIKIPEDIA = {
 };
 // Effectifs Copa América des nations championnes (pages squads Wikipédia).
 const COPA_VAINQUEURS = {
+  1975: "Peru", 1979: "Paraguay", 1983: "Uruguay", 1987: "Uruguay",
+  1989: "Brazil", 1993: "Argentina", 1995: "Uruguay", 1997: "Brazil",
+  1999: "Brazil", 2001: "Colombia",
   2004: "Brazil", 2007: "Brazil", 2011: "Uruguay", 2015: "Chile",
   2016: "Chile", 2019: "Brazil", 2021: "Argentina", 2024: "Argentina",
 };
@@ -491,7 +494,14 @@ const attendre = ms => new Promise(r => setTimeout(r, ms));
 
 let cache = {};
 try { cache = JSON.parse(fs.readFileSync(CACHE, "utf8")); } catch { /* premier run */ }
-const sauverCache = () => fs.writeFileSync(CACHE, JSON.stringify(cache));
+// Le cache pèse des dizaines de Mo (toutes les éditions) : ne le réécrire
+// qu'au plus toutes les 30 s pendant une passe, et de force aux arrêts.
+let dernierSauve = 0;
+const sauverCache = (force = false) => {
+  if (!force && Date.now() - dernierSauve < 30000) return;
+  fs.writeFileSync(CACHE, JSON.stringify(cache));
+  dernierSauve = Date.now();
+};
 
 async function recuperer(cle, url, transformer) {
   const entree = cache[cle];
@@ -507,17 +517,29 @@ async function recuperer(cle, url, transformer) {
     try {
       reponse = await fetch(url, { headers: { "User-Agent": UA } });
     } catch (e) {
-      if (essai >= 3) { sauverCache(); throw e; }
+      // Coupure réseau persistante : même traitement qu'un 429 (passe
+      // partielle depuis le cache, reprise à la prochaine passe) plutôt
+      // que de perdre toute la collecte déjà faite.
+      if (essai >= 3) { sauverCache(true); e.rateLimit = true; throw e; }
       await attendre(5000 * (essai + 1));
       continue;
     }
     if (reponse.status === 429) {
-      sauverCache();
+      sauverCache(true);
       const e = new Error(`429 sur ${cle}`); e.rateLimit = true; throw e;
     }
     if (reponse.status >= 500 && essai < 2) { await attendre(5000 * (essai + 1)); continue; }
     if (!reponse.ok) throw new Error(`${cle} : HTTP ${reponse.status}`);
-    const valeur = transformer(await reponse.json());
+    let valeur;
+    try {
+      valeur = transformer(await reponse.json());
+    } catch (e) {
+      // Réponse tronquée/corrompue (grosses requêtes SPARQL) : réessayer,
+      // puis passe partielle comme un 429.
+      if (essai >= 3) { sauverCache(true); e.rateLimit = true; throw e; }
+      await attendre(5000 * (essai + 1));
+      continue;
+    }
     cache[cle] = { date: Date.now(), valeur };
     sauverCache();
     console.log(`fetch  ${cle}`);
@@ -612,7 +634,6 @@ for (const [cle, joueurs] of Object.entries(SEED))
   }
 
 // 1. Compétitions clubs via Wikidata.
-let wikidataBloque = false;
 for (const [cle, qids] of Object.entries(COMPETITIONS_CLUBS)) {
   const valeurs = qids.map(q => `wd:${q}`).join(" ");
   let lignes;
@@ -623,15 +644,20 @@ for (const [cle, qids] of Object.entries(COMPETITIONS_CLUBS)) {
       VALUES ?comp { ${valeurs} }
       ?edition wdt:P3450 ?comp; wdt:P1346 ?winner; wdt:P580 ?estart.
       OPTIONAL { ?edition wdt:P582 ?eend }
-      FILTER(?estart >= "1990-01-01"^^xsd:dateTime)
+      # Toutes les éditions connues, pas seulement depuis 1990 : le pool
+      # Morpion contient désormais les anciens (Zidane, Cruyff, Pelé...).
       ?p p:P54 ?st. ?st ps:P54 ?winner; pq:P580 ?mstart.
       OPTIONAL { ?st pq:P582 ?mend }
+      # Fenêtre d'appartenance bornée à l'édition (±1 an, le tri fin est
+      # refait en JS) : sans elle, la jointure édition × membre de tous
+      # les temps explose (Serie A : réponse SPARQL de 75 Mo corrompue).
+      FILTER(YEAR(?mstart) <= YEAR(COALESCE(?eend, ?estart)) + 1
+        && (!BOUND(?mend) || YEAR(?mend) >= YEAR(?estart) - 1))
       OPTIONAL { ?p wdt:P569 ?dob }
       SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en" }
     }`);
   } catch (e) {
     if (!e.rateLimit) throw e;
-    wikidataBloque = true;
     console.log(`429 Wikidata : ${cle} et suivantes reportées à la prochaine passe (cache + graine conservés)`);
     break;
   }
@@ -655,7 +681,24 @@ for (const [cle, qids] of Object.entries(COMPETITIONS_CLUBS)) {
       const entites = await recuperer(`wd:entites:${cle}:${lot.join(",")}`,
         "https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims&ids="
           + lot.join("|"),
-        json => json.entities ?? {});
+        // Ne garder en cache que les appartenances P54 datées utiles à la
+        // garde prêt (les claims complètes pèsent des centaines de Mo).
+        json => Object.fromEntries(Object.entries(json.entities ?? {}).map(
+          ([qid, entite]) => [qid, { claims: { P54: (entite.claims?.P54 ?? [])
+            .map(claim => ({
+              mainsnak: { datavalue: { value: {
+                id: claim.mainsnak?.datavalue?.value?.id } } },
+              qualifiers: {
+                P580: claim.qualifiers?.P580?.[0]
+                  ? [{ datavalue: { value: {
+                      time: claim.qualifiers.P580[0].datavalue?.value?.time } } }]
+                  : undefined,
+                P582: claim.qualifiers?.P582?.[0]
+                  ? [{ datavalue: { value: {
+                      time: claim.qualifiers.P582[0].datavalue?.value?.time } } }]
+                  : undefined,
+              },
+            })) } }])));
       for (const [qid, entite] of Object.entries(entites))
         for (const claim of entite.claims?.P54 ?? []) {
           const team = claim.mainsnak?.datavalue?.value?.id;
@@ -683,7 +726,6 @@ for (const [cle, qids] of Object.entries(COMPETITIONS_CLUBS)) {
         mstart: a.mstart, mend: a.mend });
   } catch (e) {
     if (!e.rateLimit) throw e;
-    wikidataBloque = true;
     console.log(`429 Wikidata pendant les prêts ${cle} : garde prêt partielle, reprise à la prochaine passe`);
   }
   const pretsParJoueur = new Map();
@@ -736,6 +778,10 @@ for (const [cle, qids] of Object.entries(COMPETITIONS_CLUBS)) {
 // 2. Listes Wikipédia de joueurs vainqueurs.
 const CODES_NATIONS = { FRA: "france", ESP: "espagne", BRA: "bresil",
   ARG: "argentine", GER: "allemagne", DEU: "allemagne", ITA: "italie",
+  // Codes historiques des listes (Allemagne de l'Ouest 1954-1990, URSS
+  // Euro 1960, Tchécoslovaquie Euro 1976) : sans eux Beckenbauer &
+  // consorts manquaient au palmarès Coupe du Monde / Euro.
+  FRG: "allemagne", URS: "union sovietique", TCH: "tchecoslovaquie",
   ENG: "angleterre", POR: "portugal", PRT: "portugal", NLD: "pays bas",
   DNK: "danemark", GRC: "grece", CZE: "tchequie", URY: "uruguay",
   BEL: "belgique", HRV: "croatie", CHE: "suisse", AUT: "autriche",
@@ -799,13 +845,22 @@ for (const [annee, nation] of Object.entries(COPA_VAINQUEURS)) {
 }
 
 // 4. Ballon d'Or via Wikidata (P166, y compris FIFA Ballon d'Or 2010-2015).
+// Tenté même si la garde prêt a reçu des 429 (une seule requête) ; en cas
+// de 429 ici aussi, la graine manuelle reste seule et la passe suivante
+// reprendra (le pool élargi contient Zidane, Cruyff, Platini...).
 {
-  const lignes = wikidataBloque ? [] : await sparql("wd:ballon-or", `
+  let lignes = [];
+  try {
+    lignes = await sparql("wd:ballon-or", `
     SELECT DISTINCT ?pLabel WHERE {
       VALUES ?award { wd:Q166177 wd:Q2291862 }
       ?p wdt:P166 ?award.
       SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en" }
     }`);
+  } catch (e) {
+    if (!e.rateLimit) throw e;
+    console.log("429 Wikidata sur le Ballon d'Or : graine seule, reprise à la prochaine passe");
+  }
   for (const l of lignes) {
     const profil = parNom.get(norm(l.pLabel));
     if (profil) ajouter("ballon-or", profil.nom, "wikidata");
@@ -816,13 +871,14 @@ for (const [cle, noms] of Object.entries(EXCLUSIONS))
   for (const nom of noms) palmares[cle].delete(nom);
 
 // Rapport + génération du fichier de données.
+sauverCache(true);
 const date = new Date().toISOString().slice(0, 10);
 let sortie = `// Palmarès Morpion — GÉNÉRÉ par scripts/audit-palmares.mjs le ${date}.
 // Ne pas éditer à la main : relancer le script (voir son en-tête).
 // Sources ouvertes : Wikidata (CC0), Wikipédia EN (CC BY-SA, noms de
 // joueurs croisés avec le pool), graine manuelle vérifiée. Couverture :
 // tous les profils du pool Morpion croisés avec les vainqueurs connus des
-// 11 compétitions depuis 1990 ; un vainqueur absent des sources peut
+// 11 compétitions, toutes éditions connues ; un vainqueur absent des sources peut
 // encore manquer (incertains listés par le script, jamais inventés).
 
 export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[] }> = {

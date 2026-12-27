@@ -169,6 +169,59 @@ assert.equal(trouverJoueur(""), null);
     assert.ok(!trouverJoueur(nom).coupes.has(cle), `${nom} pas vainqueur ${cle}`);
 }
 
+// Pool élargi actifs + anciens (2026-12-27 soir, demande Matteo :
+// « élargir le spectre à tous les joueurs en activité et même les
+// anciens », exemple LDC + Real Madrid = Zinédine Zidane). Collecte
+// Wikidata scripts/collecter-joueurs-morpion.mjs, palmarès recroisé par
+// scripts/audit-palmares.mjs sur toutes les éditions.
+{
+  assert.ok(PROFILS_MORPION.length >= 8000,
+    `pool élargi trop petit: ${PROFILS_MORPION.length}`);
+  const coupe = cle => ({ type: "coupe", cle, valeur: PALMARES_MORPION[cle].label });
+  // L'exemple de Matteo, avec et sans accents.
+  assert.ok(correspond("Zinédine Zidane", coupe("ligue-des-champions"), club("Real Madrid")),
+    "Zidane LDC + Real Madrid");
+  assert.ok(correspond("Zinedine Zidane", coupe("coupe-du-monde"), nat("France", "france")));
+  assert.ok(correspond("Zinédine Zidane", coupe("ballon-or"), club("Juventus")));
+  assert.ok(correspond("Zinédine Zidane", coupe("liga"), club("Real Madrid")));
+  assert.ok(correspond("Zinédine Zidane", coupe("serie-a"), club("Juventus")));
+  assert.ok(!correspond("Zinédine Zidane", coupe("ligue-des-champions"), club("Paris Saint-Germain")),
+    "Zidane n'a pas joué au PSG");
+  // Légendes anciennes, tous critères.
+  assert.ok(correspond("Pelé", coupe("coupe-du-monde"), nat("Brésil", "bresil")));
+  assert.ok(correspond("Diego Maradona", coupe("coupe-du-monde"), club("Naples")));
+  assert.ok(correspond("Johan Cruijff", coupe("ligue-des-champions"), club("Ajax")));
+  assert.ok(correspond("Johan Cruijff", coupe("ballon-or"), nat("Pays-Bas", "pays bas")));
+  assert.ok(correspond("Michel Platini", coupe("euro"), nat("France", "france")));
+  assert.ok(correspond("Michel Platini", coupe("ligue-des-champions"), club("Juventus")));
+  assert.ok(correspond("Paolo Maldini", coupe("ligue-des-champions"), club("AC Milan")));
+  assert.ok(correspond("Ronaldo", coupe("coupe-du-monde"), club("Real Madrid")));
+  assert.ok(correspond("Ronaldinho", coupe("ligue-des-champions"), club("FC Barcelone")));
+  assert.ok(correspond("Franz Beckenbauer", coupe("coupe-du-monde"), nat("Allemagne", "allemagne")));
+  assert.ok(correspond("Marco van Basten", coupe("euro"), club("AC Milan")));
+  assert.ok(correspond("Alfredo Di Stéfano", coupe("ligue-des-champions"), club("Real Madrid")));
+  assert.ok(correspond("Xavi", coupe("coupe-du-monde"), club("FC Barcelone"))
+    || correspond("Xavi Hernández", coupe("coupe-du-monde"), club("FC Barcelone")),
+    "Xavi champion du monde + Barça");
+  // Anciens récents et coéquipier d'ancre via période commune.
+  assert.ok(correspond("Fernando Torres",
+    { type: "coequipier", cle: "gianluigi donnarumma", valeur: "Joué avec Gianluigi Donnarumma" },
+    club("AC Milan")), "Torres a joué avec Donnarumma à Milan");
+  // Refus justes malgré le pool élargi.
+  assert.ok(!correspond("Pelé", coupe("ligue-des-champions"), nat("Brésil", "bresil")),
+    "Pelé n'a pas gagné la LDC");
+  assert.ok(!correspond("Diego Maradona", coupe("ligue-des-champions"), club("Naples")),
+    "Maradona n'a pas gagné la LDC");
+  // Couverture palmarès après recroisement sur le pool élargi.
+  const compte = cle => PROFILS_MORPION.filter(p => p.coupes.has(cle)).length;
+  assert.ok(compte("ligue-des-champions") >= 400, `LDC ${compte("ligue-des-champions")}`);
+  assert.ok(compte("coupe-du-monde") >= 250, `CDM ${compte("coupe-du-monde")}`);
+  assert.ok(compte("ballon-or") >= 40, `Ballon d'Or ${compte("ballon-or")}`);
+  console.log(`Pool élargi OK : ${PROFILS_MORPION.length} profils, ` +
+    `LDC ${compte("ligue-des-champions")}, CDM ${compte("coupe-du-monde")}, ` +
+    `Ballon d'Or ${compte("ballon-or")}.`);
+}
+
 // Grilles : 3×3, critères distincts, minimum de solutions par mode, et
 // remplissables par 9 joueurs différents (appariement vérifié en rejouant
 // un backtracking indépendant sur les solutions serveur).

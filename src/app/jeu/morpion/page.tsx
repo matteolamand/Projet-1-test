@@ -251,14 +251,22 @@ export default function Morpion() {
     }
   }, [secondes, partieId, fin, busy, selection, cases, envoyer]);
 
+  // Pool élargi (actifs + anciens, plusieurs milliers de noms) : formes
+  // normalisées précalculées une fois, pas à chaque frappe.
+  const nomsNormalises = useMemo(
+    () => nomsJoueurs.map(nom => [nom, norm(nom)] as const), [nomsJoueurs]);
   const suggestions = useMemo(() => {
     const n = norm(saisie);
     if (n.length < 2) return [];
     const deja = new Set(utilises);
-    return nomsJoueurs
-      .filter(nom => !deja.has(norm(nom)) && norm(nom).includes(n))
-      .slice(0, 6);
-  }, [saisie, nomsJoueurs, utilises]);
+    const trouvees: string[] = [];
+    for (const [nom, nomNorm] of nomsNormalises) {
+      if (deja.has(nomNorm) || !nomNorm.includes(n)) continue;
+      trouvees.push(nom);
+      if (trouvees.length >= 6) break;
+    }
+    return trouvees;
+  }, [saisie, nomsNormalises, utilises]);
 
   const nomTour = adversaire === "local"
     ? (tour === "X" ? "Joueur 1 (✕)" : "Joueur 2 (○)")

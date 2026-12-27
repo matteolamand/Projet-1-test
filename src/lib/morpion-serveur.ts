@@ -8,6 +8,7 @@
 // partie, trois cases alignées gagnent, timer par tour et erreur = tour
 // perdu. Données réelles du pool existant, état côté serveur.
 import { ALBUMS } from "./albums";
+import { JOUEURS_MORPION_ETENDUS } from "./joueurs-morpion";
 import { PALMARES_MORPION } from "./palmares-morpion";
 export { PALMARES_MORPION };
 import {
@@ -96,6 +97,13 @@ const ALIAS_CLUBS: Record<string, string> = {
   "eintracht francfort": "eintracht frankfurt", "napoli": "naples",
   "sevilla": "seville", "valencia": "valence",
   "barcelone": "fc barcelone", "club brugge": "club bruges",
+  // Libellés Wikidata (pool élargi actifs/anciens, 2026-12-27).
+  "ssc napoli": "naples", "sl benfica": "benfica",
+  "olympique de marseille": "marseille", "bayer 04 leverkusen": "bayer leverkusen",
+  "fc internazionale milano": "inter milan", "internazionale": "inter milan",
+  "club atletico de madrid": "atletico de madrid",
+  "paris saint germain fc": "paris saint germain",
+  "real madrid club de futbol": "real madrid", "s l benfica": "benfica",
 };
 const LIBELLES_CLUBS: Record<string, string> = {
   "paris saint germain": "Paris Saint-Germain", "ac milan": "AC Milan",
@@ -108,7 +116,9 @@ const LIBELLES_CLUBS: Record<string, string> = {
   "eintracht frankfurt": "Eintracht Francfort", "club bruges": "Club Bruges",
 };
 export const clubCanoniqueMorpion = (club: string) => {
-  const n = norm(club).replace(/^(fc|ac|as|sc|rc|cd|ud|sd) /, "").trim();
+  const n = norm(club)
+    .replace(/^(fc|ac|as|sc|rc|cd|ud|sd|afc) /, "")
+    .replace(/ (fc|cf|afc|sc|f c|a f c)$/, "").trim();
   return ALIAS_CLUBS[n] ?? ALIAS_CLUBS[norm(club)] ?? n;
 };
 
@@ -146,9 +156,16 @@ export interface ProfilMorpion {
 // (.github/workflows/audit-palmares.yml, prêt, push 403 à l'intégration).
 // Voir src/lib/palmares-morpion.ts pour la provenance et les limites.
 
-// Pool élargi : carrières connues (330 joueurs) + effectifs réels des
-// albums Ligue des champions et Ligue 1 (club actuel, nationalité, poste,
-// carrière des fiches quand elle existe). Fusion par nom complet normalisé.
+// Pool : carrières connues (330 joueurs) + effectifs réels des albums
+// Ligue des champions et Ligue 1 + pool élargi Wikidata (actifs et
+// anciens notables passés par les clubs du draft, légendes, Ballon d'Or —
+// demande Matteo 2026-12-27 : LDC + Real Madrid doit accepter Zidane).
+// Fusion par nom complet normalisé, les fiches existantes font foi.
+// Variantes Wikidata d'un joueur déjà connu (ex. « Erling Braut Haaland »
+// pour Erling Haaland) : fusionnées dans le profil existant, sinon le
+// doublon sans palmarès ferait échouer une bonne réponse et rendrait le
+// nom de famille ambigu. Alias nom Wikidata -> nom du profil.
+const ALIAS_ETENDUS_MORPION = new Map<string, string>();
 function construireProfils(): ProfilMorpion[] {
   const parNom = new Map<string, ProfilMorpion>();
   const ajouter = (nom: string, clubs: string[], nationalite: string,
@@ -200,6 +217,39 @@ function construireProfils(): ProfilMorpion[] {
         carte.club, true);
     }
   }
+  // Index des profils déjà connus par dernier mot du nom, pour repérer
+  // les variantes Wikidata (prénom composé, deuxième prénom...) : même
+  // nationalité, un nom inclus dans l'autre mot à mot, au moins un club
+  // commun, candidat unique — sinon on ne fusionne pas (homonymes).
+  const connusParDernierMot = new Map<string, ProfilMorpion[]>();
+  for (const p of parNom.values()) {
+    const mots = norm(p.nom).split(" ");
+    const liste = connusParDernierMot.get(mots[mots.length - 1]) ?? [];
+    liste.push(p);
+    connusParDernierMot.set(mots[mots.length - 1], liste);
+  }
+  for (const [nom, nationalite, poste, clubs] of JOUEURS_MORPION_ETENDUS) {
+    if (!parNom.has(norm(nom))) {
+      const mots = norm(nom).split(" ");
+      const clubsCanon = new Set(clubs.map(clubCanoniqueMorpion));
+      const candidats = (connusParDernierMot.get(mots[mots.length - 1]) ?? [])
+        .filter(p => {
+          const motsP = norm(p.nom).split(" ");
+          const inclus = (a: string[], b: string[]) =>
+            a.length >= 2 && a.every(m => b.includes(m));
+          return norm(p.nationalite)
+              === norm(nationaliteCanoniqueQuiSuisJe(nationalite))
+            && (inclus(motsP, mots) || inclus(mots, motsP))
+            && [...p.clubs].some(c => clubsCanon.has(c));
+        });
+      if (candidats.length === 1) {
+        ALIAS_ETENDUS_MORPION.set(norm(nom), norm(candidats[0].nom));
+        ajouter(candidats[0].nom, clubs, nationalite, poste, false);
+        continue;
+      }
+    }
+    ajouter(nom, clubs, nationalite, poste, false);
+  }
   const profils = [...parNom.values()]
     .filter(p => p.poste && p.nationalite && !p.nationalite.includes("non precisee"));
   // L'effectif d'album (saison en cours) fait foi pour le club actuel :
@@ -219,11 +269,28 @@ function construireProfils(): ProfilMorpion[] {
 }
 export const PROFILS_MORPION: ProfilMorpion[] = construireProfils();
 
+// Coéquipiers des ancres dans le pool élargi : périodes communes datées
+// calculées par le collecteur (ex. un ancien du PSG ayant joué avec
+// Marquinhos). Symétrique, sans soi-même.
+{
+  const parNom = new Map(PROFILS_MORPION.map(p => [norm(p.nom), p]));
+  for (const [nom, , , , ancres] of JOUEURS_MORPION_ETENDUS) {
+    const profil = parNom.get(ALIAS_ETENDUS_MORPION.get(norm(nom)) ?? norm(nom));
+    if (!profil) continue;
+    for (const ancre of ancres) {
+      if (ancre === norm(profil.nom)) continue;
+      profil.coequipiers.add(ancre);
+      parNom.get(ancre)?.coequipiers.add(norm(profil.nom));
+    }
+  }
+}
+
 // Palmarès : rattache chaque vainqueur listé à son profil du pool.
 {
   const parNom = new Map(PROFILS_MORPION.map(p => [norm(p.nom), p]));
   for (const [cle, { joueurs }] of Object.entries(PALMARES_MORPION))
-    for (const nom of joueurs) parNom.get(norm(nom))?.coupes.add(cle);
+    for (const nom of joueurs)
+      parNom.get(ALIAS_ETENDUS_MORPION.get(norm(nom)) ?? norm(nom))?.coupes.add(cle);
 }
 
 // « J'ai joué avec » : deux joueurs sont coéquipiers seulement si leurs
@@ -458,16 +525,31 @@ export function solutionsCase(
     ? toutes.filter(p => !utilises.has(norm(p.nom))) : toutes;
 }
 
+// Index nom complet et suffixes (nom de famille) : le pool élargi compte
+// plusieurs milliers de profils, pas de balayage à chaque réponse.
+const PROFIL_PAR_NOM_NORM = new Map(PROFILS_MORPION.map(p => [norm(p.nom), p]));
+for (const [alias, nom] of ALIAS_ETENDUS_MORPION) {
+  const profil = PROFIL_PAR_NOM_NORM.get(nom);
+  if (profil) PROFIL_PAR_NOM_NORM.set(alias, profil);
+}
+const PROFILS_PAR_SUFFIXE = new Map<string, ProfilMorpion[]>();
+for (const p of PROFILS_MORPION) {
+  const mots = norm(p.nom).split(" ");
+  for (let i = 1; i < mots.length; i++) {
+    const suffixe = mots.slice(i).join(" ");
+    const liste = PROFILS_PAR_SUFFIXE.get(suffixe) ?? [];
+    liste.push(p);
+    PROFILS_PAR_SUFFIXE.set(suffixe, liste);
+  }
+}
+
 /** Retrouve un joueur par nom complet ou nom de famille unique, accents ignorés. */
 export function trouverJoueur(saisie: string): ProfilMorpion | null {
   const n = norm(saisie ?? "");
   if (!n) return null;
-  const exact = PROFILS_MORPION.find(p => norm(p.nom) === n);
+  const exact = PROFIL_PAR_NOM_NORM.get(n);
   if (exact) return exact;
-  const parNomFamille = PROFILS_MORPION.filter(p => {
-    const mots = norm(p.nom).split(" ");
-    return mots[mots.length - 1] === n || norm(p.nom).endsWith(` ${n}`);
-  });
+  const parNomFamille = PROFILS_PAR_SUFFIXE.get(n) ?? [];
   return parNomFamille.length === 1 ? parNomFamille[0] : null;
 }
 
