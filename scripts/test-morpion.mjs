@@ -139,6 +139,36 @@ assert.equal(trouverJoueur(""), null);
     "Neymar n'a pas gagné la Copa América");
 }
 
+// Audit palmarès automatisé (2026-12-27, demande Matteo : vérifier les
+// palmarès de tous les joueurs, base extérieure gratuite, mise à jour
+// automatique) : Wikidata + Wikipédia croisés avec les 1 399 profils.
+{
+  const coupe = cle => ({ type: "coupe", cle, valeur: PALMARES_MORPION[cle].label });
+  const compte = cle => PROFILS_MORPION.filter(p => p.coupes.has(cle)).length;
+  // Couverture après audit (avant : CDM 50, Euro 35, LDC 79, Europa 15,
+  // PL 38, Copa 15 ; Ligue 1/Liga/Serie A/Bundesliga/Ballon d'Or en graine
+  // manuelle, collecte Wikidata reportée après un 429, reprise auto).
+  assert.ok(compte("ligue-des-champions") >= 90, "LDC élargie par Wikidata");
+  assert.ok(compte("ligue-europa") >= 35, "Europa élargie par Wikidata");
+  assert.ok(compte("premier-league") >= 70, "PL élargie par Wikipédia");
+  assert.ok(compte("copa-america") >= 20, "Copa élargie par les effectifs");
+  assert.ok(compte("euro") >= 37, "Euro élargi par Wikipédia");
+  // Nouveaux vainqueurs avérés.
+  assert.ok(correspond("Fermín López", coupe("euro"), nat("Espagne", "espagne")));
+  assert.ok(correspond("Cristiano Ronaldo", coupe("premier-league"), nat("Portugal", "portugal")));
+  assert.ok(correspond("Edinson Cavani", coupe("copa-america"), nat("Uruguay", "uruguay")));
+  assert.ok(correspond("Joshua Kimmich", coupe("ligue-des-champions"), club("Bayern Munich")));
+  assert.ok(correspond("Zlatan Ibrahimović", coupe("ligue-europa"), club("Manchester United")));
+  // Faux positifs écartés : prêt/frange/homonymes/arrivée après le titre.
+  for (const [nom, cle] of [["Kylian Mbappé", "ligue-des-champions"],
+    ["Jérémy Doku", "ligue-des-champions"], ["Takefusa Kubo", "ligue-des-champions"],
+    ["Zlatan Ibrahimović", "ligue-des-champions"],
+    ["Bruno Fernandes", "ligue-des-champions"],
+    ["Dani Olmo", "ligue-des-champions"], ["Neymar", "copa-america"],
+    ["Ricardinho", "coupe-du-monde"], ["Pêpê", "euro"]])
+    assert.ok(!trouverJoueur(nom).coupes.has(cle), `${nom} pas vainqueur ${cle}`);
+}
+
 // Grilles : 3×3, critères distincts, minimum de solutions par mode, et
 // remplissables par 9 joueurs différents (appariement vérifié en rejouant
 // un backtracking indépendant sur les solutions serveur).

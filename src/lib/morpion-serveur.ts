@@ -8,6 +8,8 @@
 // partie, trois cases alignées gagnent, timer par tour et erreur = tour
 // perdu. Données réelles du pool existant, état côté serveur.
 import { ALBUMS } from "./albums";
+import { PALMARES_MORPION } from "./palmares-morpion";
+export { PALMARES_MORPION };
 import {
   POOL_QUI_SUIS_JE,
   nationaliteCanoniqueQuiSuisJe,
@@ -127,7 +129,7 @@ export interface ProfilMorpion {
   nationalite: string;
   poste: string;
   star: boolean;
-  /** Clés de palmarès connues (voir PALMARES_MORPION, liste limitée). */
+  /** Clés de palmarès connues (voir palmares-morpion.ts, généré). */
   coupes: Set<string>;
   /** Noms normalisés des coéquipiers connus (voir règles ci-dessous). */
   coequipiers: Set<string>;
@@ -137,205 +139,11 @@ export interface ProfilMorpion {
   clubsActuelsAlbum: Set<string>;
 }
 
-// Palmarès structuré mais VOLONTAIREMENT limité : vainqueurs connus des
-// grandes compétitions présents dans le pool, listés à la main. Ce n'est pas
-// exhaustif — un joueur absent d'une liste peut avoir gagné la compétition
-// sans que nos données le sachent, il sera alors refusé sur ce croisement
-// (même limite honnête que les carrières incomplètes). Aucun nom inventé :
-// seuls des vainqueurs avérés de la compétition nommée sont listés.
-export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[] }> = {
-  "coupe-du-monde": {
-    label: "Vainqueur Coupe du Monde",
-    joueurs: [
-      "Lionel Messi", "Ángel Di María", "Lautaro Martínez", "Julián Alvarez",
-      "Antoine Griezmann", "Paul Pogba", "N'Golo Kanté", "Kylian Mbappé",
-      "Ousmane Dembélé", "Benjamin Pavard", "Olivier Giroud", "Manuel Neuer",
-      "Toni Kroos", "Sergio Ramos", "Gerónimo Rulli", "Nicolás Tagliafico",
-      "Corentin Tolisso",
-      // Audit faux négatifs (2026-12-27) : autres vainqueurs avérés
-      // présents dans le pool (France 2018, Argentine 2022, Allemagne 2014).
-      // Upamecano n'en fait pas partie (finaliste 2022), refusé à raison.
-      "Lucas Hernandez", "Florian Thauvin", "Djibril Sidibé",
-      "Cristian Romero", "Nahuel Molina", "Nicolás Otamendi",
-      "Enzo Fernández", "Alexis Mac Allister", "Exequiel Palacios",
-      "Thiago Almada", "Mario Götze",
-      // Espagne championne du monde 2026 (1-0 Argentine, finale du
-      // 19 juillet 2026, Cubarsí meilleur jeune) : les 22 des 26
-      // champions présents dans le pool (absents du pool : Yeremy Pino,
-      // Mikel Oyarzabal, Víctor Muñoz, Borja Iglesias).
-      "David Raya", "Marc Pubill", "Álex Grimaldo", "Eric García",
-      "Marcos Llorente", "Mikel Merino", "Ferran Torres", "Fabián Ruiz",
-      "Gavi", "Dani Olmo", "Pedro Porro", "Joan García",
-      "Aymeric Laporte", "Álex Baena", "Rodri", "Nico Williams",
-      "Martín Zubimendi", "Lamine Yamal", "Pedri", "Pau Cubarsí",
-      "Unai Simón", "Marc Cucurella",
-    ],
-  },
-  euro: {
-    label: "Vainqueur de l'Euro",
-    joueurs: [
-      "Cristiano Ronaldo", "Bernardo Silva", "Lamine Yamal", "Rodri", "Pedri",
-      "Gianluigi Donnarumma", "Sergio Ramos",
-      // Espagne 2024, Italie 2020, Portugal 2016 (présents dans le pool).
-      "Nico Williams", "Dani Olmo", "Fabián Ruiz", "Mikel Merino",
-      "Marc Cucurella", "Dani Carvajal", "Aymeric Laporte",
-      "Robin Le Normand", "Unai Simón", "David Raya", "Martín Zubimendi",
-      "Álex Baena", "Ferran Torres", "Ayoze Pérez",
-      "Alessandro Bastoni", "Giovanni Di Lorenzo", "Leonardo Spinazzola",
-      "Alex Meret", "Nicolò Barella", "Jorginho", "Manuel Locatelli",
-      "Federico Chiesa", "Ciro Immobile", "Giacomo Raspadori",
-      "Francesco Acerbi", "Emerson Palmieri",
-      "Raphaël Guerreiro", "Anthony Lopes",
-    ],
-  },
-  "ligue-des-champions": {
-    label: "Vainqueur Ligue des champions",
-    joueurs: [
-      "Cristiano Ronaldo", "Lionel Messi", "Neymar", "Luka Modrić", "Toni Kroos",
-      "Sergio Ramos", "Karim Benzema", "Gareth Bale", "Vinícius Júnior",
-      "Jude Bellingham", "Thibaut Courtois", "Federico Valverde", "Rodri",
-      "Erling Haaland", "Kevin De Bruyne", "Bernardo Silva", "Rúben Dias",
-      "Phil Foden", "Mohamed Salah", "Virgil van Dijk", "Alisson Becker",
-      "Trent Alexander-Arnold", "Robert Lewandowski", "Manuel Neuer",
-      "Ousmane Dembélé", "Achraf Hakimi", "Marquinhos", "Vitinha",
-      "Khvicha Kvaratskhelia", "Gianluigi Donnarumma", "Ángel Di María",
-      "Julián Alvarez", "N'Golo Kanté", "Eden Hazard", "Sadio Mané",
-      "Luis Suárez",
-      // Effectifs vainqueurs récents présents dans le pool : PSG 2025,
-      // Real Madrid 2024, Manchester City 2023. Attention aux arrivées
-      // après le titre : Doku et Matheus Nunes (City, été 2023) ne sont
-      // pas vainqueurs et ne sont volontairement pas listés.
-      "Nuno Mendes", "Fabián Ruiz", "Bradley Barcola", "Désiré Doué",
-      "Warren Zaïre-Emery", "Lucas Hernandez", "João Neves",
-      "Willian Pacho", "Matvey Safonov", "Gonçalo Ramos", "Lee Kang-in",
-      "Senny Mayulu", "Lucas Beraldo", "Arnau Tenas",
-      "Dani Carvajal", "Éder Militão", "Antonio Rüdiger", "Ferland Mendy",
-      "Eduardo Camavinga", "Aurélien Tchouaméni", "Rodrygo", "Brahim Díaz",
-      "Arda Güler", "Andriy Lunin", "Kepa Arrizabalaga", "Lucas Vázquez",
-      "Fran García", "Dani Ceballos", "David Alaba",
-      "John Stones", "Nathan Aké", "Manuel Akanji", "Rico Lewis",
-      "Éderson", "Stefan Ortega", "Kalvin Phillips", "Cole Palmer",
-      "Riyad Mahrez", "Aymeric Laporte", "Mateo Kovačić",
-      // PSG 2026, deuxième LDC d'affilée (1-1 Arsenal, 4-3 t.a.b.,
-      // 30 mai 2026) : nouveaux vainqueurs présents dans le pool.
-      "Lucas Chevalier", "Renato Marin", "Illia Zabarnyi",
-    ],
-  },
-  "ballon-or": {
-    label: "Ballon d'Or",
-    joueurs: [
-      "Lionel Messi", "Cristiano Ronaldo", "Luka Modrić", "Karim Benzema",
-      "Rodri", "Ousmane Dembélé",
-      // Ballon d'Or 2026 : Harry Kane (26 octobre 2026, devant Mbappé).
-      "Harry Kane",
-    ],
-  },
-  // Coupes ajoutées à la demande de Matteo (2026-12-26 soir) : vainqueurs
-  // avérés présents dans le pool, liste limitée et non exhaustive comme
-  // ci-dessus. Un croisement coupe × club reste deux faits séparés.
-  "ligue-europa": {
-    label: "Vainqueur Ligue Europa",
-    joueurs: [
-      "Eden Hazard", "N'Golo Kanté", "Olivier Giroud", "Paul Pogba",
-      "Ademola Lookman", "Charles De Ketelaere", "Gianluca Scamacca",
-      "Son Heung-min", "Cristian Romero", "James Maddison",
-      "Dominic Solanke", "Brennan Johnson", "Antoine Griezmann",
-      "Jan Oblak", "Koke",
-    ],
-  },
-  "ligue-1": {
-    label: "Champion de Ligue 1",
-    joueurs: [
-      "Kylian Mbappé", "Ousmane Dembélé", "Marquinhos", "Achraf Hakimi",
-      "Vitinha", "Khvicha Kvaratskhelia", "Neymar", "Ángel Di María",
-      "Olivier Giroud", "Eden Hazard", "Gianluigi Donnarumma",
-      "Fabián Ruiz", "Bradley Barcola", "Désiré Doué",
-      "Warren Zaïre-Emery", "Lucas Hernandez", "Edinson Cavani",
-      "Zlatan Ibrahimović",
-      // PSG champion de Ligue 1 2025-2026 (5e titre d'affilée).
-      "Nuno Mendes", "João Neves", "Willian Pacho", "Gonçalo Ramos",
-      "Lee Kang-in", "Senny Mayulu", "Lucas Beraldo", "Matvey Safonov",
-      "Lucas Chevalier", "Renato Marin", "Illia Zabarnyi",
-    ],
-  },
-  "premier-league": {
-    label: "Champion de Premier League",
-    joueurs: [
-      "Mohamed Salah", "Virgil van Dijk", "Alisson Becker",
-      "Trent Alexander-Arnold", "Erling Haaland", "Kevin De Bruyne",
-      "Bernardo Silva", "Rúben Dias", "Phil Foden", "N'Golo Kanté",
-      "Riyad Mahrez", "Eden Hazard", "Olivier Giroud", "Gabriel Jesus",
-      "Rodri", "İlkay Gündoğan",
-      // Arsenal champion de Premier League 2025-2026, présents du pool.
-      "David Raya", "William Saliba", "Gabriel Magalhães",
-      "Jurriën Timber", "Ben White", "Declan Rice", "Martin Ødegaard",
-      "Bukayo Saka", "Gabriel Martinelli", "Kai Havertz",
-      "Leandro Trossard", "Mikel Merino", "Martín Zubimendi",
-      "Eberechi Eze", "Viktor Gyökeres", "Noni Madueke",
-      "Piero Hincapié", "Cristhian Mosquera", "Myles Lewis-Skelly",
-      "Kepa Arrizabalaga", "Riccardo Calafiori", "Gabriel Jesus",
-      "Ethan Nwaneri",
-    ],
-  },
-  liga: {
-    label: "Champion de Liga",
-    joueurs: [
-      "Lionel Messi", "Cristiano Ronaldo", "Karim Benzema", "Luka Modrić",
-      "Toni Kroos", "Sergio Ramos", "Jude Bellingham", "Vinícius Júnior",
-      "Robert Lewandowski", "Lamine Yamal", "Pedri", "Luis Suárez",
-      "Jan Oblak", "Koke", "Marcos Llorente", "Thibaut Courtois",
-      "Federico Valverde", "Dani Carvajal", "Éder Militão",
-      "Antonio Rüdiger", "Frenkie de Jong", "Raphinha", "Jules Koundé",
-      // FC Barcelone champion de Liga 2025-2026, présents du pool.
-      "Joan García", "Pau Cubarsí", "Eric García", "Alejandro Balde",
-      "Dani Olmo", "Ferran Torres", "Fermín López", "Gavi",
-      "Marc Casadó", "Ronald Araújo", "Andreas Christensen",
-      "Gerard Martín", "Marcus Rashford", "Roony Bardghji",
-    ],
-  },
-  "serie-a": {
-    label: "Champion de Serie A",
-    joueurs: [
-      "Lautaro Martínez", "Alessandro Bastoni", "Federico Dimarco",
-      "Henrikh Mkhitaryan", "Paul Pogba", "Cristiano Ronaldo",
-      "Romelu Lukaku", "Victor Osimhen", "Khvicha Kvaratskhelia",
-      "Scott McTominay", "Hakan Çalhanoğlu", "Marcus Thuram",
-      "Denzel Dumfries", "Stefan de Vrij", "Matteo Darmian",
-      "Giovanni Di Lorenzo", "Stanislav Lobotka",
-      "André-Frank Zambo Anguissa", "Alex Meret", "Leonardo Spinazzola",
-      "Rafael Leão", "Olivier Giroud", "Zlatan Ibrahimović", "Sandro Tonali",
-      // Inter champion de Serie A 2025-2026, présents du pool.
-      "Yann Sommer", "Francesco Acerbi", "Nicolò Barella",
-      "Piotr Zieliński", "Davide Frattesi", "Manuel Akanji",
-      "Ange-Yoan Bonny", "Petar Sučić", "Luis Henrique", "Andy Diouf",
-    ],
-  },
-  bundesliga: {
-    label: "Champion de Bundesliga",
-    joueurs: [
-      "Harry Kane", "Jamal Musiala", "Manuel Neuer", "Joshua Kimmich",
-      "Florian Wirtz", "Jeremie Frimpong", "Jonathan Tah",
-      "Edmond Tapsoba", "Patrik Schick", "Lukas Hradecky",
-      "Robert Lewandowski", "Leroy Sané", "Serge Gnabry", "Leon Goretzka",
-      "Alphonso Davies", "Dayot Upamecano", "Kim Min-jae", "Michael Olise",
-      // Bayern champion de Bundesliga 2025-2026, présents du pool.
-      "Joshua Kimmich", "Leon Goretzka", "Aleksandar Pavlović",
-      "Luis Díaz", "Jonathan Tah", "Konrad Laimer",
-      "Raphaël Guerreiro", "Sacha Boey", "Hiroki Ito", "Tom Bischof",
-      "Nicolas Jackson", "Jonas Urbig",
-    ],
-  },
-  "copa-america": {
-    label: "Vainqueur Copa América",
-    joueurs: [
-      "Lionel Messi", "Ángel Di María", "Lautaro Martínez",
-      "Julián Alvarez", "Alisson Becker", "Marquinhos", "Gabriel Jesus",
-      "Richarlison", "Éder Militão", "Cristian Romero",
-      "Alexis Mac Allister", "Enzo Fernández",
-      "Nahuel Molina", "Nicolás Otamendi", "Nicolás Tagliafico",
-    ],
-  },
-};
+// Palmarès des 11 coupes du draft : données générées par
+// scripts/audit-palmares.mjs depuis Wikidata (CC0) et Wikipédia (CC BY-SA),
+// croisées avec tout le pool et une graine manuelle vérifiée, mises à jour
+// automatiquement chaque semaine (.github/workflows/audit-palmares.yml).
+// Voir src/lib/palmares-morpion.ts pour la provenance et les limites.
 
 // Pool élargi : carrières connues (330 joueurs) + effectifs réels des
 // albums Ligue des champions et Ligue 1 (club actuel, nationalité, poste,
