@@ -154,12 +154,21 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Corentin Tolisso",
       // Audit faux négatifs (2026-12-27) : autres vainqueurs avérés
       // présents dans le pool (France 2018, Argentine 2022, Allemagne 2014).
-      // Upamecano et Cubarsí n'en font pas partie : aucun des deux n'a
-      // gagné la Coupe du Monde à ce jour, ils restent refusés à raison.
+      // Upamecano n'en fait pas partie (finaliste 2022), refusé à raison.
       "Lucas Hernandez", "Florian Thauvin", "Djibril Sidibé",
       "Cristian Romero", "Nahuel Molina", "Nicolás Otamendi",
       "Enzo Fernández", "Alexis Mac Allister", "Exequiel Palacios",
       "Thiago Almada", "Mario Götze",
+      // Espagne championne du monde 2026 (1-0 Argentine, finale du
+      // 19 juillet 2026, Cubarsí meilleur jeune) : les 22 des 26
+      // champions présents dans le pool (absents du pool : Yeremy Pino,
+      // Mikel Oyarzabal, Víctor Muñoz, Borja Iglesias).
+      "David Raya", "Marc Pubill", "Álex Grimaldo", "Eric García",
+      "Marcos Llorente", "Mikel Merino", "Ferran Torres", "Fabián Ruiz",
+      "Gavi", "Dani Olmo", "Pedro Porro", "Joan García",
+      "Aymeric Laporte", "Álex Baena", "Rodri", "Nico Williams",
+      "Martín Zubimendi", "Lamine Yamal", "Pedri", "Pau Cubarsí",
+      "Unai Simón", "Marc Cucurella",
     ],
   },
   euro: {
@@ -207,6 +216,9 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "John Stones", "Nathan Aké", "Manuel Akanji", "Rico Lewis",
       "Éderson", "Stefan Ortega", "Kalvin Phillips", "Cole Palmer",
       "Riyad Mahrez", "Aymeric Laporte", "Mateo Kovačić",
+      // PSG 2026, deuxième LDC d'affilée (1-1 Arsenal, 4-3 t.a.b.,
+      // 30 mai 2026) : nouveaux vainqueurs présents dans le pool.
+      "Lucas Chevalier", "Renato Marin", "Illia Zabarnyi",
     ],
   },
   "ballon-or": {
@@ -214,6 +226,8 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
     joueurs: [
       "Lionel Messi", "Cristiano Ronaldo", "Luka Modrić", "Karim Benzema",
       "Rodri", "Ousmane Dembélé",
+      // Ballon d'Or 2026 : Harry Kane (26 octobre 2026, devant Mbappé).
+      "Harry Kane",
     ],
   },
   // Coupes ajoutées à la demande de Matteo (2026-12-26 soir) : vainqueurs
@@ -238,6 +252,10 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Fabián Ruiz", "Bradley Barcola", "Désiré Doué",
       "Warren Zaïre-Emery", "Lucas Hernandez", "Edinson Cavani",
       "Zlatan Ibrahimović",
+      // PSG champion de Ligue 1 2025-2026 (5e titre d'affilée).
+      "Nuno Mendes", "João Neves", "Willian Pacho", "Gonçalo Ramos",
+      "Lee Kang-in", "Senny Mayulu", "Lucas Beraldo", "Matvey Safonov",
+      "Lucas Chevalier", "Renato Marin", "Illia Zabarnyi",
     ],
   },
   "premier-league": {
@@ -248,6 +266,15 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Bernardo Silva", "Rúben Dias", "Phil Foden", "N'Golo Kanté",
       "Riyad Mahrez", "Eden Hazard", "Olivier Giroud", "Gabriel Jesus",
       "Rodri", "İlkay Gündoğan",
+      // Arsenal champion de Premier League 2025-2026, présents du pool.
+      "David Raya", "William Saliba", "Gabriel Magalhães",
+      "Jurriën Timber", "Ben White", "Declan Rice", "Martin Ødegaard",
+      "Bukayo Saka", "Gabriel Martinelli", "Kai Havertz",
+      "Leandro Trossard", "Mikel Merino", "Martín Zubimendi",
+      "Eberechi Eze", "Viktor Gyökeres", "Noni Madueke",
+      "Piero Hincapié", "Cristhian Mosquera", "Myles Lewis-Skelly",
+      "Kepa Arrizabalaga", "Riccardo Calafiori", "Gabriel Jesus",
+      "Ethan Nwaneri",
     ],
   },
   liga: {
@@ -259,6 +286,11 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Jan Oblak", "Koke", "Marcos Llorente", "Thibaut Courtois",
       "Federico Valverde", "Dani Carvajal", "Éder Militão",
       "Antonio Rüdiger", "Frenkie de Jong", "Raphinha", "Jules Koundé",
+      // FC Barcelone champion de Liga 2025-2026, présents du pool.
+      "Joan García", "Pau Cubarsí", "Eric García", "Alejandro Balde",
+      "Dani Olmo", "Ferran Torres", "Fermín López", "Gavi",
+      "Marc Casadó", "Ronald Araújo", "Andreas Christensen",
+      "Gerard Martín", "Marcus Rashford", "Roony Bardghji",
     ],
   },
   "serie-a": {
@@ -272,6 +304,10 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Giovanni Di Lorenzo", "Stanislav Lobotka",
       "André-Frank Zambo Anguissa", "Alex Meret", "Leonardo Spinazzola",
       "Rafael Leão", "Olivier Giroud", "Zlatan Ibrahimović", "Sandro Tonali",
+      // Inter champion de Serie A 2025-2026, présents du pool.
+      "Yann Sommer", "Francesco Acerbi", "Nicolò Barella",
+      "Piotr Zieliński", "Davide Frattesi", "Manuel Akanji",
+      "Ange-Yoan Bonny", "Petar Sučić", "Luis Henrique", "Andy Diouf",
     ],
   },
   bundesliga: {
@@ -282,6 +318,11 @@ export const PALMARES_MORPION: Record<string, { label: string; joueurs: string[]
       "Edmond Tapsoba", "Patrik Schick", "Lukas Hradecky",
       "Robert Lewandowski", "Leroy Sané", "Serge Gnabry", "Leon Goretzka",
       "Alphonso Davies", "Dayot Upamecano", "Kim Min-jae", "Michael Olise",
+      // Bayern champion de Bundesliga 2025-2026, présents du pool.
+      "Joshua Kimmich", "Leon Goretzka", "Aleksandar Pavlović",
+      "Luis Díaz", "Jonathan Tah", "Konrad Laimer",
+      "Raphaël Guerreiro", "Sacha Boey", "Hiroki Ito", "Tom Bischof",
+      "Nicolas Jackson", "Jonas Urbig",
     ],
   },
   "copa-america": {

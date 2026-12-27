@@ -70,13 +70,32 @@ assert.equal(trouverJoueur(""), null);
     "coéquipiers actuels reliés pour presque tout le pool");
   const cdm = { type: "coupe", cle: "coupe-du-monde", valeur: "Vainqueur Coupe du Monde" };
   const defenseur = { type: "poste", cle: "defenseur", valeur: "Défenseur" };
-  // Upamecano (finaliste 2022) et Cubarsí n'ont pas gagné la Coupe du
-  // Monde : refus juste, et le détail nomme le critère manquant.
-  for (const nom of ["Dayot Upamecano", "Pau Cubarsí"]) {
-    assert.ok(!correspond(nom, cdm, defenseur), `${nom} pas vainqueur CDM`);
-    assert.deepEqual(criteresManquesMorpion(nom, cdm, defenseur).map(c => c.cle),
-      ["coupe-du-monde"], `${nom} : seul le critère CDM manque`);
-  }
+  // Upamecano (finaliste 2022) n'a pas gagné la Coupe du Monde : refus
+  // juste, et le détail nomme le critère manquant.
+  assert.ok(!correspond("Dayot Upamecano", cdm, defenseur),
+    "Upamecano pas vainqueur CDM");
+  assert.deepEqual(criteresManquesMorpion("Dayot Upamecano", cdm, defenseur)
+    .map(c => c.cle), ["coupe-du-monde"],
+    "Upamecano : seul le critère CDM manque");
+  // Espagne championne du monde 2026 (1-0 Argentine, 19 juillet 2026) :
+  // Cubarsí, meilleur jeune du tournoi, valide en défenseur, comme les
+  // autres champions 2026 présents dans le pool.
+  assert.ok(correspond("Pau Cubarsí", cdm, defenseur),
+    "Cubarsí vainqueur CDM 2026 défenseur");
+  for (const nom of ["Lamine Yamal", "Rodri", "Pedri", "Marc Cucurella",
+    "Ferran Torres", "David Raya", "Aymeric Laporte", "Nico Williams"])
+    assert.ok(trouverJoueur(nom).coupes.has("coupe-du-monde"),
+      `${nom} champion du monde 2026`);
+  // Audit palmarès 2026 : Ballon d'Or Kane, LDC/Ligue 1 PSG, Premier
+  // League Arsenal, Liga Barça, Serie A Inter, Bundesliga Bayern.
+  const coupe2 = cle => ({ type: "coupe", cle, valeur: PALMARES_MORPION[cle].label });
+  assert.ok(correspond("Harry Kane", coupe2("ballon-or"), nat("Angleterre", "angleterre")));
+  assert.ok(correspond("Illia Zabarnyi", coupe2("ligue-des-champions"), psg));
+  assert.ok(correspond("Nuno Mendes", coupe2("ligue-1"), psg));
+  assert.ok(correspond("Bukayo Saka", coupe2("premier-league"), nat("Angleterre", "angleterre")));
+  assert.ok(correspond("Pau Cubarsí", coupe2("liga"), nat("Espagne", "espagne")));
+  assert.ok(correspond("Nicolò Barella", coupe2("serie-a"), nat("Italie", "italie")));
+  assert.ok(correspond("Luis Díaz", coupe2("bundesliga"), nat("Colombie", "colombie")));
   // Vrais défenseurs vainqueurs de la Coupe du Monde présents dans le pool.
   for (const nom of ["Benjamin Pavard", "Lucas Hernandez", "Cristian Romero",
     "Nicolás Otamendi", "Sergio Ramos", "Nahuel Molina"])
