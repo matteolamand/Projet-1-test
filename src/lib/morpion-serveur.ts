@@ -142,7 +142,8 @@ export interface ProfilMorpion {
 // Palmarès des 11 coupes du draft : données générées par
 // scripts/audit-palmares.mjs depuis Wikidata (CC0) et Wikipédia (CC BY-SA),
 // croisées avec tout le pool et une graine manuelle vérifiée, mises à jour
-// automatiquement chaque semaine (.github/workflows/audit-palmares.yml).
+// chaque semaine une fois le workflow GitHub Actions activé par Matteo
+// (.github/workflows/audit-palmares.yml, prêt, push 403 à l'intégration).
 // Voir src/lib/palmares-morpion.ts pour la provenance et les limites.
 
 // Pool élargi : carrières connues (330 joueurs) + effectifs réels des

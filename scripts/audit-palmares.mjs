@@ -21,7 +21,9 @@
 // Usage : npx -y jiti scripts/audit-palmares.mjs [--refresh]
 // Cache reprenable hors dépôt : ../cardcollector.palmares-cache.json
 // (requêtes espacées, arrêt propre sur 429 ; relancer reprend du cache).
-// Automatisation : .github/workflows/audit-palmares.yml (hebdomadaire).
+// Automatisation : .github/workflows/audit-palmares.yml (hebdomadaire,
+// à ajouter au dépôt par le propriétaire : l'intégration GitHub refuse
+// de pousser les workflows, 403 vérifié le 2026-12-27).
 // Génère src/lib/palmares-morpion.ts. Aucun secret requis.
 
 import fs from "node:fs";
