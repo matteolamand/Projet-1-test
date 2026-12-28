@@ -45,11 +45,17 @@ export const choisirCritereMorpion = (partieId: string, type: string, cle: strin
   api("/api/jeu/morpion/draft", { method: "POST", body: JSON.stringify({ partieId, type, cle }) });
 export const repondreMorpion = (partieId: string, caseIndex: number, choix?: string, action: "repondre" | "timeout" = "repondre") =>
   api("/api/jeu/morpion/repondre", { method: "POST", body: JSON.stringify({ partieId, caseIndex, choix, action }) });
-export const mesDuels = () => api("/api/duels");
-export const defier = (adversaire: string) => api("/api/duels", { method: "POST", body: JSON.stringify({ adversaire }) });
-export const questionsDuel = (id: string) => api(`/api/duels/repondre?id=${id}`);
-export const repondreDuel = (duelId: string, reponses: number[]) =>
-  api("/api/duels/repondre", { method: "POST", body: JSON.stringify({ duelId, reponses }) });
+export const mesDuels = (marquerResultatsVus = false) =>
+  api(`/api/duels${marquerResultatsVus ? "?marquerResultatsVus=1" : ""}`);
+export const badgeDuels = () => api("/api/duels/badge");
+export const defier = (adversaireId: string, niveau: string) =>
+  api("/api/duels", { method: "POST", body: JSON.stringify({ adversaireId, niveau }) });
+export const revancheDuel = (revancheDe: string) =>
+  api("/api/duels", { method: "POST", body: JSON.stringify({ revancheDe }) });
+export const commencerDuel = (duelId: string) =>
+  api("/api/duels/repondre", { method: "POST", body: JSON.stringify({ duelId, action: "commencer" }) });
+export const repondreDuel = (duelId: string, choix: number, indexAttendu: number) =>
+  api("/api/duels/repondre", { method: "POST", body: JSON.stringify({ duelId, choix, indexAttendu }) });
 export const nouvellePartieIndices = (mode: string = "intermediaire") =>
   api("/api/jeu/indices/nouvelle", { method: "POST", body: JSON.stringify({ mode }) });
 export const repondreIndices = (partieId: string, manche: number,

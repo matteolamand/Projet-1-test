@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { session, deconnecter, mesCoins } from "@/lib/store";
+import { session, deconnecter, mesCoins, badgeDuels } from "@/lib/store";
 import Logo from "@/components/Logo";
 
 const LIENS = [
@@ -19,10 +19,16 @@ export default function Nav() {
   const [email, setEmail] = useState<string | null>(null);
   const [solde, setSolde] = useState<number | null>(null);
   const [menuCompte, setMenuCompte] = useState(false);
+  const [badge, setBadge] = useState(0);
   useEffect(() => {
     const e = session(); setEmail(e);
-    if (e) mesCoins().then(d => setSolde(d.solde)).catch(() => {});
-  }, []);
+    if (e) {
+      mesCoins().then(d => setSolde(d.solde)).catch(() => {});
+      // Badge Duels : duels à jouer + résultats non vus, rafraîchi à
+      // chaque changement de page (pas de temps réel).
+      badgeDuels().then(d => setBadge(d.badge ?? 0)).catch(() => {});
+    }
+  }, [pathname]);
   const actif = (href: string) => href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
@@ -32,11 +38,18 @@ export default function Nav() {
         className="fixed inset-y-0 left-0 z-20 hidden w-[5.5rem] flex-col items-center gap-1 border-r border-primary/20 bg-surface py-4 lg:flex">
         <Link href="/" aria-label="CardCollector — accueil" className="mb-4 transition hover:scale-105"><Logo taille={30} /></Link>
         {LIENS.map(l => (
-          <Link key={l.href} href={l.href} aria-label={l.nom} aria-current={actif(l.href) ? "page" : undefined}
-            className={`flex w-16 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-[0.65rem] font-semibold transition ${
+          <Link key={l.href} href={l.href}
+            aria-label={l.href === "/duels" && badge > 0 ? `${l.nom}, ${badge} à jouer ou résultat non vu` : l.nom}
+            aria-current={actif(l.href) ? "page" : undefined}
+            className={`relative flex w-16 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-[0.65rem] font-semibold transition ${
               actif(l.href) ? "bg-primary text-on-primary shadow-[0_8px_24px_rgba(212,175,55,.35)]"
               : "text-muted hover:bg-surface-high hover:text-primary-bright"}`}>
             <span className="text-xl" aria-hidden>{l.icone}</span>{l.nom}
+            {l.href === "/duels" && badge > 0 && (
+              <span aria-hidden className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[0.65rem] font-black text-white">
+                {badge > 9 ? "9+" : badge}
+              </span>
+            )}
           </Link>
         ))}
         <div className="mt-auto flex flex-col items-center gap-2">
@@ -120,11 +133,18 @@ export default function Nav() {
       <nav aria-label="Navigation principale"
         className="fixed inset-x-3 bottom-3 z-20 flex justify-around rounded-3xl border border-primary/25 bg-surface py-2 shadow-[0_16px_40px_rgba(0,0,0,.55)] lg:hidden">
         {LIENS.map(l => (
-          <Link key={l.href} href={l.href} aria-label={l.nom} aria-current={actif(l.href) ? "page" : undefined}
-            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1 text-[0.55rem] font-semibold tracking-tight transition ${
+          <Link key={l.href} href={l.href}
+            aria-label={l.href === "/duels" && badge > 0 ? `${l.nom}, ${badge} à jouer ou résultat non vu` : l.nom}
+            aria-current={actif(l.href) ? "page" : undefined}
+            className={`relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1 text-[0.55rem] font-semibold tracking-tight transition ${
               actif(l.href) ? "bg-primary text-on-primary" : "text-muted hover:text-primary-bright"}`}>
             <span className="text-lg" aria-hidden>{l.icone}</span>
             <span className="max-w-full truncate">{l.nom}</span>
+            {l.href === "/duels" && badge > 0 && (
+              <span aria-hidden className="absolute right-1 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-0.5 text-[0.6rem] font-black text-white">
+                {badge > 9 ? "9+" : badge}
+              </span>
+            )}
           </Link>
         ))}
       </nav>
