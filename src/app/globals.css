@@ -4,8 +4,8 @@
    Fichier de thème unique : jamais de valeurs en dur dans les composants. */
 :root {
   --background: #070605;
-  --surface: #15110b;
-  --surface-high: #211a10;
+  --surface: rgba(31, 24, 15, 0.58);
+  --surface-high: rgba(52, 40, 22, 0.66);
   --foreground: #f7ecd2;
   --muted: #c9b896;
   --primary: #d4af37;
@@ -35,11 +35,23 @@ html, body { overflow-x: clip; max-width: 100%; }
 img, svg, video { max-width: 100%; }
 
 body {
-  background:
-    radial-gradient(1100px 500px at 50% -10%, rgba(212,175,55,.14), transparent 60%),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-manrope), system-ui, sans-serif;
+}
+/* Halo ambiant fixe derrière le verre : doré en haut, bronze sur les
+   côtés, jamais animé (aucun coût pendant le scroll). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 520px at 50% -12%, rgba(212,175,55,.30), transparent 62%),
+    radial-gradient(760px 560px at -12% 42%, rgba(146,96,28,.22), transparent 66%),
+    radial-gradient(820px 620px at 112% 78%, rgba(212,175,55,.12), transparent 68%),
+    linear-gradient(180deg, #0b0906 0%, var(--background) 46%, #050403 100%);
 }
 
 /* Ouverture de pack : déchirure, carte qui sort du sachet, flip 3D, brillance */
@@ -102,10 +114,130 @@ body {
 @media (max-width: 1023.5px) { body { padding-bottom: 5.5rem; } }
 .cc-panel { box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(246,226,122,.08); }
 
+/* Liquid glass global (Matteo 2026-12-28) : les gros cubes, carrés et
+   panneaux deviennent du verre fumé noir/doré — surface translucide,
+   reflet spéculaire en haut à gauche, arête lumineuse, ombre profonde.
+   Le flou reste mesuré (12 px, 8 px sur mobile) et ne concerne que les
+   surfaces d'interface : les cartes joueurs validées (SVG CarteNiveau,
+   pack 3D) ne portent aucune de ces classes et ne changent pas. */
+.bg-surface, .bg-surface-high {
+  background-image:
+    linear-gradient(135deg, rgba(255,243,176,.19) 0%, rgba(255,255,255,.055) 34%, transparent 58%),
+    linear-gradient(180deg, rgba(255,255,255,.045), transparent 42%, rgba(0,0,0,.22) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,220,.20),
+    inset 1px 0 0 rgba(246,226,122,.07),
+    inset 0 -1px 0 rgba(0,0,0,.38),
+    0 18px 42px rgba(0,0,0,.38);
+}
+.bg-surface-high {
+  background-image:
+    linear-gradient(135deg, rgba(255,243,176,.22) 0%, rgba(255,255,255,.065) 36%, transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.06), transparent 44%, rgba(0,0,0,.20) 100%);
+}
+.hover\:bg-surface-high:hover {
+  background-image:
+    linear-gradient(135deg, rgba(255,243,176,.20) 0%, rgba(255,255,255,.06) 38%, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.07), transparent 44%, rgba(0,0,0,.18) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
+  backdrop-filter: blur(12px) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,220,.26),
+    inset 0 -1px 0 rgba(0,0,0,.34),
+    0 14px 34px rgba(0,0,0,.42);
+}
+/* Panneaux héros et tuiles colorées : voile de verre par-dessus le
+   dégradé existant, sans écraser sa couleur. */
+.cc-panel {
+  position: relative;
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,220,.24),
+    inset 1px 0 0 rgba(246,226,122,.09),
+    inset 0 -1px 0 rgba(0,0,0,.42),
+    0 22px 50px rgba(0,0,0,.48);
+}
+.cc-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 62% at 18% 0%, rgba(255,243,176,.24), transparent 58%),
+    linear-gradient(135deg, rgba(255,255,255,.10), transparent 42%, rgba(0,0,0,.16) 100%);
+}
+/* Navigation (sidebar, en-tête mobile, barre basse, menu compte) et
+   modales : verre plus dense pour rester lisibles par-dessus le contenu. */
+.cc-liquid-nav {
+  background-color: rgba(18, 14, 9, .62);
+  background-image:
+    linear-gradient(135deg, rgba(255,243,176,.18), rgba(255,255,255,.05) 40%, transparent 64%),
+    linear-gradient(180deg, rgba(255,255,255,.05), transparent 48%, rgba(0,0,0,.24));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,248,220,.20),
+    inset 0 -1px 0 rgba(0,0,0,.40),
+    0 18px 44px rgba(0,0,0,.46);
+}
+.cc-liquid-modal {
+  background:
+    radial-gradient(900px 520px at 50% -8%, rgba(212,175,55,.16), transparent 62%),
+    rgba(4, 3, 2, .88);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+  backdrop-filter: blur(10px) saturate(135%);
+}
+/* Champs de saisie : verre creusé, focus doré net. */
+input, select, textarea {
+  background-image: linear-gradient(180deg, rgba(0,0,0,.28), rgba(255,255,255,.035));
+  box-shadow: inset 0 1px 0 rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,248,220,.10);
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(246,226,122,.9);
+  outline-offset: 1px;
+}
+@media (max-width: 1023.5px) {
+  .bg-surface, .bg-surface-high, .cc-panel {
+    -webkit-backdrop-filter: blur(8px) saturate(145%);
+    backdrop-filter: blur(8px) saturate(145%);
+  }
+  .cc-liquid-nav {
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
+    backdrop-filter: blur(14px) saturate(155%);
+  }
+}
+/* Replis accessibilité : transparence réduite ou contraste renforcé =
+   surfaces opaques, aucun flou, lisibilité maximale. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --surface: #1a140d;
+    --surface-high: #2a2013;
+  }
+  .bg-surface, .bg-surface-high, .cc-panel, .cc-liquid-nav, .cc-liquid-modal {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .cc-liquid-nav { background-color: #14100a; }
+  .cc-panel::before { opacity: .35; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --surface: rgba(26, 20, 13, .92);
+    --surface-high: rgba(42, 32, 19, .94);
+  }
+  .cc-liquid-nav { background-color: rgba(20, 16, 10, .96); }
+}
+
 /* Surbrillance des blocs interactifs (demande Matteo) : bordure dorée
    lumineuse sur les côtés, soulèvement, ombre nette. Souris, tactile, clavier. */
 .cc-bloc {
-  transition: transform .22s ease;
+  transition: transform .22s ease, box-shadow .22s ease;
   outline: 2px solid transparent;
   outline-offset: 3px;
 }
@@ -124,7 +256,11 @@ body {
   box-shadow: 0 18px 42px rgba(0,0,0,.6), 0 0 0 1px rgba(212,175,55,.9),
     -14px 0 34px -12px rgba(212,175,55,.8), 14px 0 34px -12px rgba(212,175,55,.8);
 }
-.cc-bouton { transition: transform .18s ease; }
+.cc-bouton {
+  transition: transform .18s ease, box-shadow .18s ease;
+  box-shadow: inset 0 1px 0 rgba(255,248,220,.35), inset 0 -1px 0 rgba(0,0,0,.28),
+    0 10px 26px rgba(0,0,0,.34);
+}
 @media (hover: hover) {
   .cc-bouton:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212,175,55,.45); }
 }

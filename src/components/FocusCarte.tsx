@@ -49,7 +49,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/95 p-4"
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto cc-liquid-modal p-4"
       role="dialog" aria-modal="true" aria-label={`Carte de ${nom} en plein écran`}
       onClick={onFermer}>
       <button type="button" onClick={onFermer} autoFocus

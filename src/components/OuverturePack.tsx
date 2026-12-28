@@ -122,7 +122,7 @@ export default function OuverturePack({ cartes, albumNom, onFermer }: {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/95 p-3"
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden cc-liquid-modal p-3"
       role="dialog" aria-label="Ouverture de pack">
       <div className="relative flex max-h-full w-full max-w-3xl flex-col items-center overflow-y-auto py-2">
         {(phase === "preparation" || phase === "sachet") && (
