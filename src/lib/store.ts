@@ -50,9 +50,11 @@ export const defier = (adversaire: string) => api("/api/duels", { method: "POST"
 export const questionsDuel = (id: string) => api(`/api/duels/repondre?id=${id}`);
 export const repondreDuel = (duelId: string, reponses: number[]) =>
   api("/api/duels/repondre", { method: "POST", body: JSON.stringify({ duelId, reponses }) });
-export const nouvellePartieIndices = () => api("/api/jeu/indices/nouvelle", { method: "POST" });
-export const repondreIndices = (partieId: string, manche: number, choix: string, indices: number) =>
-  api("/api/jeu/indices/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, choix, indices }) });
+export const nouvellePartieIndices = (mode: string = "intermediaire") =>
+  api("/api/jeu/indices/nouvelle", { method: "POST", body: JSON.stringify({ mode }) });
+export const repondreIndices = (partieId: string, manche: number,
+  action: "indice" | "reponse" | "abandon", choix?: string) =>
+  api("/api/jeu/indices/repondre", { method: "POST", body: JSON.stringify({ partieId, manche, action, choix }) });
 export const nouvellePartieQuiz = (niveau: string) => api("/api/jeu/quiz/nouvelle", { method: "POST", body: JSON.stringify({ niveau }) });
 export const repondreQuiz = (partieId: string, choix: number) =>
   api("/api/jeu/quiz/repondre", { method: "POST", body: JSON.stringify({ partieId, choix }) });
