@@ -6,9 +6,9 @@ export interface Question { niveau: NiveauQuiz; question: string; reponses: stri
 // monde 2026, PSG Ligue des champions 2025 et 2026, Kane Ballon d'Or 2026,
 // Sénégal CAN 2025. Les records vivants sont à revérifier chaque saison.
 export const MODES_QUIZ: Record<NiveauQuiz, { nom: string; secondes: number; base: number; bonusMax: number; seuilPack: number; seuilDeuxPacks: number; diviseurCoins: number; pointsCommuns: number }> = {
-  facile: { nom: "Facile", secondes: 15, base: 40, bonusMax: 40, seuilPack: 450, seuilDeuxPacks: 700, diviseurCoins: 10, pointsCommuns: 0 },
-  intermediaire: { nom: "Intermédiaire", secondes: 10, base: 50, bonusMax: 50, seuilPack: 600, seuilDeuxPacks: 850, diviseurCoins: 10, pointsCommuns: 5 },
-  difficile: { nom: "Difficile", secondes: 7, base: 70, bonusMax: 50, seuilPack: 750, seuilDeuxPacks: 1050, diviseurCoins: 8, pointsCommuns: 8 },
+  facile: { nom: "Facile", secondes: 20, base: 40, bonusMax: 40, seuilPack: 450, seuilDeuxPacks: 700, diviseurCoins: 10, pointsCommuns: 0 },
+  intermediaire: { nom: "Intermédiaire", secondes: 15, base: 50, bonusMax: 50, seuilPack: 600, seuilDeuxPacks: 850, diviseurCoins: 10, pointsCommuns: 5 },
+  difficile: { nom: "Difficile", secondes: 10, base: 70, bonusMax: 50, seuilPack: 750, seuilDeuxPacks: 1050, diviseurCoins: 8, pointsCommuns: 8 },
 };
 export const QUESTIONS: Question[] = [
   { niveau: "facile", question: "Quel club a remporté le plus de Ligues des champions ?", reponses: ["Real Madrid","AC Milan","Liverpool","Bayern Munich"], bonne: 0 },

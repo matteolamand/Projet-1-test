@@ -13,7 +13,7 @@ export default function QuizEclair() {
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [serie, setSerie] = useState(0);
-  const [temps, setTemps] = useState(10);
+  const [temps, setTemps] = useState(MODES_QUIZ.intermediaire.secondes);
   const [niveau, setNiveau] = useState<NiveauQuiz>("intermediaire");
   const mode = MODES_QUIZ[niveau];
   const scoreMax = 10 * (mode.base + mode.bonusMax);

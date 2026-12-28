@@ -30,8 +30,10 @@ assert.equal(reponse("Premier League en 2025-2026"), "Arsenal");
 assert.equal(reponse("Ligue Europa en 2026"), "Aston Villa");
 // Barèmes croissants et atteignables.
 const max = m => 10 * (m.base + m.bonusMax);
-assert.ok(MODES_QUIZ.facile.secondes > MODES_QUIZ.intermediaire.secondes);
-assert.ok(MODES_QUIZ.intermediaire.secondes > MODES_QUIZ.difficile.secondes);
+// Timers demandés par Matteo : 20 s facile, 15 s intermédiaire, 10 s difficile.
+assert.equal(MODES_QUIZ.facile.secondes, 20);
+assert.equal(MODES_QUIZ.intermediaire.secondes, 15);
+assert.equal(MODES_QUIZ.difficile.secondes, 10);
 for (const m of Object.values(MODES_QUIZ)) {
   assert.ok(m.seuilPack < m.seuilDeuxPacks && m.seuilDeuxPacks <= max(m));
 }
