@@ -14,7 +14,7 @@ const RECOMPENSES: Record<NiveauQuiz, string> = {
 };
 
 interface Adversaire {
-  id: string; nom: string; duelEnCours: boolean;
+  id: string; nom: string; duelEnCours: boolean; enAttenteAdversaire?: boolean;
   bilan: { victoires: number; defaites: number; nuls: number };
 }
 interface Recompenses { coins: number; packsBonus: number; pointsCommuns: number }
@@ -310,7 +310,8 @@ export default function Duels() {
                         <p className="font-semibold">Duel contre {d.adversaire}</p>
                         <p className="text-sm text-muted">
                           {d.niveauNom} · ton score : {d.monScore} / {d.scoreMax} ·
-                          résultat dès qu&apos;il/elle aura joué
+                          résultat dès qu&apos;il/elle aura joué · tu peux déjà
+                          relancer un autre duel ci-dessous
                         </p>
                       </div>
                       <span className="shrink-0 rounded-full bg-surface-high px-4 py-2 text-sm font-semibold text-muted">
@@ -366,7 +367,10 @@ export default function Duels() {
                       </div>
                       <button disabled={a.duelEnCours || busy} onClick={() => lancerDefi(a.id)}
                         className="shrink-0 rounded-full bg-primary px-5 py-2 font-semibold text-on-primary disabled:opacity-40">
-                        {a.duelEnCours ? "Duel en cours" : `⚔️ Défier en ${mode.nom.toLowerCase()}`}
+                        {a.duelEnCours ? "Duel en cours"
+                          : a.enAttenteAdversaire
+                            ? `⚔️ Défier encore en ${mode.nom.toLowerCase()}`
+                            : `⚔️ Défier en ${mode.nom.toLowerCase()}`}
                       </button>
                     </div>
                   ))}

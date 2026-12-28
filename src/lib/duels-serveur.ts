@@ -1,6 +1,6 @@
 import { ObjectId, type Db } from "mongodb";
 import { crediterCoins } from "./coins-serveur";
-import { crediterMiniJeu } from "./points-serveur";
+import { crediterMiniJeu, crediterPoints } from "./points-serveur";
 import { MODES_QUIZ, QUESTIONS, type NiveauQuiz } from "./questions";
 import { tirerQuestionsQuiz } from "./quiz-serveur";
 
@@ -135,6 +135,8 @@ interface DuelNormalise {
   recompenses?: Record<string, {
     coins: number; packsBonus: number; pointsCommuns: number;
   }>;
+  recompensesEnCours?: boolean;
+  recompensesClaimLe?: Date;
   legacy: boolean;
   niveau: NiveauQuiz;
   questionIds: string[];
@@ -158,6 +160,21 @@ const mancheTerminee = (d: DuelNormalise, role: Role) =>
   progressionDe(d, role).index >= d.questionsSnapshot.length;
 const duelTermine = (d: DuelNormalise) =>
   d.statut === "termine" || (mancheTerminee(d, "defiateur") && mancheTerminee(d, "defie"));
+const deuxManchesTerminees = (d: DuelNormalise) =>
+  mancheTerminee(d, "defiateur") && mancheTerminee(d, "defie");
+// Duel bloqué à réconcilier : les deux manches sont finies mais la
+// clôture/réclamation n'a pas abouti (statut pas à jour, ou réclamation
+// interrompue). Un ancien duel « termine » sans champ recompenses a déjà
+// été payé par l'ancien code : on ne le paie surtout pas une 2e fois.
+const besoinReconciliation = (d: DuelNormalise) =>
+  deuxManchesTerminees(d) && !d.recompenses
+  && (d.statut !== "termine" || d.recompensesEnCours === true);
+// Un duel ne bloque une nouvelle défi que si le demandeur n'a pas encore
+// joué sa manche. S'il a terminé et attend l'adversaire (compte inactif,
+// « ordinateur » qui ne répond jamais), il peut relancer un autre duel :
+// le duel en attente reste ouvert et sera payé quand l'adversaire jouera.
+const duelBloquantPour = (d: DuelNormalise, email: string) =>
+  !duelTermine(d) && !mancheTerminee(d, roleDe(d, email));
 
 function resumeDuel(d: DuelNormalise, email: string, noms: Record<string, string>) {
   const role = roleDe(d, email);
@@ -206,10 +223,14 @@ async function chargerDuels(db: Db, email: string): Promise<DuelNormalise[]> {
 
 export async function listerDuels(db: Db, email: string,
   options: { marquerResultatsVus?: boolean } = {}) {
-  const [utilisateurs, duels] = await Promise.all([
+  const [utilisateurs, duelsBruts] = await Promise.all([
     db.collection("utilisateurs").find({}, { projection: { email: 1, nom: 1 } }).toArray(),
     chargerDuels(db, email),
   ]);
+  // Migration douce : clore et payer les duels terminés des deux côtés
+  // restés bloqués « en cours » (réclamation interrompue ou jamais lancée).
+  const duels = await reconcilierDuels(db, duelsBruts)
+    ? await chargerDuels(db, email) : duelsBruts;
   const noms = Object.fromEntries(utilisateurs.map(u => [u.email, u.nom]));
   if (options.marquerResultatsVus) {
     // Ouvrir la page Duels marque les résultats terminés comme vus :
@@ -221,8 +242,12 @@ export async function listerDuels(db: Db, email: string,
         d.resultatsVus.push(email);
       }
   }
-  const enCoursAvec = new Set(duels.filter(d => !duelTermine(d))
-    .map(d => d.defiateur === email ? String(d.defie) : String(d.defiateur)));
+  const autreEmail = (d: DuelNormalise) =>
+    d.defiateur === email ? String(d.defie) : String(d.defiateur);
+  const bloquantAvec = new Set(duels.filter(d => duelBloquantPour(d, email))
+    .map(autreEmail));
+  const enAttenteAvec = new Set(duels.filter(d =>
+    !duelTermine(d) && mancheTerminee(d, roleDe(d, email))).map(autreEmail));
   const termines = duels.filter(d => duelTermine(d));
   const bilan = (autreEmail: string) => {
     const contre = termines.filter(d =>
@@ -239,7 +264,12 @@ export async function listerDuels(db: Db, email: string,
     // opaque, le nom suffit à l'affichage.
     adversaires: utilisateurs.filter(u => u.email !== email).map(u => ({
       id: String(u._id), nom: u.nom,
-      duelEnCours: enCoursAvec.has(u.email), bilan: bilan(u.email),
+      // duelEnCours = bloque un nouveau défi (manche du demandeur pas
+      // encore jouée) ; enAttenteAdversaire = manche terminée, on peut
+      // relancer un autre duel en attendant la réponse.
+      duelEnCours: bloquantAvec.has(u.email),
+      enAttenteAdversaire: enAttenteAvec.has(u.email),
+      bilan: bilan(u.email),
     })),
     duels: duels.map(d => resumeDuel(d, email, noms)),
     badge: badgeDepuisDuels(duels, email),
@@ -255,7 +285,10 @@ function badgeDepuisDuels(duels: DuelNormalise[], email: string): number {
 }
 
 export async function badgeDuels(db: Db, email: string): Promise<number> {
-  return badgeDepuisDuels(await chargerDuels(db, email), email);
+  const duels = await chargerDuels(db, email);
+  if (await reconcilierDuels(db, duels))
+    return badgeDepuisDuels(await chargerDuels(db, email), email);
+  return badgeDepuisDuels(duels, email);
 }
 
 // Historique des deux joueurs au niveau : questions de duels déjà
@@ -316,13 +349,23 @@ export async function creerDuel(db: Db, email: string, demande: {
   }
   if (!adversaireEmail || adversaireEmail === email)
     throw new ErreurDuel("Choisis un autre collectionneur.", 400);
-  const existant = await db.collection("duels").findOne({
-    statut: { $ne: "termine" },
+  const existantsBruts = await db.collection("duels").find({
     $or: [{ defiateur: email, defie: adversaireEmail },
           { defiateur: adversaireEmail, defie: email }],
-  });
-  // Un ancien duel peut être terminé par les scores sans statut à jour.
-  if (existant && !duelTermine(normaliserDuel(existant as Record<string, unknown>)))
+  }).toArray();
+  let existants = existantsBruts.map(d =>
+    normaliserDuel(d as Record<string, unknown>));
+  if (await reconcilierDuels(db, existants)) {
+    const relus = await db.collection("duels").find({
+      $or: [{ defiateur: email, defie: adversaireEmail },
+            { defiateur: adversaireEmail, defie: email }],
+    }).toArray();
+    existants = relus.map(d => normaliserDuel(d as Record<string, unknown>));
+  }
+  // Bloqué seulement si le demandeur doit encore jouer un duel contre
+  // cet adversaire. Manche terminée en attente de l'adversaire : on peut
+  // relancer (cas Matteo : adversaire « ordinateur » qui ne joue jamais).
+  if (existants.some(d => duelBloquantPour(d, email)))
     throw new ErreurDuel("Un duel est déjà en cours avec ce collectionneur.", 409);
 
   const historique = await historiqueQuestions(db, [email, adversaireEmail], niveau);
@@ -416,6 +459,7 @@ export async function etatDuel(db: Db, email: string, id: string,
   options: { commencer?: boolean; maintenant?: number } = {}) {
   const maintenant = options.maintenant ?? Date.now();
   let d = await chargerDuel(db, email, id);
+  if (await reconcilierDuels(db, [d])) d = await chargerDuel(db, email, id);
   const role = roleDe(d, email);
   const progression = progressionDe(d, role);
   if (options.commencer && !duelTermine(d) && !mancheTerminee(d, role)
@@ -442,7 +486,21 @@ export async function etatDuel(db: Db, email: string, id: string,
   return etatPublic(d, email, await nomsUtilisateurs(db), maintenant);
 }
 
-async function reclamerRecompenses(db: Db, d: DuelNormalise) {
+// Réconcilie les duels bloqués (deux manches finies, clôture ou
+// réclamation jamais aboutie) : clôture + récompenses, sans double
+// crédit grâce aux clés d'idempotence de chaque composante.
+async function reconcilierDuels(db: Db, duels: DuelNormalise[]): Promise<boolean> {
+  let reconcilie = false;
+  for (const d of duels)
+    if (besoinReconciliation(d)) {
+      await reclamerRecompenses(db, d, true);
+      reconcilie = true;
+    }
+  return reconcilie;
+}
+
+async function reclamerRecompenses(db: Db, d: DuelNormalise,
+  reparation = false) {
   const mode = MODES_DUEL[d.niveau];
   const scores: Record<string, number> = {
     [String(d.defiateur)]: d.progressionDefiateur.score,
@@ -452,11 +510,23 @@ async function reclamerRecompenses(db: Db, d: DuelNormalise) {
     : scores[String(d.defiateur)] > scores[String(d.defie)]
       ? String(d.defiateur) : String(d.defie);
   // Réclamation atomique : une seule requête termine le duel et paie.
+  // Reprise possible si une réclamation précédente a été interrompue
+  // (verrou sans date = ancien code, ou verrou vieux de plus de 2 min) ;
+  // chaque composante payée porte une clé, donc pas de double crédit.
+  const verrouPerime = new Date(Date.now() - 120_000);
   const claim = await db.collection("duels").updateOne(
-    { _id: d._id as ObjectId, statut: { $ne: "termine" },
-      recompensesEnCours: { $ne: true } },
-    { $set: { statut: "termine", gagnant, termineLe: new Date(),
-        recompensesEnCours: true,
+    { $and: [
+      { _id: d._id as ObjectId },
+      { recompenses: { $exists: false } },
+      { $or: [{ statut: { $ne: "termine" } },
+              { recompensesEnCours: true }] },
+      { $or: [{ recompensesEnCours: { $ne: true } },
+              { recompensesClaimLe: { $exists: false } },
+              { recompensesClaimLe: { $lt: verrouPerime } }] },
+    ] },
+    { $set: { statut: "termine", gagnant,
+        termineLe: d.termineLe ?? new Date(),
+        recompensesEnCours: true, recompensesClaimLe: new Date(),
         scoreDefiateur: scores[String(d.defiateur)],
         scoreDefie: scores[String(d.defie)] } });
   if (!claim.modifiedCount) return;
@@ -471,17 +541,32 @@ async function reclamerRecompenses(db: Db, d: DuelNormalise) {
     const packsBonus = gagnant === joueur
       ? (d.legacy ? 1 : mode.packsVictoire) : 0;
     let pointsCommuns = 0;
-    if (packsBonus)
-      await db.collection("bonus_packs").insertOne({
-        email: joueur, nombre: packsBonus, source: "duel",
-        cle: `duel:${String(d._id)}:${joueur}`, date: new Date(),
-      });
+    if (packsBonus) {
+      const clePack = `duel:${String(d._id)}:${joueur}`;
+      await db.collection("bonus_packs").updateOne(
+        { cle: clePack },
+        { $setOnInsert: { email: joueur, nombre: packsBonus,
+            source: "duel", cle: clePack, date: new Date() } },
+        { upsert: true });
+    }
     await crediterCoins(db, joueur, coins, "duel",
-      `Duel quiz ${mode.nom.toLowerCase()}`);
+      `Duel quiz ${mode.nom.toLowerCase()}`,
+      `duel:${String(d._id)}:${joueur}:coins`);
     if (!d.legacy && gagnant === joueur && mode.pointsCommunsVictoire > 0) {
-      const r = await crediterMiniJeu(db, joueur, "Duel quiz",
-        `${String(d._id)}:${joueur}`, mode.pointsCommunsVictoire);
-      if (r.credite) pointsCommuns = mode.pointsCommunsVictoire;
+      const clePoints = `minijeu:${String(d._id)}:${joueur}`;
+      if (await db.collection("transactions_points").findOne({ cle: clePoints })) {
+        pointsCommuns = mode.pointsCommunsVictoire; // déjà crédités
+      } else {
+        const r = await crediterMiniJeu(db, joueur, "Duel quiz",
+          `${String(d._id)}:${joueur}`, mode.pointsCommunsVictoire);
+        if (r.credite) pointsCommuns = mode.pointsCommunsVictoire;
+        else if (reparation
+            && await crediterPoints(db, joueur, mode.pointsCommunsVictoire,
+              "mini-jeu", clePoints, "Mini-jeu gagné : Duel quiz"))
+          // Réparation d'un duel gagné un jour précédent : le plafond
+          // du jour de la reprise ne doit pas faire perdre les points.
+          pointsCommuns = mode.pointsCommunsVictoire;
+      }
     }
     recompenses[joueur] = { coins, packsBonus, pointsCommuns };
     // Score de classement normalisé sur 100, comme les anciens duels,
@@ -499,7 +584,8 @@ async function reclamerRecompenses(db: Db, d: DuelNormalise) {
   }
   await db.collection("duels").updateOne(
     { _id: d._id as ObjectId },
-    { $set: { recompenses, recompensesEnCours: false } });
+    { $set: { recompenses, recompensesEnCours: false,
+        recompensesClaimLe: null } });
 }
 
 export async function repondreDuel(db: Db, email: string, id: string,

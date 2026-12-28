@@ -21,12 +21,14 @@ const egal = (a, b) => String(a) === String(b);
 function correspond(doc, filtre) {
   return Object.entries(filtre).every(([cle, condition]) => {
     if (cle === "$or") return condition.some(f => correspond(doc, f));
+    if (cle === "$and") return condition.every(f => correspond(doc, f));
     const valeur = get(doc, cle);
     if (condition && typeof condition === "object" && !(condition instanceof Date)
         && !(condition instanceof ObjectId) && !Array.isArray(condition)) {
       return Object.entries(condition).every(([op, attendu]) => {
         if (op === "$ne") return !egal(valeur, attendu);
         if (op === "$gte") return valeur >= attendu;
+        if (op === "$lt") return valeur < attendu;
         if (op === "$exists") return (valeur !== undefined) === attendu;
         throw new Error(`opérateur non géré ${op}`);
       });
@@ -248,7 +250,113 @@ assert.equal(etat.scoreAdversaire, 100);
 assert.equal(docs("bonus_packs").filter(p => p.email === A).length, 2,
   "pack de l'ancien duel versé au vainqueur");
 
+// --- Bug Matteo : manche terminée, adversaire « ordinateur » qui ne
+// joue jamais -> le duel en attente ne bloque plus une relance. ---
+const duel3 = await creerDuel(db, A, { adversaireId: String(idC), niveau: "facile" });
+const doc3 = docs("duels").find(d => String(d._id) === duel3.id);
+await etatDuel(db, A, duel3.id, { commencer: true, maintenant });
+for (let i = 0; i < 10; i++) {
+  maintenant += 2000;
+  etat = await repondreDuel(db, A, duel3.id, { choix: 0, indexAttendu: i, maintenant });
+  maintenant += 1200;
+}
+assert.equal(etat.mancheTerminee, true);
+assert.equal(etat.statut, "en-cours", "en attente de l'adversaire");
+const listeAttente = await listerDuels(db, A);
+const advC = listeAttente.adversaires.find(a => a.nom === "Chloé");
+assert.equal(advC.duelEnCours, false, "ne bloque plus la relance");
+assert.equal(advC.enAttenteAdversaire, true);
+const duel4 = await creerDuel(db, A, { adversaireId: String(idC), niveau: "facile" });
+assert.ok(duel4.id !== duel3.id, "relance possible malgré le duel en attente");
+await assert.rejects(
+  () => creerDuel(db, A, { adversaireId: String(idC), niveau: "facile" }),
+  /déjà en cours/, "bloqué tant que la nouvelle manche n'est pas jouée");
+await assert.rejects(
+  () => creerDuel(db, C, { adversaireId: String(idA), niveau: "facile" }),
+  /déjà en cours/, "bloqué pour celui qui doit encore jouer");
+assert.ok(doc3.statut === "en-cours", "le duel en attente reste ouvert");
+
+// --- Migration : deux manches finies, statut/récompenses jamais clos. ---
+const D = "d@test.local", E = "e@test.local", F = "f@test.local";
+const idD = new ObjectId(), idE = new ObjectId(), idF = new ObjectId();
+docs("utilisateurs").push(
+  { _id: idD, email: D, nom: "Dora" },
+  { _id: idE, email: E, nom: "Elias" },
+  { _id: idF, email: F, nom: "Farid" },
+);
+const progressionFinie = (score) => ({
+  index: 10, score, bonnes: 5, serie: 0, debutQuestion: null,
+  reponses: [], termineeLe: new Date(),
+});
+const duelBloqueId = new ObjectId();
+docs("duels").push({
+  _id: duelBloqueId, defiateur: D, defie: E, niveau: "intermediaire",
+  questionIds: doc1.questionIds, questionsSnapshot: doc1.questionsSnapshot,
+  ordresDefiateur: doc1.ordresDefiateur, ordresDefie: doc1.ordresDefie,
+  progressionDefiateur: progressionFinie(600),
+  progressionDefie: progressionFinie(300),
+  scoreDefiateur: 600, scoreDefie: 300, statut: "en-cours",
+  gagnant: null, resultatsVus: [], date: new Date(),
+});
+const listeD = await listerDuels(db, D);
+const duelReconcilie = listeD.duels.find(d => d.id === String(duelBloqueId));
+assert.equal(duelReconcilie.statut, "termine", "clôturé par réconciliation");
+assert.equal(duelReconcilie.resultat, "victoire");
+assert.equal(duelReconcilie.recompenses.coins, 80);
+assert.equal(duelReconcilie.recompenses.packsBonus, 1);
+assert.equal(duelReconcilie.recompenses.pointsCommuns, 5);
+assert.equal(solde(D), 500 + 80);
+assert.equal(solde(E), 500 + 20);
+const soldesAvant = [solde(D), solde(E)];
+await listerDuels(db, D);
+await badgeDuels(db, E);
+assert.deepEqual([solde(D), solde(E)], soldesAvant, "aucun double crédit Coins");
+assert.equal(docs("bonus_packs")
+  .filter(p => p.cle === `duel:${duelBloqueId}:${D}`).length, 1,
+  "aucun double pack");
+assert.equal(docs("transactions_points")
+  .filter(t => t.cle === `minijeu:${duelBloqueId}:${D}`).length, 1,
+  "aucun double crédit points");
+
+// Réclamation interrompue à mi-paiement : reprise sans repayer le déjà payé.
+const duelCasseId = new ObjectId();
+docs("duels").push({
+  _id: duelCasseId, defiateur: F, defie: D, niveau: "intermediaire",
+  questionIds: doc1.questionIds, questionsSnapshot: doc1.questionsSnapshot,
+  ordresDefiateur: doc1.ordresDefiateur, ordresDefie: doc1.ordresDefie,
+  progressionDefiateur: progressionFinie(700),
+  progressionDefie: progressionFinie(200),
+  scoreDefiateur: 700, scoreDefie: 200, statut: "termine",
+  gagnant: F, resultatsVus: [], recompensesEnCours: true,
+  date: new Date(), termineLe: new Date(),
+});
+docs("bonus_packs").push({ email: F, nombre: 1, source: "duel",
+  cle: `duel:${duelCasseId}:${F}`, date: new Date() });
+docs("portefeuilles").push({ email: F, solde: 500 + 80, date: new Date() });
+docs("transactions_coins").push({ email: F, montant: 80, source: "duel",
+  libelle: "Duel quiz intermédiaire",
+  cle: `duel:${duelCasseId}:${F}:coins`, date: new Date() });
+docs("points_communs").push({ email: F, saison: "2025-2026", solde: 5 });
+docs("transactions_points").push({ email: F, montant: 5, source: "mini-jeu",
+  cle: `minijeu:${duelCasseId}:${F}`, date: new Date() });
+const soldeDAvantCasse = solde(D);
+const listeF = await listerDuels(db, F);
+const duelRepare = listeF.duels.find(d => d.id === String(duelCasseId));
+assert.equal(duelRepare.statut, "termine");
+assert.equal(duelRepare.recompenses.coins, 80);
+assert.equal(solde(F), 500 + 80, "Coins du vainqueur non repayés");
+assert.equal(docs("bonus_packs")
+  .filter(p => p.cle === `duel:${duelCasseId}:${F}`).length, 1,
+  "pack du vainqueur non redoublé");
+assert.equal(docs("transactions_points")
+  .filter(t => t.cle === `minijeu:${duelCasseId}:${F}`).length, 1,
+  "points du vainqueur non redoublés");
+assert.equal(solde(D), soldeDAvantCasse + 20,
+  "l'autre joueur reçoit enfin ses Coins de défaite");
+
 console.log("Duels OK : 3 niveaux 20/15/10 s, 10 mêmes questions, "
   + "anti-répétition duel/revanche, timer serveur, score adverse et "
   + "correction masqués, récompenses par niveau, badge, revanche, "
-  + "ancien duel compatible, aucun e-mail exposé.");
+  + "ancien duel compatible, aucun e-mail exposé, relance possible "
+  + "en attente de l'adversaire, réconciliation des duels bloqués "
+  + "sans double crédit.");

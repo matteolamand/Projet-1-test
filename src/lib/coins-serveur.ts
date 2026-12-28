@@ -15,12 +15,19 @@ export async function assurerPortefeuille(db: Db, email: string) {
   return COINS_BIENVENUE;
 }
 
-export async function crediterCoins(db: Db, email: string, montant: number, source: string, libelle: string) {
+export async function crediterCoins(db: Db, email: string, montant: number,
+  source: string, libelle: string, cle?: string) {
   if (montant <= 0) return assurerPortefeuille(db, email);
+  // Clé d'idempotence optionnelle (récompenses de duel réconciliées) :
+  // si la transaction existe déjà, le crédit a déjà eu lieu.
+  if (cle && await db.collection("transactions_coins").findOne({ cle }))
+    return assurerPortefeuille(db, email);
   await assurerPortefeuille(db, email);
   const r = await db.collection("portefeuilles").findOneAndUpdate(
     { email }, { $inc: { solde: montant } }, { returnDocument: "after" });
-  await db.collection("transactions_coins").insertOne({ email, montant, source, libelle, date: new Date() });
+  await db.collection("transactions_coins").insertOne({
+    email, montant, source, libelle, ...(cle ? { cle } : {}), date: new Date(),
+  });
   return (r?.solde as number) ?? montant;
 }
 
