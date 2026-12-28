@@ -4,7 +4,7 @@ import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { crediterCoins } from "@/lib/coins-serveur";
 import { crediterMiniJeu } from "@/lib/points-serveur";
-import { QUESTIONS } from "@/lib/questions";
+import { MODES_QUIZ, QUESTIONS, type NiveauQuiz } from "@/lib/questions";
 export async function POST(req: Request) {
   const email = await emailSession();
   if (!email) return NextResponse.json({ erreur: "Connecte-toi pour jouer." }, { status: 401 });
@@ -14,33 +14,39 @@ export async function POST(req: Request) {
     return NextResponse.json({ erreur: "Partie introuvable." }, { status: 404 });
   const partie = await db.collection("parties").findOne({ _id: new ObjectId(partieId), email, jeu: "quiz-eclair" });
   if (!partie || partie.terminee) return NextResponse.json({ erreur: "Partie terminée." }, { status: 409 });
+  const niveau: NiveauQuiz = partie.niveau in MODES_QUIZ ? partie.niveau : "intermediaire";
+  const mode = MODES_QUIZ[niveau];
   const qi = partie.questions[partie.index];
   const secondes = (Date.now() - partie.debutQuestion) / 1000;
   const ordre = partie.ordres?.[partie.index] ?? [0,1,2,3];
-  const correct = ordre[choix] === QUESTIONS[qi].bonne && secondes <= 11;
-  const bonusRapidite = correct ? Math.max(0, Math.round(50 * (1 - secondes / 10))) : 0;
-  const points = correct ? 50 + bonusRapidite : 0;
+  const correct = ordre[choix] === QUESTIONS[qi].bonne && secondes <= mode.secondes + 1;
+  const bonusRapidite = correct ? Math.max(0, Math.round(mode.bonusMax * (1 - secondes / mode.secondes))) : 0;
+  const points = correct ? mode.base + bonusRapidite : 0;
   const score = partie.score + points;
   const serie = correct ? partie.serie + 1 : 0;
   const index = partie.index + 1;
   const terminee = index >= partie.questions.length;
+  const maj = await db.collection("parties").updateOne(
+    { _id: partie._id, index: partie.index, terminee: false },
+    { $set: { index, score, serie, terminee, debutQuestion: Date.now() } });
+  if (!maj.modifiedCount) return NextResponse.json({ erreur: "Réponse déjà enregistrée." }, { status: 409 });
   let packsBonus = 0;
   let coinsGagnes = 0;
   let pointsGagnes = 0;
   if (terminee) {
-    packsBonus = score >= 850 ? 2 : score >= 600 ? 1 : 0;
+    packsBonus = score >= mode.seuilDeuxPacks ? 2 : score >= mode.seuilPack ? 1 : 0;
     if (packsBonus)
       await db.collection("bonus_packs").insertOne({ email, nombre: packsBonus, source: "quiz-eclair", date: new Date() });
-    if (score >= 600) {
-      const r = await crediterMiniJeu(db, email, "Quiz éclair", partie._id.toString());
-      if (r.credite) pointsGagnes = 5;
+    if (score >= mode.seuilPack && mode.pointsCommuns > 0) {
+      const r = await crediterMiniJeu(db, email, "Quiz éclair", partie._id.toString(), mode.pointsCommuns);
+      if (r.credite) pointsGagnes = mode.pointsCommuns;
     }
-    coinsGagnes = Math.round(score / 10);
+    coinsGagnes = Math.round(score / mode.diviseurCoins);
     if (coinsGagnes) await crediterCoins(db, email, coinsGagnes, "quiz-eclair", "Quiz éclair");
   }
-  await db.collection("parties").updateOne({ _id: partie._id },
-    { $set: { index, score, serie, terminee, packsBonus, coinsGagnes, debutQuestion: Date.now() } });
-  const meilleur = await db.collection("parties").find({ email, jeu: "quiz-eclair", terminee: true })
+  if (terminee) await db.collection("parties").updateOne({ _id: partie._id },
+    { $set: { packsBonus, coinsGagnes, pointsGagnes } });
+  const meilleur = await db.collection("parties").find({ email, jeu: "quiz-eclair", niveau, terminee: true })
     .sort({ score: -1 }).limit(1).toArray();
   const suivante = terminee ? null : QUESTIONS[partie.questions[index]];
   const ordreSuivant = terminee ? null : (partie.ordres?.[index] ?? [0,1,2,3]);

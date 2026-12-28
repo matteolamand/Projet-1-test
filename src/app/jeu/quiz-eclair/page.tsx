@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Nav from "@/components/Nav";
 import { nouvellePartieQuiz, repondreQuiz, session } from "@/lib/store";
+import { MODES_QUIZ, type NiveauQuiz } from "@/lib/questions";
 
 interface Question { question: string; reponses: string[] }
 
@@ -13,15 +14,18 @@ export default function QuizEclair() {
   const [score, setScore] = useState(0);
   const [serie, setSerie] = useState(0);
   const [temps, setTemps] = useState(10);
+  const [niveau, setNiveau] = useState<NiveauQuiz>("intermediaire");
+  const mode = MODES_QUIZ[niveau];
+  const scoreMax = 10 * (mode.base + mode.bonusMax);
   const [feedback, setFeedback] = useState<{ correct: boolean; bonneReponse: number; points: number } | null>(null);
-  const [fin, setFin] = useState<{ score: number; packsBonus: number; coinsGagnes?: number; meilleurScore: number } | null>(null);
+  const [fin, setFin] = useState<{ score: number; packsBonus: number; coinsGagnes?: number; pointsGagnes?: number; meilleurScore: number } | null>(null);
   const [erreur, setErreur] = useState("");
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const connecte = typeof window !== "undefined" && !!session();
 
   function lancerChrono() {
     if (timer.current) clearInterval(timer.current);
-    setTemps(10);
+    setTemps(mode.secondes);
     timer.current = setInterval(() => setTemps(t => Math.max(0, +(t - 0.1).toFixed(1))), 100);
   }
   useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
@@ -32,7 +36,7 @@ export default function QuizEclair() {
   async function demarrer() {
     setErreur(""); setFin(null); setScore(0); setSerie(0); setIndex(0); setFeedback(null);
     try {
-      const d = await nouvellePartieQuiz();
+      const d = await nouvellePartieQuiz(niveau);
       setPartieId(d.partieId); setQuestion(d.question); lancerChrono();
     } catch (e) { setErreur(e instanceof Error ? e.message : "Erreur."); }
   }
@@ -58,14 +62,23 @@ export default function QuizEclair() {
         <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
         <h1 className="mt-2 font-display text-4xl font-black">⚡ Quiz éclair</h1>
         <p className="mt-2 text-muted">
-          10 questions, 10 secondes chacune. 50 points par bonne réponse + bonus de rapidité.
-          600 points = 1 pack bonus, 850 = 2 packs !
+          10 questions, {mode.secondes} secondes chacune en {mode.nom.toLowerCase()}. {mode.base} points par bonne réponse + bonus de rapidité.
+          {mode.seuilPack} points = 1 pack bonus, {mode.seuilDeuxPacks} = 2 packs{mode.pointsCommuns ? `, +${mode.pointsCommuns} points communs dès ${mode.seuilPack}` : ""} !
         </p>
 
         {!partieId && !fin && (
           <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-10 text-center ring-1 ring-white/10">
             <p className="text-5xl">⚡</p>
             <p className="mt-3 font-display text-xl font-bold">Prêt à répondre vite ?</p>
+            <div className="mt-5 grid gap-3 text-left sm:grid-cols-3">
+              {(Object.keys(MODES_QUIZ) as NiveauQuiz[]).map(n => { const m = MODES_QUIZ[n]; return (
+                <button key={n} onClick={() => setNiveau(n)} aria-pressed={niveau === n}
+                  className={`rounded-2xl p-4 ring-1 transition ${niveau === n ? "bg-primary/15 ring-primary" : "bg-background ring-white/10 hover:ring-primary/60"}`}>
+                  <span className="font-display text-lg font-black">{m.nom}</span>
+                  <span className="mt-1 block text-sm text-muted">{m.secondes}s par question · {m.base}+{m.bonusMax} pts max</span>
+                  <span className="block text-sm text-muted">Pack dès {m.seuilPack}{m.pointsCommuns ? ` · +${m.pointsCommuns} pts communs` : ""}</span>
+                </button> ); })}
+            </div>
             {connecte ? (
               <button onClick={demarrer} className="mt-5 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">Commencer</button>
             ) : (
@@ -78,14 +91,16 @@ export default function QuizEclair() {
         {fin && (
           <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-10 text-center ring-1 ring-primary/40">
             <p className="text-5xl">🏁</p>
-            <h2 className="mt-3 font-display text-3xl font-black">{fin.score} / 1000 points</h2>
+            <h2 className="mt-3 font-display text-3xl font-black">{fin.score} / {scoreMax} points</h2>
             <p className="mt-2 text-muted">Meilleur score : {fin.meilleurScore}</p>
+            {!!fin.pointsGagnes && <p className="mt-2 font-semibold text-primary-bright">⭐ +{fin.pointsGagnes} points communs à tous tes albums !</p>}
             {!!fin.coinsGagnes && <p className="mt-2 font-semibold text-primary-bright">🪙 +{fin.coinsGagnes} Coins gagnés !</p>}
             {fin.packsBonus > 0
               ? <p className="mt-4 font-semibold text-primary-bright">🎴 +{fin.packsBonus} pack{fin.packsBonus > 1 ? "s" : ""} bonus Ligue des champions !</p>
-              : <p className="mt-4 text-muted">Encore un effort : 600 points pour gagner un pack bonus.</p>}
+              : <p className="mt-4 text-muted">Encore un effort : {mode.seuilPack} points pour gagner un pack bonus.</p>}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button onClick={demarrer} className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Rejouer</button>
+              <button onClick={demarrer} className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Rejouer en {mode.nom.toLowerCase()}</button>
+              <button onClick={() => { setFin(null); setPartieId(null); }} className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Changer de niveau</button>
               <Link href="/albums/ligue-des-champions" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Ouvrir mes packs</Link>
             </div>
           </div>
@@ -100,7 +115,7 @@ export default function QuizEclair() {
             </div>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
               <div className={`h-full origin-left transition-transform duration-100 ${temps <= 3 ? "bg-red-400" : "bg-primary"}`}
-                style={{ transform: `scaleX(${temps / 10})` }} />
+                style={{ transform: `scaleX(${temps / mode.secondes})` }} />
             </div>
             <p className="mt-2 text-right font-label text-sm">{temps.toFixed(1)}s</p>
             <h2 className="mt-2 font-display text-2xl font-bold">{question.question}</h2>

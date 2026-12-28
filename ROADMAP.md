@@ -36,7 +36,7 @@
 - [x] Classement des collectionneurs : points par carte, bonus de palier, album complété, meilleur score de jeu
 - [x] Mini-jeu Morpion foot : grille club × nationalité contre l'ordinateur, pack bonus en cas de victoire
 - [x] Mini-jeu 4 indices 1 joueur : club, nationalité, poste, fait marquant, packs bonus dès 300 points
-- [x] Quiz éclair solo : 10 questions chronométrées, bonus de rapidité, packs bonus dès 600 points
+- [x] Quiz éclair solo refonté (2026-12-28) : 3 niveaux facile/intermédiaire/difficile, 90 questions faits vérifiés fin 2026 (Mbappé meilleur buteur des Bleus), timer et récompenses par niveau, points communs en intermédiaire/difficile
 - [x] Duels quiz asynchrones entre collectionneurs : mêmes 5 questions, pack bonus au vainqueur, historique
 - [x] Monnaie du jeu « Coins » 🪙 : 500 de bienvenue, gagnés aux mini-jeux (score/5 ou /10, morpion 60/30/10) et duels (80/30/20), historique en base
 - [x] Boutique /boutique : pack Ligue des champions à 200 Coins (packs achetés sans péremption), offres de Coins Stripe (1 000/4,99 €, 2 500/9,99 €, 6 000/19,99 €, 15 000/39,99 €) en mode test, webhook signé idempotent
