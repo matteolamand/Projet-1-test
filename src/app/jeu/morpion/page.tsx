@@ -517,6 +517,10 @@ export default function Morpion() {
                     className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">
                     Changer de niveau
                   </button>
+                  <Link href="/"
+                    className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">
+                    🏠 Accueil
+                  </Link>
                   {fin.packsBonus > 0 && (
                     <Link href="/albums"
                       className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">

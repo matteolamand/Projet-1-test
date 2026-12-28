@@ -142,6 +142,7 @@ export default function Jeu() {
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               {MODES.map(m => <button key={m.id} onClick={() => setMode(m.id)} className={`rounded-full px-4 py-3 font-semibold ring-1 ${mode === m.id ? "bg-primary text-on-primary ring-primary" : "bg-surface-high ring-white/10"}`}>{m.label}</button>)}
               <button onClick={demarrer} className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Rejouer</button>
+              <Link href="/" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">🏠 Accueil</Link>
               <Link href="/albums" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Ouvrir mes packs</Link>
             </div>
           </div>

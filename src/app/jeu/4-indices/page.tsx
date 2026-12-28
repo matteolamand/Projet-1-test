@@ -155,6 +155,7 @@ export default function QuatreIndices() {
                 </button>
               ))}
               <button onClick={demarrer} disabled={enCours} className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary disabled:opacity-40">Rejouer</button>
+              <Link href="/" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">🏠 Accueil</Link>
               <Link href="/albums" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Ouvrir mes packs</Link>
             </div>
           </div>

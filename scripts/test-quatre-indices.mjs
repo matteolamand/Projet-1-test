@@ -5,8 +5,8 @@ import {
   MODES_QUATRE_INDICES, pointsPotentielsQuatreIndices,
 } from "../src/lib/quatre-indices-config.ts";
 import {
-  manchePourNomQuatreIndices, taillesViviersQuatreIndices,
-  tirerManchesQuatreIndices,
+  manchePourNomQuatreIndices, stockQuatreIndices,
+  taillesViviersQuatreIndices, tirerManchesQuatreIndices,
 } from "../src/lib/quatre-indices-serveur.ts";
 import { PROFILS_MORPION, normaliserNomMorpion } from "../src/lib/morpion-serveur.ts";
 
@@ -24,6 +24,24 @@ const tailles = taillesViviersQuatreIndices();
 console.log("Viviers :", tailles);
 assert.ok(tailles.facile >= 100 && tailles.intermediaire >= 1000
   && tailles.difficile >= 1000, "viviers trop petits");
+
+// Stock précis : sujets des viviers, sujets effectivement jouables et
+// combinaisons sujet + 4 faits d'indices compatibles avec les leurres
+// stricts (formulations, ordre et leurres non multipliés).
+const stock = stockQuatreIndices();
+console.log("Stock 4 indices :", stock);
+for (const mode of ["facile", "intermediaire", "difficile"]) {
+  assert.equal(stock[mode].sujetsVivier, tailles[mode],
+    `${mode} : vivier du stock différent`);
+  assert.ok(stock[mode].sujetsJouables > 0
+    && stock[mode].sujetsJouables <= stock[mode].sujetsPossibles,
+  `${mode} : sujets jouables incohérents`);
+  assert.ok(stock[mode].combinaisons >= stock[mode].sujetsJouables,
+    `${mode} : combinaisons incohérentes`);
+}
+assert.equal(stock.difficile.sujetsPossibles,
+  stock.difficile.sujetsVivier + stock.difficile.starsAjoutees,
+  "difficile : star ajoutée non comptée");
 
 const parNom = new Map(PROFILS_MORPION.map(p => [p.nom, p]));
 const typesVus = new Set();

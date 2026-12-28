@@ -418,6 +418,192 @@ export const taillesViviersQuatreIndices = () => ({
   difficile: VIVIERS.difficile.length,
 });
 
+// Stock précis du mini-jeu, pour répondre sans gonfler les chiffres :
+// une « combinaison » = un sujet + un ensemble de 4 faits d'indices de
+// types distincts, compatible avec les règles du générateur (au moins un
+// indice club, au moins un indice coupe/coéquipier quand le sujet en a,
+// initiales seulement en difficile ou quand il n'existe que 4 types) et
+// pour lequel trois leurres stricts existent. Les formulations, l'ordre de
+// révélation et le choix des leurres ne multiplient pas ce stock.
+const FIABLES = PROFILS.map(x => sujetFiable(x));
+const MEMBRES_CLUBS = new Map<string, number[]>();
+PROFILS.forEach((x, i) => {
+  for (const club of x.p.clubs) {
+    const membres = MEMBRES_CLUBS.get(club) ?? [];
+    membres.push(i);
+    MEMBRES_CLUBS.set(club, membres);
+  }
+});
+const MARQUES_CLUBS = new Int32Array(PROFILS.length);
+let tamponClubs = 0;
+
+function combinaisonsSujet(cible: ProfilIndices) {
+  tamponClubs += 1;
+  for (const club of cible.p.clubs)
+    for (const i of MEMBRES_CLUBS.get(club) ?? [])
+      MARQUES_CLUBS[i] = tamponClubs;
+
+  // Leurres de base : fiables, autre nationalité, autre secteur de poste,
+  // aucun club commun avec le sujet.
+  const parPoste = new Map<string, ProfilIndices[]>();
+  PROFILS.forEach((x, i) => {
+    if (!FIABLES[i] || x === cible || MARQUES_CLUBS[i] === tamponClubs
+      || x.p.nationalite === cible.p.nationalite
+      || x.p.poste === cible.p.poste) return;
+    const liste = parPoste.get(x.p.poste) ?? [];
+    liste.push(x);
+    parPoste.set(x.p.poste, liste);
+  });
+  const groupes = [...parPoste.values()]
+    .sort((a, b) => a.length - b.length);
+
+  // Trios témoins disjoints : si l'un survit aux restrictions d'une
+  // combinaison, elle est faisable sans recherche exhaustive.
+  const temoins: ProfilIndices[][] = [];
+  const pointeurs = groupes.map(() => 0);
+  while (temoins.length < 40 && groupes.length >= 3) {
+    const trio: ProfilIndices[] = [];
+    const nationalites = new Set<string>();
+    for (let g = 0; g < 3; g++) {
+      while (pointeurs[g] < groupes[g].length
+        && nationalites.has(groupes[g][pointeurs[g]].p.nationalite))
+        pointeurs[g] += 1;
+      if (pointeurs[g] >= groupes[g].length) break;
+      const candidat = groupes[g][pointeurs[g]++];
+      trio.push(candidat);
+      nationalites.add(candidat.p.nationalite);
+    }
+    if (trio.length < 3) break;
+    temoins.push(trio);
+  }
+
+  const initialesCible = initiales(cible.p.nom);
+  const cacheFaisabilite = new Map<string, boolean>();
+  const faisable = (coupe: string | null, ancre: string | null,
+    avecInitiales: boolean): boolean => {
+    const cle = `${coupe ?? ""}|${ancre ?? ""}|${avecInitiales ? 1 : 0}`;
+    const connu = cacheFaisabilite.get(cle);
+    if (connu != null) return connu;
+    const accepte = (x: ProfilIndices) =>
+      !(coupe && x.p.coupes.has(coupe))
+      && !(ancre && (x.p.coequipiers.has(ancre)
+        || normaliserNomMorpion(x.p.nom) === ancre))
+      && !(avecInitiales && initiales(x.p.nom) === initialesCible);
+    let resultat = temoins.some(trio => trio.every(accepte));
+    if (!resultat) {
+      // Recherche exacte : 3 secteurs distincts, 3 nationalités distinctes.
+      const ensembles = groupes.map(groupe =>
+        new Set(groupe.filter(accepte).map(x => x.p.nationalite)));
+      resultat = false;
+      for (let a = 0; a < ensembles.length && !resultat; a++)
+        for (let b = a + 1; b < ensembles.length && !resultat; b++)
+          for (let c = b + 1; c < ensembles.length && !resultat; c++)
+            for (const na of ensembles[a])
+              for (const nb of ensembles[b]) {
+                if (nb === na) continue;
+                for (const nc of ensembles[c])
+                  if (nc !== na && nc !== nb) resultat = true;
+              }
+    }
+    cacheFaisabilite.set(cle, resultat);
+    return resultat;
+  };
+
+  const coupesValides = [...cible.p.coupes].filter(c => COUPES[c]);
+  const types: string[] = ["nationalite", "poste"];
+  if (cible.clubSaison) types.push("club-saison");
+  if (cible.clubsDraft.length) types.push("club");
+  if (coupesValides.length) types.push("coupe");
+  if (cible.ancres.length) types.push("coequipier");
+  types.push("initiales");
+
+  let sansInitiales = 0;
+  let avecInitiales = 0;
+  const choisis: string[] = [];
+  const visiter = (debut: number) => {
+    if (choisis.length === 4) {
+      const ensemble = new Set(choisis);
+      if (!ensemble.has("club") && !ensemble.has("club-saison")) return;
+      if ((coupesValides.length || cible.ancres.length)
+        && !ensemble.has("coupe") && !ensemble.has("coequipier")) return;
+      let multiplicateur = 1;
+      if (ensemble.has("club")) {
+        multiplicateur = cible.clubsDraft.filter(club =>
+          !(ensemble.has("club-saison") && club === cible.clubSaison)).length;
+        if (!multiplicateur) return;
+      }
+      const optionsCoupe: (string | null)[] = ensemble.has("coupe")
+        ? coupesValides : [null];
+      const optionsAncre: (string | null)[] = ensemble.has("coequipier")
+        ? cible.ancres : [null];
+      let total = 0;
+      for (const coupe of optionsCoupe)
+        for (const ancre of optionsAncre)
+          if (faisable(coupe, ancre, ensemble.has("initiales")))
+            total += multiplicateur;
+      if (ensemble.has("initiales")) avecInitiales += total;
+      else sansInitiales += total;
+      return;
+    }
+    for (let i = debut; i < types.length; i++) {
+      choisis.push(types[i]);
+      visiter(i + 1);
+      choisis.pop();
+    }
+  };
+  visiter(0);
+  return { sansInitiales, avecInitiales, types: types.length };
+}
+
+export interface StockModeQuatreIndices {
+  sujetsVivier: number;
+  sujetsPossibles: number;
+  sujetsVivierJouables: number;
+  sujetsJouables: number;
+  combinaisonsVivier: number;
+  combinaisons: number;
+  starsAjoutees?: number;
+}
+
+export function stockQuatreIndices(): Record<ModeQuatreIndices, StockModeQuatreIndices> {
+  const cache = new Map<ProfilIndices, ReturnType<typeof combinaisonsSujet>>();
+  const combinaisonsMode = (x: ProfilIndices, mode: ModeQuatreIndices) => {
+    let compte = cache.get(x);
+    if (!compte) {
+      compte = combinaisonsSujet(x);
+      cache.set(x, compte);
+    }
+    return compte.sansInitiales
+      + (mode === "difficile" || compte.types <= 4 ? compte.avecInitiales : 0);
+  };
+  const agreger = (mode: ModeQuatreIndices, vivier: ProfilIndices[],
+    possibles: ProfilIndices[]): StockModeQuatreIndices => ({
+    sujetsVivier: vivier.length,
+    sujetsPossibles: possibles.length,
+    sujetsVivierJouables: vivier
+      .filter(x => combinaisonsMode(x, mode) > 0).length,
+    sujetsJouables: possibles
+      .filter(x => combinaisonsMode(x, mode) > 0).length,
+    combinaisonsVivier: vivier
+      .reduce((total, x) => total + combinaisonsMode(x, mode), 0),
+    combinaisons: possibles
+      .reduce((total, x) => total + combinaisonsMode(x, mode), 0),
+  });
+  // En difficile, une star du vivier facile complète les 4 sujets moins
+  // connus : elle fait partie des sujets possibles de ce niveau.
+  const starsFacile = VIVIERS.facile.filter(x => x.p.star);
+  return {
+    facile: agreger("facile", VIVIERS.facile, VIVIERS.facile),
+    intermediaire: agreger("intermediaire",
+      VIVIERS.intermediaire, VIVIERS.intermediaire),
+    difficile: {
+      ...agreger("difficile", VIVIERS.difficile,
+        [...VIVIERS.difficile, ...starsFacile]),
+      starsAjoutees: starsFacile.length,
+    },
+  };
+}
+
 // 5 manches, sujets distincts, historique du joueur exclu tant que le
 // vivier le permet (anti-répétition), composition selon le niveau :
 // facile 5 reconnaissables, intermédiaire 1-2 stars + variés,

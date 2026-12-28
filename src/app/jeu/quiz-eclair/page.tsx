@@ -101,6 +101,7 @@ export default function QuizEclair() {
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button onClick={demarrer} className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">Rejouer en {mode.nom.toLowerCase()}</button>
               <button onClick={() => { setFin(null); setPartieId(null); }} className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Changer de niveau</button>
+              <Link href="/" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">🏠 Accueil</Link>
               <Link href="/albums/ligue-des-champions" className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">Ouvrir mes packs</Link>
             </div>
           </div>
