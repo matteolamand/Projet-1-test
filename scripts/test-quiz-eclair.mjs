@@ -1,6 +1,9 @@
 // Tests Quiz éclair : banque par niveau, faits 2026, barèmes.
 import assert from "node:assert";
 import { MODES_QUIZ, QUESTIONS } from "../src/lib/questions.ts";
+import {
+  catalogueQuiz, tirerQuestionsQuiz, CIBLE_QUESTIONS_PAR_NIVEAU,
+} from "../src/lib/quiz-serveur.ts";
 
 assert.equal(QUESTIONS.length, 90);
 for (const n of ["facile", "intermediaire", "difficile"])
@@ -39,4 +42,34 @@ for (const m of Object.values(MODES_QUIZ)) {
 }
 assert.equal(MODES_QUIZ.facile.pointsCommuns, 0);
 assert.ok(MODES_QUIZ.difficile.pointsCommuns > MODES_QUIZ.intermediaire.pointsCommuns);
-console.log("Quiz éclair OK : 90 questions (30/niveau), Mbappé corrigé, faits 2026, barèmes.");
+// Banque élargie serveur (demande Matteo 2026-12-28) : 10 000 questions
+// par niveau générées depuis les données auditées, dédupliquées, réponses
+// uniques, historique du joueur exclu du tirage.
+const catalogue = catalogueQuiz();
+const ids = new Set();
+const textes = new Set();
+for (const niveau of ["facile", "intermediaire", "difficile"]) {
+  assert.equal(catalogue[niveau].length, CIBLE_QUESTIONS_PAR_NIVEAU, niveau);
+  const modeles = new Set(catalogue[niveau].map(q => q.modele));
+  assert.ok(modeles.size >= 10, `${niveau} : modèles variés (${modeles.size})`);
+  for (const q of catalogue[niveau]) {
+    assert.equal(new Set(q.reponses).size, 4, q.question);
+    assert.ok(q.bonne >= 0 && q.bonne < 4, q.question);
+    assert.ok(!ids.has(q.id), q.id);
+    assert.ok(!textes.has(q.question), q.question);
+    ids.add(q.id);
+    textes.add(q.question);
+  }
+}
+// Sujets douteux écartés de la génération (homonymes fusionnés, mononymes).
+for (const exclu of ["Bernardo Silva", "Jorginho", "Abby Wambach", "Lionel Scaloni"])
+  assert.ok(!Object.values(catalogue).flat().some(q => q.sujet === exclu), exclu);
+// Tirage sans répétition de l'historique, sujets distincts dans la partie.
+const dejaVues = catalogue.facile.slice(0, 9000).map(q => q.id);
+const tirage = tirerQuestionsQuiz("facile", dejaVues, 10, () => 0.123);
+assert.equal(tirage.length, 10);
+assert.ok(tirage.every(q => !dejaVues.includes(q.id)));
+assert.equal(new Set(tirage.map(q => q.sujet)).size, 10);
+console.log("Quiz éclair OK : 90 questions manuelles (30/niveau) + banque serveur "
+  + "10 000/niveau dédupliquée, Mbappé corrigé, faits 2026, barèmes, "
+  + "historique anti-répétition.");

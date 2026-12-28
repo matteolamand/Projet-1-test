@@ -16,16 +16,21 @@ export async function POST(req: Request) {
   if (!partie || partie.terminee) return NextResponse.json({ erreur: "Partie terminée." }, { status: 409 });
   const niveau: NiveauQuiz = partie.niveau in MODES_QUIZ ? partie.niveau : "intermediaire";
   const mode = MODES_QUIZ[niveau];
-  const qi = partie.questions[partie.index];
+  // Instantané de la partie (banque élargie) ; les anciennes parties ne
+  // stockaient que des index de la banque manuelle.
+  const questionPartie = (i: number) =>
+    partie.questionsSnapshot?.[i] ?? QUESTIONS[partie.questions?.[i]];
+  const qi = questionPartie(partie.index);
+  if (!qi) return NextResponse.json({ erreur: "Partie introuvable." }, { status: 404 });
   const secondes = (Date.now() - partie.debutQuestion) / 1000;
   const ordre = partie.ordres?.[partie.index] ?? [0,1,2,3];
-  const correct = ordre[choix] === QUESTIONS[qi].bonne && secondes <= mode.secondes + 1;
+  const correct = ordre[choix] === qi.bonne && secondes <= mode.secondes + 1;
   const bonusRapidite = correct ? Math.max(0, Math.round(mode.bonusMax * (1 - secondes / mode.secondes))) : 0;
   const points = correct ? mode.base + bonusRapidite : 0;
   const score = partie.score + points;
   const serie = correct ? partie.serie + 1 : 0;
   const index = partie.index + 1;
-  const terminee = index >= partie.questions.length;
+  const terminee = index >= (partie.questionsSnapshot ?? partie.questions).length;
   const maj = await db.collection("parties").updateOne(
     { _id: partie._id, index: partie.index, terminee: false },
     { $set: { index, score, serie, terminee, debutQuestion: Date.now() } });
@@ -48,10 +53,10 @@ export async function POST(req: Request) {
     { $set: { packsBonus, coinsGagnes, pointsGagnes } });
   const meilleur = await db.collection("parties").find({ email, jeu: "quiz-eclair", niveau, terminee: true })
     .sort({ score: -1 }).limit(1).toArray();
-  const suivante = terminee ? null : QUESTIONS[partie.questions[index]];
+  const suivante = terminee ? null : questionPartie(index);
   const ordreSuivant = terminee ? null : (partie.ordres?.[index] ?? [0,1,2,3]);
   return NextResponse.json({
-    correct, bonneReponse: ordre.indexOf(QUESTIONS[qi].bonne), points, bonusRapidite, score, serie,
+    correct, bonneReponse: ordre.indexOf(qi.bonne), points, bonusRapidite, score, serie,
     index, terminee, packsBonus, coinsGagnes, pointsGagnes,
     meilleurScore: Math.max(score, meilleur[0]?.score ?? 0),
     question: suivante ? { question: suivante.question, reponses: ordreSuivant!.map((i: number) => suivante.reponses[i]) } : null,

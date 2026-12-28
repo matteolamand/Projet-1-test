@@ -62,7 +62,7 @@ export default function QuizEclair() {
         <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
         <h1 className="mt-2 font-display text-4xl font-black">⚡ Quiz éclair</h1>
         <p className="mt-2 text-muted">
-          10 questions, {mode.secondes} secondes chacune en {mode.nom.toLowerCase()}. {mode.base} points par bonne réponse + bonus de rapidité.
+          10 questions tirées dans un stock de 10 000 par niveau, sans répéter celles que tu as déjà vues. {mode.secondes} secondes chacune en {mode.nom.toLowerCase()}, {mode.base} points par bonne réponse + bonus de rapidité.
           {mode.seuilPack} points = 1 pack bonus, {mode.seuilDeuxPacks} = 2 packs{mode.pointsCommuns ? `, +${mode.pointsCommuns} points communs dès ${mode.seuilPack}` : ""} !
         </p>
 
