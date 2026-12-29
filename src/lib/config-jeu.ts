@@ -16,6 +16,12 @@ export const NIVEAUX_CARTES = [
 // en base fait foi et monte par améliorations payées en points.
 export const SEUILS_NIVEAU_AFFICHE = [1, 3, 6, 10, 20, 35];
 export const NIVEAU_FIXE_CATEGORIE = { icone: 7, star: 6, coach: 4 } as const;
+// Bonus de classement (Score) par niveau de carte, index = niveau - 1 :
+// Bronze 0, Argent 20, Or 50, Or noir 100, Émeraude 250, Rubis 500,
+// Diamant 750, Holographique 1000. Les niveaux 1 à 6 reprennent les
+// anciens bonus (Recrue…GOAT) : aucun joueur ne perd de Score, les
+// niveaux 7 et 8 (améliorations / Icônes) ajoutent 750 et 1000.
+export const BONUS_CLASSEMENT_NIVEAU = [0, 20, 50, 100, 250, 500, 750, 1000] as const;
 export function niveauAffiche(exemplaires: number, categorie: string = "joueur"): number {
   if (categorie in NIVEAU_FIXE_CATEGORIE)
     return NIVEAU_FIXE_CATEGORIE[categorie as keyof typeof NIVEAU_FIXE_CATEGORIE];

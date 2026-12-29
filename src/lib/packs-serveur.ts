@@ -24,14 +24,22 @@ export function prochainMinuitParis(date = new Date()): Date {
 
 export interface EtatBoosterAlbum { album: string; restants: number; utilises: number; parJour: number; prochainReset: string }
 
+// Compteur stocké -> nombre >= 0 (garde NaN/négatif, sans arrondir :
+// la consommation existante n'est pas modifiée).
+const compteur = (v: unknown): number =>
+  typeof v === "number" && Number.isFinite(v) ? Math.max(0, v) : 0;
+
 async function boostersParAlbum(db: Db, email: string): Promise<Record<string, EtatBoosterAlbum>> {
   const jour = jourParis();
   const docs = await db.collection("boosters_quotidiens")
     .find({ email, saison: SAISON_ACTUELLE, jour }).toArray();
   const prochainReset = prochainMinuitParis().toISOString();
   return Object.fromEntries(ALBUMS_BOOSTERS.map(album => {
+    // Somme des docs du jour (doublons possibles sans index unique) :
+    // l'état affiché ne doit jamais annoncer plus que le plafond.
     const utilises = Math.min(BOOSTERS.parJourParAlbum,
-      docs.find(d => d.album === album)?.utilises ?? 0);
+      docs.filter(d => d.album === album)
+        .reduce((s, d) => s + compteur(d.utilises), 0));
     return [album, { album, utilises, parJour: BOOSTERS.parJourParAlbum,
       restants: BOOSTERS.parJourParAlbum - utilises, prochainReset }];
   }));
@@ -40,7 +48,7 @@ async function boostersParAlbum(db: Db, email: string): Promise<Record<string, E
 // Ancien stock « pack offert 12 h » : conservé tel quel, sans nouvel accrual.
 async function stockOffertAncien(db: Db, email: string): Promise<number> {
   const doc = await db.collection("packs_offerts").findOne({ email });
-  return Math.max(0, doc?.stock ?? 0);
+  return compteur(doc?.stock);
 }
 
 export async function etatPacks(db: Db, email: string, album?: string) {
@@ -54,20 +62,53 @@ export async function etatPacks(db: Db, email: string, album?: string) {
     db.collection("bonus_packs").find({ email, permanent: { $ne: true } }).toArray(),
     db.collection("bonus_packs").find({ email, permanent: true }).toArray(),
   ]);
-  const bonus = bonusDocs.reduce((s, d) => s + Math.max(0, (d.nombre ?? 0) - (d.consommes ?? 0)), 0);
-  const achetes = permanents.reduce((s, d) => s + Math.max(0, (d.nombre ?? 0) - (d.consommes ?? 0)), 0);
+  const bonus = bonusDocs.reduce((s, d) => s + Math.max(0, compteur(d.nombre) - compteur(d.consommes)), 0);
+  const achetes = permanents.reduce((s, d) => s + Math.max(0, compteur(d.nombre) - compteur(d.consommes)), 0);
   const quotidiens = Object.values(boosters).reduce((s, b) => s + b.restants, 0);
   const pourAlbum = album && boosters[album] ? boosters[album].restants : quotidiens;
+  // État cohérent (ergonomie 2026-12-29) : le total global est la
+  // somme exacte du détail — quotidiens de CHAQUE album + ancien stock
+  // offert + bonus + achetés. Le stock (offerts/bonus/achetés) est
+  // commun aux albums ; seuls les quotidiens sont par album, donc le
+  // disponible pour UN album = quotidiens de cet album + stock commun
+  // (plus petit que le total global, ce n'est pas une incohérence).
+  // Exemple du prompt : 2 quotidiens LDC + 2 Ligue 1 + 2 offerts
+  // anciens + 0 bonus + 4 achetés = 10 au total, 8 pour un album.
+  // Champs historiques inchangés (total/gratuits = pour l'album
+  // demandé, ou global sans album) ; consommation inchangée.
+  const stockCommun = offerts + bonus + achetes;
+  const totalGlobal = quotidiens + stockCommun;
+  const quotidiensParAlbum = Object.fromEntries(
+    Object.values(boosters).map(b => [b.album, b.restants]));
+  const disponiblesPourAlbum = album && boosters[album]
+    ? boosters[album].restants + stockCommun : null;
   return {
     boostersParAlbum: boosters,
     boosterAlbum: album ? boosters[album] ?? null : null,
     quotidiens,
+    quotidiensParAlbum,
     offerts,
+    offertsAnciens: offerts,
     bonus,
     achetes,
+    stockCommun,
+    totalGlobal,
+    disponiblesPourAlbum,
+    detail: {
+      quotidiensParAlbum,
+      quotidiens,
+      offertsAnciens: offerts,
+      bonus,
+      achetes,
+      stockCommun,
+      total: totalGlobal,
+      album: album && boosters[album] ? album : null,
+      quotidiensAlbum: album && boosters[album] ? boosters[album].restants : null,
+      disponiblesPourAlbum,
+    },
     gratuits: pourAlbum + offerts + bonus,
     total: pourAlbum + offerts + bonus + achetes,
-    totalTousAlbums: quotidiens + offerts + bonus + achetes,
+    totalTousAlbums: totalGlobal,
     prochainPackOffert: prochainMinuitParis().toISOString(),
     prochainResetBoosters: prochainMinuitParis().toISOString(),
     stockOffertsMax: BOOSTERS.parJourParAlbum,
@@ -86,14 +127,28 @@ export async function consommerPack(db: Db, email: string, album?: string):
   if (album && (ALBUMS_BOOSTERS as readonly string[]).includes(album)) {
     const jour = jourParis();
     const filtre = { email, album, saison: SAISON_ACTUELLE, jour };
-    const maj = await db.collection("boosters_quotidiens").updateOne(
-      { ...filtre, utilises: { $lt: BOOSTERS.parJourParAlbum } },
-      { $inc: { utilises: 1 }, $set: { maj: new Date() } });
-    if (maj.matchedCount > 0) return "booster-quotidien";
-    try {
-      await db.collection("boosters_quotidiens").insertOne({ ...filtre, utilises: 1, maj: new Date() });
-      return "booster-quotidien";
-    } catch { /* déjà créé par une requête concurrente et épuisé */ }
+    // Plafond quotidien vérifié sur la somme des docs du jour avant
+    // d'insérer : sans index unique en base, l'ancien code insérait un
+    // nouveau doc « utilises: 1 » à chaque ouverture une fois le
+    // plafond atteint (boosters quotidiens sans fin, état affiché à 0).
+    // Ordre de consommation inchangé ; un index unique
+    // { email, album, saison, jour } reste recommandé contre les
+    // ouvertures strictement simultanées.
+    const docsJour = await db.collection("boosters_quotidiens")
+      .find(filtre).toArray();
+    const utilisesJour = docsJour.reduce((s, d) => s + compteur(d.utilises), 0);
+    if (utilisesJour < BOOSTERS.parJourParAlbum) {
+      const maj = await db.collection("boosters_quotidiens").updateOne(
+        { ...filtre, utilises: { $lt: BOOSTERS.parJourParAlbum } },
+        { $inc: { utilises: 1 }, $set: { maj: new Date() } });
+      if (maj.matchedCount > 0) return "booster-quotidien";
+      if (docsJour.length === 0) {
+        try {
+          await db.collection("boosters_quotidiens").insertOne({ ...filtre, utilises: 1, maj: new Date() });
+          return "booster-quotidien";
+        } catch { /* déjà créé par une requête concurrente et épuisé */ }
+      }
+    }
   }
   const etat = await etatPacks(db, email, album);
   if (etat.offerts > 0) {

@@ -19,9 +19,9 @@ export default function Inscription() {
       <h1 className="mt-2 text-center font-display text-4xl font-black">CardCollector</h1>
       <p className="mt-2 text-center text-primary-bright">Collect. Analyse. Domine.</p>
       <form onSubmit={soumettre} className="mt-8 space-y-4 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-white/10">
-        <label className="block text-sm">Nom<input name="nom" required className="mt-1 w-full rounded-lg bg-background px-3 py-2 ring-1 ring-white/10" /></label>
-        <label className="block text-sm">E-mail<input name="email" type="email" required className="mt-1 w-full rounded-lg bg-background px-3 py-2 ring-1 ring-white/10" /></label>
-        <label className="block text-sm">Mot de passe<input name="mdp" type="password" required minLength={6} className="mt-1 w-full rounded-lg bg-background px-3 py-2 ring-1 ring-white/10" /></label>
+        <label className="block text-sm">Nom<input name="nom" required className="mt-1 w-full rounded-lg bg-background min-h-11 px-3 py-2 ring-1 ring-white/10" /></label>
+        <label className="block text-sm">E-mail<input name="email" type="email" required className="mt-1 w-full rounded-lg bg-background min-h-11 px-3 py-2 ring-1 ring-white/10" /></label>
+        <label className="block text-sm">Mot de passe<input name="mdp" type="password" required minLength={6} className="mt-1 w-full rounded-lg bg-background min-h-11 px-3 py-2 ring-1 ring-white/10" /></label>
         {erreur && <p className="text-sm text-red-400">{erreur}</p>}
         <button className="w-full rounded-full bg-primary py-3 font-semibold text-on-primary">Inscription</button>
         <p className="text-center text-sm text-muted">Déjà un compte ? <Link className="text-primary" href="/connexion">Connexion</Link></p>

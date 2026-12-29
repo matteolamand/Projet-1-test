@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lexend, Manrope, Space_Grotesk, Great_Vibes, Outfit, Oswald, Kanit } from "next/font/google";
 import "./globals.css";
+import RetourTactile from "@/components/RetourTactile";
 
 const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"] });
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${lexend.variable} ${manrope.variable} ${spaceGrotesk.variable} ${greatVibes.variable} ${outfit.variable} ${oswald.variable} ${kanit.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <RetourTactile />
         {children}
       </body>
     </html>

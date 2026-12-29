@@ -20,10 +20,10 @@ export default function PackOffert({ offerts, prochain, onPret, compact }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prochain]);
   const texte = offerts >= 2
-    ? "🎴 Tes 2 boosters du jour t'attendent — ouvre-en un !"
+    ? "Tes 2 boosters du jour t'attendent — ouvre-en un !"
     : reste !== null && reste > 0
-      ? `🎁 Nouveaux boosters quotidiens dans ${Math.floor(reste / 3600000)} h ${String(Math.floor(reste / 60000) % 60).padStart(2, "0")} min ${String(Math.floor(reste / 1000) % 60).padStart(2, "0")} s`
-      : "🎁 Tes boosters du jour t'attendent !";
+      ? `Nouveaux boosters quotidiens dans ${Math.floor(reste / 3600000)} h ${String(Math.floor(reste / 60000) % 60).padStart(2, "0")} min ${String(Math.floor(reste / 1000) % 60).padStart(2, "0")} s`
+      : "Tes boosters du jour t'attendent !";
   return (
     <p className={compact ? "text-xs font-semibold text-primary-bright" : "mt-2 text-sm font-semibold text-primary-bright"}
       role="timer" aria-label={texte}>

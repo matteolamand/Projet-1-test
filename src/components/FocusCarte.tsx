@@ -11,7 +11,7 @@ import { ameliorerCarte } from "@/lib/store";
 // haut-droite, bouton retour, Échap et tap sur le fond pour fermer.
 // Étape 3 : panneau Améliorer sous la carte (albums à boosters) — jauge
 // de progression vers le niveau suivant, aperçu du prochain niveau,
-// confirmation avant de dépenser les points communs.
+// confirmation avant de dépenser les Points.
 export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
   albumId, soldePoints, onAmeliore }: {
   carte: Carte; exemplaires: number; onFermer: () => void; niveauForce?: number;
@@ -40,7 +40,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
     try {
       const d = await ameliorerCarte(carte.id, albumId, niveau);
       setNiveau(d.niveau); setSolde(d.solde); setConfirmation(false);
-      setMessage(`✨ ${nom} passe au niveau ${d.niveau} ${d.nomNiveau} ! Elle rejoint ta Vitrine pour toujours.`);
+      setMessage(`${nom} passe au niveau ${d.niveau} ${d.nomNiveau} ! Elle rejoint ta Vitrine pour toujours.`);
       onAmeliore?.(carte.id, d.niveau, d.solde);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Erreur.");
@@ -87,14 +87,14 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
         {/* Point 5 : pastille niveau sous la carte, hors retournement. */}
         <p className="mt-4 rounded-full bg-white/10 px-4 py-1.5 text-center text-sm font-bold text-[#fadfb5] ring-1 ring-white/15">
           Niveau {niveau} {NIVEAUX_CARTES[niveau - 1].nom} · {exemplaires} exemplaire{exemplaires > 1 ? "s" : ""}
-          {ameliorable && <> · ⭐ {solde} points</>}
+          {ameliorable && <> · {solde} Points</>}
         </p>
 
         {ameliorable && (
           <div className="mt-4 w-full rounded-[var(--radius-card)] bg-white/5 p-4 ring-1 ring-primary/40">
             {cout === null ? (
               <p className="text-center font-display font-bold text-[#f6e27a]">
-                🌈 Niveau maximum Holographique atteint !
+                Niveau maximum Holographique atteint !
               </p>
             ) : (
               <>
@@ -110,7 +110,7 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
                       Prochain niveau : {niveau + 1} {NIVEAUX_CARTES[niveau].nom}
                     </p>
                     <p className="mt-1 text-sm text-white/70">
-                      Coût : <strong className="text-[#f6e27a]">{cout} points</strong> communs à tous tes albums
+                      Coût : <strong className="text-[#f6e27a]">{cout} Points</strong>
                       {" "}(tu en as {solde}).
                     </p>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10"
@@ -127,13 +127,13 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
                     disabled={solde < cout || enCours}
                     className="cc-bouton mt-4 w-full rounded-full bg-primary px-6 py-3 font-semibold text-on-primary disabled:opacity-40">
                     {solde < cout
-                      ? `⬆️ Améliorer — il te manque ${cout - solde} points`
-                      : `⬆️ Améliorer pour ${cout} points`}
+                      ? `Améliorer — il te manque ${cout - solde} Points`
+                      : `Améliorer pour ${cout} Points`}
                   </button>
                 ) : (
                   <div className="mt-4 text-center">
                     <p className="text-sm font-semibold text-white">
-                      Dépenser {cout} points pour passer {nom} en {NIVEAUX_CARTES[niveau].nom} ?
+                      Dépenser {cout} Points pour passer {nom} en {NIVEAUX_CARTES[niveau].nom} ?
                     </p>
                     <div className="mt-3 flex gap-2">
                       <button type="button" onClick={ameliorer} disabled={enCours}
@@ -154,10 +154,10 @@ export default function FocusCarte({ carte, exemplaires, onFermer, niveauForce,
         )}
 
         <p className="mt-4 text-center font-display font-bold text-[#f6e27a]">
-          {retournee ? "👆 Touche la carte pour revenir sur la face" : "👆 Touche la carte pour la retourner"}
+          {retournee ? "Touche la carte pour revenir sur la face" : "Touche la carte pour la retourner"}
         </p>
         <button type="button" onClick={onFermer}
-          className="cc-bouton mt-3 rounded-full bg-white/10 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25">
+          className="cc-bouton mt-3 rounded-full bg-white/10 min-h-11 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25">
           ← Retour à l&apos;album
         </button>
       </div>

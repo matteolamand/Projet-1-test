@@ -181,6 +181,11 @@ for (let i = 0; i < 10; i++) {
 }
 assert.equal(etat.statut, "termine");
 assert.equal(etat.resultat, "defaite");
+// Échelle unique /100 (ergonomie) : B tout faux = 0, A ~740/800 = 93.
+assert.equal(etat.scoreMax100, 100);
+assert.equal(etat.score100, 0);
+assert.equal(etat.monScore100, 0);
+assert.equal(etat.scoreAdversaire100, 93);
 assert.ok(etat.correction?.length === 10);
 assert.equal(etat.recompenses.coins, MODES_DUEL.facile.coinsDefaite);
 assert.equal(etat.recompenses.packsBonus, 0);
@@ -247,6 +252,8 @@ for (let i = 0; i < 5; i++) {
 }
 assert.equal(etat.statut, "termine");
 assert.equal(etat.scoreAdversaire, 100);
+assert.equal(etat.scoreAdversaire100, 100, "ancien duel déjà sur /100");
+assert.equal(etat.score100, 0);
 assert.equal(docs("bonus_packs").filter(p => p.email === A).length, 2,
   "pack de l'ancien duel versé au vainqueur");
 
@@ -302,6 +309,8 @@ const listeD = await listerDuels(db, D);
 const duelReconcilie = listeD.duels.find(d => d.id === String(duelBloqueId));
 assert.equal(duelReconcilie.statut, "termine", "clôturé par réconciliation");
 assert.equal(duelReconcilie.resultat, "victoire");
+assert.equal(duelReconcilie.monScore100, 60, "600/1000 normalisé");
+assert.equal(duelReconcilie.scoreAdversaire100, 30, "300/1000 normalisé");
 assert.equal(duelReconcilie.recompenses.coins, 80);
 assert.equal(duelReconcilie.recompenses.packsBonus, 1);
 assert.equal(duelReconcilie.recompenses.pointsCommuns, 5);

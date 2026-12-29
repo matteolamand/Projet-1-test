@@ -156,6 +156,15 @@ const progressionDe = (d: DuelNormalise, role: Role) =>
 const scoreMaxDuel = (d: DuelNormalise) => d.legacy
   ? d.questionsSnapshot.length * 20
   : d.questionsSnapshot.length * (MODES_DUEL[d.niveau].base + MODES_DUEL[d.niveau].bonusMax);
+// Échelle unique affichée (ergonomie 2026-12-29) : score normalisé
+// sur 100, quel que soit le barème brut du niveau (max 800/1000/1200,
+// ancien duel 100). C'est aussi le score de classement stocké dans
+// « parties » : une seule normalisation, arrondi au plus proche.
+export function scoreDuelSur100(scoreBrut: number, scoreMax: number): number {
+  if (!Number.isFinite(scoreBrut) || !Number.isFinite(scoreMax) || scoreMax <= 0)
+    return 0;
+  return Math.min(100, Math.max(0, Math.round(scoreBrut / scoreMax * 100)));
+}
 const mancheTerminee = (d: DuelNormalise, role: Role) =>
   progressionDe(d, role).index >= d.questionsSnapshot.length;
 const duelTermine = (d: DuelNormalise) =>
@@ -192,11 +201,18 @@ function resumeDuel(d: DuelNormalise, email: string, noms: Record<string, string
     secondes: MODES_DUEL[d.niveau].secondes,
     totalQuestions: d.questionsSnapshot.length,
     scoreMax: scoreMaxDuel(d),
+    // Scores affichables sur l'échelle unique /100 (scoreMax100 = 100) ;
+    // monScore/scoreAdversaire bruts conservés pour compatibilité.
+    scoreMax100: 100,
     statut: termine ? "termine" : "en-cours",
     // Le score adverse reste masqué tant que les deux manches ne sont
     // pas terminées : pas d'avantage au second joueur.
     monScore: mancheTerminee(d, role) ? monScore : null,
+    monScore100: mancheTerminee(d, role)
+      ? scoreDuelSur100(monScore, scoreMaxDuel(d)) : null,
     scoreAdversaire: termine ? scoreAdversaire : null,
+    scoreAdversaire100: termine
+      ? scoreDuelSur100(scoreAdversaire, scoreMaxDuel(d)) : null,
     adversaireAJoue: mancheTerminee(d, autre),
     aMoiDeJouer: !termine && !mancheTerminee(d, role),
     enCoursDeManche: !termine && !mancheTerminee(d, role)
@@ -427,6 +443,9 @@ function etatPublic(d: DuelNormalise, email: string, noms: Record<string, string
     ...resumeDuel(d, email, noms),
     index: progression.index,
     score: progression.score,
+    // Score courant sur /100, même en pleine manche (le brut « score »
+    // reste pour compatibilité ; afficher score100 / scoreMax100).
+    score100: scoreDuelSur100(progression.score, scoreMaxDuel(d)),
     bonnes: progression.bonnes,
     serie: progression.serie,
     mancheCommencee: progression.debutQuestion !== null || progression.index > 0,
@@ -448,6 +467,10 @@ function etatPublic(d: DuelNormalise, email: string, noms: Record<string, string
         : null,
       correct: progression.reponses[i]?.correct ?? false,
       points: progression.reponses[i]?.points ?? 0,
+      // Même échelle /100 par question (arrondi : la somme des
+      // points100 peut différer d'1 du score100 total).
+      points100: scoreDuelSur100(
+        progression.reponses[i]?.points ?? 0, scoreMaxDuel(d)),
     })) : null,
   };
 }
@@ -571,7 +594,7 @@ async function reclamerRecompenses(db: Db, d: DuelNormalise,
     recompenses[joueur] = { coins, packsBonus, pointsCommuns };
     // Score de classement normalisé sur 100, comme les anciens duels,
     // pour ne pas gonfler le classement avec les barèmes par niveau.
-    const scoreClassement = Math.round(scores[joueur] / scoreMaxDuel(d) * 100);
+    const scoreClassement = scoreDuelSur100(scores[joueur], scoreMaxDuel(d));
     const deja = await db.collection("parties").findOne({
       email: joueur, jeu: "duel", duelId: String(d._id),
     });

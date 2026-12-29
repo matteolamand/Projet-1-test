@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Nav from "@/components/Nav";
+import FeuilleInfo from "@/components/FeuilleInfo";
+import IconeJeu, { type NomIconeJeu } from "@/components/IconesJeu";
 import { choisirCritereMorpion, nouvellePartieMorpion, repondreMorpion, session } from "@/lib/store";
 import { logoClub } from "@/lib/logos-clubs";
 
@@ -29,11 +31,11 @@ interface Fin {
 
 const MODES = [
   { id: "facile", label: "Facile", desc: "Draft de critères profonds, 45 s par tour, ordinateur distrait. Victoire : 30 Coins." },
-  { id: "intermediaire", label: "Intermédiaire", desc: "Draft équipe/nation/coupe/coéquipier, 30 s par tour. Victoire : 1 pack bonus, 60 Coins, +5 points communs." },
-  { id: "difficile", label: "Difficile", desc: "Draft de critères rares, réponses rares, 20 s par tour. Victoire : 1 pack bonus, 90 Coins, +8 points communs." },
+  { id: "intermediaire", label: "Intermédiaire", desc: "Draft équipe/nation/coupe/coéquipier, 30 s par tour. Victoire : 1 pack bonus, 60 Coins, +5 Points." },
+  { id: "difficile", label: "Difficile", desc: "Draft de critères rares, réponses rares, 20 s par tour. Victoire : 1 pack bonus, 90 Coins, +8 Points." },
 ] as const;
-const ICONES: Record<string, string> = {
-  club: "🏟️", nationalite: "🌍", poste: "🧭", coupe: "🏆", coequipier: "🤝",
+const ICONES: Record<string, NomIconeJeu> = {
+  club: "stade", nationalite: "globe", poste: "boussole", coupe: "coupe", coequipier: "joueurs",
 };
 const CATEGORIES: Record<string, string> = {
   club: "Équipe", nationalite: "Nation", poste: "Poste",
@@ -82,7 +84,7 @@ function VisuelCritere({ critere, taille = 40 }: { critere: Critere; taille?: nu
       className="shrink-0 object-contain" loading="lazy" decoding="async" />
   );
   if (critere.type === "coupe") {
-    const v = COUPES_VISUEL[critere.cle] ?? { sigle: "🏆", couleur: "#f6e27a" };
+    const v = COUPES_VISUEL[critere.cle] ?? { sigle: "CUP", couleur: "#f6e27a" };
     return (
       <svg viewBox="0 0 48 48" style={style} className="shrink-0" aria-hidden role="img">
         <path d="M14 6h20v6c0 7-4.5 12-10 12S14 19 14 12V6z" fill={v.couleur} opacity="0.92" />
@@ -104,7 +106,7 @@ function VisuelCritere({ critere, taille = 40 }: { critere: Critere; taille?: nu
       </span>
     );
   }
-  return <span style={style} aria-hidden className="flex shrink-0 items-center justify-center text-2xl">{ICONES[critere.type]}</span>;
+  return <span style={style} aria-hidden className="flex shrink-0 items-center justify-center text-primary-bright"><IconeJeu nom={ICONES[critere.type]} taille={Math.round(taille * 0.72)} /></span>;
 }
 function EnteteCritere({ critere, actif }: { critere: Critere | null; actif?: boolean }) {
   return (
@@ -180,9 +182,9 @@ export default function Morpion() {
       setTour(d.tour); setDeadline(d.deadline);
       const ordi = d.choixOrdi as Critere | null;
       setMessage(d.phase === "jeu"
-        ? "🎯 Grille complète : à toi de jouer, tape sur une case !"
+        ? "Grille complète : à toi de jouer, tape sur une case !"
         : ordi
-          ? `L'ordinateur choisit ${ICONES[ordi.type]} ${ordi.valeur}. À toi de choisir le prochain critère.`
+          ? `L'ordinateur choisit ${CATEGORIES[ordi.type].toLowerCase()} : ${ordi.valeur}. À toi de choisir le prochain critère.`
           : "Critère posé. Au joueur suivant de choisir.");
     } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); }
     finally { setBusy(false); }
@@ -198,19 +200,19 @@ export default function Morpion() {
     setSelection(null); setSaisie("");
     timeoutEnvoye.current = false;
     const raisons: Record<string, string> = {
-      temps: "⏱️ Temps écoulé : tour perdu.",
-      "deja-utilise": `❌ ${joueurTente ?? "Ce joueur"} est déjà sur la grille : un joueur ne sert qu'une fois.`,
-      inconnu: `❌ Joueur introuvable dans la base du jeu : tour perdu.`,
+      temps: "Temps écoulé : tour perdu.",
+      "deja-utilise": `${joueurTente ?? "Ce joueur"} est déjà sur la grille : un joueur ne sert qu'une fois.`,
+      inconnu: `Joueur introuvable dans la base du jeu : tour perdu.`,
       "hors-criteres": (() => {
         const manques = (d.criteresManques as string[] | undefined) ?? [];
         return manques.length
-          ? `❌ ${joueurTente ?? "Ce joueur"} ne correspond pas à « ${manques.join(" » ni à « ")} » : tour perdu.`
-          : `❌ ${joueurTente ?? "Ce joueur"} ne correspond pas aux deux critères : tour perdu.`;
+          ? `${joueurTente ?? "Ce joueur"} ne correspond pas à « ${manques.join(" » ni à « ")} » : tour perdu.`
+          : `${joueurTente ?? "Ce joueur"} ne correspond pas aux deux critères : tour perdu.`;
       })(),
     };
     let texte = d.correct
-      ? `✅ ${d.joueurPlace}, bien vu !`
-      : raisons[d.raison as string] ?? "❌ Mauvaise réponse : tour perdu.";
+      ? `${d.joueurPlace}, bien vu !`
+      : raisons[d.raison as string] ?? "Mauvaise réponse : tour perdu.";
     const coupOrdi = d.coupOrdi as { joueur: string } | null;
     if (coupOrdi) texte += ` L'ordinateur répond avec ${coupOrdi.joueur}.`;
     else if (d.ordinateurPasse) texte += " L'ordinateur se trompe et laisse passer son tour !";
@@ -279,25 +281,30 @@ export default function Morpion() {
   return (
     <>
       <Nav />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-        <Link href="/jeu" className="text-sm text-primary">← Mini-jeux</Link>
-        <h1 className="mt-2 font-display text-4xl font-black">❌⭕ Morpion foot</h1>
-        <p className="mt-2 text-muted">
-          D&apos;abord, draft des critères : chacun choisit tour à tour une équipe, une nation,
-          une coupe, un « j&apos;ai joué avec » ou un poste, jusqu&apos;aux 3 colonnes et 3 lignes.
-          Ensuite, tape sur une case et nomme un joueur qui correspond aux <em>deux</em> critères
-          croisés. Un joueur ne peut servir qu&apos;une fois, une erreur ou le temps écoulé fait
-          perdre le tour, et trois cases alignées gagnent.
-        </p>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-4 lg:pb-10">
+        <Link href="/jeu" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary"><span className="rotate-180"><IconeJeu nom="fleche" taille={16} /></span> Mini-jeux</Link>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="flex items-center gap-2.5 font-display text-4xl font-black">
+              <span className="text-primary-bright"><IconeJeu nom="morpion" taille={32} /></span> Morpion foot
+            </h1>
+            <p className="mt-1.5 text-muted">Draft de critères, puis un joueur au croisement.</p>
+          </div>
+          <FeuilleInfo titre="Règles et barème" libelle="Règles et barème du Morpion foot">
+            <p>D&apos;abord, draft des critères : chacun choisit tour à tour une équipe, une nation, une coupe, un « j&apos;ai joué avec » ou un poste, jusqu&apos;aux 3 colonnes et 3 lignes.</p>
+            <p>Ensuite, tape sur une case et nomme un joueur qui correspond aux <em>deux</em> critères croisés. Un joueur ne peut servir qu&apos;une fois, une erreur ou le temps écoulé fait perdre le tour, et trois cases alignées gagnent.</p>
+            <p>Barème : Facile, victoire 30 Coins. Intermédiaire, 1 pack bonus + 60 Coins + 5 Points. Difficile, 1 pack bonus + 90 Coins + 8 Points. À 2 sur le même écran, pas de récompenses.</p>
+          </FeuilleInfo>
+        </div>
 
         {!partieId ? (
           <div className="mt-8 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-white/10 sm:p-8">
-            <p className="text-center text-5xl">⚽</p>
+            <p className="flex justify-center text-primary-bright"><IconeJeu nom="ballon" taille={48} /></p>
             <h2 className="mt-4 font-display text-xl font-bold">Niveau</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               {MODES.map(m => (
                 <button key={m.id} onClick={() => setMode(m.id)}
-                  className={`rounded-2xl p-4 text-left ring-1 transition ${
+                  className={`min-h-11 rounded-2xl p-4 text-left ring-1 transition ${
                     mode === m.id ? "bg-primary/15 ring-primary" : "bg-background ring-white/10 hover:ring-primary/60"}`}>
                   <span className="font-display font-bold">{m.label}</span>
                   <span className="mt-1 block text-xs text-muted">{m.desc}</span>
@@ -307,13 +314,13 @@ export default function Morpion() {
             <h2 className="mt-6 font-display text-xl font-bold">Adversaire</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {[
-                { id: "ordinateur", label: "🤖 Contre l'ordinateur", desc: "Récompenses en cas de victoire selon le niveau." },
-                { id: "local", label: "👥 2 joueurs, même écran", desc: "Chacun son tour, sans récompenses." },
+                { id: "ordinateur", label: "Contre l'ordinateur", icone: "robot" as NomIconeJeu, desc: "Récompenses en cas de victoire selon le niveau." },
+                { id: "local", label: "2 joueurs, même écran", icone: "joueurs" as NomIconeJeu, desc: "Chacun son tour, sans récompenses." },
               ].map(a => (
                 <button key={a.id} onClick={() => setAdversaire(a.id)}
-                  className={`rounded-2xl p-4 text-left ring-1 transition ${
+                  className={`min-h-11 rounded-2xl p-4 text-left ring-1 transition ${
                     adversaire === a.id ? "bg-primary/15 ring-primary" : "bg-background ring-white/10 hover:ring-primary/60"}`}>
-                  <span className="font-display font-bold">{a.label}</span>
+                  <span className="flex items-center gap-2 font-display font-bold"><span className="text-primary-bright"><IconeJeu nom={a.icone} taille={20} /></span>{a.label}</span>
                   <span className="mt-1 block text-xs text-muted">{a.desc}</span>
                 </button>
               ))}
@@ -321,12 +328,12 @@ export default function Morpion() {
             <div className="mt-8 text-center">
               {connecte ? (
                 <button onClick={demarrer}
-                  className="rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
-                  Commencer la partie
+                  className="cc-bouton inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
+                  <IconeJeu nom="lecture" taille={18} /> Commencer la partie
                 </button>
               ) : (
                 <Link href="/inscription"
-                  className="inline-block rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
+                  className="cc-bouton inline-flex min-h-11 items-center rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
                   Créer un compte pour jouer
                 </Link>
               )}
@@ -337,7 +344,7 @@ export default function Morpion() {
           <>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] bg-surface px-5 py-4 ring-1 ring-white/10">
               <p className="font-semibold">
-                {fin ? "Partie terminée" : phase === "draft" ? `🎲 Draft des critères — ${nomDraft}` : nomTour}
+                {fin ? "Partie terminée" : phase === "draft" ? `Draft des critères — ${nomDraft}` : nomTour}
                 <span className="ml-2 text-sm font-normal text-muted">
                   {config?.label}
                   {phase === "draft"
@@ -415,7 +422,7 @@ export default function Morpion() {
                     <button key={`${c.type}-${c.cle}`} disabled={busy}
                       onClick={() => void choisirCritere(c)}
                       aria-label={`${CATEGORIES[c.type]} : ${c.valeur}`}
-                      className="flex items-center gap-3 rounded-2xl bg-background px-4 py-3 text-left ring-1 ring-white/10 transition hover:ring-primary disabled:opacity-40">
+                      className="flex min-h-11 items-center gap-3 rounded-2xl bg-background px-4 py-3 text-left ring-1 ring-white/10 transition hover:ring-primary disabled:opacity-40">
                       <VisuelCritere critere={c} taille={42} />
                       <span className="min-w-0">
                         <span className="block text-xs font-bold uppercase tracking-wide text-primary-bright">
@@ -435,17 +442,21 @@ export default function Morpion() {
             {phase === "jeu" && selection !== null && !fin && (
               <div className="mt-6 rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/40 sm:p-6">
                 <p className="text-center font-semibold">
-                  {ICONES[lignes[Math.floor(selection / 3)]!.type]} {lignes[Math.floor(selection / 3)]!.valeur}
-                  {" × "}
-                  {ICONES[colonnes[selection % 3]!.type]} {colonnes[selection % 3]!.valeur}
-                  {" — qui correspond aux deux ?"}
+                  <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
+                    <span className="text-primary-bright"><IconeJeu nom={ICONES[lignes[Math.floor(selection / 3)]!.type]} taille={18} /></span>
+                    {lignes[Math.floor(selection / 3)]!.valeur}
+                    <span aria-hidden>×</span>
+                    <span className="text-primary-bright"><IconeJeu nom={ICONES[colonnes[selection % 3]!.type]} taille={18} /></span>
+                    {colonnes[selection % 3]!.valeur}
+                    <span>— qui correspond aux deux ?</span>
+                  </span>
                 </p>
                 <div className="relative mx-auto mt-4 max-w-md">
                   <input value={saisie} autoFocus
                     onChange={e => setSaisie(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter") void envoyer("repondre"); }}
                     placeholder="Tape le nom d'un joueur…"
-                    className="w-full rounded-full bg-background px-5 py-3 font-semibold ring-1 ring-white/15 outline-none placeholder:text-muted focus:ring-primary" />
+                    className="min-h-11 w-full rounded-full bg-background px-5 py-3 font-semibold ring-1 ring-white/15 outline-none placeholder:text-muted focus:ring-primary" />
                   {suggestions.length > 0 && (
                     <ul className="absolute inset-x-0 top-full z-10 mt-2 overflow-hidden rounded-2xl bg-surface-high ring-1 ring-white/15">
                       {suggestions.map(nom => (
@@ -453,11 +464,11 @@ export default function Morpion() {
                           <button type="button" disabled={busy}
                             aria-label={`Choisir et valider ${nom}`}
                             onClick={() => { setSaisie(nom); void envoyer("repondre", undefined, nom); }}
-                            className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left font-semibold transition hover:bg-primary/15 active:bg-primary/25 disabled:opacity-40">
+                            className="flex min-h-11 w-full items-center justify-between gap-3 px-5 py-3.5 text-left font-semibold transition hover:bg-primary/15 active:bg-primary/25 disabled:opacity-40">
                             <span className="min-w-0 break-words">{nom}</span>
                             <span aria-hidden
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary font-black text-on-primary">
-                              ✓
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-high text-primary-bright ring-1 ring-primary/50">
+                              <IconeJeu nom="coche" taille={16} />
                             </span>
                           </button>
                         </li>
@@ -467,11 +478,11 @@ export default function Morpion() {
                 </div>
                 <div className="mt-4 text-center">
                   <button onClick={() => void envoyer("repondre")} disabled={busy || !saisie.trim()}
-                    className="rounded-full bg-primary px-8 py-3 font-semibold text-on-primary disabled:opacity-40">
+                    className="cc-bouton inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-8 py-3 font-semibold text-on-primary disabled:opacity-40">
                     Valider
                   </button>
                   <p className="mt-2 text-xs text-muted">
-                    Touche un joueur dans la liste ✓ : il est validé tout de suite.
+                    Touche un joueur dans la liste : il est validé tout de suite.
                     Nom de famille accepté s&apos;il est unique. Erreur = tour perdu.
                   </p>
                 </div>
@@ -483,10 +494,9 @@ export default function Morpion() {
 
             {fin && (
               <div className="mt-6 rounded-[var(--radius-card)] bg-surface p-8 text-center ring-1 ring-primary/40">
-                <p className="text-5xl">
-                  {fin.resultat === "nul" ? "🤝"
-                    : adversaire === "local" ? "🏆"
-                    : fin.resultat === "X" ? "🏆" : "🤖"}
+                <p className="flex justify-center text-primary-bright">
+                  <IconeJeu nom={fin.resultat === "nul" ? "joueurs"
+                    : adversaire !== "local" && fin.resultat !== "X" ? "robot" : "coupe"} taille={48} />
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-black">
                   {fin.resultat === "nul" ? "Match nul"
@@ -498,33 +508,33 @@ export default function Morpion() {
                   <p className="mt-2 text-muted">{fin.score} points · meilleur score {fin.meilleurScore}</p>
                 )}
                 {fin.packsBonus > 0 && (
-                  <p className="mt-3 font-semibold text-primary-bright">🎴 +1 pack bonus !</p>
+                  <p className="mt-3 flex items-center justify-center gap-1.5 font-semibold text-primary-bright"><IconeJeu nom="pack" taille={18} /> +1 pack bonus !</p>
                 )}
                 {!!fin.coinsGagnes && (
-                  <p className="mt-2 font-semibold text-primary-bright">🪙 +{fin.coinsGagnes} Coins gagnés !</p>
+                  <p className="mt-2 flex items-center justify-center gap-1.5 font-semibold text-primary-bright"><IconeJeu nom="coin" taille={18} /> +{fin.coinsGagnes} Coins gagnés !</p>
                 )}
                 {!!fin.pointsGagnes && (
-                  <p className="mt-2 font-semibold text-primary-bright">
-                    ⭐ +{fin.pointsGagnes} points communs à tous tes albums !
+                  <p className="mt-2 flex items-center justify-center gap-1.5 font-semibold text-primary-bright">
+                    <IconeJeu nom="points" taille={18} /> +{fin.pointsGagnes} Points !
                   </p>
                 )}
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <button onClick={demarrer}
-                    className="rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">
-                    Rejouer
+                    className="cc-bouton inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-on-primary">
+                    <IconeJeu nom="rejouer" taille={18} /> Rejouer
                   </button>
                   <button onClick={() => { setPartieId(null); setFin(null); setMessage(""); }}
-                    className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">
+                    className="inline-flex min-h-11 items-center rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">
                     Changer de niveau
                   </button>
                   <Link href="/"
-                    className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">
-                    🏠 Accueil
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">
+                    <IconeJeu nom="accueil" taille={18} /> Accueil
                   </Link>
                   {fin.packsBonus > 0 && (
                     <Link href="/albums"
-                      className="rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">
-                      Ouvrir mes packs
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-high px-6 py-3 font-semibold ring-1 ring-white/10">
+                      <IconeJeu nom="pack" taille={18} /> Ouvrir mes packs
                     </Link>
                   )}
                 </div>

@@ -3,9 +3,9 @@
 /* Thème NOIR ET DORÉ premium (choix de Matteo, inspirations Pinterest).
    Fichier de thème unique : jamais de valeurs en dur dans les composants. */
 :root {
-  --background: #070605;
-  --surface: rgba(31, 24, 15, 0.58);
-  --surface-high: rgba(52, 40, 22, 0.66);
+  --background: #07060c;
+  --surface: rgba(12, 10, 18, 0.55);
+  --surface-high: rgba(24, 20, 34, 0.68);
   --foreground: #f7ecd2;
   --muted: #c9b896;
   --primary: #d4af37;
@@ -39,20 +39,34 @@ body {
   color: var(--foreground);
   font-family: var(--font-manrope), system-ui, sans-serif;
 }
-/* Halo ambiant fixe derrière le verre : doré en haut, bronze sur les
-   côtés, jamais animé (aucun coût pendant le scroll). */
+/* 1. LE FOND (maquette Matteo 2026-12-29) : 4 grandes taches de
+   couleur tres floutees (or, bleu, violet, or) qui derivent lentement
+   derriere toute l'application — sans couleur derriere, le verre est
+   invisible. Transform seul, aucun cout de scroll. */
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: -90px;
   z-index: -1;
   pointer-events: none;
+  filter: blur(60px);
   background:
-    radial-gradient(1100px 520px at 50% -12%, rgba(212,175,55,.30), transparent 62%),
-    radial-gradient(760px 560px at -12% 42%, rgba(146,96,28,.22), transparent 66%),
-    radial-gradient(820px 620px at 112% 78%, rgba(212,175,55,.12), transparent 68%),
-    linear-gradient(180deg, #0b0906 0%, var(--background) 46%, #050403 100%);
+    radial-gradient(320px 320px at 8% 6%, rgba(201,154,46,.75), transparent 70%),
+    radial-gradient(340px 340px at 96% 34%, rgba(39,71,199,.70), transparent 70%),
+    radial-gradient(300px 300px at 6% 96%, rgba(122,53,184,.65), transparent 70%),
+    radial-gradient(200px 200px at 94% 88%, rgba(224,169,58,.55), transparent 70%),
+    #07060c;
+  animation: cc-derive 16s ease-in-out infinite alternate;
 }
+@keyframes cc-derive { to { transform: translate(40px, 60px) scale(1.15); } }
+/* Fondu sombre en haut : le texte qui defile ne gene pas l'en-tete. */
+.cc-fondu-haut {
+  position: fixed; left: 0; right: 0; top: 0;
+  height: calc(84px + env(safe-area-inset-top));
+  z-index: 25; pointer-events: none;
+  background: linear-gradient(#07060c 25%, rgba(7,6,12,0));
+}
+@media (min-width: 1024px) { .cc-fondu-haut { display: none; } }
 
 /* Ouverture de pack : déchirure, carte qui sort du sachet, flip 3D, brillance */
 @keyframes cc-dechire { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-70px) rotate(-8deg); opacity: 0; } }
@@ -114,124 +128,93 @@ body::before {
 @media (max-width: 1023.5px) { body { padding-bottom: 5.5rem; } }
 .cc-panel { box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(246,226,122,.08); }
 
-/* Liquid glass global (Matteo 2026-12-28) : les gros cubes, carrés et
-   panneaux deviennent du verre fumé noir/doré — surface translucide,
-   reflet spéculaire en haut à gauche, arête lumineuse, ombre profonde.
-   Le flou reste mesuré (12 px, 8 px sur mobile) et ne concerne que les
-   surfaces d'interface : les cartes joueurs validées (SVG CarteNiveau,
-   pack 3D) ne portent aucune de ces classes et ne changent pas. */
-.bg-surface, .bg-surface-high {
-  background-image:
-    linear-gradient(135deg, rgba(255,243,176,.19) 0%, rgba(255,255,255,.055) 34%, transparent 58%),
-    linear-gradient(180deg, rgba(255,255,255,.045), transparent 42%, rgba(0,0,0,.22) 100%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,248,220,.20),
-    inset 1px 0 0 rgba(246,226,122,.07),
-    inset 0 -1px 0 rgba(0,0,0,.38),
-    0 18px 42px rgba(0,0,0,.38);
+/* Liquid glass (maquette Matteo 2026-12-29, CSS repris tel quel).
+   2. LE VERRE : uniquement ce qui flotte — en-tete, barre d'onglets,
+   feuilles, fenetres, menus, au maximum un bloc principal par ecran.
+   Jamais de verre sur du verre, 5 surfaces visibles au maximum.
+   3. CONTENU (listes, tuiles, equipes) : fond sombre translucide
+   simple, sans backdrop-filter. Cartes joueurs et pack inchanges. */
+.verre, .cc-liquid-nav {
+  position: relative; isolation: isolate;
+  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08));
+  -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.08);
+  backdrop-filter: blur(18px) saturate(190%) brightness(1.08);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.35),
+    inset 0 -8px 20px -12px rgba(255,255,255,.22),
+    0 12px 36px rgba(0,0,0,.4);
 }
-.bg-surface-high {
-  background-image:
-    linear-gradient(135deg, rgba(255,243,176,.22) 0%, rgba(255,255,255,.065) 36%, transparent 60%),
-    linear-gradient(180deg, rgba(255,255,255,.06), transparent 44%, rgba(0,0,0,.20) 100%);
+/* Lisere lumineux 1px en degrade (masque) : la lumiere accroche
+   deux coins opposes. */
+.verre::before, .cc-liquid-nav::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.75), rgba(255,255,255,.08) 28%, rgba(255,255,255,.04) 68%, rgba(255,236,180,.55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
 }
-.hover\:bg-surface-high:hover {
-  background-image:
-    linear-gradient(135deg, rgba(255,243,176,.20) 0%, rgba(255,255,255,.06) 38%, transparent 62%),
-    linear-gradient(180deg, rgba(255,255,255,.07), transparent 44%, rgba(0,0,0,.18) 100%);
-  -webkit-backdrop-filter: blur(12px) saturate(155%);
-  backdrop-filter: blur(12px) saturate(155%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,248,220,.26),
-    inset 0 -1px 0 rgba(0,0,0,.34),
-    0 14px 34px rgba(0,0,0,.42);
+/* .verre impose position:relative : les surfaces fixes le redeclarent. */
+nav.verre, aside.verre { position: fixed; }
+.cc-pilule { height: 44px; border-radius: 99px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-weight: 700; font-size: 15px; }
+/* Barre d'onglets : pilule flottante, goutte de verre qui glisse. */
+.cc-goutte {
+  position: absolute; top: 5px; bottom: 5px; left: 5px;
+  width: calc((100% - 10px) / 5); border-radius: 99px;
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.1));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.6),
+    inset 0 -1px 2px rgba(255,255,255,.25), 0 4px 14px rgba(0,0,0,.25);
+  transition: transform .5s cubic-bezier(.3,1.45,.5,1), scale .25s;
 }
-/* Panneaux héros et tuiles colorées : voile de verre par-dessus le
-   dégradé existant, sans écraser sa couleur. */
-.cc-panel {
-  position: relative;
-  isolation: isolate;
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,248,220,.24),
-    inset 1px 0 0 rgba(246,226,122,.09),
-    inset 0 -1px 0 rgba(0,0,0,.42),
-    0 22px 50px rgba(0,0,0,.48);
+nav:active .cc-goutte { scale: 1.08; }
+.cc-tab svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Contenu : translucide simple, AUCUN backdrop-filter. */
+.bg-surface, .bg-surface-high, .cc-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 34px rgba(0,0,0,.34);
 }
-.cc-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(90% 62% at 18% 0%, rgba(255,243,176,.24), transparent 58%),
-    linear-gradient(135deg, rgba(255,255,255,.10), transparent 42%, rgba(0,0,0,.16) 100%);
-}
-/* Navigation (sidebar, en-tête mobile, barre basse, menu compte) et
-   modales : verre plus dense pour rester lisibles par-dessus le contenu. */
-.cc-liquid-nav {
-  background-color: rgba(18, 14, 9, .62);
-  background-image:
-    linear-gradient(135deg, rgba(255,243,176,.18), rgba(255,255,255,.05) 40%, transparent 64%),
-    linear-gradient(180deg, rgba(255,255,255,.05), transparent 48%, rgba(0,0,0,.24));
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,248,220,.20),
-    inset 0 -1px 0 rgba(0,0,0,.40),
-    0 18px 44px rgba(0,0,0,.46);
-}
+.cc-panel::before { content: none; }
+/* Fenetres (focus carte, ouverture pack) : une seule surface de verre. */
 .cc-liquid-modal {
-  background:
-    radial-gradient(900px 520px at 50% -8%, rgba(212,175,55,.16), transparent 62%),
-    rgba(4, 3, 2, .88);
-  -webkit-backdrop-filter: blur(10px) saturate(135%);
-  backdrop-filter: blur(10px) saturate(135%);
+  background: rgba(4, 3, 2, .72);
+  -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.08);
+  backdrop-filter: blur(18px) saturate(190%) brightness(1.08);
 }
-/* Champs de saisie : verre creusé, focus doré net. */
+/* Champs : fond sombre simple, focus dore net, pas de flou. */
 input, select, textarea {
   background-image: linear-gradient(180deg, rgba(0,0,0,.28), rgba(255,255,255,.035));
   box-shadow: inset 0 1px 0 rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,248,220,.10);
 }
 input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 2px solid rgba(246,226,122,.9);
-  outline-offset: 1px;
+  outline: 2px solid rgba(246,226,122,.9); outline-offset: 1px;
 }
-@media (max-width: 1023.5px) {
-  .bg-surface, .bg-surface-high, .cc-panel {
-    -webkit-backdrop-filter: blur(8px) saturate(145%);
-    backdrop-filter: blur(8px) saturate(145%);
-  }
-  .cc-liquid-nav {
-    -webkit-backdrop-filter: blur(14px) saturate(155%);
-    backdrop-filter: blur(14px) saturate(155%);
-  }
+/* 7. MOUVEMENT : les boutons se compriment puis rebondissent. */
+button, .cc-bouton { transition: transform .35s cubic-bezier(.3,1.8,.5,1), box-shadow .18s ease; }
+button:active:not(:disabled), a.cc-bouton:active { transform: scale(.95); }
+/* Feuille d'informations en bas d'écran (bouton « i »). */
+@keyframes cc-feuille { from { transform: translateY(36px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cc-feuille { animation: cc-feuille .32s cubic-bezier(.25,1.15,.4,1) both; }
+/* Squelettes de chargement : formes grises animées, sans flou. */
+@keyframes cc-squelette { from { opacity: .45; } to { opacity: .9; } }
+.cc-squelette {
+  border-radius: 1rem; background: rgba(255,255,255,.09);
+  animation: cc-squelette .85s ease-in-out infinite alternate;
 }
-/* Replis accessibilité : transparence réduite ou contraste renforcé =
-   surfaces opaques, aucun flou, lisibilité maximale. */
+@media (prefers-reduced-motion: reduce) {
+  .cc-feuille, .cc-squelette { animation: none; }
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root {
-    --surface: #1a140d;
-    --surface-high: #2a2013;
-  }
-  .bg-surface, .bg-surface-high, .cc-panel, .cc-liquid-nav, .cc-liquid-modal {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .cc-liquid-nav { background-color: #14100a; }
-  .cc-panel::before { opacity: .35; }
+  :root { --surface: #14111d; --surface-high: #1d1929; }
+  .verre, .cc-liquid-nav { background: #1b1724; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cc-liquid-modal { background: rgba(4,3,2,.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body::before { filter: none; opacity: .35; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
-    --surface: rgba(26, 20, 13, .92);
-    --surface-high: rgba(42, 32, 19, .94);
-  }
-  .cc-liquid-nav { background-color: rgba(20, 16, 10, .96); }
+  .verre, .cc-liquid-nav { background: rgba(27,23,36,.94); }
+  .cc-liquid-modal { background: rgba(4,3,2,.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  .cc-goutte, button, .cc-bouton { transition: none; }
 }
 
 /* Surbrillance des blocs interactifs (demande Matteo) : bordure dorée
@@ -264,8 +247,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 @media (hover: hover) {
   .cc-bouton:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212,175,55,.45); }
 }
-.cc-bouton:active:not(:disabled), .cc-bouton:focus-visible {
-  transform: translateY(-1px); box-shadow: 0 10px 26px rgba(212,175,55,.55);
+.cc-bouton:active:not(:disabled) {
+  transform: scale(.96); box-shadow: 0 10px 26px rgba(212,175,55,.55);
+}
+.cc-bouton:focus-visible {
+  box-shadow: 0 10px 26px rgba(212,175,55,.55);
   outline: 2px solid rgba(246,226,122,.95); outline-offset: 2px;
 }
 

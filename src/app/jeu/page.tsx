@@ -1,33 +1,45 @@
 import Link from "next/link";
 import Nav from "@/components/Nav";
-const JEUX = [
-  { href: "/jeu/qui-suis-je", icone: "🕵️", nom: "Qui suis-je ?", desc: "Joueur mystère en facile, intermédiaire ou difficile : indices variés à la première personne, leurres filtrés anti-ambiguïté, 4 réponses, 5 manches et récompenses selon le niveau." },
-  { href: "/jeu/morpion", icone: "❌⭕", nom: "Morpion foot", desc: "Football tic-tac-toe : draftez tour à tour équipes, nations, coupes et « j'ai joué avec », puis nomme le joueur au croisement des critères, timer par tour, facile à difficile, contre l'ordinateur ou à 2 sur le même écran." },
-  { href: "/jeu/quiz-eclair", icone: "⚡", nom: "Quiz éclair", desc: "10 questions foot en rafale, 10 000 questions par niveau sans répétition : timer et récompenses selon le niveau, faits mis à jour fin 2026." },
-  { href: "/jeu/4-indices", icone: "🖼️", nom: "4 indices 1 joueur", desc: "4 indices variés révélés un par un, sans chrono, en facile, intermédiaire ou difficile : nationalité, poste, club, palmarès, coéquipier, 4 réponses anti-ambiguïté et récompenses selon le niveau." },
+import FeuilleInfo from "@/components/FeuilleInfo";
+import IconeJeu, { type NomIconeJeu } from "@/components/IconesJeu";
+
+const JEUX: { href: string; icone: NomIconeJeu; nom: string; desc: string }[] = [
+  { href: "/jeu/qui-suis-je", icone: "recherche", nom: "Qui suis-je ?", desc: "Joueur mystère, indices à la première personne, 4 réponses, 5 manches." },
+  { href: "/jeu/morpion", icone: "morpion", nom: "Morpion foot", desc: "Draft de critères équipe/nation/coupe/coéquipier, puis croisements." },
+  { href: "/jeu/quiz-eclair", icone: "eclair", nom: "Quiz éclair", desc: "10 questions en rafale, 20/15/10 s selon le niveau." },
+  { href: "/jeu/4-indices", icone: "indices", nom: "4 indices 1 joueur", desc: "4 indices révélés un par un, sans chrono, 4 réponses." },
+  { href: "/duels", icone: "duel", nom: "Duels quiz", desc: "Mêmes 10 questions que ton adversaire, score sur 100." },
 ];
+
 export default function MiniJeux() {
   return (
     <>
       <Nav />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">Mode jeu</p>
-        <h1 className="mt-2 font-display text-4xl font-black">Mini-jeux</h1>
-        <p className="mt-2 text-muted">Joue, marque des points, gagne des Coins 🪙 et des packs bonus pour tes albums.</p>
-        <p className="mt-4 text-sm font-semibold text-muted">⭐ Mini-jeu gagné : +5 points communs à tous tes albums (3 fois par jour au maximum), à dépenser sur la carte de ton choix.</p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {JEUX.map(j => j.href === "#" ? (
-            <div key={j.nom} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-6 opacity-60 ring-1 ring-white/10">
-              <p className="text-4xl">{j.icone}</p>
-              <h2 className="mt-3 font-display text-2xl font-bold">{j.nom}</h2>
-              <p className="mt-2 text-sm text-muted">{j.desc}</p>
-            </div>
-          ) : (
-            <Link key={j.nom} href={j.href} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-white/10 transition hover:ring-primary/60">
-              <p className="text-4xl">{j.icone}</p>
-              <h2 className="mt-3 font-display text-2xl font-bold">{j.nom}</h2>
-              <p className="mt-2 text-sm text-muted">{j.desc}</p>
-              <p className="mt-4 font-semibold text-primary">Jouer →</p>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-28 pt-4 sm:px-6 lg:pb-10">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">Mode jeu</p>
+            <h1 className="mt-1.5 font-display text-4xl font-black">Jouer</h1>
+            <p className="mt-1.5 text-muted">Mini-jeux et duels : gagne des Coins et des packs bonus.</p>
+          </div>
+          <FeuilleInfo titre="Récompenses des mini-jeux" libelle="Récompenses des mini-jeux">
+            <p>Chaque partie rapporte des <strong>Coins</strong> (pour acheter des packs), et les bons scores des packs bonus.</p>
+            <p>Un mini-jeu gagné rapporte aussi <strong>+5 Points</strong> communs à tous tes albums (3 fois par jour au maximum), à dépenser pour améliorer la carte de ton choix.</p>
+            <p>Chaque jeu a trois niveaux — Facile, Intermédiaire, Difficile — avec ses règles et son barème, accessibles par le bouton « i » sur sa page.</p>
+          </FeuilleInfo>
+        </div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {JEUX.map(j => (
+            <Link key={j.href} href={j.href}
+              className="cc-bloc flex min-h-11 items-center gap-4 rounded-[1.5rem] bg-surface p-5 ring-1 ring-white/10 transition hover:ring-primary/60">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary-bright">
+                <IconeJeu nom={j.icone} taille={26} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-lg font-bold">{j.nom}</span>
+                <span className="mt-0.5 block text-sm text-muted">{j.desc}</span>
+              </span>
+              <span className="text-muted"><IconeJeu nom="fleche" taille={18} /></span>
             </Link>
           ))}
         </div>
