@@ -25,8 +25,19 @@ export function surLigneDecoupe(x: number, y: number, ligne: LigneDecoupe): bool
 // Progression 0..1 selon la distance horizontale parcourue depuis le
 // point où le geste de découpe a commencé, quel que soit le sens.
 export function progressionDecoupe(xDepart: number, x: number, ligne: LigneDecoupe): number {
-  const largeur = Math.max(1, ligne.droite - ligne.gauche);
+  const largeur = Math.max(160, ligne.droite - ligne.gauche);
   return Math.min(1, Math.abs(x - xDepart) / (largeur * DISTANCE_DECOUPE));
+}
+
+// Décision robuste sur iPhone : dès qu'un glisser est franchement
+// horizontal, c'est une découpe, même si le doigt a commencé un peu
+// au-dessus ou au-dessous des pointillés. La rotation du pack se fait
+// par le bouton dédié (et un glisser vertical), jamais en concurrence
+// avec la découpe.
+export function modeGestePack(dx: number, dy: number): "cut" | "rot" | null {
+  if (Math.abs(dx) >= 14 && Math.abs(dx) >= Math.abs(dy)) return "cut";
+  if (Math.abs(dy) >= 18 && Math.abs(dy) > Math.abs(dx)) return "rot";
+  return null;
 }
 
 // Côté local du pack d'où part la traînée lumineuse : elle suit le

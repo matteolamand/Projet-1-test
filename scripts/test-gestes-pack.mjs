@@ -3,7 +3,7 @@
 // ligne, progression dans les deux sens, traînée face/dos.
 // Lancer : npx jiti scripts/test-gestes-pack.mjs
 import assert from "node:assert";
-import { angleFaceProche, ancreDecoupe, progressionDecoupe, SEUIL_DECOUPE,
+import { angleFaceProche, ancreDecoupe, modeGestePack, progressionDecoupe, SEUIL_DECOUPE,
   surLigneDecoupe } from "../src/lib/gestes-pack.ts";
 
 // Pointillés projetés d'un pack mobile 375 px : x 92..283, y 150.
@@ -41,5 +41,13 @@ assert.equal(angleFaceProche(-0.2), 0);
 assert.equal(angleFaceProche(Math.PI - 0.3), Math.PI);
 assert.equal(angleFaceProche(Math.PI + 0.3), Math.PI);
 assert.equal(angleFaceProche(2 * Math.PI - 0.2), 2 * Math.PI);
+
+// Règle iPhone : horizontal = découpe où que commence le doigt.
+assert.equal(modeGestePack(40, 5), "cut");
+assert.equal(modeGestePack(-40, -12), "cut");
+assert.equal(modeGestePack(20, 18), "cut");
+assert.equal(modeGestePack(5, 40), "rot");
+assert.equal(modeGestePack(4, 4), null);
+assert.ok(progressionDecoupe(187, 187 + 105, { gauche: 0, droite: 0, y: 0, visible: false }) >= SEUIL_DECOUPE);
 
 console.log("test-gestes-pack : OK");

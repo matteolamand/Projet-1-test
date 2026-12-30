@@ -10,8 +10,8 @@ import { designPack } from "@/lib/designs-pack";
 import { emblemePackUrl } from "@/lib/embleme-pack";
 import { LOGO_LIGUE_PACK, murClubsPack } from "@/lib/logos-pack";
 import { murDrapeauxPack } from "@/lib/drapeaux-pack";
-import { angleFaceProche, ancreDecoupe, progressionDecoupe, SEUIL_DECOUPE,
-  surLigneDecoupe, type LigneDecoupe } from "@/lib/gestes-pack";
+import { angleFaceProche, ancreDecoupe, modeGestePack, progressionDecoupe, SEUIL_DECOUPE,
+  type LigneDecoupe } from "@/lib/gestes-pack";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
@@ -164,37 +164,61 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
   const ligneDecoupe = useRef<LigneDecoupe>({ gauche: 0, droite: 0, y: 0, visible: false });
   const down = useRef<{ x: number; y: number; lx: number; ly: number; mode: string; moved: number;
     yawDepart: number; pitchDepart: number; xDecoupe: number } | null>(null);
-  const audioRef = useRef<{ ac: AudioContext; master: GainNode; buffers: Record<string, AudioBuffer>;
-    sources: Partial<Record<string, AudioBufferSourceNode>>; pret: Promise<void> } | null>(null);
+  const audioRef = useRef<{ ac: AudioContext; master: GainNode;
+    sources: Partial<Record<string, AudioBufferSourceNode>> } | null>(null);
+  const buffersRef = useRef<Record<string, AudioBuffer>>({});
+  const decodeRef = useRef<Promise<void> | null>(null);
+  const zoneDecoupeRef = useRef<HTMLDivElement>(null);
   const sonRef = useRef(true); sonRef.current = son;
   const dernierGrain = useRef(0);
   const decoupeFaite = useRef(false);
   const retournementEnCours = useRef(false);
 
-  // Sons du modèle décodés dès le montage, pas au premier geste :
-  // sinon le premier son arrive en retard ou pas du tout, et tous les
-  // suivants donnent l'impression d'un décalage. Le contexte est
-  // débloqué dans le geste du doigt (resume), puis chaque son part
-  // immédiatement, aligné sur l'événement visuel qui l'appelle.
-  const preparerAudio = useCallback((debloquer = false) => {
+  // Sons du modèle : décodés hors ligne dès le montage (aucun contexte
+  // audio créé sans geste, ce que Safari iPhone laisse suspendu), puis
+  // contexte réel créé et débloqué de façon synchrone dans le geste du
+  // doigt, avec un buffer silencieux — la recette qui déverrouille
+  // l'audio sur iPhone. Ensuite chaque son part immédiatement.
+  const decoderSons = useCallback(() => {
+    if (!decodeRef.current) {
+      decodeRef.current = (async () => {
+        const HorsLigne = window.OfflineAudioContext
+          ?? (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+        if (!HorsLigne) return;
+        const decodeur = new HorsLigne(1, 1, 44100);
+        await Promise.all(SONS.map(async nom => {
+          try {
+            const bin = atob(SONS_PACK_B64[nom]);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            buffersRef.current[nom] = await decodeur.decodeAudioData(bytes.buffer);
+          } catch { /* son absent */ }
+        }));
+      })();
+    }
+    return decodeRef.current;
+  }, []);
+  useEffect(() => { void decoderSons(); }, [decoderSons]);
+
+  const debloquerAudio = useCallback(() => {
+    void decoderSons();
     if (!audioRef.current) {
-      const ac = new AudioContext();
-      const master = ac.createGain(); master.connect(ac.destination);
-      const etatAudio = { ac, master, buffers: {} as Record<string, AudioBuffer>,
-        sources: {} as Partial<Record<string, AudioBufferSourceNode>>, pret: Promise.resolve() };
-      etatAudio.pret = Promise.all(SONS.map(async s => {
-        const bin = atob(SONS_PACK_B64[s]);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        try { etatAudio.buffers[s] = await ac.decodeAudioData(bytes.buffer); } catch { /* son absent */ }
-      })).then(() => undefined);
-      audioRef.current = etatAudio;
+      const Contexte = window.AudioContext
+        ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Contexte) return null;
+      const ac = new Contexte();
+      const master = ac.createGain(); master.gain.value = 0.95; master.connect(ac.destination);
+      audioRef.current = { ac, master, sources: {} };
     }
     const a = audioRef.current;
-    if (debloquer && a.ac.state === "suspended") void a.ac.resume();
-    return a.pret;
-  }, []);
-  useEffect(() => { void preparerAudio(); }, [preparerAudio]);
+    if (a.ac.state !== "running") void a.ac.resume().catch(() => undefined);
+    try { // buffer silencieux dans le geste : déverrouille Safari iPhone
+      const silence = a.ac.createBufferSource();
+      silence.buffer = a.ac.createBuffer(1, 1, a.ac.sampleRate);
+      silence.connect(a.ac.destination); silence.start(0);
+    } catch { /* déjà débloqué */ }
+    return a;
+  }, [decoderSons]);
 
   const arreterSon = useCallback((nom: typeof SONS[number], fonduMs = 90) => {
     const a = audioRef.current; const src = a?.sources[nom];
@@ -214,8 +238,8 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
   const jouer = useCallback((nom: typeof SONS[number], vol = 1, rate = 1) => {
     if (!sonRef.current) return;
     const lancer = () => {
-      const a = audioRef.current; if (!a || !sonRef.current) return;
-      const buf = a.buffers[nom]; if (!buf) return;
+      const a = debloquerAudio(); if (!a || !sonRef.current) return;
+      const buf = buffersRef.current[nom]; if (!buf) return;
       arreterSon(nom, 30); // jamais deux fois le même son empilé
       const src = a.ac.createBufferSource(), g = a.ac.createGain();
       (src as AudioBufferSourceNode & { __gain?: GainNode }).__gain = g;
@@ -223,15 +247,13 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
       src.connect(g).connect(a.master);
       a.sources[nom] = src;
       src.onended = () => { if (a.sources[nom] === src) delete a.sources[nom]; };
-      src.start(a.ac.currentTime);
+      // Démarrage immédiat même si resume() est encore en cours : le son
+      // part dès que le contexte tourne, aligné sur le geste.
+      src.start(0);
     };
-    const a = audioRef.current;
-    if (a?.buffers[nom] && a.ac.state === "running") lancer();
-    else void preparerAudio(true).then(async () => {
-      if (audioRef.current?.ac.state === "suspended") await audioRef.current.ac.resume();
-      lancer();
-    });
-  }, [preparerAudio, arreterSon]);
+    if (buffersRef.current[nom]) lancer();
+    else void decoderSons().then(lancer);
+  }, [debloquerAudio, decoderSons, arreterSon]);
 
   // Scène Three.js : pack (corps + haut découpable) et lumières verticales.
   useEffect(() => {
@@ -682,6 +704,14 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         const pa = projeter(-W * 0.47), pb = projeter(W * 0.47);
         ligneDecoupe.current = { gauche: Math.min(pa.x, pb.x), droite: Math.max(pa.x, pb.x),
           y: (pa.y + pb.y) / 2, visible: flatOn };
+        const zone = zoneDecoupeRef.current;
+        if (zone) {
+          const gauche = Math.max(8, ligneDecoupe.current.gauche - 8);
+          zone.style.display = flatOn ? "block" : "none";
+          zone.style.left = `${gauche - rect.left}px`;
+          zone.style.top = `${ligneDecoupe.current.y - rect.top - 36}px`;
+          zone.style.width = `${Math.min(rect.width - 16, ligneDecoupe.current.droite - ligneDecoupe.current.gauche + 16)}px`;
+        }
       }
       if (e.phase === "opening" || e.phase === "cards" || e.phase === "summary") {
         dash.visible = line.visible = dot.visible = false;
@@ -719,7 +749,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
 
   async function selectionner() {
     if (phase !== "home") return;
-    void preparerAudio(true);
+    debloquerAudio();
     navigator.vibrate?.(20); jouer("touche");
     const debut = performance.now();
     const anim = (now: number) => { const t = Math.min(1, (now - debut) / 380);
@@ -863,7 +893,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     return m.set(cle, (m.get(cle) ?? 0) + 1);
   }, new Map<string, number>())].sort((a, b) => b[1] - a[1]);
   const hint = erreur || (phase === "home" ? "Touche le pack"
-    : phase === "idle" ? "Glisse sur les pointillés pour l'ouvrir"
+    : phase === "idle" ? "Glisse horizontalement sur les pointillés pour l'ouvrir"
     : phase === "opening" ? ""
     : phase === "summary" ? `${cartes.length} cartes${nbRares ? ` · ${nbRares} rare${nbRares > 1 ? "s" : ""}` : ""}`
     : carte && !montrees[indexCourant] ? (rare ? "Une carte rare brille… touche-la" : `Carte ${idx + 1} / ${file.length} · touche pour la retourner`)
@@ -878,23 +908,15 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden cc-liquid-modal" role="dialog" aria-label="Ouverture de pack">
-      <div ref={boite} className="absolute inset-0 touch-none select-none"
+      <div ref={boite} className="absolute inset-0 touch-none select-none" style={{ touchAction: "none", WebkitTouchCallout: "none", WebkitUserSelect: "none" }} onContextMenu={ev => ev.preventDefault()}
         onPointerDown={ev => {
-          (ev.target as Element).setPointerCapture?.(ev.pointerId);
-          void preparerAudio(true);
+          try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch { /* Safari */ }
+          debloquerAudio();
           const e = etat.current;
-          // Découpe prioritaire : commencer sur les pointillés (bande
-          // tactile large autour de leur position réelle) verrouille
-          // la rotation. Hors de la ligne seulement, on tourne.
-          const decoupe = phase === "idle"
-            && surLigneDecoupe(ev.clientX, ev.clientY, ligneDecoupe.current);
           down.current = { x: ev.clientX, y: ev.clientY, lx: ev.clientX, ly: ev.clientY,
-            mode: decoupe ? "cut" : "rot", moved: 0,
+            mode: "attente", moved: 0,
             yawDepart: e.yaw, pitchDepart: e.pitch, xDecoupe: ev.clientX };
           e.vy = 0;
-          if (decoupe) {
-            e.yaw = angleFaceProche(e.yaw); e.pitch = 0; e.prog = 0;
-          }
         }}
         onPointerMove={ev => {
           const d = down.current; if (!d) return;
@@ -902,17 +924,17 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           d.lx = ev.clientX; d.ly = ev.clientY; d.moved += Math.hypot(dx, dy);
           const e = etat.current;
           if (phase === "idle") {
-            // Bascule prioritaire : un glisser commencé hors ligne qui
-            // rejoint les pointillés devient une découpe, rotation
-            // annulée et pack remis à plat.
-            if (d.mode === "rot" && d.moved > 10
-              && Math.abs(ev.clientX - d.x) >= Math.abs(ev.clientY - d.y)
-              && surLigneDecoupe(ev.clientX, ev.clientY, ligneDecoupe.current)) {
-              d.mode = "cut"; d.xDecoupe = ev.clientX;
-              e.yaw = angleFaceProche(d.yawDepart); e.pitch = 0; e.vy = 0; e.prog = 0;
+            // Règle simple et robuste : glisser horizontal = découpe,
+            // où que le doigt ait commencé sur le pack. Aucune zone
+            // projetée à viser, aucune rotation en concurrence.
+            if (d.mode === "attente") {
+              const mode = modeGestePack(ev.clientX - d.x, ev.clientY - d.y);
+              if (mode) {
+                d.mode = mode; d.xDecoupe = d.x;
+                if (mode === "cut") { e.yaw = angleFaceProche(e.yaw); e.pitch = 0; e.vy = 0; e.prog = 0; }
+              }
             }
             if (d.mode === "cut") {
-              // Rotation verrouillée pendant toute la découpe.
               e.yaw = angleFaceProche(e.yaw); e.pitch = 0; e.vy = 0;
               const p = progressionDecoupe(d.xDecoupe, ev.clientX, ligneDecoupe.current);
               if (p > e.prog) {
@@ -926,9 +948,8 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
                 navigator.vibrate?.(5);
               }
               if (e.prog >= SEUIL_DECOUPE) { down.current = null; void ouvrir(); }
-            } else {
-              e.vy = dx * 0.011; e.yaw += e.vy * 0.8;
-              e.pitch = Math.max(-0.55, Math.min(0.55, e.pitch + dy * 0.006));
+            } else if (d.mode === "rot") {
+              e.pitch = Math.max(-0.55, Math.min(0.55, d.pitchDepart + (ev.clientY - d.y) * 0.006));
             }
           } else if (phase === "cards") setDragCarte({ x: ev.clientX - d.x, y: ev.clientY - d.y });
         }}
@@ -955,6 +976,13 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           }
           if (phase === "cards") setDragCarte({ x: 0, y: 0 });
         }}>
+        {/* Zone de découpe large et visible, alignée sur les pointillés :
+            le geste horizontal y est reconnu sans viser au pixel. */}
+        {phase === "idle" && (
+          <div ref={zoneDecoupeRef} aria-hidden
+            className="pointer-events-none absolute z-10 h-[72px] border-y-2 border-dashed border-[#f6e27a]/80 bg-[#f6e27a]/10"
+            style={{ display: "none" }} />
+        )}
         {/* Cartes une par une */}
         {phase === "cards" && carte && (
           <div className="absolute inset-0 flex items-center justify-center" aria-live="polite">
@@ -1001,7 +1029,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         {phase === "summary" && (
           <div className="absolute inset-0 overflow-y-auto overscroll-contain px-4 pb-36 pt-16"
             style={{ touchAction: "pan-y" }}
-            onPointerDown={ev => ev.stopPropagation()}>
+            onPointerDown={ev => { ev.stopPropagation(); debloquerAudio(); }}>
             <div className="mx-auto w-full max-w-3xl">
               <div className="flex flex-wrap justify-center gap-2 text-center" aria-live="polite">
                 {[
@@ -1066,23 +1094,33 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         {/* Barre basse : hint, Passer, Son */}
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <p className="px-4 text-center font-display text-lg font-bold text-white" aria-live="polite">{hint}</p>
-          <div className="flex gap-3">
+          <div className="flex max-w-full flex-wrap justify-center gap-2 px-3">
             {phase !== "summary" && (
               <button onClick={ev => { ev.stopPropagation(); passer(); }}
-                onPointerDown={ev => ev.stopPropagation()}
+                onPointerDown={ev => { ev.stopPropagation(); debloquerAudio(); }}
                 className="cc-bouton min-h-11 rounded-full bg-white/10 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25">
                 Passer
               </button>
             )}
-            <button onClick={ev => { ev.stopPropagation(); setSon(s => { try { localStorage.setItem("cc-son-pack", s ? "0" : "1"); } catch { /* privé */ } return !s; }); }}
-              onPointerDown={ev => ev.stopPropagation()}
+            <button onClick={ev => { ev.stopPropagation(); const actif = !son; sonRef.current = actif;
+                setSon(actif); try { localStorage.setItem("cc-son-pack", actif ? "1" : "0"); } catch { /* privé */ }
+                if (actif) jouer("touche"); }}
+              onPointerDown={ev => { ev.stopPropagation(); debloquerAudio(); }}
               className="cc-bouton min-h-11 rounded-full bg-white/10 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25"
               aria-pressed={son}>
               {son ? "Son activé" : "Son coupé"}
             </button>
+            {phase === "idle" && (
+              <button onClick={ev => { ev.stopPropagation(); debloquerAudio(); jouer("touche", 0.7);
+                  etat.current.vy = 0.34; }}
+                onPointerDown={ev => { ev.stopPropagation(); debloquerAudio(); }}
+                className="cc-bouton min-h-11 rounded-full bg-white/10 px-4 py-2.5 font-semibold text-white ring-1 ring-white/25">
+                Retourner
+              </button>
+            )}
             {phase === "home" && (
               <button onClick={ev => { ev.stopPropagation(); onFermer(); }}
-                onPointerDown={ev => ev.stopPropagation()}
+                onPointerDown={ev => { ev.stopPropagation(); debloquerAudio(); }}
                 className="cc-bouton min-h-11 rounded-full bg-white/10 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25">
                 Fermer
               </button>
