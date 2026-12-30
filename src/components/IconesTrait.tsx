@@ -19,7 +19,7 @@ const CHEMINS: Record<string, string[]> = {
   vitrine: ["M3 10.5L12 4l9 6.5", "M5 20v-7", "M9.7 20v-7", "M14.3 20v-7", "M19 20v-7", "M3.5 20h17"],
   recherche: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14", "M16.2 16.2L21 21"],
   cible: ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18", "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9", "M12 12h.01"],
-  cadeau: ["M4 11h16v9H4z", "M12 11v9", "M3 7h18v4H3z", "M12 7a3 3 0 1 1 3-3c0 2-3 3-3 3z", "M12 7a3 3 0 1 0-3-3c0 2 3 3 3 3z"],
+  ticket: ["M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z", "M14.5 6v2", "M14.5 11v2", "M14.5 16v2", "M8.5 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5"],
   calendrier: ["M4 6h16v14H4z", "M4 10.5h16", "M8 3v4", "M16 3v4"],
   coche: ["M4 12.5l5 5L20 6.5"],
   medaille: ["M12 4a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11", "M8.8 13.8L6.5 21l3.8-2 1.7 2.6 1.7-2.6 3.8 2-2.3-7.2"],
@@ -47,7 +47,7 @@ export function DetailPacks({ quotidiens, offerts, bonus, achetes, libelleQuotid
   const total = quotidiens + offerts + bonus + achetes;
   const lignes: { icone: NomIcone; libelle: string; nombre: number }[] = [
     { icone: "calendrier", libelle: libelleQuotidiens, nombre: quotidiens },
-    { icone: "cadeau", libelle: "offerts", nombre: offerts },
+    { icone: "ticket", libelle: "offerts", nombre: offerts },
     { icone: "etoile", libelle: "bonus", nombre: bonus },
     { icone: "boutique", libelle: "achetés", nombre: achetes },
   ];

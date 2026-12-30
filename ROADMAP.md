@@ -118,3 +118,4 @@
 - [x] Emblèmes CAN/Copa améliorés (2026-12-30) : continents géographiques détaillés en relief doré gravé + trophées intégrés, autres icônes inchangées, captures comparées.
 - [x] Albums Coupe d'Asie et Coupe d'Océanie (2026-12-30, demande Matteo) : tuiles « Bientôt » après la Copa América, emblèmes continents premium en relief doré gravé + trophées intégrés, captures desktop/mobile vérifiées ; cartes et boosters à venir.
 - [x] Vidéos référence rareté/collection/pass/communauté/combat (2026-12-30) : captures 375 regardées, tests pass verts, combat entrée seulement
+- [x] Passe premium renommé (2026-12-30, correction Matteo) : ticket à la place du cadeau, « Passe premium » partout, contenu/prix à déterminer plus tard, achat fermé en préparation, réclamations standard et premium existantes conservées

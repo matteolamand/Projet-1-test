@@ -50,7 +50,7 @@ export default function Albums() {
             <Link className="inline-flex min-h-11 items-center font-semibold text-primary" href="/connexion">Connexion →</Link></p>
         )}
         <nav aria-label="Collection" className="mt-6 flex flex-wrap gap-2">
-          {[["/collection","Collection"],["/rarete","Rareté et chances"],["/vitrine","Portfolios / Vitrine"],["/pass","Passe et cadeaux"],["/communaute","Communauté"],["/combat","Combat"]].map(([href,nom]) => (
+          {[["/collection","Collection"],["/rarete","Rareté et chances"],["/vitrine","Portfolios / Vitrine"],["/pass","Passe premium"],["/communaute","Communauté"],["/combat","Combat"]].map(([href,nom]) => (
             <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-white/10 transition hover:ring-primary/60">{nom}</Link>
           ))}
         </nav>

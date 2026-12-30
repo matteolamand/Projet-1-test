@@ -3,14 +3,15 @@ import { assurerPortefeuille, crediterCoins } from "./coins-serveur";
 import { crediterPoints, soldePoints } from "./points-serveur";
 import { jourParis } from "./packs-serveur";
 
-// Passe cadeaux (tranche 2026-12-30, défauts à valider) :
-// - Pass standard : gratuit pour tous, 50 Coins à récupérer chaque jour.
-// - Pass premium : 1 500 Coins du jeu pour 30 jours (aucun euro),
-//   +1 pack bonus à récupérer chaque jour, +100 Points chaque semaine
-//   et des missions premium hebdomadaires vérifiées en base.
+// Passe premium (tranche 2026-12-30, correction Matteo) :
+// - Récompense standard : gratuite pour tous, 50 Coins chaque jour.
+// - Passe premium : en place dans l'application, mais contenu et prix
+//   restent à déterminer avec Matteo. Aucun nouvel achat n'est proposé
+//   pour l'instant ; les passes déjà actifs gardent leurs réclamations
+//   existantes (pack/Points/missions) jusqu'à leur fin.
 // Journée et semaine (lundi → dimanche) en heure de Paris.
-// Idempotence : chaque cadeau/mission réclamé insère d'abord un document
-// dans pass_reclamations avec une clé unique email + cadeau + période
+// Idempotence : chaque récompense/mission réclamée insère d'abord un
+// document dans pass_reclamations, clé unique email + récompense + période
 // (index unique créé ici, collection neuve) ; le crédit suit, avec sa
 // propre clé dans la collection de la monnaie concernée. Un double clic
 // ou un rejeu ne crédite donc jamais deux fois.
@@ -19,7 +20,10 @@ import { jourParis } from "./packs-serveur";
 // stock « bonus » commun aux albums à boosters), points_communs /
 // transactions_points (Points).
 
+// Valeurs internes provisoires, non affichées et non vendues : elles ne
+// servent qu'aux passes déjà actifs. Contenu/prix définitifs à déterminer.
 export const PASS_PREMIUM = { prixCoins: 1500, dureeJours: 30 } as const;
+export const PASSE_PREMIUM_EN_PREPARATION = true;
 
 export type RythmePass = "quotidien" | "hebdomadaire";
 export type PalierPass = "standard" | "premium";
@@ -42,7 +46,7 @@ export const DEFS_PASS: readonly DefPass[] = [
   {
     id: "standard-coins-jour", type: "cadeau", palier: "standard",
     rythme: "quotidien", titre: "Coins du jour",
-    description: "Le cadeau quotidien du Pass standard, gratuit pour tous.",
+    description: "La récompense quotidienne standard, gratuite pour tous.",
     recompense: { type: "coins", montant: 50 },
   },
   {
@@ -101,7 +105,7 @@ export function lundiSemaineParis(date = new Date()): string {
 }
 
 // Période de réclamation : le jour Paris (quotidien) ou le lundi de la
-// semaine Paris (hebdomadaire). Un cadeau par période, jamais deux.
+// semaine Paris (hebdomadaire). Une récompense par période, jamais deux.
 export function periodePour(def: DefPass, date = new Date()): string {
   return def.rythme === "quotidien" ? jourParis(date) : lundiSemaineParis(date);
 }
@@ -241,7 +245,7 @@ export async function etatPass(db: Db, email: string, maintenant = new Date()) {
     connecte: true,
     jour: jourParis(maintenant),
     semaineDu: bornes.lundi,
-    premium: { ...premium, prixCoins: PASS_PREMIUM.prixCoins, dureeJours: PASS_PREMIUM.dureeJours },
+    premium: { ...premium, enPreparation: PASSE_PREMIUM_EN_PREPARATION },
     soldeCoins, soldePoints: soldePts,
     cadeaux: defs.filter(d => d.type === "cadeau"),
     missions: defs.filter(d => d.type === "mission"),
@@ -264,7 +268,7 @@ export function cataloguePass(maintenant = new Date()) {
     jour: jourParis(maintenant),
     semaineDu: lundiSemaineParis(maintenant),
     premium: { actif: false, debut: null, fin: null,
-      prixCoins: PASS_PREMIUM.prixCoins, dureeJours: PASS_PREMIUM.dureeJours },
+      enPreparation: PASSE_PREMIUM_EN_PREPARATION },
     soldeCoins: 0, soldePoints: 0,
     cadeaux: defs.filter(d => d.type === "cadeau"),
     missions: defs.filter(d => d.type === "mission"),
@@ -293,17 +297,17 @@ async function crediterRecompense(db: Db, email: string, def: DefPass,
   }
 }
 
-// Récupère un cadeau ou une mission terminée. Idempotent : la clé
-// email + cadeau + période ne peut être réclamée qu'une fois.
+// Récupère une récompense ou une mission terminée. Idempotent : la clé
+// email + récompense + période ne peut être réclamée qu'une fois.
 export async function recupererPass(db: Db, email: string, cadeauId: unknown,
   maintenant = new Date()) {
   const def = defPassParId(cadeauId);
-  if (!def) throw new ErreurPass("Cadeau inconnu.", 404);
+  if (!def) throw new ErreurPass("Récompense inconnue.", 404);
   await assurerIndexPass(db);
   if (def.palier === "premium") {
     const premium = await lirePremium(db, email, maintenant);
     if (!premium.actif)
-      throw new ErreurPass("Ce cadeau est réservé au Pass premium.", 403);
+      throw new ErreurPass("Cette récompense est réservée au Passe premium.", 403);
   }
   if (def.type === "mission") {
     const progression = await progressionMission(
@@ -348,7 +352,7 @@ export async function recupererPass(db: Db, email: string, cadeauId: unknown,
     recompense: { ...def.recompense, libelle: libelleRecompense(def.recompense) } };
 }
 
-// Tout récupérer : cadeaux disponibles et missions terminées, un par un.
+// Tout récupérer : récompenses disponibles et missions terminées.
 export async function toutRecupererPass(db: Db, email: string, maintenant = new Date()) {
   const etat = await etatPass(db, email, maintenant);
   const disponibles = [...etat.cadeaux, ...etat.missions]
@@ -361,7 +365,9 @@ export async function toutRecupererPass(db: Db, email: string, maintenant = new 
   return { ok: true, recuperes };
 }
 
-// Achat du Pass premium en Coins du jeu (aucun euro). Idempotent par
+// Achat du Passe premium : fermé tant que contenu et prix ne sont pas
+// déterminés (rejeu d'un achat passé et passe déjà actif restent gérés).
+// Ancien mécanisme idempotent par
 // cleAchat (générée par la page à l'ouverture de la confirmation et
 // réutilisée en cas de rejeu) ; débit conditionnel au solde, remboursement
 // si la place premium est déjà prise par une requête concurrente.
@@ -381,7 +387,10 @@ export async function acheterPremiumPass(db: Db, email: string, cleAchat: unknow
   const premium = await lirePremium(db, email, maintenant);
   if (premium.actif)
     throw new ErreurPass(
-      `Ton Pass premium est déjà actif jusqu'au ${new Date(premium.fin!).toLocaleDateString("fr-FR")}.`, 409);
+      `Ton Passe premium est déjà actif jusqu'au ${new Date(premium.fin!).toLocaleDateString("fr-FR")}.`, 409);
+  if (PASSE_PREMIUM_EN_PREPARATION)
+    throw new ErreurPass(
+      "Le Passe premium est en préparation : son contenu et son prix seront déterminés plus tard.", 409);
   await assurerPortefeuille(db, email);
   // Débit atomique conditionnel : ne passe que si le solde suffit.
   const debit = await db.collection("portefeuilles").findOneAndUpdate(
@@ -391,7 +400,7 @@ export async function acheterPremiumPass(db: Db, email: string, cleAchat: unknow
   if (!debit) {
     const solde = await assurerPortefeuille(db, email);
     throw new ErreurPass(
-      `Pas assez de Coins : le Pass premium coûte ${PASS_PREMIUM.prixCoins} Coins, tu en as ${solde}.`, 402);
+      `Pas assez de Coins : le Passe premium coûte ${PASS_PREMIUM.prixCoins} Coins, tu en as ${solde}.`, 402);
   }
   const rembourser = () => db.collection("portefeuilles").updateOne(
     { email }, { $inc: { solde: PASS_PREMIUM.prixCoins } });
@@ -413,7 +422,7 @@ export async function acheterPremiumPass(db: Db, email: string, cleAchat: unknow
       if (doc?.cleAchat === cleAchat)
         return { ok: true, deja: true, premium: actuel,
           soldeCoins: await assurerPortefeuille(db, email) };
-      throw new ErreurPass("Ton Pass premium vient d'être activé : aucun Coins débité en double.", 409);
+      throw new ErreurPass("Ton Passe premium vient d'être activé : aucun Coins débité en double.", 409);
     }
   }
   try {
@@ -430,7 +439,7 @@ export async function acheterPremiumPass(db: Db, email: string, cleAchat: unknow
   }
   await db.collection("transactions_coins").insertOne({
     email, montant: -PASS_PREMIUM.prixCoins, source: "pass-premium",
-    libelle: `Pass premium ${PASS_PREMIUM.dureeJours} jours`,
+    libelle: `Passe premium ${PASS_PREMIUM.dureeJours} jours`,
     cle: `pass-achat:${cleAchat}`, date: maintenant,
   }).catch(() => {});
   return { ok: true, deja: false,

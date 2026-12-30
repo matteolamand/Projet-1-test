@@ -129,7 +129,7 @@ export default function Nav() {
                     className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-foreground/85">
                     Classement
                   </Link>
-                  {[["/collection","Collection"],["/rarete","Rareté et chances"],["/pass","Passe et cadeaux"],["/communaute","Communauté et échanges"],["/combat","Combat"]].map(([href,nom]) => (
+                  {[["/collection","Collection"],["/rarete","Rareté et chances"],["/pass","Passe premium"],["/communaute","Communauté et échanges"],["/combat","Combat"]].map(([href,nom]) => (
                     <Link key={href} href={href} onClick={() => setMenuCompte(false)}
                       className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-foreground/85">{nom}</Link>
                   ))}

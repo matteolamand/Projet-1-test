@@ -4,9 +4,9 @@ import { getDb } from "@/lib/mongodb";
 import { ErreurPass, acheterPremiumPass, cataloguePass, etatPass,
   recupererPass, toutRecupererPass } from "@/lib/pass-serveur";
 
-// Passe cadeaux : état (GET, catalogue public si non connecté) et
+// Passe premium : état (GET, catalogue public si non connecté) et
 // actions (POST) — acheter-premium (Coins du jeu, idempotent par
-// cleAchat), recuperer un cadeau/mission, tout-recuperer.
+// cleAchat, fermé en préparation), recuperer récompense/mission.
 export async function GET() {
   const email = await emailSession();
   if (!email) return NextResponse.json(cataloguePass());
@@ -18,7 +18,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const email = await emailSession();
   if (!email)
-    return NextResponse.json({ erreur: "Connecte-toi pour utiliser le Pass cadeaux." }, { status: 401 });
+    return NextResponse.json({ erreur: "Connecte-toi pour utiliser le Passe premium." }, { status: 401 });
   const corps = await req.json().catch(() => ({}));
   const db = await getDb();
   if (!db) return NextResponse.json({ erreur: "Base de données indisponible." }, { status: 503 });

@@ -1,15 +1,23 @@
-// Tests du Pass cadeaux (2026-12-30) : logique pure uniquement
+// Tests du Passe premium (2026-12-30) : logique pure uniquement
 // (dates Paris, périodes, clés d'idempotence, catalogue), aucun Mongo,
 // aucun secret, aucune production touchée.
 // Lancer : npx jiti scripts/test-pass.mjs
 import assert from "node:assert";
-import { DEFS_PASS, PASS_PREMIUM, bornesSemaineParis, cleReclamation,
+import { DEFS_PASS, PASSE_PREMIUM_EN_PREPARATION, PASS_PREMIUM,
+  bornesSemaineParis, cataloguePass, cleReclamation,
   defPassParId, finPremiumPour, instantMinuitParis, libelleRecompense,
   lundiSemaineParis, periodePour, premiumActif }
   from "../src/lib/pass-serveur.ts";
 
-// --- Catalogue : défauts de la tranche ---
+// --- Catalogue : passe en préparation, contenu/prix non figés ---
+// Les valeurs internes provisoires ne sont ni affichées ni vendues :
+// le catalogue public ne porte ni prix ni durée, achat fermé.
+assert.equal(PASSE_PREMIUM_EN_PREPARATION, true);
 assert.deepEqual({ ...PASS_PREMIUM }, { prixCoins: 1500, dureeJours: 30 });
+const catalogue = cataloguePass(new Date("2026-12-30T11:00:00Z"));
+assert.equal(catalogue.premium.enPreparation, true);
+assert.equal("prixCoins" in catalogue.premium, false);
+assert.equal("dureeJours" in catalogue.premium, false);
 const standard = defPassParId("standard-coins-jour");
 assert.equal(standard.palier, "standard");
 assert.equal(standard.rythme, "quotidien");
@@ -52,7 +60,7 @@ assert.equal(periodePour(standard, mercredi), "2026-12-30");
 assert.equal(periodePour(pointsSemaine, mercredi), "2026-12-28");
 assert.equal(cleReclamation("a@exemple.fr", "standard-coins-jour", "2026-12-30"),
   "pass:a@exemple.fr:standard-coins-jour:2026-12-30");
-// Même cadeau, autre jour ou autre joueur : clés différentes.
+// Même récompense, autre jour ou autre joueur : clés différentes.
 assert.notEqual(
   cleReclamation("a@exemple.fr", "standard-coins-jour", "2026-12-30"),
   cleReclamation("a@exemple.fr", "standard-coins-jour", "2026-12-31"));
@@ -85,4 +93,4 @@ assert.equal(premiumActif(fin, fin), false);
 assert.equal(premiumActif(null, debut), false);
 assert.equal(premiumActif("pas-une-date", debut), false);
 
-console.log("test-pass : OK (catalogue, semaines Paris, clés, premium 30 j)");
+console.log("test-pass : OK (en préparation, semaines Paris, clés, premium existant)");
