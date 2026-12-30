@@ -271,21 +271,15 @@ export default function Home() {
               const etat = albumsEtat.find(a => a.id === id);
               const bientot = design.statut === "bientot";
               const restants = packs?.boostersParAlbum[id]?.restants ?? null;
-              const nouveau = id === "coupe-asie" || id === "coupe-oceanie";
               const premium = !!design.premium;
               return (
                 <Link key={id} href={bientot ? "/albums" : premium ? "/boutique" : `/albums/${id}`}
                   aria-label={bientot ? `${design.nom}, bientôt` : premium ? "Ouvrir un Pack Premium à la boutique" : `Ouvrir l'album ${design.nom}`}
                   className="cc-bloc w-[168px] shrink-0 snap-start rounded-[1.5rem] bg-surface p-3 ring-1 ring-white/10 transition hover:ring-primary/60">
-                  <span className="relative block">
+                  <span className="block">
                     <SachetPack design={design} boostersRestants={connecte ? restants : null} />
-                    {(nouveau || premium) && (
-                      <span className="absolute -right-1 top-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-on-primary">
-                        {premium ? "Toutes les cartes" : "Nouveau"}
-                      </span>
-                    )}
                   </span>
-                  <span className="mt-2.5 block font-display font-bold leading-tight">{design.nom}</span>
+                  <span className="mt-2.5 block min-h-10 font-display font-bold leading-tight">{design.nom}</span>
                   <span className="mt-0.5 block min-h-8 text-[12px] leading-snug text-muted">{design.accroche}</span>
                   {etat && etat.total > 0 && connecte ? (
                     <span className="mt-1 block text-[12px] font-semibold text-primary-bright">
@@ -297,12 +291,12 @@ export default function Home() {
                     </span>
                   )}
                   {!bientot && (
-                    <span className="mt-1 flex items-center gap-1 text-[12px] font-bold text-[#f6e27a]">
+                    <span className="mt-1 flex items-center gap-1 whitespace-nowrap text-[11.5px] font-bold text-[#f6e27a]">
                       <IconeJeu nom="coin" taille={14} />
-                      dès {formatCoins(premium ? PRIX_PACK_PREMIUM[1] : PRIX_PACK_ALBUM[1])} Coins · ×1 ×5 ×10
+                      dès {formatCoins(premium ? PRIX_PACK_PREMIUM[1] : PRIX_PACK_ALBUM[1])} Coins · ×1/×5/×10
                     </span>
                   )}
-                  <span className={`mt-2.5 flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold ${bientot ? "bg-surface-high text-muted ring-1 ring-white/10" : "bg-primary text-on-primary"}`}>
+                  <span className={`mt-2.5 flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-bold ${bientot ? "bg-surface-high text-muted ring-1 ring-white/10" : "bg-primary text-on-primary"}`}>
                     {bientot ? "Bientôt" : premium ? "Ouvrir un Premium" : restants !== null && restants > 0 ? "Ouvrir un booster" : "Voir l'album"}
                     {!bientot && <IconeJeu nom="fleche" taille={15} />}
                   </span>

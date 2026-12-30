@@ -482,10 +482,10 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
             g.roundRect(TW / 2 - 175, 856 - 270, 350, 540, 52); g.fill(); }
           if (col && logo) { const lh = 540, lw = lh * (logo.width / logo.height);
             g.save(); g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 42; g.shadowOffsetY = 16;
-            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 856 - lh / 2, lw, lh, 52); g.clip();
+            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 856 - lh / 2, lw, lh, 0); g.clip();
             g.drawImage(logo, TW / 2 - lw / 2, 856 - lh / 2, lw, lh); g.restore();
             g.strokeStyle = "rgba(212,175,55,.8)"; g.lineWidth = 4;
-            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 856 - lh / 2, lw, lh, 52); g.stroke(); }
+            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 856 - lh / 2, lw, lh, 0); g.stroke(); }
           separateur(1246);
           nomMetal(design.lignes.length > 1 ? 1378 : 1346, 104);
           pilule(1664, design.premium ? "TOUTES LES CARTES" : "5 CARTES · BOOSTER");
