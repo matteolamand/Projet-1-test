@@ -59,7 +59,7 @@ const DRAPEAUX: Record<string, ImageSvg | string> = {
 
 const BOITE = "block h-[30px] w-10 shrink-0 overflow-hidden rounded-md ring-1 ring-white/25";
 
-type Embleme = "coupe-du-monde" | "can" | "copa-america" | "stades" | "ballon-dor" | "icones" | "coachs" | "stars-signees" | "album";
+type Embleme = "coupe-du-monde" | "can" | "copa-america" | "coupe-asie" | "coupe-oceanie" | "stades" | "ballon-dor" | "icones" | "coachs" | "stars-signees" | "album";
 
 // Emblème premium gravé : plaque noire profonde, métal doré en dégradés,
 // reflets et ombres portées — aucun trait enfantin, aucun emoji.
@@ -70,6 +70,12 @@ function EmblemePremium({ forme }: { forme: Embleme }) {
   const afrique = "M8 4 11 3.2 13.5 3.8 16 3l3 .4 2.5-.6L24 4l3 .2 1.5 1.6-.7 2 1.9 2.2 3.3 1.6-1.4 1.8-2.2 1-0.8 2.4-1.4 2-.6 3-2 3-1.8 2.6-1.8-2.6-1.2-3.2-1.8-3.4-2.8-1.2-2.4-2.2-2.8-1-2.8-1.2-2.2-1.8-.8-2.6 1.2-1.8Z";
   const madagascar = "M30.5 17.5l1.7.8-.4 2.7-1.2 3-1-2.6.2-2.8Z";
   const ameriqueSud = "M13 4.8l2.5-1.6 2.7.6 3.3-.6L24 4.8l3 1.2 2.5 2.6 1.5 3-2.2 1.6-3 1-1.6 2.2-1.7 3.4-1.9 5-1.4 3.2-1.4-3.6-.8-4.6-1.5-3.8-2.9-2.2-2.2-3 .6-3.4 1.6-.6Z";
+  // Asie : Sibérie au nord, Arabie, triangle indien, péninsule
+  // indochinoise et péninsule malaise au sud, Corée à l'est.
+  const asie = "M3 8.5 6 6l4-1.4 5-1 5-.2 5 .6 4.5-.8 3.5 1.4 2.4 2.8-2.2 1.8 1 2.8-1.8 1.6-2.2-.6-1.6 2.6-1.4 3.4-1.3 3.4-1.2-3.4-1.2-3.3-1.9-1.7-2 1.4-1.7 6-1.7-5.7-3-2.3-2.4 1.4-2.6 5.4-2.7-5-2.5-1.3-1.1-2.9Z";
+  // Océanie : Australie (cap York au nord-est), Tasmanie, Papouasie au nord.
+  const australie = "M5.4 13.8 7.8 10.8l3 .4 2-2.4 2.8 1.4L18 8.6l2.2 2 3.6-2.8.8 3.2 2.4 2.2-1.6 3 1.4 3.2-3.2 2.2-3.8-1.2-4 1.4-4.2-.6-3.4.6-2-3.4 1.4-2.6Z";
+  const papouasie = "M24.6 6.2l3.4-1.6 3.8.4 2.6 1.8-2.8 1-3.6.2-2.8.8Z";
   const metal = { fill: `url(#${or})`, stroke: "#5c430d", strokeWidth: 0.55, strokeLinejoin: "round" as const };
   const grave = { fill: "none", stroke: "#3d2c07", strokeWidth: 0.55, strokeLinecap: "round" as const, opacity: 0.75 };
   const reflet = { fill: `url(#${orClair})`, opacity: 0.85 };
@@ -153,6 +159,71 @@ function EmblemePremium({ forme }: { forme: Embleme }) {
             <path d="M18.6 17.6c.3 2 1 3.5 2.1 4.5" fill="none" stroke="#fff8d6" strokeOpacity=".8" strokeWidth=".55" strokeLinecap="round" />
           </g>
         </>)}
+        {forme === "coupe-asie" && (<>
+          {/* Asie : relief métal gravé, frontières sobres, Japon et
+              Indonésie en îles, trophée Coupe d'Asie au premier plan */}
+          <clipPath id={clip}><path d={asie} /></clipPath>
+          <g transform="translate(.55 .7)" fill="#2a1e05"><path d={asie} /></g>
+          <path d={asie} {...metal} />
+          <g clipPath={`url(#${clip})`}>
+            <path d="M3 9.6c9 1.8 19 1.7 29-.6M5 14.6c8 1.6 16.5 1.5 24.5-.4M9 19.6c6 1.2 12.5 1.1 18.5-.3" fill="none" stroke="#4a3608" strokeOpacity=".38" strokeWidth=".45" />
+            <path d="M11 4.4l.6 5.6-2 4M17 3.8l.4 6.4 2.4 4.4M23.4 4.4l-.8 5.6-3 3.6M6.5 11l5.5 1 6-.8 6 .6M13 16.4l5 .6 5.4-.8" fill="none" stroke="#3d2c07" strokeOpacity=".55" strokeWidth=".42" />
+            <ellipse cx="13" cy="5.4" rx="7" ry="2.2" transform="rotate(-14 13 5.4)" {...reflet} opacity=".42" />
+            <path d="M4 26c8-7.5 17-14.5 28-20v22H4Z" fill="#5c430d" opacity=".28" />
+          </g>
+          <path d={asie} fill="none" stroke="#fff3c4" strokeOpacity=".65" strokeWidth=".45" />
+          {/* Japon en arc d'îles, Indonésie et Sri Lanka */}
+          <g {...metal}>
+            <ellipse cx="36.6" cy="6.8" rx="1.15" ry=".55" transform="rotate(-38 36.6 6.8)" />
+            <ellipse cx="35.7" cy="9.5" rx="1.3" ry=".6" transform="rotate(-42 35.7 9.5)" />
+            <ellipse cx="34.7" cy="12.1" rx=".95" ry=".5" transform="rotate(-35 34.7 12.1)" />
+            <ellipse cx="21.6" cy="25.2" rx="1.7" ry=".55" transform="rotate(14 21.6 25.2)" />
+            <ellipse cx="25.6" cy="24.4" rx="1.5" ry=".6" transform="rotate(-10 25.6 24.4)" />
+            <ellipse cx="14.8" cy="24.6" rx=".55" ry=".8" />
+          </g>
+          {/* trophée élancé à couvercle, anses et socle */}
+          <g transform="translate(11 6.8) scale(.62)">
+            <circle cx="20" cy="13.7" r=".85" {...metal} />
+            <path d="M16.9 15.4c2-.9 4.2-.9 6.2 0l-.5 1.1h-5.2Z" {...metal} />
+            <path d="M17.4 16.5h5.2c.2 3.2-.8 5.5-2.6 6.6-1.8-1.1-2.8-3.4-2.6-6.6Z" fill={`url(#${or})`} stroke="#3d2c07" strokeWidth=".55" />
+            <path d="M17.4 17.5c-1.8-.5-2.8.7-2.3 2 .4 1.1 1.6 1.7 2.8 1.4M22.6 17.5c1.8-.5 2.8.7 2.3 2-.4 1.1-1.6 1.7-2.8 1.4" fill="none" stroke="#e9c766" strokeWidth=".8" />
+            <path d="M19.3 23.1h1.4l.5 1.8h-2.4Z" {...metal} />
+            <rect x="17" y="24.9" width="6" height="1.5" rx=".45" {...metal} />
+            <path d="M18.6 17.6c.3 2 1 3.5 2.1 4.5" fill="none" stroke="#fff8d6" strokeOpacity=".8" strokeWidth=".55" strokeLinecap="round" />
+          </g>
+        </>)}
+        {forme === "coupe-oceanie" && (<>
+          {/* Océanie : Australie, Papouasie, Tasmanie et Nouvelle-Zélande
+              en relief métal gravé, trophée Coupe d'Océanie au premier plan */}
+          <clipPath id={clip}><path d={australie} /><path d={papouasie} /></clipPath>
+          <g transform="translate(.55 .7)" fill="#2a1e05"><path d={australie} /><path d={papouasie} /></g>
+          <path d={australie} {...metal} /><path d={papouasie} {...metal} />
+          <g clipPath={`url(#${clip})`}>
+            <path d="M5 13.8c7 1.5 15 1.4 22.5-.4M6 18.4c6.5 1.3 13.5 1.2 20-.3" fill="none" stroke="#4a3608" strokeOpacity=".38" strokeWidth=".45" />
+            <path d="M11.4 9.8l.4 5-1.4 5.4M16.2 9.2l.6 5.6 2.6 3.4M8 14.8l6 .6 6.4-.6" fill="none" stroke="#3d2c07" strokeOpacity=".55" strokeWidth=".42" />
+            <ellipse cx="12" cy="10.6" rx="5.6" ry="2" transform="rotate(-14 12 10.6)" {...reflet} opacity=".42" />
+            <path d="M5 24c7-6 14.5-11.5 23-16v18H5Z" fill="#5c430d" opacity=".28" />
+          </g>
+          <path d={australie} fill="none" stroke="#fff3c4" strokeOpacity=".65" strokeWidth=".45" />
+          <path d={papouasie} fill="none" stroke="#fff3c4" strokeOpacity=".65" strokeWidth=".45" />
+          {/* Tasmanie, Nouvelle-Zélande (deux îles en diagonale), îles du Pacifique */}
+          <g {...metal}>
+            <ellipse cx="22.6" cy="24.6" rx="1.15" ry=".7" />
+            <ellipse cx="33" cy="16.8" rx="3" ry=".85" transform="rotate(38 33 16.8)" />
+            <ellipse cx="30.6" cy="21.2" rx="3.2" ry=".9" transform="rotate(38 30.6 21.2)" />
+            <circle cx="34.6" cy="10.6" r=".55" /><circle cx="36.4" cy="13.4" r=".45" />
+            <circle cx="30.8" cy="4.4" r=".45" />
+          </g>
+          {/* trophée : coupe à anses, pied et socle */}
+          <g transform="translate(-1 8) scale(.62)">
+            <path d="M16.7 17.2h6.6c0 3-1.4 5-3.3 5.6-1.9-.6-3.3-2.6-3.3-5.6Z" fill={`url(#${or})`} stroke="#3d2c07" strokeWidth=".55" />
+            <path d="M16.7 18c-2-.7-3.2.5-2.7 2 .4 1.3 1.8 2 3.2 1.7M23.3 18c2-.7 3.2.5 2.7 2-.4 1.3-1.8 2-3.2 1.7" fill="none" stroke="#e9c766" strokeWidth=".85" />
+            <ellipse cx="20" cy="17.2" rx="3.3" ry=".75" fill="#fff3c4" stroke="#7c5a12" strokeWidth=".4" />
+            <path d="M19.2 22.8h1.6l.5 2h-2.6Z" {...metal} />
+            <rect x="16.9" y="24.8" width="6.2" height="1.5" rx=".45" {...metal} />
+            <path d="M18.2 18.2c.5 1.8 1.4 3 2.8 3.7" fill="none" stroke="#fff8d6" strokeOpacity=".8" strokeWidth=".55" strokeLinecap="round" />
+          </g>
+        </>)}
         {forme === "stades" && (<>
           {/* stade en perspective : gradins, toit, projecteurs, pelouse */}
           <path d="M5.5 12.2C9 8.6 14.2 6.8 20 6.8s11 1.8 14.5 5.4c-3.5 2-8.7 3-14.5 3s-11-1-14.5-3Z" {...metal} />
@@ -233,6 +304,10 @@ export default function DrapeauAlbum({ id, nom, grise = false, className = "" }:
     contenu = <span className={styleEmbleme}><EmblemePremium forme="can" /></span>;
   } else if (cle.startsWith("copa-america")) {
     contenu = <span className={styleEmbleme}><EmblemePremium forme="copa-america" /></span>;
+  } else if (cle.startsWith("coupe-asie") || cle.startsWith("coupe-d-asie")) {
+    contenu = <span className={styleEmbleme}><EmblemePremium forme="coupe-asie" /></span>;
+  } else if (cle.startsWith("coupe-oceanie") || cle.startsWith("coupe-d-oceanie")) {
+    contenu = <span className={styleEmbleme}><EmblemePremium forme="coupe-oceanie" /></span>;
   } else if (DRAPEAUX[cle] || cle.startsWith("euro")) {
     const drapeau = DRAPEAUX[cle] ?? eu;
     contenu = (

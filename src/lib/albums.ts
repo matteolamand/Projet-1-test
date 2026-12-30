@@ -165,6 +165,8 @@ export const ALBUMS: Album[] = [
   { id: "coupe-du-monde", nom: "Coupe du Monde à venir", icone: "🌍", actif: false, cartes: [] },
   { id: "can", nom: "CAN", icone: "🌍", actif: false, cartes: [] },
   { id: "copa-america", nom: "Copa América", icone: "🌎", actif: false, cartes: [] },
+  { id: "coupe-asie", nom: "Coupe d'Asie", icone: "🌏", actif: false, cartes: [] },
+  { id: "coupe-oceanie", nom: "Coupe d'Océanie", icone: "🌏", actif: false, cartes: [] },
   { id: "stades", nom: "Stades", icone: "🏟️", actif: false, cartes: [] },
   { id: "ballon-dor", nom: "Ballon d'Or", icone: "🥇", actif: false, cartes: [] },
 ];
