@@ -49,6 +49,11 @@ export default function Albums() {
           <p className="mt-4 flex flex-wrap items-center gap-2 text-muted">Connecte-toi pour suivre ta progression.
             <Link className="inline-flex min-h-11 items-center font-semibold text-primary" href="/connexion">Connexion →</Link></p>
         )}
+        <nav aria-label="Collection" className="mt-6 flex flex-wrap gap-2">
+          {[["/collection","Collection"],["/rarete","Rareté et chances"],["/vitrine","Portfolios / Vitrine"],["/pass","Passe et cadeaux"],["/communaute","Communauté"],["/combat","Combat"]].map(([href,nom]) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-semibold ring-1 ring-white/10 transition hover:ring-primary/60">{nom}</Link>
+          ))}
+        </nav>
         <Link href="/vitrine" className="cc-bloc mt-6 block rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/40 transition hover:ring-primary/70">
           <DrapeauAlbum id="vitrine" nom="Ma Vitrine" />
           <h2 className="mt-2 font-display text-xl font-bold">Ma Vitrine</h2>
