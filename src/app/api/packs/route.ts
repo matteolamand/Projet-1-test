@@ -6,10 +6,10 @@ import { getDb } from "@/lib/mongodb";
 import { ALBUMS, palier } from "@/lib/albums";
 import { consommerPack, etatPacks } from "@/lib/packs-serveur";
 import { decisionIdempotence, empreinteOuverture, estRare,
-  preparerCartesAlbum, preparerPoolPremium, tirerPacks,
+  preparerCartesAlbum, preparerPoolPremium, tirerPacks, contientRareGarantie,
   type ParametresOuverture } from "@/lib/tirage";
 import { BOOSTERS, NIVEAUX_CARTES, POINTS, SAISON_ACTUELLE,
-  cataloguePrixPacks, estQuantitePack, niveauFixeAlbum, prixPackCoins,
+  cataloguePrixPacks, estQuantitePack, niveauFixeAlbum, prixPackCoins, ECONOMIE,
   type TypePack } from "@/lib/config-jeu";
 import { crediterCoins, debiterCoins } from "@/lib/coins-serveur";
 import { crediterClubComplete, crediterMissionJour, crediterPoints,
@@ -27,7 +27,7 @@ import { crediterClubComplete, crediterMissionJour, crediterPoints,
 // - Paiement : x1 d'un album à boosters (LDC/Ligue 1) sans payerCoins
 //   consomme le stock quotidien/bonus/acheté existant ; album spécial,
 //   premium, x5, x10 ou payerCoins débitent le prix Coins de
-//   config-jeu.ts (album 200/900/1700, premium 350/1600/3000).
+//   config-jeu.ts (album 400/1800/3400, spéciaux 600 à 2000, premium 600/2700/5100 rare garantie).
 // - Idempotence forte : cleIdempotence client réclamée dans
 //   ouvertures_packs avant tout débit/tirage ; même clé + mêmes
 //   paramètres = rejeu du même résultat (rejeu: true), sans double
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   const albumBoosters = !!album?.boosters;
   const paiementCoins = type === "premium" || quantite > 1
     || payerCoinsDemande || !albumBoosters;
-  const prixCoins = paiementCoins ? prixPackCoins(type, quantite) : 0;
+  const prixCoins = paiementCoins ? prixPackCoins(type, quantite, album?.id) : 0;
   const parametres: ParametresOuverture = {
     type, album: album?.id ?? null, quantite, payerCoins: paiementCoins,
   };
@@ -116,7 +116,7 @@ export async function POST(req: Request) {
         await libererClaim();
         return NextResponse.json({ erreur: "Plus de boosters pour cet album aujourd'hui : les 2 boosters quotidiens reviennent à minuit, ou ouvre un pack en Coins !",
           code: "stock-insuffisant", type, album: album!.id, quantite,
-          prixCoins: prixPackCoins("album", 1), catalogue: cataloguePrixPacks() }, { status: 429 });
+          prixCoins: prixPackCoins("album", 1, album!.id), catalogue: cataloguePrixPacks() }, { status: 429 });
       }
       sourcePaiement = source;
     }
@@ -125,7 +125,32 @@ export async function POST(req: Request) {
     const pool = type === "premium"
       ? preparerPoolPremium(ALBUMS.filter(a => a.actif && a.cartes.length > 0))
       : preparerCartesAlbum(album!.id, album!.cartes);
-    const packsTires = tirerPacks(pool, quantite);
+    // Anti-doublons + garantie : compteur par album/type, Star ou
+    // mieux garantie au 10e pack sans rare ; Premium = rare garantie
+    // à chaque pack. Le compteur n'avance qu'avec le claim idempotent.
+    const cleGarantie = type === "premium" ? "premium" : album!.id;
+    const docGarantie = await db.collection("garantie_rare")
+      .findOne({ email, cle: cleGarantie, saison: SAISON_ACTUELLE });
+    let compteurGarantie = typeof docGarantie?.packsSansRare === "number"
+      ? docGarantie.packsSansRare : 0;
+    const garanties: boolean[] = [];
+    for (let i = 0; i < quantite; i++) {
+      const garantie = type === "premium"
+        || compteurGarantie + 1 >= ECONOMIE.garantieRareAuPack;
+      garanties.push(garantie);
+      compteurGarantie = garantie ? 0 : compteurGarantie + 1;
+    }
+    const packsTires = tirerPacks(pool, quantite, Math.random, garanties);
+    // Recalcule le compteur réel (une rare naturelle le remet à zéro).
+    compteurGarantie = typeof docGarantie?.packsSansRare === "number"
+      ? docGarantie.packsSansRare : 0;
+    for (const pack of packsTires)
+      compteurGarantie = contientRareGarantie(pack) ? 0 : compteurGarantie + 1;
+    await db.collection("garantie_rare").updateOne(
+      { email, cle: cleGarantie, saison: SAISON_ACTUELLE },
+      { $set: { email, cle: cleGarantie, saison: SAISON_ACTUELLE,
+          packsSansRare: compteurGarantie, maj: new Date() } },
+      { upsert: true });
     const packId = new ObjectId();
     let pointsGagnes = 0;
     const resultat = [];
@@ -215,7 +240,10 @@ export async function POST(req: Request) {
       sourcePaiement, prixCoins, soldeCoins,
       catalogue: cataloguePrixPacks(),
       saison: SAISON_ACTUELLE, pointsGagnes, missionPoints, clubsCompletes,
-      soldePoints: await soldePoints(db, email) };
+      soldePoints: await soldePoints(db, email),
+      garantieRare: { packsSansRare: compteurGarantie,
+        prochainPackGarantiDans: Math.max(0, ECONOMIE.garantieRareAuPack - compteurGarantie),
+        premiumRareGarantie: type === "premium" } };
     await claims.updateOne({ _id: claimId as never, statut: "en-cours" },
       { $set: { statut: "termine", resultat: corpsResultat, maj: new Date() } })
       .catch(() => {});

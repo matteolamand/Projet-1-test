@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
-import { crediterCoins } from "@/lib/coins-serveur";
+import { crediterCoinsMiniJeu } from "@/lib/coins-serveur";
 import { crediterMiniJeu } from "@/lib/points-serveur";
 import {
   ESSAIS_MAX_QUATRE_INDICES, configModeQuatreIndices,
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       if (r.credite) pointsGagnes = config.pointsCommuns;
     }
     coinsGagnes = Math.round(score / config.coinsDiviseur);
-    if (coinsGagnes) await crediterCoins(db, email, coinsGagnes,
+    coinsGagnes = await crediterCoinsMiniJeu(db, email, coinsGagnes,
       "4-indices", "Mini-jeu 4 indices 1 joueur");
   }
   const meilleur = await db.collection("parties")

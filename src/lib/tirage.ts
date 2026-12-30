@@ -27,18 +27,38 @@ export function preparerPoolPremium(
 }
 
 export function tirerCartes(cartes: CarteTirage[], nombre: number,
-  rng: () => number = Math.random): CarteTirage[] {
+  rng: () => number = Math.random,
+  options: { rareGarantie?: boolean } = {}): CarteTirage[] {
   const parCategorie = new Map<string, CarteTirage[]>();
   for (const c of cartes) {
     const cat = c.categorieTirage ?? "effectif";
     parCategorie.set(cat, [...(parCategorie.get(cat) ?? []), c]);
   }
-  return Array.from({ length: nombre }, () => {
+  const choisies: CarteTirage[] = [];
+  const ids = new Set<string>();
+  const piocher = (pool: CarteTirage[]) => {
+    const libres = pool.filter(c => !ids.has(c.id));
+    const restantes = cartes.filter(c => !ids.has(c.id));
+    const source = libres.length ? libres : restantes.length ? restantes : pool;
+    const carte = source[Math.floor(rng() * source.length)];
+    ids.add(carte.id); choisies.push(carte);
+  };
+  // Garantie transparente : une Star ou mieux (repli Coach rare des
+  // albums spéciaux) dans le pack, jamais deux fois la même carte.
+  if (options.rareGarantie) {
+    const rares = cartes.filter(c => ["icone", "star"].includes(c.categorieTirage)
+      || c.album === "coachs");
+    if (rares.length) piocher(rares);
+  }
+  while (choisies.length < nombre) {
     const cat = tirerCategorie(rng);
     const pool = parCategorie.get(cat)?.length ? parCategorie.get(cat)! : cartes;
-    return pool[Math.floor(rng() * pool.length)];
-  });
+    piocher(pool);
+  }
+  return choisies;
 }
+export const contientRareGarantie = (cartes: CarteTirage[]): boolean =>
+  cartes.some(c => ["icone", "star"].includes(c.categorieTirage) || c.album === "coachs");
 export function tirerBooster(cartes: CarteAlbum[], rng: () => number = Math.random): CarteAlbum[] {
   // Compatibilité historique : pool déjà classé (categorieTirage posée),
   // album d'origine conservé tel quel sur chaque carte.
@@ -46,9 +66,11 @@ export function tirerBooster(cartes: CarteAlbum[], rng: () => number = Math.rand
 }
 // Ouverture x1/x5/x10 : quantite packs de 5 cartes, dans l'ordre.
 export function tirerPacks(cartes: CarteTirage[], quantite: QuantitePack,
-  rng: () => number = Math.random): CarteTirage[][] {
-  return Array.from({ length: quantite },
-    () => tirerCartes(cartes, BOOSTERS.cartesParBooster, rng));
+  rng: () => number = Math.random,
+  garanties: boolean[] = []): CarteTirage[][] {
+  return Array.from({ length: quantite }, (_, i) =>
+    tirerCartes(cartes, BOOSTERS.cartesParBooster, rng,
+      { rareGarantie: !!garanties[i] }));
 }
 // Animation spéciale seulement si rare (voir estCarteRare, config-jeu).
 export const estRare = (carte: { categorieTirage?: string; album?: string },

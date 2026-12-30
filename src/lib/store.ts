@@ -12,8 +12,10 @@ async function api(chemin: string, options?: RequestInit) {
   if (!r.ok) throw new Error(data.erreur ?? "Une erreur est survenue.");
   return data;
 }
-export async function inscrire(nom: string, email: string, motDePasse: string) {
-  const d = await api("/api/auth/inscription", { method: "POST", body: JSON.stringify({ nom, email, motDePasse }) });
+export async function inscrire(nom: string, email: string, motDePasse: string,
+  clubCoeur?: string, nationalite?: string) {
+  const d = await api("/api/auth/inscription", { method: "POST",
+    body: JSON.stringify({ nom, email, motDePasse, clubCoeur, nationalite }) });
   memoriserSession(d.email); return d;
 }
 export async function connecter(email: string, motDePasse: string) {

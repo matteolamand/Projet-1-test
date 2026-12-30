@@ -30,7 +30,7 @@ export function niveauAffiche(exemplaires: number, categorie: string = "joueur")
   return n;
 }
 // Coût en points pour passer au niveau suivant (index = niveau actuel).
-export const COUTS_AMELIORATION = [0, 50, 100, 200, 350, 600, 1000, 2000];
+export const COUTS_AMELIORATION = [0, 50, 100, 200, 300, 500, 900, 1600];
 export const CATEGORIES_JOUEURS = [
   { id: "icone", nom: "Icône", max: 10, chance: 0.01, pointsDoublon: 100 },
   { id: "star", nom: "Star", max: 40, chance: 0.06, pointsDoublon: 30 },
@@ -54,12 +54,27 @@ export type TypePack = "album" | "premium";
 export type QuantitePack = 1 | 5 | 10;
 export const QUANTITES_PACKS: QuantitePack[] = [1, 5, 10];
 export const PRIX_PACKS_COINS: Record<TypePack, Record<QuantitePack, number>> = {
-  album: { 1: 200, 5: 900, 10: 1700 },
-  premium: { 1: 350, 5: 1600, 10: 3000 },
+  album: { 1: 400, 5: 1800, 10: 3400 },
+  premium: { 1: 600, 5: 2700, 10: 5100 },
 };
+// Albums spéciaux plus chers : leurs cartes sont garanties rares.
+// Économie validée 2026-12-30, remise x5 -10 %, x10 -15 %.
+export const PRIX_PACKS_ALBUMS_SPECIAUX: Record<string, Record<QuantitePack, number>> = {
+  coachs: { 1: 600, 5: 2700, 10: 5100 },
+  "stars-signees": { 1: 1200, 5: 5400, 10: 10200 },
+  icones: { 1: 2000, 5: 9000, 10: 17000 },
+};
+export const ECONOMIE = {
+  plafondCoinsMiniJeuxJour: 150,
+  missionsCoinsJour: 40,
+  garantieRareAuPack: 10,
+  premiumRareGarantie: true,
+} as const;
 export const estQuantitePack = (q: unknown): q is QuantitePack =>
   q === 1 || q === 5 || q === 10;
-export function prixPackCoins(type: TypePack, quantite: QuantitePack): number {
+export function prixPackCoins(type: TypePack, quantite: QuantitePack, album?: string | null): number {
+  if (type === "album" && album && PRIX_PACKS_ALBUMS_SPECIAUX[album])
+    return PRIX_PACKS_ALBUMS_SPECIAUX[album][quantite];
   return PRIX_PACKS_COINS[type][quantite];
 }
 // Catalogue affichable (boutique, boutons x1/x5/x10) : prix en Coins et
@@ -72,6 +87,11 @@ export function cataloguePrixPacks() {
     totalCartes: quantite * BOOSTERS.cartesParBooster,
   }));
   return { album: ligne("album"), premium: ligne("premium"),
+    speciaux: Object.fromEntries(Object.keys(PRIX_PACKS_ALBUMS_SPECIAUX).map(album => [album,
+      QUANTITES_PACKS.map(quantite => ({ type: "album" as const, album, quantite,
+        prixCoins: prixPackCoins("album", quantite, album),
+        cartesParPack: BOOSTERS.cartesParBooster,
+        totalCartes: quantite * BOOSTERS.cartesParBooster }))])),
     cartesParPack: BOOSTERS.cartesParBooster };
 }
 // Albums spéciaux actifs : catégorie de tirage et niveau fixe de toutes

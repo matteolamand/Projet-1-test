@@ -167,6 +167,13 @@ export default function Pass() {
           déterminés plus tard</strong>. En attendant, la récompense standard
           quotidienne reste <strong className="text-foreground">gratuite pour tous</strong>.
         </p>
+        <p className="mt-3 text-muted">
+          Missions du jour et de la semaine, série de jours actifs, objectifs
+          et pass de saison 30 niveaux (XP gagnée en jouant, jamais achetée) :{" "}
+          <Link href="/missions" className="font-semibold text-primary underline">
+            voir les missions
+          </Link>.
+        </p>
 
         {!etat ? (
           <div aria-label="Chargement du Passe premium">

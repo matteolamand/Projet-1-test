@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
-import { crediterCoins } from "@/lib/coins-serveur";
+import { crediterCoinsMiniJeu } from "@/lib/coins-serveur";
 import { crediterMiniJeu } from "@/lib/points-serveur";
 import { ESSAIS_MAX, POOL_QUI_SUIS_JE, choixReponses, configModeQuiSuisJe, normaliserModeQuiSuisJe, pointsPotentiels, reponseCorrecte } from "@/lib/qui-suis-je";
 
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       if (r.credite) pointsGagnes = config.pointsCommuns;
     }
     coinsGagnes = Math.round(score / config.coinsDiviseur);
-    if (coinsGagnes) await crediterCoins(db, email, coinsGagnes, "qui-suis-je", "Mini-jeu Qui suis-je ?");
+    coinsGagnes = await crediterCoinsMiniJeu(db, email, coinsGagnes, "qui-suis-je", "Mini-jeu Qui suis-je ?");
   }
   await db.collection("parties").updateOne({ _id: partie._id },
     { $set: { manches: partie.manches, score, terminee, packsBonus, recompensesVersees: terminee || !!partie.recompensesVersees } });

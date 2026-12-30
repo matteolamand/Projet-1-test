@@ -8,7 +8,7 @@ import { acheterCoins, mesCoins, nouvelleCleIdempotence, ouvrirPacks, session } 
 import SachetPack from "@/components/SachetPack";
 import OuverturePackModele, { type CarteTiree } from "@/components/OuverturePackModele";
 import { ALBUMS } from "@/lib/albums";
-import { PRIX_PACK_ALBUM, QUANTITES_PACK, designPack, formatCoins, prixPack, type QuantitePack } from "@/lib/designs-pack";
+import { PRIX_PACK_ALBUM, QUANTITES_PACK, designPack, formatCoins, prixPackAlbum, type QuantitePack } from "@/lib/designs-pack";
 import { OFFRES_COINS, prixFormate } from "@/lib/offres-coins";
 import PackOffert from "@/components/PackOffert";
 
@@ -80,7 +80,7 @@ export default function Boutique() {
       const soldeApres = d.soldeCoins ?? d.solde;
       if (typeof soldeApres === "number") setSolde(soldeApres);
       if (d.packs) setPacks(d.packs);
-      const cout = d.prixCoins ?? d.coutCoins ?? prixPack(choix.type === "premium", choix.quantite);
+      const cout = d.prixCoins ?? d.coutCoins ?? prixPackAlbum(choix.albumId, choix.quantite);
       setMessage(`-${formatCoins(cout)} Coins · ${choix.quantite * 5} cartes ajoutées à ta collection.`);
       charger();
       return d.cartes;
@@ -90,7 +90,7 @@ export default function Boutique() {
     <div className="grid grid-cols-3 gap-2" role="group"
       aria-label={type === "premium" ? "Ouvrir des packs premium" : `Ouvrir des sachets ${albumNom}`}>
       {QUANTITES_PACK.map(q => {
-        const prix = prixPack(type === "premium", q);
+        const prix = prixPackAlbum(albumId, q);
         return (
           <button key={q} type="button" disabled={solde !== null && solde < prix}
             onClick={() => demanderOuverture({ type, albumId, albumNom, quantite: q })}
@@ -106,7 +106,7 @@ export default function Boutique() {
       })}
     </div>
   );
-  const prixConfirmation = confirmation ? prixPack(confirmation.type === "premium", confirmation.quantite) : 0;
+  const prixConfirmation = confirmation ? prixPackAlbum(confirmation.albumId, confirmation.quantite) : 0;
   const albumsActifs = ALBUMS.filter(a => a.actif && a.cartes.length > 0);
 
   return (

@@ -35,8 +35,16 @@ export interface DesignPack {
 // toutes les cartes de tous les albums actifs.
 export type QuantitePack = 1 | 5 | 10;
 export const QUANTITES_PACK: QuantitePack[] = [1, 5, 10];
-export const PRIX_PACK_ALBUM: Record<QuantitePack, number> = { 1: 200, 5: 900, 10: 1700 };
-export const PRIX_PACK_PREMIUM: Record<QuantitePack, number> = { 1: 350, 5: 1600, 10: 3000 };
+export const PRIX_PACK_ALBUM: Record<QuantitePack, number> = { 1: 400, 5: 1800, 10: 3400 };
+export const PRIX_PACK_PREMIUM: Record<QuantitePack, number> = { 1: 600, 5: 2700, 10: 5100 };
+export const PRIX_PACKS_SPECIAUX: Record<string, Record<QuantitePack, number>> = {
+  coachs: { 1: 600, 5: 2700, 10: 5100 },
+  "stars-signees": { 1: 1200, 5: 5400, 10: 10200 },
+  icones: { 1: 2000, 5: 9000, 10: 17000 },
+};
+export const prixPackAlbum = (albumId: string, quantite: QuantitePack): number =>
+  albumId === "premium" ? PRIX_PACK_PREMIUM[quantite]
+  : (PRIX_PACKS_SPECIAUX[albumId] ?? PRIX_PACK_ALBUM)[quantite];
 export const prixPack = (premium: boolean, quantite: QuantitePack): number =>
   (premium ? PRIX_PACK_PREMIUM : PRIX_PACK_ALBUM)[quantite];
 export const formatCoins = (n: number): string => n.toLocaleString("fr-FR");

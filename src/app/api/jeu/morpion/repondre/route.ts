@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
-import { crediterCoins } from "@/lib/coins-serveur";
+import { crediterCoinsMiniJeu } from "@/lib/coins-serveur";
 import { crediterMiniJeu } from "@/lib/points-serveur";
 import {
   MODES_MORPION, coupOrdinateur, gagnant, ligneGagnante,
@@ -144,7 +144,7 @@ export async function POST(req: Request) {
     coinsGagnes = resultat === "X" ? config.coinsVictoire
       : resultat === "nul" ? config.coinsNul : config.coinsDefaite;
     if (coinsGagnes)
-      await crediterCoins(db, email, coinsGagnes, "morpion", `Morpion foot (${config.label})`);
+      coinsGagnes = await crediterCoinsMiniJeu(db, email, coinsGagnes, "morpion", `Morpion foot (${config.label})`);
     if (resultat === "X" && config.pointsCommuns > 0) {
       const r = await crediterMiniJeu(
         db, email, `Morpion foot (${config.label})`,

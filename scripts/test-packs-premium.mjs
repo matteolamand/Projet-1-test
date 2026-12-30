@@ -12,21 +12,21 @@ import { decisionIdempotence, empreinteOuverture, estRare,
   from "../src/lib/tirage.ts";
 import { pointsDoublon } from "../src/lib/points-serveur.ts";
 
-// --- Prix config : album 200/900/1700, premium 350/1600/3000 ---
+// --- Prix config : album 400/1800/3400, premium 600/2700/5100 ---
 assert.deepEqual(PRIX_PACKS_COINS, {
-  album: { 1: 200, 5: 900, 10: 1700 },
-  premium: { 1: 350, 5: 1600, 10: 3000 },
+  album: { 1: 400, 5: 1800, 10: 3400 },
+  premium: { 1: 600, 5: 2700, 10: 5100 },
 });
-assert.equal(prixPackCoins("album", 5), 900);
-assert.equal(prixPackCoins("premium", 10), 3000);
+assert.equal(prixPackCoins("album", 5), 1800);
+assert.equal(prixPackCoins("premium", 10), 5100);
 assert.ok(prixPackCoins("premium", 1) > prixPackCoins("album", 1));
 for (const q of [1, 5, 10]) assert.ok(estQuantitePack(q));
 for (const q of [0, 2, 3, "5", null, undefined]) assert.ok(!estQuantitePack(q));
 const catalogue = cataloguePrixPacks();
 assert.deepEqual(catalogue.album.map(l => [l.quantite, l.prixCoins, l.totalCartes]),
-  [[1, 200, 5], [5, 900, 25], [10, 1700, 50]]);
+  [[1, 400, 5], [5, 1800, 25], [10, 3400, 50]]);
 assert.deepEqual(catalogue.premium.map(l => [l.quantite, l.prixCoins, l.totalCartes]),
-  [[1, 350, 5], [5, 1600, 25], [10, 3000, 50]]);
+  [[1, 600, 5], [5, 2700, 25], [10, 5100, 50]]);
 assert.equal(catalogue.cartesParPack, 5);
 
 // --- Albums fictifs : catégories, niveaux fixes, points doublon ---

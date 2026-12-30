@@ -14,7 +14,7 @@ import type { CarteTiree } from "@/components/OuverturePackModele";
 import OuverturePackModele from "@/components/OuverturePackModele";
 import { mesAlbums, mesCoins, nouvelleCleIdempotence, ouvrirPacks } from "@/lib/store";
 import SachetPack from "@/components/SachetPack";
-import { QUANTITES_PACK, designPack, formatCoins, prixPack, type QuantitePack } from "@/lib/designs-pack";
+import { QUANTITES_PACK, designPack, formatCoins, prixPackAlbum, type QuantitePack } from "@/lib/designs-pack";
 import PackOffert from "@/components/PackOffert";
 
 const sansAccents = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -114,7 +114,7 @@ export default function AlbumPage({ id }: { id: string }) {
       if (typeof d.soldePoints === "number") setPointsAlbum(d.soldePoints);
       const solde = d.soldeCoins ?? d.solde;
       if (typeof solde === "number") setSoldeCoins(solde);
-      const cout = d.prixCoins ?? d.coutCoins ?? (choix.payerCoins ? prixPack(choix.type === "premium", choix.quantite) : 0);
+      const cout = d.prixCoins ?? d.coutCoins ?? (choix.payerCoins ? prixPackAlbum(choix.type === "premium" ? "premium" : album!.id, choix.quantite) : 0);
       const gains = [
         cout ? `-${formatCoins(cout)} Coins` : "",
         d.pointsGagnes ? `+${d.pointsGagnes} Points de doublons` : "",
@@ -140,7 +140,7 @@ export default function AlbumPage({ id }: { id: string }) {
     <div className="grid grid-cols-3 gap-2" role="group"
       aria-label={type === "premium" ? "Ouvrir des packs premium en Coins" : `Ouvrir des sachets ${album.nom} en Coins`}>
       {QUANTITES_PACK.map(q => {
-        const prix = prixPack(type === "premium", q);
+        const prix = prixPackAlbum(type === "premium" ? "premium" : album.id, q);
         const insuffisant = soldeCoins !== null && soldeCoins < prix;
         return (
           <button key={q} type="button" disabled={insuffisant}
@@ -158,7 +158,7 @@ export default function AlbumPage({ id }: { id: string }) {
     </div>
   );
   const prixConfirmation = confirmation
-    ? prixPack(confirmation.type === "premium", confirmation.quantite) : 0;
+    ? prixPackAlbum(confirmation.type === "premium" ? "premium" : album.id, confirmation.quantite) : 0;
   const blocConfirmation = confirmation && (
     <div className="mt-4 rounded-2xl bg-black/35 p-4 ring-1 ring-[#d4af37]/60" role="alertdialog"
       aria-label="Confirmer l'ouverture payante">

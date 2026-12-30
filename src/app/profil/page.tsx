@@ -6,6 +6,9 @@ import CarteAlbum from "@/components/CarteAlbum";
 import DrapeauAlbum from "@/components/DrapeauAlbum";
 import IconeJeu, { type NomIconeJeu } from "@/components/IconesJeu";
 import { ALBUMS } from "@/lib/albums";
+import ChoixIdentite from "@/components/ChoixIdentite";
+import { CLUBS_COEUR, codeNationalite } from "@/lib/onboarding";
+import "flag-icons/css/flag-icons.min.css";
 import { classement, deconnecter, mesAlbums, mesCoins, mesDuels, session } from "@/lib/store";
 
 // Profil collectionneur (Matteo, 2026-12-30, inspiration fonctionnelle
@@ -39,6 +42,10 @@ export default function Profil() {
   const [duelsAttente, setDuelsAttente] = useState(0);
   const [passePremium, setPassePremium] = useState<string>("En préparation");
   const [sonPack, setSonPack] = useState(true);
+  const [clubCoeur, setClubCoeur] = useState("");
+  const [nationalite, setNationalite] = useState("");
+  const [editionIdentite, setEditionIdentite] = useState(false);
+  const [messageIdentite, setMessageIdentite] = useState("");
 
   useEffect(() => {
     const e = session(); setConnecte(!!e);
@@ -56,6 +63,11 @@ export default function Profil() {
     mesDuels().then(d => setDuelsAttente(
       (d.duels ?? []).filter((x: { aMoiDeJouer: boolean; statut: string }) =>
         x.aMoiDeJouer && x.statut !== "termine").length)).catch(() => {});
+    fetch("/api/moi").then(r => r.json()).then(d => {
+      if (d.nom) setPseudo(d.nom);
+      setClubCoeur(d.clubCoeur ?? ""); setNationalite(d.nationalite ?? "");
+      if (!d.clubCoeur || !d.nationalite) setEditionIdentite(true);
+    }).catch(() => {});
     fetch("/api/communaute").then(r => r.json()).then(d => {
       if (d.monPseudo) setPseudo(d.monPseudo);
       setAmis((d.joueurs ?? []).filter((j: { ami: boolean }) => j.ami).length);
@@ -139,6 +151,8 @@ export default function Profil() {
     { href: "/duels", icone: "duel", nom: "Duels",
       detail: duelsAttente ? `${duelsAttente} duel${duelsAttente > 1 ? "s" : ""} à jouer` : "Défie d'autres collectionneurs",
       badge: duelsAttente },
+    { href: "/missions", icone: "mission", nom: "Missions et objectifs", detail: "Quotidiennes, hebdomadaires, pass de saison" },
+    { href: "/jour-match", icone: "duel", nom: "Jour de match", detail: "Pronostique le score, gratuit" },
     { href: "/pass", icone: "mission", nom: "Passe premium", detail: passePremium },
     { href: "/rarete", icone: "recherche", nom: "Rareté et chances",
       detail: "Icône 1 % · Star 6 % · Confirmé 18 % · Effectif 75 %" },
@@ -302,6 +316,43 @@ export default function Profil() {
               </Link>
             ))}
           </div>
+        </section>
+
+        {/* Club de cœur et nationalité */}
+        <section aria-label="Club de cœur et nationalité" className="mt-6 rounded-[1.5rem] bg-surface p-4 ring-1 ring-white/10">
+          <div className="flex flex-wrap items-center gap-4">
+            {clubCoeur && (() => { const club = CLUBS_COEUR.find(c => c.nom === clubCoeur); return club ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={club.logo} alt={`Logo ${club.nom}`} className="h-16 w-16 object-contain" />) : null; })()}
+            {nationalite && codeNationalite(nationalite) && (
+              <span aria-hidden className={`fi fi-${codeNationalite(nationalite)} h-11 w-16 rounded ring-1 ring-white/20`} />)}
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-xl font-bold">{clubCoeur || "Choisis ton club de cœur"}</h2>
+              <p className="text-sm text-muted">{nationalite || "Choisis ta nationalité avec son drapeau"}</p>
+            </div>
+            <button type="button" onClick={() => setEditionIdentite(v => !v)}
+              className="cc-bouton min-h-11 rounded-full bg-surface-high px-5 font-semibold ring-1 ring-white/15">
+              {editionIdentite ? "Fermer" : "Modifier"}
+            </button>
+          </div>
+          {messageIdentite && <p className="mt-3 text-sm font-semibold text-primary-bright">{messageIdentite}</p>}
+          {editionIdentite && (
+            <div className="mt-5">
+              <ChoixIdentite club={clubCoeur} nationalite={nationalite}
+                onClub={setClubCoeur} onNationalite={setNationalite} />
+              <button type="button" disabled={!clubCoeur || !nationalite}
+                onClick={async () => {
+                  const r = await fetch("/api/moi", { method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ clubCoeur, nationalite }) });
+                  if (r.ok) { setMessageIdentite("Club de cœur et nationalité enregistrés."); setEditionIdentite(false); }
+                  else setMessageIdentite("Enregistrement impossible, réessaie.");
+                }}
+                className="cc-bouton mt-5 min-h-11 w-full rounded-full bg-primary px-6 font-semibold text-on-primary disabled:opacity-40">
+                Enregistrer mon identité
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Paramètres */}

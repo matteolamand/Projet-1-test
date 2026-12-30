@@ -1,5 +1,5 @@
 import type { Db } from "mongodb";
-import { PRIX_PACKS_COINS } from "./config-jeu";
+import { ECONOMIE, PRIX_PACKS_COINS } from "./config-jeu";
 
 // Monnaie du jeu : les Coins 🪙, gagnés en jouant, dépensés en packs.
 // Prix des sachets dans config-jeu.ts (PRIX_PACKS_COINS : album
@@ -54,4 +54,25 @@ export async function debiterCoins(db: Db, email: string, montant: number, sourc
 export async function historiqueCoins(db: Db, email: string, limite = 20) {
   const docs = await db.collection("transactions_coins").find({ email }).sort({ date: -1 }).limit(limite).toArray();
   return docs.map(d => ({ montant: d.montant, source: d.source, libelle: d.libelle, date: d.date }));
+}
+
+// Plafond économie validée : les mini-jeux rapportent au maximum
+// 150 Coins par jour et par joueur (heure de Paris). Retourne le
+// montant réellement crédité pour l'affichage honnête.
+export async function crediterCoinsMiniJeu(db: Db, email: string,
+  montant: number, source: string, libelle: string): Promise<number> {
+  if (montant <= 0) return 0;
+  const jour = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+  const deja = await db.collection("transactions_coins")
+    .find({ email, jourMiniJeu: jour, montant: { $gt: 0 } }).toArray();
+  const gagne = deja.reduce((somme, t) => somme + (t.montant ?? 0), 0);
+  const credite = Math.max(0, Math.min(montant,
+    ECONOMIE.plafondCoinsMiniJeuxJour - gagne));
+  if (!credite) return 0;
+  await assurerPortefeuille(db, email);
+  await db.collection("portefeuilles").updateOne({ email }, { $inc: { solde: credite } });
+  await db.collection("transactions_coins").insertOne({
+    email, montant: credite, source, libelle, jourMiniJeu: jour, date: new Date(),
+  });
+  return credite;
 }

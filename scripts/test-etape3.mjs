@@ -61,9 +61,9 @@ assert.equal(pointsDoublon("star"), 30);
 assert.equal(pointsDoublon("confirme"), 10);
 assert.equal(pointsDoublon("effectif"), 5);
 assert.equal(pointsDoublon(undefined), 5);
-assert.deepEqual(COUTS_AMELIORATION.slice(1), [50, 100, 200, 350, 600, 1000, 2000]);
+assert.deepEqual(COUTS_AMELIORATION.slice(1), [50, 100, 200, 300, 500, 900, 1600]);
 assert.equal(coutAmelioration(1), 50);
-assert.equal(coutAmelioration(7), 2000);
+assert.equal(coutAmelioration(7), 1600);
 assert.equal(coutAmelioration(8), null);
 
 const db = fausseDb();
@@ -130,4 +130,4 @@ r = await ameliorerCarte(db, email, L1, { id: "l1-ancien", club: "Lille", joueur
 assert.deepEqual([r.ok, r.niveau, r.cout], [true, 4, 200],
   "ancien niveau par seuils conservé puis amélioré");
 console.log("Points communs OK : migration additionnée, mission globale, mini-jeux 3/jour au total,",
-  "club complété, coûts 50→2000, idempotence, Vitrine, migration.");
+  "club complété, coûts 50→1600, idempotence, Vitrine, migration.");

@@ -7,7 +7,7 @@ import FeuilleInfo from "@/components/FeuilleInfo";
 import IconeJeu, { type NomIconeJeu } from "@/components/IconesJeu";
 import SachetPack from "@/components/SachetPack";
 import { ALBUMS } from "@/lib/albums";
-import { PRIX_PACK_ALBUM, PRIX_PACK_PREMIUM, SORTIES_ACCUEIL, designPack, formatCoins } from "@/lib/designs-pack";
+import { PRIX_PACK_ALBUM, PRIX_PACK_PREMIUM, SORTIES_ACCUEIL, designPack, formatCoins, prixPackAlbum } from "@/lib/designs-pack";
 import { classement, mesAlbums, mesCoins, mesDuels, session } from "@/lib/store";
 
 const JEUX: { href: string; icone: NomIconeJeu; nom: string; desc: string }[] = [
@@ -43,8 +43,10 @@ export default function Home() {
   const [albumsEtat, setAlbumsEtat] = useState<{ id: string; possedees: number; total: number; actif: boolean }[]>([]);
   const [activite, setActivite] = useState<{ montant: number; libelle: string; date: string } | null>(null);
   const [charge, setCharge] = useState(false);
+  const [aujourdhui, setAujourdhui] = useState<Date | null>(null);
 
   useEffect(() => {
+    setAujourdhui(new Date());
     const e = session(); setConnecte(!!e);
     if (e) setNom(e.split("@")[0]);
     mesAlbums().then(d => {
@@ -129,7 +131,7 @@ export default function Home() {
               <p><strong>Points</strong> — communs à tous les albums, pour améliorer tes cartes (Bronze, Argent, Or, Or noir, Émeraude, Rubis, Diamant, Holographique).</p>
               <p><strong>Score</strong> — tes points de classement face aux autres collectionneurs.</p>
               <p><strong>Packs</strong> — 2 boosters de 5 cartes par jour et par album à boosters (Ligue des champions et Ligue 1), renouvelés à minuit, heure de Paris. Chaque sachet d&apos;album ne contient que les cartes de son album et s&apos;ouvre aussi en Coins en ×1/×5/×10 (dès {formatCoins(PRIX_PACK_ALBUM[1])} Coins) ; le <strong>Pack Premium</strong> commun contient toutes les cartes (dès {formatCoins(PRIX_PACK_PREMIUM[1])} Coins).</p>
-              <p><strong>Chances de tirage</strong> (par carte du booster) : Icône 1 %, Star 6 %, Confirmé 18 %, Effectif 75 %.</p>
+              <p><strong>Chances de tirage</strong> (par carte du booster) : Icône 1 %, Star 6 %, Confirmé 18 %, Effectif 75 %. Jamais deux fois la même carte dans un pack ; Star ou mieux garantie au 10e pack sans rare, rare garantie dans chaque Pack Premium. Mini-jeux : maximum 150 Coins par jour.</p>
             </FeuilleInfo>
           </div>
 
@@ -251,6 +253,34 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Calendrier 7 jours + boucle quotidienne (ébauche validée) */}
+        <section aria-label="Ton calendrier CardCollector" className="mt-6 rounded-[1.5rem] bg-surface p-4 ring-1 ring-white/10">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-xl font-bold">Cette semaine</h2>
+            <Link href="/missions" className="flex min-h-11 items-center text-sm font-semibold text-primary">Missions et objectifs</Link>
+          </div>
+          <div className="mt-3 grid grid-cols-7 gap-1.5">
+            {Array.from({ length: 7 }, (_, i) => {
+              const jour = aujourdhui ? new Date(aujourdhui) : new Date(2026, 0, 1 + i); jour.setDate(jour.getDate() + i);
+              const libelle = new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(jour).replace(".", "");
+              const cadeau = i === 6 ? "Pack" : i % 2 ? "+50" : "Boosters";
+              return (
+                <div key={i} className={`rounded-2xl px-1 py-2.5 text-center ring-1 ${i === 0 ? "bg-primary/20 ring-[#d4af37]" : "bg-surface-high ring-white/10"}`}>
+                  <span className="block text-[11px] font-bold uppercase">{i === 0 ? "Auj." : libelle}</span>
+                  <span className="mt-1 block font-display text-sm font-black">{jour.getDate()}</span>
+                  <span className="mt-1 block text-[10px] leading-tight text-primary-bright">{cadeau}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            <Link href="/missions" className="cc-bloc min-h-11 rounded-2xl bg-surface-high p-3 ring-1 ring-white/10"><strong className="font-display">Missions du jour</strong><span className="block text-sm text-muted">3 missions · +40 Coins</span></Link>
+            <Link href="/jour-match" className="cc-bloc min-h-11 rounded-2xl bg-surface-high p-3 ring-1 ring-white/10"><strong className="font-display">Jour de match</strong><span className="block text-sm text-muted">Pronostique le score, gratuit</span></Link>
+            <Link href="/pass" className="cc-bloc min-h-11 rounded-2xl bg-surface-high p-3 ring-1 ring-white/10"><strong className="font-display">Pass de saison</strong><span className="block text-sm text-muted">30 niveaux, XP en jouant</span></Link>
+          </div>
+          <p className="mt-3 text-[12px] text-muted">Anti-doublons : jamais deux fois la même carte dans un pack de 5. Star ou mieux garantie au 10e pack du même album sans rare ; Pack Premium : rare garantie à chaque pack.</p>
+        </section>
+
         {/* Dernières sorties : packs par album, sachet commun paramétré */}
         <section aria-label="Dernières sorties" className="mt-6">
           <div className="flex items-center justify-between gap-3">
@@ -293,7 +323,7 @@ export default function Home() {
                   {!bientot && (
                     <span className="mt-1 flex items-center gap-1 whitespace-nowrap text-[11.5px] font-bold text-[#f6e27a]">
                       <IconeJeu nom="coin" taille={14} />
-                      dès {formatCoins(premium ? PRIX_PACK_PREMIUM[1] : PRIX_PACK_ALBUM[1])} Coins · ×1/×5/×10
+                      dès {formatCoins(prixPackAlbum(id, 1))} Coins · ×1/×5/×10
                     </span>
                   )}
                   <span className={`mt-2.5 flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-bold ${bientot ? "bg-surface-high text-muted ring-1 ring-white/10" : "bg-primary text-on-primary"}`}>
