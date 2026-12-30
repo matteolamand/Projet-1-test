@@ -6,7 +6,7 @@ import { session, deconnecter, mesCoins, badgeDuels } from "@/lib/store";
 import Logo from "@/components/Logo";
 
 // 5 onglets (ergonomie Matteo 2026-12-29) : Jouer = mini-jeux + duels,
-// Profil = vitrine + classement. Icones au trait de la maquette.
+// Profil = identité, collection, vitrine, amis, classement, passe. Icones au trait de la maquette.
 const LIENS = [
   { href: "/", nom: "Accueil", actif: (p: string) => p === "/",
     chemins: ["M3 11.5 12 4l9 7.5", "M5.5 10v10h13V10"] },
@@ -16,7 +16,7 @@ const LIENS = [
     chemins: ["M7 12h4M9 10v4", "M15.5 11.5h.01M18 14h.01", "M6.5 7h11a4.5 4.5 0 0 1 4.4 5.6l-.7 2.6a3 3 0 0 1-5.3 1.2L14.6 15H9.4l-1.3 1.4a3 3 0 0 1-5.3-1.2l-.7-2.6A4.5 4.5 0 0 1 6.5 7z"] },
   { href: "/boutique", nom: "Boutique", actif: (p: string) => p.startsWith("/boutique"),
     chemins: ["M5 8h14l-1 12H6z", "M9 8V6.5a3 3 0 0 1 6 0V8"] },
-  { href: "/vitrine", nom: "Profil", actif: (p: string) => p.startsWith("/vitrine") || p.startsWith("/classement"),
+  { href: "/profil", nom: "Profil", actif: (p: string) => ["/profil","/vitrine","/classement","/collection","/communaute","/pass"].some(x => p.startsWith(x)),
     chemins: ["M12 11.5a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6z", "M5 20c.8-4 3.6-5.5 7-5.5s6.2 1.5 7 5.5"] },
 ];
 function IconeTrait({ chemins }: { chemins: string[] }) {

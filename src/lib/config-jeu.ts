@@ -43,6 +43,63 @@ export const CATEGORIES_JOUEURS = [
 // fois par saison et par club. Voir points-serveur.ts.
 export const POINTS = { missionJour: 10, miniJeuGagne: 5, miniJeuxMaxParJour: 3, clubComplete: 200 };
 export const BOOSTERS = { parJourParAlbum: 2, cartesParBooster: 5 };
+// Sachets (Matteo 2026-12-30) : le sachet d'un album ne contient que les
+// cartes de cet album ; le pack premium commun, plus cher, pioche dans
+// tous les albums actifs. Ouverture x1, x5 ou x10 packs de 5 cartes,
+// payée en Coins aux prix ci-dessous (défauts modifiables ici, le
+// serveur et l'affichage lisent cette seule source). Seul le x1 d'un
+// album à boosters (LDC/Ligue 1) sans payerCoins consomme le stock
+// quotidien/bonus/acheté existant ; tout le reste débite des Coins.
+export type TypePack = "album" | "premium";
+export type QuantitePack = 1 | 5 | 10;
+export const QUANTITES_PACKS: QuantitePack[] = [1, 5, 10];
+export const PRIX_PACKS_COINS: Record<TypePack, Record<QuantitePack, number>> = {
+  album: { 1: 200, 5: 900, 10: 1700 },
+  premium: { 1: 350, 5: 1600, 10: 3000 },
+};
+export const estQuantitePack = (q: unknown): q is QuantitePack =>
+  q === 1 || q === 5 || q === 10;
+export function prixPackCoins(type: TypePack, quantite: QuantitePack): number {
+  return PRIX_PACKS_COINS[type][quantite];
+}
+// Catalogue affichable (boutique, boutons x1/x5/x10) : prix en Coins et
+// nombre total de cartes pour chaque type et chaque quantité.
+export function cataloguePrixPacks() {
+  const ligne = (type: TypePack) => QUANTITES_PACKS.map(quantite => ({
+    type, quantite,
+    prixCoins: prixPackCoins(type, quantite),
+    cartesParPack: BOOSTERS.cartesParBooster,
+    totalCartes: quantite * BOOSTERS.cartesParBooster,
+  }));
+  return { album: ligne("album"), premium: ligne("premium"),
+    cartesParPack: BOOSTERS.cartesParBooster };
+}
+// Albums spéciaux actifs : catégorie de tirage et niveau fixe de toutes
+// leurs cartes (Icônes niveau 7, Stars signées niveau 6, Coachs niveau
+// 4). Un Coach vaut « confirmé » au tirage : doublon = 10 points.
+export const CATEGORIE_TIRAGE_ALBUM_SPECIAL: Record<string, string> = {
+  icones: "icone", "stars-signees": "star", coachs: "confirme",
+};
+export const NIVEAU_FIXE_ALBUM: Record<string, number> = {
+  icones: NIVEAU_FIXE_CATEGORIE.icone,
+  "stars-signees": NIVEAU_FIXE_CATEGORIE.star,
+  coachs: NIVEAU_FIXE_CATEGORIE.coach,
+};
+export const niveauFixeAlbum = (album: string): number | null =>
+  NIVEAU_FIXE_ALBUM[album] ?? null;
+// Catégorie de tirage d'une carte selon son album d'origine : mapping
+// spécial ci-dessus, sinon la catégorie LDC/Ligue 1 déjà classée.
+export function categorieTirageCarte(album: string,
+  categorieTirage?: string): string {
+  return CATEGORIE_TIRAGE_ALBUM_SPECIAL[album] ?? categorieTirage ?? "effectif";
+}
+// Carte rare = animation spéciale à l'ouverture (et elle seule) :
+// Icône, Star ou Coach, ou toute carte de niveau 4 (Or noir) et plus.
+export function estCarteRare(categorieTirage: string, niveau: number,
+  album?: string): boolean {
+  return categorieTirage === "icone" || categorieTirage === "star"
+    || categorieTirage === "coach" || album === "coachs" || niveau >= 4;
+}
 // Étape 2 (albums et boosters) : saison en cours, albums à boosters propres.
 // Les collections se renouvellent chaque saison : changer SAISON_ACTUELLE
 // repart sur des albums vides, la Vitrine garde les cartes améliorées.

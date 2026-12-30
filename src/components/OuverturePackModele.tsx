@@ -6,22 +6,37 @@ import CarteAlbum from "@/components/CarteAlbum";
 import { LOGO_CC } from "@/components/Logo";
 import type { InfoJoueur } from "@/lib/infos-joueurs";import { logoClub } from "@/lib/logos-clubs";
 import { SONS_PACK_B64 } from "@/lib/sons-pack-data";
+import { designPack } from "@/lib/designs-pack";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
   photoContain?: boolean; photoAction?: string; info?: InfoJoueur;
   exemplaires: number; nouveau: boolean; niveauCarte?: number; palier: string | null;
   palierMonte: boolean; points?: number; categorie?: "joueur" | "icone" | "coach" | "star"; numeroMaillot?: number;
+  album?: string; categorieTirage?: string; rare?: boolean;
 }
+
+// Carte rare (Matteo 2026-12-30) : seule elle a droit à l'animation
+// spéciale (face cachée, tension, tremblement, lumières). Le serveur
+// peut la marquer (rare), sinon catégorie Icône/Star/Coach ou niveau >= 4.
+export const estRare = (c: CarteTiree): boolean =>
+  c.rare === true
+  || ["icone", "star", "coach"].includes(c.categorieTirage ?? "")
+  || ["icone", "star", "coach"].includes(c.categorie ?? "")
+  || (c.niveauCarte ?? 1) >= 4;
 
 // Ouverture de pack modèle de Matteo (2026-12-29, pour-muse_3.zip,
 // code et sons autorisés) : déroulé repris du pack.js de référence —
 // un seul pack flottant, tap pour avancer, retournement (dos soudure +
 // liseré doré), glisse sur les pointillés (traînée, grain, vibration),
 // haut qui s'envole, lumières verticales blanches/or/noires (aucun rond,
-// aucun confetti), cartes une par une au glissement, niveau >= 4 face
-// cachée (tension, tremblement, retournement lent, reflet holo), ouvert
-// par le dos = toutes face cachée, récap 3+2. Le pack et les lumières
+// aucun confetti). Ajout 2026-12-30 : ouverture x1/x5/x10 (5/25/50
+// cartes) et animation spéciale réservée aux cartes rares — aucune rare
+// = récap direct sans cartes une par une ni lumières spéciales ; rares =
+// elles seules face cachée (tension, tremblement, lumières, retournement
+// lent), ouvert par le dos = toutes face cachée en retournement simple
+// sans tension pour les non-rares, puis récap multi scrollable en grille
+// 3 colonnes mobile / 5 desktop avec compteurs. Le pack et les lumières
 // sont en Three.js comme le modèle ; les vraies cartes (design validé)
 // sont en DOM par-dessus pour garder photos et niveaux exacts.
 // POST /api/packs n'est appelé qu'à la découpe (onDecoupe).
@@ -112,8 +127,10 @@ function dosCarteUrl(dust: HTMLImageElement): string {
   return c.toDataURL("image/png");
 }
 
-export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onAutrePack, cartesDemo }: {
+export default function OuverturePackModele({ albumNom, albumId = "ligue-des-champions", quantite = 1, onDecoupe, onFermer, onAutrePack, cartesDemo }: {
   albumNom: string;
+  albumId?: string;
+  quantite?: number; // packs ouverts d'un coup : 1, 5 ou 10 (5 cartes chacun)
   onDecoupe: () => Promise<CarteTiree[]>;
   onFermer: () => void;
   onAutrePack?: () => void;
@@ -121,9 +138,14 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
 }) {
   const [phase, setPhase] = useState<Phase>("home");
   const [cartes, setCartes] = useState<CarteTiree[]>([]);
+  // File des cartes montrées une par une (indices dans cartes) : les
+  // rares seules, ou toutes si le pack est ouvert par le dos.
+  const [file, setFile] = useState<number[]>([]);
   const [idx, setIdx] = useState(0);
   const [montrees, setMontrees] = useState<boolean[]>([]);
-  const [son, setSon] = useState(true);
+  const [son, setSon] = useState(() => {
+    try { return localStorage.getItem("cc-son-pack") !== "0"; } catch { return true; }
+  });
   const [erreur, setErreur] = useState("");
   const [dosUrl, setDosUrl] = useState("");
   const [sortie, setSortie] = useState<{ x: number; y: number } | null>(null);
@@ -245,13 +267,14 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
       const logo = await chargerImg(LOGO_CC).catch(() => null);
       if (annule) return;
       setDosUrl(dosCarteUrl(dust));
+      const design = designPack(albumId);
       const art = (front: boolean, kind: string) => {
         const [c, g] = cv(TW, TH); const col = kind === "color";
         g.fillStyle = col ? "#0d0c0a" : kind === "mr" ? "rgb(0,120,150)" : "#808080";
         g.fillRect(0, 0, TW, TH);
         let rnd = ((s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
         if (col) { const q = g.createLinearGradient(0, 0, TW, TH);
-          q.addColorStop(0, "#1d1a13"); q.addColorStop(0.5, "#0b0a08"); q.addColorStop(1, "#1a160d");
+          q.addColorStop(0, design.fond1); q.addColorStop(0.5, design.fond2); q.addColorStop(1, design.fond1);
           g.fillStyle = q; g.fillRect(0, 0, TW, TH); }
         for (let i = 0; i < 2600; i++) { const x = rnd() * TW, y = rnd() * TH;
           g.strokeStyle = col ? `rgba(212,175,85,${rnd() * 0.07})`
@@ -264,6 +287,29 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
           g.drawImage(dust, (TW - dust.width * k) / 2, (TH - dust.height * k) / 2, dust.width * k, dust.height * k);
           g.restore(); }
         else if (kind === "bump") { g.globalAlpha = 0.35; g.filter = "grayscale(1)"; g.drawImage(dust, 0, 0, TW, TH); g.globalAlpha = 1; g.filter = "none"; }
+        if (col && front) { // Motif de l'album (sachet commun paramétré)
+          g.save(); g.globalAlpha = 0.5; g.fillStyle = design.accent; g.strokeStyle = design.accent;
+          let mr = ((q2: number) => () => (q2 = (q2 * 16807) % 2147483647) / 2147483647)(31);
+          if (design.motif === "terrain") {
+            g.lineWidth = 3; g.globalAlpha = 0.28;
+            g.beginPath(); g.arc(TW / 2, TH * 0.47, 330, 0, Math.PI * 2); g.stroke();
+            g.beginPath(); g.moveTo(0, TH * 0.47); g.lineTo(TW, TH * 0.47); g.stroke();
+          } else {
+            // Premium : étoiles arc-en-ciel discrètes + voile diagonal.
+            const palette = ["#f3d577", "#ff9d9d", "#ffc98a", "#a8e6a1", "#9fd8ff", "#c9b8ff"];
+            if (design.premium) { const voile = g.createLinearGradient(0, 0, TW, TH);
+              ["rgba(255,90,90,.10)", "rgba(255,190,90,.08)", "rgba(255,240,150,.06)",
+               "rgba(140,230,160,.08)", "rgba(120,190,255,.10)", "rgba(190,150,255,.10)"]
+                .forEach((col2, i, a) => voile.addColorStop(i / (a.length - 1), col2));
+              g.globalAlpha = 1; g.fillStyle = voile; g.fillRect(0, 0, TW, TH); }
+            for (let i = 0; i < 90; i++) { const x = mr() * TW, y = TH * 0.1 + mr() * TH * 0.8, r = 3 + mr() * 9;
+              if (design.premium) g.fillStyle = palette[i % palette.length];
+              g.globalAlpha = 0.16 + mr() * 0.4; g.beginPath();
+              g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.55, y - r * 0.55); g.lineTo(x + r * 2, y);
+              g.lineTo(x + r * 0.55, y + r * 0.55); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.55, y + r * 0.55);
+              g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.55, y - r * 0.55); g.closePath(); g.fill(); }
+          }
+          g.restore(); }
         if (col) { const q = g.createRadialGradient(TW / 2, TH * 0.47, 80, TW / 2, TH * 0.47, 560);
           q.addColorStop(0, "rgba(5,4,3,.7)"); q.addColorStop(0.6, "rgba(5,4,3,.49)"); q.addColorStop(1, "rgba(5,4,3,0)");
           g.fillStyle = q; g.fillRect(0, 0, TW, TH); }
@@ -283,7 +329,9 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
           g.fillStyle = h; g.fillRect(0, y - 75, TW, 150); }
         if (front) { g.font = "700 46px Garamond, serif"; g.fillStyle = gold;
           try { (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "12px"; } catch { /* Safari */ }
-          g.fillText(albumNom.toUpperCase(), TW / 2, TH * 0.83); }
+          g.fillText(albumNom.toUpperCase(), TW / 2, TH * 0.83);
+          if (col) { g.font = "600 34px Garamond, serif"; g.fillStyle = design.accent;
+            g.fillText(design.accroche, TW / 2, TH * 0.83 + 62); } }
         for (const [y0, y1] of [[0, TH * 0.085], [TH * 0.915, TH]] as const) {
           g.fillStyle = col ? goldGrad(g, 0, y0, TW, y1) : gold; g.fillRect(0, y0, TW, y1 - y0);
           for (let x = 0; x < TW; x += 20) {
@@ -393,7 +441,7 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
     };
     raf = requestAnimationFrame(frame);
     return () => { annule = true; cancelAnimationFrame(raf); ro.disconnect(); R.dispose(); R.domElement.remove(); };
-  }, [albumNom]);
+  }, [albumNom, albumId]);
 
   const changerPhase = (p: Phase) => { etat.current.phase = p; setPhase(p); };
   const lumieres = (on: number, y = etat.current.baseY, z = 0) => {
@@ -418,7 +466,9 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
     e.fromBack = Math.cos(e.yaw) < 0;
     changerPhase("opening");
     navigator.vibrate?.([30, 40, 60]); jouer("dechire");
-    lumieres(1.35, (CUT - 0.5) * H - 0.2, 1.05);
+    // Lumière de découpe contenue : les lumières spéciales ne montent
+    // qu'une fois les cartes connues, et seulement s'il y a une rare.
+    lumieres(passer ? 0 : 0.3, (CUT - 0.5) * H - 0.2, 1.05);
     // API seulement maintenant, à la découpe.
     let tirees: CarteTiree[];
     try {
@@ -428,8 +478,15 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
       setErreur(err instanceof Error ? err.message : "Ouverture impossible.");
       changerPhase("idle"); return;
     }
-    const triees = [...tirees].sort((a, b) => (a.niveauCarte ?? 1) - (b.niveauCarte ?? 1));
-    // Images des 5 cartes chargées avant de les faire sortir.
+    // Tri bas -> haut, rares en dernier dans la file une par une.
+    const triees = [...tirees].sort((a, b) =>
+      Number(estRare(a)) - Number(estRare(b)) || (a.niveauCarte ?? 1) - (b.niveauCarte ?? 1));
+    const rares = triees.map((c, i) => estRare(c) ? i : -1).filter(i => i >= 0);
+    const aDesRares = rares.length > 0;
+    if (!passer && aDesRares) lumieres(1.35, (CUT - 0.5) * H - 0.2, 1.05);
+    else lumieres(0);
+    // Images chargées avant de faire sortir les cartes (plafonné : x10
+    // = 50 cartes, on n'attend pas indéfiniment).
     await Promise.race([
       Promise.allSettled(triees.flatMap(c => [c.photo, logoClub(c.club, c.joueur, c.categorie)])
         .filter(Boolean).map(src => new Promise<void>(res => {
@@ -438,14 +495,20 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
       sleep(2500),
     ]);
     setCartes(triees);
-    setMontrees(triees.map(c => !e.fromBack && (c.niveauCarte ?? 1) < 4));
+    // File une par une : aucune rare = récap direct ; rares = elles
+    // seules face cachée ; ouvert par le dos = toutes face cachée, les
+    // non-rares en retournement simple sans tension ni lumières.
+    const fileCartes = !aDesRares ? []
+      : e.fromBack ? triees.map((_, i) => i) : rares;
+    setFile(fileCartes);
+    setMontrees(triees.map(() => false));
     setIdx(0);
     const debut = performance.now();
     const anim = (now: number) => { const t = Math.min(1, (now - debut) / 620);
       e.topT = t; if (t < 1) requestAnimationFrame(anim); };
     requestAnimationFrame(anim);
     await sleep(passer ? 150 : 1100);
-    lumieres(0.85, -2.6);
+    if (aDesRares && !passer) lumieres(0.85, -2.6);
     const debut2 = performance.now();
     const chute = (now: number) => { const t = Math.min(1, (now - debut2) / 520);
       e.bodyY = -7 * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -453,17 +516,20 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
     requestAnimationFrame(chute);
     await sleep(passer ? 100 : 650);
     lumieres(0);
-    if (passer) { jouer("recap"); changerPhase("summary"); }
+    if (passer || fileCartes.length === 0) { jouer("recap"); changerPhase("summary"); }
     else changerPhase("cards");
   }
 
+  const indexCourant = file[idx];
   async function retourner() {
-    const c = cartes[idx]; if (!c || montrees[idx]) return;
-    const rare = (c.niveauCarte ?? 1) >= 4;
+    const c = cartes[indexCourant]; if (!c || montrees[indexCourant]) return;
+    // Animation spéciale uniquement pour une rare ; une non-rare
+    // (pack ouvert par le dos) se retourne simplement, sans tension.
+    const rare = estRare(c);
     if (rare) { jouer("tension"); lumieres(1, -2.4); setTremble(true); await sleep(1000);
       setTremble(false); jouer("revele"); navigator.vibrate?.([40, 30, 90]); }
     else jouer("retourne");
-    setMontrees(m => m.map((v, i) => i === idx ? true : v));
+    setMontrees(m => m.map((v, i) => i === indexCourant ? true : v));
     if (rare) { lumieres(1.3, -2.4); setTimeout(() => lumieres(0), 900); }
   }
 
@@ -473,7 +539,7 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
     setSortie({ x: dx, y: dy });
     await sleep(260);
     setSortie(null); setDragCarte({ x: 0, y: 0 }); lumieres(0);
-    if (idx + 1 >= cartes.length) { jouer("recap"); changerPhase("summary"); }
+    if (idx + 1 >= file.length) { jouer("recap"); changerPhase("summary"); }
     else setIdx(idx + 1);
   }
 
@@ -482,14 +548,21 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
     else if (phase === "cards") { jouer("recap"); changerPhase("summary"); }
   }
 
-  const carte = cartes[idx];
-  const rare = carte ? (carte.niveauCarte ?? 1) >= 4 : false;
+  const carte = cartes[indexCourant];
+  const rare = carte ? estRare(carte) : false;
+  const nbRares = cartes.filter(estRare).length;
+  const nbNouveaux = cartes.filter(c => c.nouveau).length;
+  const pointsTotal = cartes.reduce((s, c) => s + (c.points ?? 0), 0);
+  const parAlbum = [...cartes.reduce((m, c) => {
+    const cle = c.album ?? albumId;
+    return m.set(cle, (m.get(cle) ?? 0) + 1);
+  }, new Map<string, number>())].sort((a, b) => b[1] - a[1]);
   const hint = erreur || (phase === "home" ? "Touche le pack"
     : phase === "idle" ? "Glisse sur les pointillés pour l'ouvrir"
     : phase === "opening" ? ""
-    : phase === "summary" ? "Tes 5 cartes"
-    : carte && !montrees[idx] ? (rare ? "Une carte brille… touche-la" : `Carte ${idx + 1} / ${cartes.length} · touche pour la retourner`)
-    : `Carte ${idx + 1} / ${cartes.length} · glisse vers le haut`);
+    : phase === "summary" ? `${cartes.length} cartes${nbRares ? ` · ${nbRares} rare${nbRares > 1 ? "s" : ""}` : ""}`
+    : carte && !montrees[indexCourant] ? (rare ? "Une carte rare brille… touche-la" : `Carte ${idx + 1} / ${file.length} · touche pour la retourner`)
+    : `Carte ${idx + 1} / ${file.length} · glisse vers le haut`);
 
   const rendreCarte = (c: CarteTiree, grand = true) => (
     <CarteAlbum grand={grand} numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste}
@@ -540,7 +613,7 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
           if (phase === "home" && tap) void selectionner();
           if (phase === "cards" && carte) {
             setDragCarte({ x: 0, y: 0 });
-            if (!montrees[idx]) { if (tap || Math.hypot(dx, dy) > 45) void retourner(); }
+            if (!montrees[indexCourant]) { if (tap || Math.hypot(dx, dy) > 45) void retourner(); }
             else if (tap) void suivante(0, 1);
             else if (Math.hypot(dx, dy) > 90 || dy < -55) void suivante(dx, -dy);
           }
@@ -551,78 +624,108 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
         {/* Cartes une par une */}
         {phase === "cards" && carte && (
           <div className="absolute inset-0 flex items-center justify-center" aria-live="polite">
-            {cartes[idx + 1] && (
+            {cartes[file[idx + 1]] && (
               <div className="absolute w-[min(68vw,285px)] opacity-70" style={{ transform: "scale(.94) translateY(10px)" }}>
-                {montrees[idx + 1] || ((cartes[idx + 1].niveauCarte ?? 1) < 4 && !etat.current.fromBack)
-                  ? rendreCarte(cartes[idx + 1])
-                  : dosUrl && <img src={dosUrl} alt="" className="w-full rounded-[1.1rem]" draggable={false} />}
+                {dosUrl && <img src={dosUrl} alt="" className="w-full rounded-[1.1rem]" draggable={false} />}
               </div>
             )}
             <div className="relative w-[min(72vw,300px)]"
               style={{
                 transform: sortie
                   ? `translate(${sortie.x * 60}px, ${-Math.abs(sortie.y) * 120 - 60}vh) rotate(${-sortie.x * 0.1}deg)`
-                  : `translate(${dragCarte.x * 0.6}px, ${dragCarte.y * 0.6}px) rotateY(${montrees[idx] ? dragCarte.x * 0.08 : 0}deg)`,
+                  : `translate(${dragCarte.x * 0.6}px, ${dragCarte.y * 0.6}px) rotateY(${montrees[indexCourant] ? dragCarte.x * 0.08 : 0}deg)`,
                 transition: sortie ? "transform .26s ease-in" : dragCarte.x || dragCarte.y ? "none" : "transform .3s",
                 animation: tremble ? "cc-tremble .08s infinite" : undefined,
                 perspective: 900,
               }}>
               <div className="relative" style={{
                 transformStyle: "preserve-3d",
-                transform: `rotateY(${montrees[idx] ? 0 : 180}deg)`,
+                transform: `rotateY(${montrees[indexCourant] ? 0 : 180}deg)`,
                 transition: `transform ${rare ? 800 : 380}ms cubic-bezier(.3,1.2,.5,1)`,
               }}>
                 <div style={{ backfaceVisibility: "hidden" }}>{rendreCarte(carte)}</div>
                 <div className="absolute inset-0" style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}>
                   {dosUrl && <img src={dosUrl} alt="Dos de la carte" className="h-full w-full rounded-[1.1rem]" draggable={false} />}
                 </div>
-                {rare && montrees[idx] && (
+                {rare && montrees[indexCourant] && (
                   <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.1rem] mix-blend-screen"
                     style={{ background: `linear-gradient(${115 + dragCarte.x * 0.4}deg, transparent 30%, rgba(255,170,90,.35) 42%, rgba(255,250,215,.75) 50%, rgba(150,200,255,.3) 58%, transparent 70%)` }} />
                 )}
               </div>
-              {montrees[idx] && (
+              {montrees[indexCourant] && (
                 <p className="mt-4 text-center font-display text-xl font-black text-white">
                   {carte.info?.nomComplet ?? carte.joueur}
                   {carte.nouveau && <span className="ml-2 rounded-full bg-[#e7c561] px-3 py-0.5 align-middle text-xs font-black uppercase text-[#1c1405]">Nouveau</span>}
+                  {rare && <span className="ml-2 rounded-full px-3 py-0.5 align-middle text-xs font-black uppercase text-[#1c1405]" style={{ background: "linear-gradient(90deg,#ff9d9d,#ffc98a,#fff3a6,#a8e6a1,#9fd8ff,#c9b8ff)" }}>Rare</span>}
                 </p>
               )}
             </div>
           </div>
         )}
-        {/* Récap 3 + 2 */}
+        {/* Récap multi scrollable : grille 3 colonnes mobile, 5 desktop
+            (5/25/50 cartes), compteurs nouveau/rare/points/albums. */}
         {phase === "summary" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-4 pb-24 pt-6">
-            <div className="grid w-full max-w-[430px] grid-cols-3 gap-3">
-              {cartes.slice(0, 3).map((c, i) => (
-                <div key={i} className="cc-apparition" style={{ animationDelay: `${i * 90}ms` }}>
-                  {rendreCarte(c, false)}
-                  {c.nouveau && <p className="mx-auto mt-1.5 w-fit rounded-full bg-[#e7c561] px-2.5 py-0.5 text-[10px] font-black uppercase text-[#1c1405]">Nouveau</p>}
-                </div>
-              ))}
-            </div>
-            <div className="mt-3 grid w-full max-w-[290px] grid-cols-2 gap-3">
-              {cartes.slice(3).map((c, i) => (
-                <div key={i} className="cc-apparition" style={{ animationDelay: `${(i + 3) * 90}ms` }}>
-                  {rendreCarte(c, false)}
-                  {c.nouveau && <p className="mx-auto mt-1.5 w-fit rounded-full bg-[#e7c561] px-2.5 py-0.5 text-[10px] font-black uppercase text-[#1c1405]">Nouveau</p>}
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              {onAutrePack && (
-                <button onClick={ev => { ev.stopPropagation(); onAutrePack(); }}
-                  className="cc-bouton min-h-11 rounded-full bg-primary px-7 py-3 font-semibold text-on-primary">
-                  Ouvrir un autre pack
-                </button>
+          <div className="absolute inset-0 overflow-y-auto overscroll-contain px-4 pb-36 pt-16"
+            style={{ touchAction: "pan-y" }}
+            onPointerDown={ev => ev.stopPropagation()}>
+            <div className="mx-auto w-full max-w-3xl">
+              <div className="flex flex-wrap justify-center gap-2 text-center" aria-live="polite">
+                {[
+                  [`${cartes.length}`, `carte${cartes.length > 1 ? "s" : ""}`],
+                  [`${nbNouveaux}`, `nouvelle${nbNouveaux > 1 ? "s" : ""}`],
+                  [`${nbRares}`, `rare${nbRares > 1 ? "s" : ""}`],
+                  [`+${pointsTotal}`, "Points"],
+                ].map(([valeur, libelle]) => (
+                  <span key={libelle} className="rounded-full bg-black/45 px-3.5 py-1.5 text-sm font-bold text-white ring-1 ring-white/20">
+                    <span className="text-[#f6e27a]">{valeur}</span> {libelle}
+                  </span>
+                ))}
+              </div>
+              {parAlbum.length > 1 && (
+                <p className="mt-2.5 text-center text-[12px] font-semibold text-white/85">
+                  {parAlbum.map(([id, n]) => `${designPack(id).nom} ×${n}`).join(" · ")}
+                </p>
               )}
-              <button onClick={ev => { ev.stopPropagation(); onFermer(); }}
-                className="cc-bouton min-h-11 rounded-full bg-white/10 px-7 py-3 font-semibold text-white ring-1 ring-white/25">
-                Retour à l&apos;album
-              </button>
+              <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3">
+                {cartes.map((c, i) => (
+                  <div key={`${c.id}-${i}`} className="cc-apparition" style={{ animationDelay: `${Math.min(i, 14) * 60}ms` }}>
+                    {rendreCarte(c, false)}
+                    <span className="mt-1.5 flex flex-wrap justify-center gap-1">
+                      {c.nouveau && <span className="rounded-full bg-[#e7c561] px-2 py-0.5 text-[10px] font-black uppercase text-[#1c1405]">Nouveau</span>}
+                      {estRare(c) && <span className="rounded-full px-2 py-0.5 text-[10px] font-black uppercase text-[#1c1405]" style={{ background: "linear-gradient(90deg,#ff9d9d,#ffc98a,#fff3a6,#a8e6a1,#9fd8ff,#c9b8ff)" }}>Rare</span>}
+                    </span>
+                    {parAlbum.length > 1 && (
+                      <span className="mt-0.5 block text-center text-[10px] font-semibold text-white/70">
+                        {designPack(c.album ?? albumId).nom}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                {onAutrePack && (
+                  <button onClick={ev => { ev.stopPropagation(); onAutrePack(); }}
+                    className="cc-bouton min-h-11 rounded-full bg-primary px-7 py-3 font-semibold text-on-primary">
+                    Ouvrir un autre pack
+                  </button>
+                )}
+                <button onClick={ev => { ev.stopPropagation(); onFermer(); }}
+                  className="cc-bouton min-h-11 rounded-full bg-white/10 px-7 py-3 font-semibold text-white ring-1 ring-white/25">
+                  Retour
+                </button>
+              </div>
             </div>
           </div>
         )}
+        {/* Titre : pack et quantité ouverte */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+          <p className="rounded-full bg-black/45 px-4 py-1.5 text-center font-display text-sm font-black uppercase tracking-wide text-white ring-1 ring-white/20">
+            {albumNom}{quantite > 1 ? ` ×${quantite}` : ""}
+            <span className="ml-2 font-semibold normal-case tracking-normal text-[#f6e27a]">
+              {quantite * 5} cartes
+            </span>
+          </p>
+        </div>
         {/* Barre basse : hint, Passer, Son */}
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <p className="px-4 text-center font-display text-lg font-bold text-white" aria-live="polite">{hint}</p>
@@ -634,7 +737,7 @@ export default function OuverturePackModele({ albumNom, onDecoupe, onFermer, onA
                 Passer
               </button>
             )}
-            <button onClick={ev => { ev.stopPropagation(); setSon(s => !s); }}
+            <button onClick={ev => { ev.stopPropagation(); setSon(s => { try { localStorage.setItem("cc-son-pack", s ? "0" : "1"); } catch { /* privé */ } return !s; }); }}
               onPointerDown={ev => ev.stopPropagation()}
               className="cc-bouton min-h-11 rounded-full bg-white/10 px-6 py-2.5 font-semibold text-white ring-1 ring-white/25"
               aria-pressed={son}>

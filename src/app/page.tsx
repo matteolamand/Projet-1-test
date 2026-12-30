@@ -5,7 +5,9 @@ import Nav from "@/components/Nav";
 import CarteAlbum from "@/components/CarteAlbum";
 import FeuilleInfo from "@/components/FeuilleInfo";
 import IconeJeu, { type NomIconeJeu } from "@/components/IconesJeu";
+import SachetPack from "@/components/SachetPack";
 import { ALBUMS } from "@/lib/albums";
+import { PRIX_PACK_ALBUM, PRIX_PACK_PREMIUM, SORTIES_ACCUEIL, designPack, formatCoins } from "@/lib/designs-pack";
 import { classement, mesAlbums, mesCoins, mesDuels, session } from "@/lib/store";
 
 const JEUX: { href: string; icone: NomIconeJeu; nom: string; desc: string }[] = [
@@ -38,6 +40,7 @@ export default function Home() {
   const [niveaux, setNiveaux] = useState<Record<string, number>>({});
   const [rang, setRang] = useState<{ rang: number; points: number } | null>(null);
   const [duels, setDuels] = useState<Duel[]>([]);
+  const [albumsEtat, setAlbumsEtat] = useState<{ id: string; possedees: number; total: number; actif: boolean }[]>([]);
   const [activite, setActivite] = useState<{ montant: number; libelle: string; date: string } | null>(null);
   const [charge, setCharge] = useState(false);
 
@@ -50,6 +53,7 @@ export default function Home() {
       setPacks(d.packs ?? null);
       setPoints(d.pointsCommuns ?? null);
       setMission(d.mission ?? null);
+      setAlbumsEtat(d.albums ?? []);
       setExemplaires(d.exemplaires ?? {});
       setNiveaux(d.niveaux ?? {});
     }).catch(() => {}).finally(() => setCharge(true));
@@ -116,14 +120,15 @@ export default function Home() {
                   : "Bienvenue sur CardCollector"}
               </p>
               <h1 className="mt-1 font-display text-[1.7rem] font-black leading-tight sm:text-4xl">
-                Ligue des champions
+                Ta collection t&apos;attend
               </h1>
+              <p className="mt-1 text-sm text-white/80">Ouvre un pack, complète tes albums, fais briller tes cartes.</p>
             </div>
             <FeuilleInfo titre="Monnaies, packs et chances" libelle="Monnaies, packs et chances de tirage">
               <p><strong>Coins</strong> — pour acheter des packs à la boutique.</p>
               <p><strong>Points</strong> — communs à tous les albums, pour améliorer tes cartes (Bronze, Argent, Or, Or noir, Émeraude, Rubis, Diamant, Holographique).</p>
               <p><strong>Score</strong> — tes points de classement face aux autres collectionneurs.</p>
-              <p><strong>Packs</strong> — 2 boosters de 5 cartes par jour et par album (Ligue des champions et Ligue 1), renouvelés à minuit, heure de Paris. Les packs bonus et achetés s&apos;ajoutent au total et se gardent.</p>
+              <p><strong>Packs</strong> — 2 boosters de 5 cartes par jour et par album à boosters (Ligue des champions et Ligue 1), renouvelés à minuit, heure de Paris. Chaque sachet d&apos;album ne contient que les cartes de son album et s&apos;ouvre aussi en Coins en ×1/×5/×10 (dès {formatCoins(PRIX_PACK_ALBUM[1])} Coins) ; le <strong>Pack Premium</strong> commun contient toutes les cartes (dès {formatCoins(PRIX_PACK_PREMIUM[1])} Coins).</p>
               <p><strong>Chances de tirage</strong> (par carte du booster) : Icône 1 %, Star 6 %, Confirmé 18 %, Effectif 75 %.</p>
             </FeuilleInfo>
           </div>
@@ -243,6 +248,67 @@ export default function Home() {
               )}
               <span className="text-muted"><IconeJeu nom="fleche" taille={18} /></span>
             </Link>
+          </div>
+        </section>
+
+        {/* Dernières sorties : packs par album, sachet commun paramétré */}
+        <section aria-label="Dernières sorties" className="mt-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-xl font-bold">
+                <span className="text-primary-bright"><IconeJeu nom="pack" taille={22} /></span> Dernières sorties
+              </h2>
+              <p className="text-sm text-muted">Le Pack Premium commun d&apos;abord, puis chaque album et ses couleurs.</p>
+            </div>
+            <Link href="/albums" className="flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary">
+              Tous les albums <IconeJeu nom="fleche" taille={16} />
+            </Link>
+          </div>
+          <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0"
+            aria-label="Packs des albums, fais glisser">
+            {SORTIES_ACCUEIL.map(id => {
+              const design = designPack(id);
+              const etat = albumsEtat.find(a => a.id === id);
+              const bientot = design.statut === "bientot";
+              const restants = packs?.boostersParAlbum[id]?.restants ?? null;
+              const nouveau = id === "coupe-asie" || id === "coupe-oceanie";
+              const premium = !!design.premium;
+              return (
+                <Link key={id} href={bientot ? "/albums" : premium ? "/boutique" : `/albums/${id}`}
+                  aria-label={bientot ? `${design.nom}, bientôt` : premium ? "Ouvrir un Pack Premium à la boutique" : `Ouvrir l'album ${design.nom}`}
+                  className="cc-bloc w-[168px] shrink-0 snap-start rounded-[1.5rem] bg-surface p-3 ring-1 ring-white/10 transition hover:ring-primary/60">
+                  <span className="relative block">
+                    <SachetPack design={design} boostersRestants={connecte ? restants : null} />
+                    {(nouveau || premium) && (
+                      <span className="absolute -right-1 top-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-on-primary">
+                        {premium ? "Toutes les cartes" : "Nouveau"}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-2.5 block font-display font-bold leading-tight">{design.nom}</span>
+                  <span className="mt-0.5 block min-h-8 text-[12px] leading-snug text-muted">{design.accroche}</span>
+                  {etat && etat.total > 0 && connecte ? (
+                    <span className="mt-1 block text-[12px] font-semibold text-primary-bright">
+                      {etat.possedees} / {etat.total} cartes
+                    </span>
+                  ) : (
+                    <span className="mt-1 block text-[12px] font-semibold text-primary-bright">
+                      {bientot ? "Album en préparation" : premium ? "Tous les albums actifs" : "Découvrir l'album"}
+                    </span>
+                  )}
+                  {!bientot && (
+                    <span className="mt-1 flex items-center gap-1 text-[12px] font-bold text-[#f6e27a]">
+                      <IconeJeu nom="coin" taille={14} />
+                      dès {formatCoins(premium ? PRIX_PACK_PREMIUM[1] : PRIX_PACK_ALBUM[1])} Coins · ×1 ×5 ×10
+                    </span>
+                  )}
+                  <span className={`mt-2.5 flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold ${bientot ? "bg-surface-high text-muted ring-1 ring-white/10" : "bg-primary text-on-primary"}`}>
+                    {bientot ? "Bientôt" : premium ? "Ouvrir un Premium" : restants !== null && restants > 0 ? "Ouvrir un booster" : "Voir l'album"}
+                    {!bientot && <IconeJeu nom="fleche" taille={15} />}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 

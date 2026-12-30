@@ -31,7 +31,30 @@ export const placerOffre = (slug: string, montant: number) =>
   api("/api/encheres", { method: "POST", body: JSON.stringify({ slug, montant }) });
 export interface EtatEnchere { slug: string; fin: number; terminee: boolean; offreActuelle: number; nbOffres: number; jeMene: boolean; jaiEncheri: boolean; pasMinimum: number }
 export const mesAlbums = () => api("/api/albums");
-export const ouvrirPack = (album: string) => api("/api/packs", { method: "POST", body: JSON.stringify({ album }) });
+// Sachets (2026-12-30) : album = seulement ses cartes, premium commun =
+// toutes les cartes de tous les albums actifs, x1/x5/x10 en Coins aux
+// prix du catalogue (GET /api/coins). x1 album à boosters sans
+// payerCoins consomme le stock quotidien/bonus/acheté. Chaque ouverture
+// porte une cleIdempotence (générée ici si absente) : réessayer avec la
+// même clé rejoue le même résultat sans double débit ni tirage.
+export type TypePack = "album" | "premium";
+export type QuantitePack = 1 | 5 | 10;
+export const nouvelleCleIdempotence = () =>
+  globalThis.crypto?.randomUUID?.()
+  ?? `cle-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+export interface OptionsOuverturePack {
+  quantite?: QuantitePack; payerCoins?: boolean; cleIdempotence?: string;
+}
+export const ouvrirPacks = (params: { type: TypePack; album?: string } & OptionsOuverturePack) =>
+  api("/api/packs", { method: "POST", body: JSON.stringify({
+    type: params.type, album: params.album,
+    quantite: params.quantite ?? 1, payerCoins: params.payerCoins ?? false,
+    cleIdempotence: params.cleIdempotence ?? nouvelleCleIdempotence(),
+  }) });
+export const ouvrirPack = (album: string, options: OptionsOuverturePack = {}) =>
+  ouvrirPacks({ type: "album", album, ...options });
+export const ouvrirPackPremium = (quantite: QuantitePack = 1, cleIdempotence?: string) =>
+  ouvrirPacks({ type: "premium", quantite, payerCoins: true, cleIdempotence });
 export const ameliorerCarte = (carteId: string, album: string, niveauAttendu: number) =>
   api("/api/ameliorer", { method: "POST", body: JSON.stringify({ carteId, album, niveauAttendu }) });
 // Points communs à tous les albums : aucun choix d'album pour les gains.
@@ -65,7 +88,14 @@ export const nouvellePartieQuiz = (niveau: string) => api("/api/jeu/quiz/nouvell
 export const repondreQuiz = (partieId: string, choix: number) =>
   api("/api/jeu/quiz/repondre", { method: "POST", body: JSON.stringify({ partieId, choix }) });
 export const mesCoins = () => api("/api/coins");
-export const acheterPackCoins = (quantite: number) =>
-  api("/api/coins", { method: "POST", body: JSON.stringify({ quantite }) });
+// Achat de stock album à boosters (LDC/Ligue 1) en Coins, prix x1/x5/x10
+// du catalogue. Premium et albums spéciaux : ouverture directe via
+// ouvrirPackPremium / ouvrirPack(..., { payerCoins: true }), pas de stock.
+export const acheterPackCoins = (quantite: number,
+  options: { album?: string; cleIdempotence?: string } = {}) =>
+  api("/api/coins", { method: "POST", body: JSON.stringify({
+    type: "album", quantite, album: options.album,
+    cleIdempotence: options.cleIdempotence ?? nouvelleCleIdempotence(),
+  }) });
 export const acheterCoins = (offre: string) =>
   api("/api/stripe/checkout", { method: "POST", body: JSON.stringify({ offre }) });

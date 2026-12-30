@@ -1,8 +1,12 @@
 import type { Db } from "mongodb";
+import { PRIX_PACKS_COINS } from "./config-jeu";
 
 // Monnaie du jeu : les Coins 🪙, gagnés en jouant, dépensés en packs.
+// Prix des sachets dans config-jeu.ts (PRIX_PACKS_COINS : album
+// 200/900/1700, premium commun 350/1600/3000 pour x1/x5/x10).
 export const COINS_BIENVENUE = 500;
-export const PRIX_PACK_COINS = 200;
+// Compatibilité : prix historique d'un pack album x1.
+export const PRIX_PACK_COINS = PRIX_PACKS_COINS.album[1];
 
 export async function assurerPortefeuille(db: Db, email: string) {
   const existant = await db.collection("portefeuilles").findOne({ email });
@@ -31,13 +35,19 @@ export async function crediterCoins(db: Db, email: string, montant: number,
   return (r?.solde as number) ?? montant;
 }
 
-// Retourne le nouveau solde, ou null si fonds insuffisants.
-export async function debiterCoins(db: Db, email: string, montant: number, source: string, libelle: string) {
+// Retourne le nouveau solde, ou null si fonds insuffisants. Clé
+// d'idempotence optionnelle (ouverture de packs) : si la transaction
+// porte déjà cette clé, le débit a déjà eu lieu, on rend le solde sans
+// débiter une seconde fois.
+export async function debiterCoins(db: Db, email: string, montant: number, source: string, libelle: string, cle?: string) {
   await assurerPortefeuille(db, email);
+  if (cle && await db.collection("transactions_coins").findOne({ cle }))
+    return assurerPortefeuille(db, email);
   const r = await db.collection("portefeuilles").findOneAndUpdate(
     { email, solde: { $gte: montant } }, { $inc: { solde: -montant } }, { returnDocument: "after" });
   if (!r) return null;
-  await db.collection("transactions_coins").insertOne({ email, montant: -montant, source, libelle, date: new Date() });
+  await db.collection("transactions_coins").insertOne({
+    email, montant: -montant, source, libelle, ...(cle ? { cle } : {}), date: new Date() });
   return r.solde as number;
 }
 

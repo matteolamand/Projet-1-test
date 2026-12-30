@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import FeuilleInfo from "@/components/FeuilleInfo";
-import { DetailPacks, IconeTrait, MonnaiesExplication, type NomIcone } from "@/components/IconesTrait";
+import { DetailPacks, IconeTrait, MonnaiesExplication } from "@/components/IconesTrait";
 import DrapeauAlbum from "@/components/DrapeauAlbum";
 import { ALBUMS } from "@/lib/albums";
 import { COUTS_AMELIORATION, NIVEAUX_CARTES } from "@/lib/config-jeu";
@@ -12,13 +12,11 @@ import CarteAlbum from "@/components/CarteAlbum";
 import FocusCarte from "@/components/FocusCarte";
 import type { CarteTiree } from "@/components/OuverturePackModele";
 import OuverturePackModele from "@/components/OuverturePackModele";
-import { mesAlbums, ouvrirPack } from "@/lib/store";
+import { mesAlbums, mesCoins, nouvelleCleIdempotence, ouvrirPacks } from "@/lib/store";
+import SachetPack from "@/components/SachetPack";
+import { QUANTITES_PACK, designPack, formatCoins, prixPack, type QuantitePack } from "@/lib/designs-pack";
 import PackOffert from "@/components/PackOffert";
 
-const ICONES_ALBUM: Record<string, NomIcone> = {
-  "ligue-des-champions": "trophee", "ligue-1": "album", icones: "etoile",
-  coachs: "cible", "stars-signees": "medaille",
-};
 const sansAccents = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 type TriEquipes = "progression-desc" | "progression-asc" | "nom";
 type FiltreCartes = "toutes" | "obtenues" | "manquantes";
@@ -38,6 +36,12 @@ export default function AlbumPage({ id }: { id: string }) {
   const [packsRestants, setPacksRestants] = useState(0);
   const [packOffert, setPackOffert] = useState<{ offerts: number; bonus?: number; achetes?: number; prochainResetBoosters?: string | null; boostersParAlbum?: Record<string, { restants: number; parJour: number; prochainReset: string }> } | null>(null);
   const [packOuvert, setPackOuvert] = useState(0); // 0 fermé, sinon clé du pack affiché (API à la découpe seulement)
+  const [soldeCoins, setSoldeCoins] = useState<number | null>(null);
+  // Ouverture choisie : sachet de l'album (stock ou Coins) ou premium
+  // commun, x1/x5/x10. Payante = confirmation du prix avant l'ouverture.
+  type ChoixPack = { type: "album" | "premium"; quantite: QuantitePack; payerCoins: boolean };
+  const [confirmation, setConfirmation] = useState<ChoixPack | null>(null);
+  const [choixOuvert, setChoixOuvert] = useState<(ChoixPack & { cleIdempotence: string }) | null>(null);
   const [message, setMessage] = useState("");
   const [clubChoisi, setClubChoisi] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -54,7 +58,10 @@ export default function AlbumPage({ id }: { id: string }) {
     setPointsAlbum(d.pointsCommuns ?? 0); setMission(d.mission ?? null);
     setPacksRestants(d.packs ? (d.packs.boostersParAlbum?.[id]?.restants ?? 0) + (d.packs.offerts ?? 0) + (d.packs.bonus ?? 0) + (d.packs.achetes ?? 0) : 0);
   }).catch(() => {}).finally(() => setChargement(false));
-  useEffect(() => { charger(); }, []);
+  const chargerCoins = () => mesCoins()
+    .then(d => { if (d.connecte !== false && typeof d.solde === "number") setSoldeCoins(d.solde); })
+    .catch(() => {});
+  useEffect(() => { charger(); chargerCoins(); }, []);
 
   if (!album || !album.actif) return <><Nav /><main className="p-8 text-muted">Album indisponible. <Link className="text-primary" href="/albums">Retour aux albums</Link></main></>;
 
@@ -79,85 +86,182 @@ export default function AlbumPage({ id }: { id: string }) {
 
   function choisirClub(club: string | null) { setClubChoisi(club); setFiltre("toutes"); }
 
-  // Modèle 2026-12-29 : on affiche d'abord le pack fermé, POST /api/packs
-  // n'est appelé qu'au moment de la découpe (onDecoupe ci-dessous).
-  function pack() { setMessage(""); setPackOuvert(k => k + 1); }
+  // Modèle 2026-12-29/30 : on affiche d'abord le sachet fermé, POST
+  // /api/packs n'est appelé qu'au moment de la découpe (onDecoupe).
+  // Sachet d'album = uniquement les cartes de cet album ; premium =
+  // toutes les cartes. x1 en stock (albums à boosters) ou x1/x5/x10 en
+  // Coins après confirmation du prix ; débit à la découpe seulement.
+  function lancerOuverture(choix: ChoixPack) {
+    setMessage(""); setConfirmation(null);
+    setChoixOuvert({ ...choix, cleIdempotence: nouvelleCleIdempotence() });
+    setPackOuvert(k => k + 1);
+  }
+  function demanderOuverture(choix: ChoixPack) {
+    // Ouverture payante : confirmation du prix d'abord, rien n'est débité.
+    if (choix.payerCoins) { setMessage(""); setConfirmation(choix); }
+    else lancerOuverture(choix);
+  }
   async function decouper(): Promise<CarteTiree[]> {
+    const choix = choixOuvert ?? { type: "album" as const, quantite: 1 as QuantitePack,
+      payerCoins: false, cleIdempotence: nouvelleCleIdempotence() };
     try {
-      const d = await ouvrirPack(album!.id);
-      setPacksRestants(d.packsRestants); setPackOffert(d.packs ?? null);
+      const d = await ouvrirPacks({ type: choix.type,
+        album: choix.type === "premium" ? undefined : album!.id,
+        quantite: choix.quantite, payerCoins: choix.payerCoins,
+        cleIdempotence: choix.cleIdempotence });
+      if (typeof d.packsRestants === "number") setPacksRestants(d.packsRestants);
+      setPackOffert(d.packs ?? packOffert);
       if (typeof d.soldePoints === "number") setPointsAlbum(d.soldePoints);
+      const solde = d.soldeCoins ?? d.solde;
+      if (typeof solde === "number") setSoldeCoins(solde);
+      const cout = d.prixCoins ?? d.coutCoins ?? (choix.payerCoins ? prixPack(choix.type === "premium", choix.quantite) : 0);
       const gains = [
+        cout ? `-${formatCoins(cout)} Coins` : "",
         d.pointsGagnes ? `+${d.pointsGagnes} Points de doublons` : "",
         d.missionPoints ? `+${d.missionPoints} Points de mission du jour` : "",
         ...(d.clubsCompletes ?? []).map((c: string) => `Club complété : ${c} (+200 Points)`),
       ].filter(Boolean);
       if (gains.length) setMessage(gains.join(" · "));
-      charger();
+      charger(); chargerCoins();
       return d.cartes;
     } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); throw e; }
   }
 
-  const blocPack = parEquipe ? (
-    <div className="cc-bloc mt-6 rounded-[var(--radius-card)] bg-surface p-6 ring-1 ring-primary/40">
+  const designAlbum = designPack(album.id);
+  const designPremium = designPack("premium");
+  const descriptionAlbum = parEquipe
+    ? `5 cartes par pack, uniquement des joueurs ${album.nom} (${album.cartes.length} cartes · saison ${album.saison}).`
+    : album.id === "icones"
+      ? "5 cartes par pack, uniquement les légendes de l'album Icônes."
+      : album.id === "stars-signees"
+        ? "5 cartes par pack, uniquement les Stars signées à l'or de chaque club."
+        : "5 cartes par pack, uniquement les entraîneurs de l'album Coachs.";
+  const boutonsQuantites = (type: "album" | "premium") => (
+    <div className="grid grid-cols-3 gap-2" role="group"
+      aria-label={type === "premium" ? "Ouvrir des packs premium en Coins" : `Ouvrir des sachets ${album.nom} en Coins`}>
+      {QUANTITES_PACK.map(q => {
+        const prix = prixPack(type === "premium", q);
+        const insuffisant = soldeCoins !== null && soldeCoins < prix;
+        return (
+          <button key={q} type="button" disabled={insuffisant}
+            onClick={() => demanderOuverture({ type, quantite: q, payerCoins: true })}
+            aria-label={`Ouvrir ${q} pack${q > 1 ? "s" : ""} ${type === "premium" ? "premium" : album.nom} pour ${formatCoins(prix)} Coins`}
+            className="cc-bouton min-h-11 rounded-2xl bg-surface-high px-2 py-2.5 text-center ring-1 ring-primary/40 disabled:opacity-40">
+            <span className="block font-display text-base font-black">×{q}</span>
+            <span className="flex items-center justify-center gap-1 text-[12px] font-bold text-[#f6e27a]">
+              <IconeTrait nom="coin" taille={14} /> {formatCoins(prix)}
+            </span>
+            <span className="block text-[11px] text-muted">{q * 5} cartes</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+  const prixConfirmation = confirmation
+    ? prixPack(confirmation.type === "premium", confirmation.quantite) : 0;
+  const blocConfirmation = confirmation && (
+    <div className="mt-4 rounded-2xl bg-black/35 p-4 ring-1 ring-[#d4af37]/60" role="alertdialog"
+      aria-label="Confirmer l'ouverture payante">
+      <p className="font-display font-bold">
+        Ouvrir ×{confirmation.quantite} {confirmation.type === "premium" ? "Pack Premium (toutes les cartes)" : `sachet ${album.nom} (cartes de cet album uniquement)`}
+        {" "}pour <span className="text-[#f6e27a]">{formatCoins(prixConfirmation)} Coins</span> ?
+      </p>
+      <p className="mt-1 text-sm text-muted">
+        {confirmation.quantite * 5} cartes. Le débit a lieu à la découpe du sachet, pas avant.
+        {soldeCoins !== null && <> Solde : {formatCoins(soldeCoins)} → {formatCoins(soldeCoins - prixConfirmation)} Coins.</>}
+      </p>
+      {soldeCoins !== null && soldeCoins < prixConfirmation && (
+        <p className="mt-1 text-sm font-semibold text-red-400">Solde insuffisant : gagne des Coins en mini-jeux ou en duels, ou recharge à la boutique.</p>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" disabled={soldeCoins !== null && soldeCoins < prixConfirmation}
+          onClick={() => lancerOuverture(confirmation)}
+          className="cc-bouton min-h-11 rounded-full bg-primary px-6 py-2.5 font-semibold text-on-primary disabled:opacity-40">
+          Confirmer — {formatCoins(prixConfirmation)} Coins
+        </button>
+        <button type="button" onClick={() => setConfirmation(null)}
+          className="cc-bouton min-h-11 rounded-full bg-surface px-6 py-2.5 font-semibold ring-1 ring-white/20">
+          Annuler
+        </button>
+      </div>
+    </div>
+  );
+
+  const blocPack = (
+    <div className="cc-bloc mt-6 rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/40 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <IconeTrait nom="pack" taille={34} className="text-primary-bright" />
           <div>
-            <h2 className="font-display text-2xl font-bold">Booster {album.nom}</h2>
-            <p className="text-sm text-muted">5 cartes parmi les {album.cartes.length} joueurs · saison {album.saison}</p>
+            <h2 className="font-display text-2xl font-bold">Sachet {album.nom}</h2>
+            <p className="text-sm text-muted">{descriptionAlbum}</p>
           </div>
         </div>
-        <FeuilleInfo titre="Chances de tirage et Points" libelle="Chances de tirage, doublons et monnaies">
-          <p><strong>2 boosters quotidiens offerts</strong> pour cet album. Les packs offerts, bonus et achetés en Coins s&apos;ouvrent ensuite, dans cet album ou l&apos;autre album à boosters.</p>
-          <p>Chances par carte : <strong>Icône 1 %</strong>, <strong>Star 6 %</strong>, <strong>Confirmé 18 %</strong>, Effectif 75 %. Première carte d&apos;un joueur : niveau 1 Bronze.</p>
+        <FeuilleInfo titre="Packs, chances et Points" libelle="Packs, chances de tirage, doublons et monnaies">
+          <p><strong>Sachet {album.nom}</strong> : uniquement les cartes de cet album. <strong>Pack Premium</strong> : toutes les cartes de tous les albums actifs, plus cher.</p>
+          {parEquipe && <p><strong>2 boosters quotidiens offerts</strong> pour cet album, ouverts en ×1 depuis ton stock. Les ouvertures en Coins se font en ×1, ×5 ou ×10, prix confirmé avant le débit (à la découpe).</p>}
+          {!parEquipe && <p>Les ouvertures en Coins se font en ×1, ×5 ou ×10, prix confirmé avant le débit (à la découpe).</p>}
+          <p>Animation spéciale réservée aux <strong>cartes rares</strong> (Icône, Star, Coach ou niveau Or noir et plus) : sans rare, le récap s&apos;affiche directement.</p>
+          {parEquipe && <p>Chances par carte du booster : <strong>Icône 1 %</strong>, <strong>Star 6 %</strong>, <strong>Confirmé 18 %</strong>, Effectif 75 %. Première carte d&apos;un joueur : niveau 1 Bronze.</p>}
           <p>Doublon : <strong>+100/30/10/5 Points</strong> selon la catégorie (Icône/Star/Confirmé/Effectif), à dépenser pour améliorer tes cartes.</p>
           <MonnaiesExplication />
         </FeuilleInfo>
       </div>
-      {connecte && packOffert && (
-        <div className="mt-4">
-          <DetailPacks quotidiens={packOffert.boostersParAlbum?.[album.id]?.restants ?? 0}
-            offerts={packOffert.offerts ?? 0} bonus={packOffert.bonus ?? 0} achetes={packOffert.achetes ?? 0}
-            libelleQuotidiens="quotidiens (cet album)" />
+
+      <div className="mt-4 flex gap-4">
+        <div className="w-24 shrink-0 sm:w-32"><SachetPack design={designAlbum} /></div>
+        <div className="min-w-0 flex-1">
+          {connecte && parEquipe && packOffert && (
+            <DetailPacks quotidiens={packOffert.boostersParAlbum?.[album.id]?.restants ?? 0}
+              offerts={packOffert.offerts ?? 0} bonus={packOffert.bonus ?? 0} achetes={packOffert.achetes ?? 0}
+              libelleQuotidiens="quotidiens (cet album)" />
+          )}
+          {connecte && (
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
+              <span className="flex items-center gap-1.5 text-[#f6e27a]">
+                <IconeTrait nom="coin" taille={16} /> {soldeCoins === null ? "…" : formatCoins(soldeCoins)} Coins
+              </span>
+              <span className="flex items-center gap-1.5 text-[#f6e27a]">
+                <IconeTrait nom="etoile" taille={16} /> {pointsCommuns} Points
+              </span>
+              {parEquipe && mission && (mission.faite
+                ? <span className="inline-flex items-center gap-1"><IconeTrait nom="coche" taille={15} /> Mission du jour faite (+10 Points)</span>
+                : <span className="inline-flex items-center gap-1"><IconeTrait nom="cible" taille={15} /> Mission : ouvre un booster (+{mission.points} Points)</span>)}
+            </p>
+          )}
+          {connecte === false && (
+            <Link href="/inscription" className="cc-bouton mt-2 inline-flex min-h-11 items-center rounded-full bg-primary px-6 py-2.5 font-semibold text-on-primary">
+              Créer un compte pour ouvrir des packs
+            </Link>
+          )}
         </div>
-      )}
+      </div>
+
       {connecte && (
-        <p className="mt-3 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[#f6e27a]">
-          <IconeTrait nom="etoile" taille={16} />
-          {pointsCommuns} Points
-          {mission && (mission.faite
-            ? <span className="inline-flex items-center gap-1">· <IconeTrait nom="coche" taille={15} /> Mission du jour faite (+10 Points)</span>
-            : <span className="inline-flex items-center gap-1">· <IconeTrait nom="cible" taille={15} /> Mission du jour : ouvre un booster (+{mission.points} Points)</span>)}
-        </p>
+        <>
+          {parEquipe && (
+            <button type="button" disabled={packsRestants <= 0}
+              onClick={() => demanderOuverture({ type: "album", quantite: 1, payerCoins: false })}
+              className="cc-bouton mt-4 min-h-11 w-full rounded-full bg-primary px-8 py-3 font-semibold text-on-primary disabled:opacity-40 sm:w-auto">
+              Ouvrir ×1 — stock ({packsRestants} disponible{packsRestants > 1 ? "s" : ""})
+            </button>
+          )}
+          <p className="mt-4 text-sm font-bold">Ouvrir en Coins — sachet {album.nom}</p>
+          <div className="mt-2">{boutonsQuantites("album")}</div>
+
+          <div className="mt-5 flex gap-4 border-t border-white/10 pt-5">
+            <div className="w-20 shrink-0 sm:w-24"><SachetPack design={designPremium} /></div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-display text-lg font-bold">Pack Premium</h3>
+              <p className="text-sm text-muted">Le pack commun : toutes les cartes de tous les albums actifs, 5 cartes par pack.</p>
+              <div className="mt-2">{boutonsQuantites("premium")}</div>
+            </div>
+          </div>
+          {blocConfirmation}
+        </>
       )}
-      {connecte ? (
-        <button onClick={pack} disabled={packsRestants <= 0}
-          className="cc-bouton mt-4 min-h-11 w-full rounded-full bg-primary px-8 py-3 font-semibold text-on-primary disabled:opacity-40 sm:w-auto">
-          Ouvrir un booster ({packsRestants} disponible{packsRestants > 1 ? "s" : ""})
-        </button>
-      ) : connecte === false ? (
-        <Link href="/inscription" className="cc-bouton mt-4 inline-flex min-h-11 items-center rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
-          Créer un compte pour ouvrir des boosters
-        </Link>
-      ) : null}
-      {connecte && packOffert && <PackOffert offerts={packOffert.boostersParAlbum?.[album.id]?.restants ?? 0} prochain={packOffert.prochainResetBoosters ?? null} onPret={charger} />}
-      {message && <p className={`mt-3 text-sm font-semibold ${message.startsWith("+") || message.startsWith("Club") ? "text-primary-bright" : "text-red-400"}`}>{message}</p>}
-    </div>
-  ) : (
-    <div className="cc-bloc mt-6 rounded-[var(--radius-card)] bg-surface p-6 text-center ring-1 ring-primary/40">
-      <IconeTrait nom={ICONES_ALBUM[album.id] ?? "album"} taille={36} className="mx-auto text-primary-bright" />
-      <h2 className="mt-2 font-display text-2xl font-bold">Album {album.nom}</h2>
-      <p className="mt-1 text-sm text-muted">
-        {album.id === "icones"
-          ? "Les légendes du football : une carte Icône peut tomber dans n'importe quel pack, à n'importe quelle position (1 pack sur 25) !"
-          : album.id === "stars-signees"
-          ? "Le meilleur joueur de chaque club, en carte sobre signée à l'or : une Star signée peut tomber dans n'importe quel pack (1 pack sur 15)."
-          : "Les entraîneurs des 36 clubs : une carte Coach peut tomber dans n'importe quel pack (1 pack sur 10)."}
-      </p>
-      <Link href="/albums/ligue-des-champions" className="cc-bouton mt-4 inline-flex min-h-11 items-center rounded-full bg-primary px-8 py-3 font-semibold text-on-primary">
-        Ouvrir des packs Ligue des champions
-      </Link>
+      {connecte && parEquipe && packOffert && <PackOffert offerts={packOffert.boostersParAlbum?.[album.id]?.restants ?? 0} prochain={packOffert.prochainResetBoosters ?? null} onPret={charger} />}
+      {message && <p className={`mt-3 text-sm font-semibold ${message.startsWith("+") || message.startsWith("-") || message.startsWith("Club") ? "text-primary-bright" : "text-red-400"}`}>{message}</p>}
     </div>
   );
 
@@ -252,9 +356,17 @@ export default function AlbumPage({ id }: { id: string }) {
           <div className="h-full origin-left bg-primary transition-transform" style={{ transform: `scaleX(${pct / 100})` }} />
         </div>
 
-        {packOuvert > 0 && <OuverturePackModele key={packOuvert} albumNom={album.nom} onDecoupe={decouper}
-          onFermer={() => setPackOuvert(0)}
-          onAutrePack={packsRestants > 0 ? () => setPackOuvert(k => k + 1) : undefined} />}
+        {packOuvert > 0 && choixOuvert && (
+          <OuverturePackModele key={packOuvert}
+            albumNom={choixOuvert.type === "premium" ? "Pack Premium" : album.nom}
+            albumId={choixOuvert.type === "premium" ? "premium" : album.id}
+            quantite={choixOuvert.quantite} onDecoupe={decouper}
+            onFermer={() => setPackOuvert(0)}
+            onAutrePack={!choixOuvert.payerCoins
+              ? (packsRestants > 0 ? () => lancerOuverture({ type: "album", quantite: 1, payerCoins: false }) : undefined)
+              : () => { const c = choixOuvert!; setPackOuvert(0);
+                  setConfirmation({ type: c.type, quantite: c.quantite, payerCoins: true }); }} />
+        )}
 
         {parEquipe && !clubChoisi ? (
           <>
