@@ -7,6 +7,7 @@ import { LOGO_CC } from "@/components/Logo";
 import type { InfoJoueur } from "@/lib/infos-joueurs";import { logoClub } from "@/lib/logos-clubs";
 import { SONS_PACK_B64 } from "@/lib/sons-pack-data";
 import { designPack } from "@/lib/designs-pack";
+import { emblemePackUrl } from "@/lib/embleme-pack";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
@@ -268,78 +269,210 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
       if (annule) return;
       setDosUrl(dosCarteUrl(dust));
       const design = designPack(albumId);
+      const embleme = await chargerImg(emblemePackUrl(design)).catch(() => null);
+      if (annule) return;
+      // Texture du sachet premium (Matteo 2026-12-30) : mêmes paramètres
+      // et même emblème SVG dessiné maison que le sachet DOM — dégradés
+      // aux couleurs de la compétition, halo, motif foil, cadre gravé,
+      // emblème héros au centre, nom de la ligue en typographie métal.
+      // Face : marque CC en haut. Dos : emblème en filigrane, CC central
+      // sous la soudure, nom en bas, lisible à l'endroit.
       const art = (front: boolean, kind: string) => {
         const [c, g] = cv(TW, TH); const col = kind === "color";
-        g.fillStyle = col ? "#0d0c0a" : kind === "mr" ? "rgb(0,120,150)" : "#808080";
+        g.fillStyle = col ? design.fond2 : kind === "mr" ? "rgb(0,150,88)" : "#808080";
         g.fillRect(0, 0, TW, TH);
-        let rnd = ((s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
-        if (col) { const q = g.createLinearGradient(0, 0, TW, TH);
-          q.addColorStop(0, design.fond1); q.addColorStop(0.5, design.fond2); q.addColorStop(1, design.fond1);
-          g.fillStyle = q; g.fillRect(0, 0, TW, TH); }
+        const rnd = ((s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+        if (col) {
+          const q = g.createLinearGradient(0, 0, TW * 0.4, TH);
+          q.addColorStop(0, design.fond1); q.addColorStop(0.52, design.fond2); q.addColorStop(1, design.fond1);
+          g.fillStyle = q; g.fillRect(0, 0, TW, TH);
+          const halo = g.createRadialGradient(TW / 2, TH * 0.42, 60, TW / 2, TH * 0.42, 660);
+          halo.addColorStop(0, design.eclat); halo.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = halo; g.fillRect(0, 0, TW, TH);
+          if (design.premium) { const voile = g.createLinearGradient(0, 0, TW, TH);
+            ["rgba(255,90,90,.12)", "rgba(255,190,90,.09)", "rgba(255,240,150,.07)",
+             "rgba(140,230,160,.09)", "rgba(120,190,255,.12)", "rgba(190,150,255,.12)"]
+              .forEach((col2, i, a) => voile.addColorStop(i / (a.length - 1), col2));
+            g.fillStyle = voile; g.fillRect(0, 0, TW, TH); }
+        }
+        // Brossage foil vertical, teinté aux couleurs de la ligue.
         for (let i = 0; i < 2600; i++) { const x = rnd() * TW, y = rnd() * TH;
-          g.strokeStyle = col ? `rgba(212,175,85,${rnd() * 0.07})`
+          g.strokeStyle = col ? (i % 3 ? `rgba(255,255,255,${rnd() * 0.05})` : `${design.accent}${"14"}`)
             : kind === "mr" ? `rgba(0,${70 + rnd() * 110},150,.5)` : "rgba(255,255,255,.03)";
           g.lineWidth = 1 + rnd(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2, y + 40 + rnd() * 130); g.stroke(); }
         const gold = col ? goldGrad(g, 0, 200, TW, 1500) : kind === "mr" ? "rgb(0,62,255)" : "#c4c4c4";
-        // Poussière d'or du modèle.
+        // Poussière d'or du modèle, en voile (les couleurs de la ligue
+        // restent dominantes, contrairement à l'ancien fond noir/or).
         if (col) { const k = Math.max(TW / dust.width, TH / dust.height); g.save();
+          g.globalAlpha = 0.42;
           if (!front) { g.translate(TW, 0); g.scale(-1, 1); }
           g.drawImage(dust, (TW - dust.width * k) / 2, (TH - dust.height * k) / 2, dust.width * k, dust.height * k);
           g.restore(); }
         else if (kind === "bump") { g.globalAlpha = 0.35; g.filter = "grayscale(1)"; g.drawImage(dust, 0, 0, TW, TH); g.globalAlpha = 1; g.filter = "none"; }
-        if (col && front) { // Motif de l'album (sachet commun paramétré)
-          g.save(); g.globalAlpha = 0.5; g.fillStyle = design.accent; g.strokeStyle = design.accent;
-          let mr = ((q2: number) => () => (q2 = (q2 * 16807) % 2147483647) / 2147483647)(31);
+        if (col) { // Motif foil de l'album, face et dos
+          g.save(); g.fillStyle = design.accent; g.strokeStyle = design.accent;
+          const mr = ((q2: number) => () => (q2 = (q2 * 16807) % 2147483647) / 2147483647)(31);
           if (design.motif === "terrain") {
-            g.lineWidth = 3; g.globalAlpha = 0.28;
-            g.beginPath(); g.arc(TW / 2, TH * 0.47, 330, 0, Math.PI * 2); g.stroke();
-            g.beginPath(); g.moveTo(0, TH * 0.47); g.lineTo(TW, TH * 0.47); g.stroke();
+            g.lineWidth = 4; g.globalAlpha = 0.26;
+            g.beginPath(); g.arc(TW / 2, TH * 0.44, 360, 0, Math.PI * 2); g.stroke();
+            g.beginPath(); g.moveTo(0, TH * 0.44); g.lineTo(TW, TH * 0.44); g.stroke();
+            g.strokeRect(TW / 2 - 190, TH - 330, 380, 330); g.strokeRect(TW / 2 - 190, 0, 380, 260);
+          } else if (design.motif === "rayures") {
+            for (let i = 0; i < 7; i++) { g.globalAlpha = 0.13;
+              g.fillStyle = i % 2 ? design.accent2 : design.accent;
+              g.fillRect(70 + i * 140, 0, 58, TH); }
+          } else if (design.motif === "diagonale") {
+            for (let i = 0; i < 6; i++) { g.globalAlpha = i % 2 ? 0.3 : 0.15;
+              g.strokeStyle = i % 2 ? design.accent2 : design.accent; g.lineWidth = i % 2 ? 10 : 64;
+              g.beginPath(); g.moveTo(-420 + i * 270, TH); g.lineTo(430 + i * 270, 0); g.stroke(); }
+          } else if (design.motif === "arcs") {
+            [360, 540, 720, 900].forEach((r, i) => { g.globalAlpha = 0.32 - i * 0.06;
+              g.strokeStyle = i % 2 ? design.accent2 : design.accent; g.lineWidth = 14;
+              g.beginPath(); g.arc(TW / 2, TH * 0.8, r, Math.PI, 2 * Math.PI); g.stroke(); });
           } else {
-            // Premium : étoiles arc-en-ciel discrètes + voile diagonal.
             const palette = ["#f3d577", "#ff9d9d", "#ffc98a", "#a8e6a1", "#9fd8ff", "#c9b8ff"];
-            if (design.premium) { const voile = g.createLinearGradient(0, 0, TW, TH);
-              ["rgba(255,90,90,.10)", "rgba(255,190,90,.08)", "rgba(255,240,150,.06)",
-               "rgba(140,230,160,.08)", "rgba(120,190,255,.10)", "rgba(190,150,255,.10)"]
-                .forEach((col2, i, a) => voile.addColorStop(i / (a.length - 1), col2));
-              g.globalAlpha = 1; g.fillStyle = voile; g.fillRect(0, 0, TW, TH); }
-            for (let i = 0; i < 90; i++) { const x = mr() * TW, y = TH * 0.1 + mr() * TH * 0.8, r = 3 + mr() * 9;
-              if (design.premium) g.fillStyle = palette[i % palette.length];
-              g.globalAlpha = 0.16 + mr() * 0.4; g.beginPath();
+            for (let i = 0; i < 110; i++) { const x = mr() * TW, y = TH * 0.08 + mr() * TH * 0.84, r = 3 + mr() * 10;
+              g.fillStyle = design.premium ? palette[i % palette.length] : i % 3 === 0 ? design.accent2 : design.accent;
+              g.globalAlpha = 0.14 + mr() * 0.38; g.beginPath();
               g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.55, y - r * 0.55); g.lineTo(x + r * 2, y);
               g.lineTo(x + r * 0.55, y + r * 0.55); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.55, y + r * 0.55);
               g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.55, y - r * 0.55); g.closePath(); g.fill(); }
+            if (design.motif === "signature") { g.globalAlpha = 0.75; g.strokeStyle = design.accent;
+              g.lineWidth = 7; g.lineCap = "round"; g.beginPath();
+              g.moveTo(150, TH * 0.7); g.bezierCurveTo(300, TH * 0.62, 380, TH * 0.74, 500, TH * 0.66);
+              g.bezierCurveTo(610, TH * 0.59, 680, TH * 0.72, 790, TH * 0.65);
+              g.bezierCurveTo(850, TH * 0.61, 880, TH * 0.66, 900, TH * 0.63); g.stroke(); }
           }
           g.restore(); }
-        if (col) { const q = g.createRadialGradient(TW / 2, TH * 0.47, 80, TW / 2, TH * 0.47, 560);
-          q.addColorStop(0, "rgba(5,4,3,.7)"); q.addColorStop(0.6, "rgba(5,4,3,.49)"); q.addColorStop(1, "rgba(5,4,3,0)");
-          g.fillStyle = q; g.fillRect(0, 0, TW, TH); }
+        if (col) { // Reflets foil diagonaux + soudures latérales
+          for (const [x0, w, al] of [[180, 300, 0.16], [760, 150, 0.1]] as const) {
+            const band = g.createLinearGradient(x0, 0, x0 + w, TH * 0.35);
+            band.addColorStop(0, "rgba(255,255,255,0)"); band.addColorStop(0.5, `rgba(255,255,255,${al})`);
+            band.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = band;
+            g.save(); g.translate(x0 + w / 2, TH / 2); g.rotate(0.32);
+            g.fillRect(-w / 2, -TH * 0.75, w, TH * 1.5); g.restore(); }
+          for (const cote of [0, 1]) { const x0 = cote ? TW - 46 : 0;
+            const seal = g.createLinearGradient(x0, 0, x0 + 46, 0);
+            seal.addColorStop(0, cote ? "rgba(0,0,0,.28)" : "rgba(0,0,0,.55)");
+            seal.addColorStop(0.55, "rgba(255,255,255,.14)");
+            seal.addColorStop(1, cote ? "rgba(0,0,0,.55)" : "rgba(0,0,0,.28)");
+            g.fillStyle = seal; g.fillRect(x0, 0, 46, TH); }
+        }
+        // Cadre intérieur gravé double filet + losanges aux coins.
+        const cadre = (inset: number, style: string | CanvasGradient, lw: number) => {
+          g.strokeStyle = style; g.lineWidth = lw;
+          g.beginPath(); g.roundRect(inset, TH * 0.102 + inset * 0.4, TW - inset * 2, TH * 0.796 - inset * 0.8, 44); g.stroke(); };
+        if (col) { cadre(58, `${design.accent}8c`, 3); cadre(76, `${design.accent2}59`, 2); }
+        else cadre(58, gold, 3);
+        // Contenu face et dos : même sens de dessin, le plan dos
+        // retourné (rotation Y) se lit à l'endroit une fois le pack
+        // tourné — vérifié sur capture, aucun texte en miroir.
+        g.save();
         g.textAlign = "center"; g.textBaseline = "middle";
-        if (front && col && logo) {
-          // Vrai logo CC de l'app, centré.
-          const lh = 760, lw = lh * (logo.width / logo.height);
-          g.save(); g.beginPath(); g.roundRect(TW / 2 - lw / 2, TH * 0.47 - lh / 2, lw, lh, 60); g.clip();
-          g.drawImage(logo, TW / 2 - lw / 2, TH * 0.47 - lh / 2, lw, lh); g.restore();
-        } else if (front && !logo) {
-          g.fillStyle = gold; g.font = "700 620px Garamond, serif";
-          g.fillText("C", TW / 2 - 95, TH * 0.47 - 70); g.fillText("C", TW / 2 + 105, TH * 0.47 + 100);
+        const espacement = (px: number) => {
+          try { (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${px}px`; } catch { /* Safari */ } };
+        const emblemeTeinte = (couleur: string) => {
+          if (!embleme) return null;
+          const [tc, tg] = cv(720, 720);
+          tg.drawImage(embleme, 0, 0, 720, 720);
+          tg.globalCompositeOperation = "source-in"; tg.fillStyle = couleur; tg.fillRect(0, 0, 720, 720);
+          return tc; };
+        const dessinerEmbleme = (cx: number, cy: number, taille: number, alpha: number) => {
+          if (!embleme) return;
+          g.save(); g.globalAlpha = alpha;
+          if (col) g.drawImage(embleme, cx - taille / 2, cy - taille / 2, taille, taille);
+          else { const t = emblemeTeinte(kind === "mr" ? "rgb(0,62,255)" : "#d8d8d8");
+            if (t) g.drawImage(t, cx - taille / 2, cy - taille / 2, taille, taille); }
+          g.restore(); };
+        const nomMetal = (cy: number, tailleMax: number) => {
+          const lignes = design.lignes.map(l => l.toUpperCase());
+          let taille = tailleMax;
+          g.font = `900 ${taille}px Arial, Helvetica, sans-serif`; espacement(3);
+          const largeur = Math.max(...lignes.map(l => g.measureText(l).width));
+          if (largeur > 840) { taille = Math.floor(taille * 840 / largeur);
+            g.font = `900 ${taille}px Arial, Helvetica, sans-serif`; }
+          const pas = taille * 1.08, y0 = cy - (pas * (lignes.length - 1)) / 2;
+          lignes.forEach((l, i) => {
+            const y = y0 + i * pas;
+            if (col) { const grad = g.createLinearGradient(0, y - taille / 2, 0, y + taille / 2);
+              grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.52, design.accent); grad.addColorStop(0.92, design.accent2);
+              g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 10; g.shadowOffsetY = 5;
+              g.fillStyle = grad; } else g.fillStyle = gold;
+            g.fillText(l, TW / 2, y); g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0; });
+          return taille; };
+        const separateur = (y: number) => {
+          if (!col) return;
+          for (const cote of [-1, 1]) { const grad = g.createLinearGradient(TW / 2, y, TW / 2 + cote * 300, y);
+            grad.addColorStop(0, design.accent); grad.addColorStop(1, "rgba(0,0,0,0)");
+            g.fillStyle = grad; g.fillRect(cote < 0 ? TW / 2 - 300 : TW / 2, y - 2, 300, 4); }
+          g.save(); g.translate(TW / 2, y); g.rotate(Math.PI / 4);
+          g.fillStyle = design.accent2; g.fillRect(-11, -11, 22, 22); g.restore(); };
+        const pilule = (y: number, texte: string) => {
+          g.font = "800 38px Arial, Helvetica, sans-serif"; espacement(6);
+          const w = g.measureText(texte).width + 84;
+          g.beginPath(); g.roundRect(TW / 2 - w / 2, y - 36, w, 72, 36);
+          if (col) { g.fillStyle = "rgba(0,0,0,.55)"; g.fill();
+            g.strokeStyle = `${design.accent}b3`; g.lineWidth = 2.5; g.stroke();
+            g.fillStyle = "#ffffff"; } else { g.strokeStyle = gold; g.lineWidth = 3; g.stroke(); g.fillStyle = gold; }
+          g.fillText(texte, TW / 2, y + 2); espacement(0); };
+        if (front) {
+          if (kind === "mr") { g.fillStyle = "rgb(0,235,0)"; g.beginPath();
+            g.roundRect(TW / 2 - 80, 252, 160, 216, 26); g.fill(); }
+          if (col && logo) { const lh = 216, lw = lh * (logo.width / logo.height);
+            g.save(); g.beginPath(); g.roundRect(TW / 2 - lw / 2, 252, lw, lh, 26); g.clip();
+            g.drawImage(logo, TW / 2 - lw / 2, 252, lw, lh); g.restore();
+            g.strokeStyle = "rgba(212,175,55,.75)"; g.lineWidth = 3;
+            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 252, lw, lh, 26); g.stroke(); }
+          if (col) { g.font = "700 35px Arial, Helvetica, sans-serif"; espacement(13);
+            g.fillStyle = "rgba(255,255,255,.82)"; g.fillText("CARDS COLLECTOR", TW / 2 + 6, 522); espacement(0); }
+          dessinerEmbleme(TW / 2, 884, 640, 1);
+          separateur(1246);
+          nomMetal(design.lignes.length > 1 ? 1378 : 1346, 118);
+          if (col) { g.font = "600 41px Arial, Helvetica, sans-serif"; espacement(1);
+            g.fillStyle = design.accent; g.fillText(design.accroche, TW / 2, 1548); espacement(0); }
+          pilule(1664, design.premium ? "TOUTES LES CARTES" : "5 CARTES · BOOSTER");
+        } else {
+          dessinerEmbleme(TW / 2, 856, 840, col ? 0.2 : 0.5);
+          if (kind === "mr") { g.fillStyle = "rgb(0,235,0)"; g.beginPath();
+            g.roundRect(TW / 2 - 175, 856 - 270, 350, 540, 52); g.fill(); }
+          if (col && logo) { const lh = 540, lw = lh * (logo.width / logo.height);
+            g.save(); g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 42; g.shadowOffsetY = 16;
+            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 856 - lh / 2, lw, lh, 52); g.clip();
+            g.drawImage(logo, TW / 2 - lw / 2, 856 - lh / 2, lw, lh); g.restore();
+            g.strokeStyle = "rgba(212,175,55,.8)"; g.lineWidth = 4;
+            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 856 - lh / 2, lw, lh, 52); g.stroke(); }
+          separateur(1246);
+          nomMetal(design.lignes.length > 1 ? 1378 : 1346, 104);
+          pilule(1664, design.premium ? "TOUTES LES CARTES" : "5 CARTES · BOOSTER");
         }
-        if (front && col) { const y = TH * 0.83, h = g.createLinearGradient(0, y - 75, 0, y + 75);
-          h.addColorStop(0, "rgba(6,5,3,0)"); h.addColorStop(0.3, "rgba(6,5,3,.94)");
-          h.addColorStop(0.7, "rgba(6,5,3,.94)"); h.addColorStop(1, "rgba(6,5,3,0)");
-          g.fillStyle = h; g.fillRect(0, y - 75, TW, 150); }
-        if (front) { g.font = "700 46px Garamond, serif"; g.fillStyle = gold;
-          try { (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "12px"; } catch { /* Safari */ }
-          g.fillText(albumNom.toUpperCase(), TW / 2, TH * 0.83);
-          if (col) { g.font = "600 34px Garamond, serif"; g.fillStyle = design.accent;
-            g.fillText(design.accroche, TW / 2, TH * 0.83 + 62); } }
+        g.restore();
+        // Sertissages métal haut/bas, nervures fines, liseré lumineux.
         for (const [y0, y1] of [[0, TH * 0.085], [TH * 0.915, TH]] as const) {
-          g.fillStyle = col ? goldGrad(g, 0, y0, TW, y1) : gold; g.fillRect(0, y0, TW, y1 - y0);
-          for (let x = 0; x < TW; x += 20) {
-            g.fillStyle = col ? "rgba(40,25,0,.45)" : kind === "bump" ? "#202020" : "rgb(0,110,255)";
-            g.fillRect(x, y0, 9, y1 - y0);
-            if (kind === "bump") { g.fillStyle = "#fff"; g.fillRect(x + 9, y0, 7, y1 - y0); }
+          if (col) { const grad = g.createLinearGradient(0, y0, 0, y1);
+            const haut = y0 === 0;
+            grad.addColorStop(0, haut ? "#fff3c4" : "rgba(0,0,0,.55)");
+            grad.addColorStop(haut ? 0.24 : 0.45, design.accent2);
+            grad.addColorStop(haut ? 0.55 : 0.68, "#a97e22");
+            grad.addColorStop(haut ? 0.88 : 0.94, design.accent);
+            grad.addColorStop(1, haut ? "rgba(0,0,0,.55)" : "#fff3c4");
+            g.fillStyle = grad; } else g.fillStyle = gold;
+          g.fillRect(0, y0, TW, y1 - y0);
+          for (let x = 0; x < TW; x += 18) {
+            g.fillStyle = col ? "rgba(30,18,0,.42)" : kind === "bump" ? "#202020" : "rgb(0,110,255)";
+            g.fillRect(x, y0, 7, y1 - y0);
+            if (col) { g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(x + 7, y0, 3, y1 - y0); }
+            if (kind === "bump") { g.fillStyle = "#fff"; g.fillRect(x + 7, y0, 6, y1 - y0); }
           }
+          if (col) { g.fillStyle = "rgba(255,248,214,.8)";
+            g.fillRect(0, y0 === 0 ? y1 - 3 : y0, TW, 3); }
         }
+        if (col && design.premium) {
+          const arc = g.createLinearGradient(0, 0, TW, 0);
+          ["#ff8a8a", "#ffc98a", "#fff3a6", "#a8e6a1", "#9fd8ff", "#c9b8ff"]
+            .forEach((col2, i, a) => arc.addColorStop(i / (a.length - 1), col2));
+          g.fillStyle = arc; g.globalAlpha = 0.85;
+          g.fillRect(0, TH * 0.085, TW, 7); g.fillRect(0, TH * 0.915 - 7, TW, 7);
+          g.globalAlpha = 1; }
         return c;
       };
       const alphaTeeth = () => { const [c, g] = cv(TW, TH); g.fillStyle = "#000"; g.fillRect(0, 0, TW, TH);

@@ -1,17 +1,30 @@
-// Designs de pack (Matteo, 2026-12-30) — meilleure solution retenue :
-// UN seul système de sachet commun, paramétré par album (couleurs,
-// motif, emblème, nom, accroche), plutôt qu'un modèle séparé par album.
-// Le même design habille le carrousel de l'accueil (SachetPack) et la
+// Designs de pack (Matteo, 2026-12-30) — UN seul système de sachet
+// commun, paramétré par album (dégradés aux couleurs de la compétition,
+// emblème SVG dessiné maison, motif foil, nom en typographie premium),
+// plutôt qu'un modèle séparé par album. Le même design habille le
+// carrousel de l'accueil, la boutique, la page album (SachetPack) et la
 // texture du sachet 3D d'ouverture (OuverturePackModele) : ajouter un
 // album = ajouter une ligne ici, aucun nouveau modèle à maintenir.
+// Aucun logo officiel copié : emblèmes originaux (embleme-pack.ts),
+// drapeaux flag-icons existants, nom de la ligue en toutes lettres.
+export type EmblemePack =
+  | "premium" | "etoiles-europe" | "hexagone" | "couronne" | "flamme"
+  | "bouclier" | "sprint" | "orbites" | "anneaux" | "globe" | "continent"
+  | "laurier-etoile" | "carte-signee" | "tactique" | "stade" | "sphère-or";
+
 export interface DesignPack {
   albumId: string;
   nom: string;
+  lignes: string[]; // nom découpé pour la typographie du sachet
   accroche: string;
-  fond1: string; // haut du sachet
-  fond2: string; // bas du sachet
-  accent: string; // liserés, motif, badge
-  motif: "etoiles" | "rayures" | "laurier" | "signature" | "terrain" | "continents";
+  fond1: string; // haut du sachet (couleur de la compétition, profonde)
+  fond2: string; // bas du sachet, presque noir teinté
+  accent: string; // couleur signature de la ligue (emblème, motif, liserés)
+  accent2: string; // second ton du métal / du foil (souvent l'or maison)
+  eclat: string; // halo lumineux derrière l'emblème (rgba)
+  motif: "etoiles" | "rayures" | "laurier" | "signature" | "terrain" | "continents" | "diagonale" | "arcs";
+  embleme: EmblemePack;
+  continent?: "afrique" | "amerique" | "asie" | "oceanie";
   statut: "disponible" | "bientot";
   premium?: boolean; // pack commun toutes cartes : noir/or + arc-en-ciel discret
 }
@@ -29,54 +42,106 @@ export const prixPack = (premium: boolean, quantite: QuantitePack): number =>
 export const formatCoins = (n: number): string => n.toLocaleString("fr-FR");
 
 export const DESIGNS_PACK: DesignPack[] = [
-  { albumId: "premium", nom: "Pack Premium",
+  { albumId: "premium", nom: "Pack Premium", lignes: ["Pack", "Premium"],
     accroche: "Toutes les cartes, tous les albums",
-    fond1: "#171208", fond2: "#050403", accent: "#f3d577",
-    motif: "etoiles", statut: "disponible", premium: true },
-  { albumId: "ligue-des-champions", nom: "Ligue des champions",
+    fond1: "#1d1608", fond2: "#050403", accent: "#f3d577", accent2: "#fff3c4",
+    eclat: "rgba(243,213,119,0.4)",
+    motif: "etoiles", embleme: "premium", statut: "disponible", premium: true },
+  { albumId: "ligue-des-champions", nom: "Ligue des champions", lignes: ["Ligue des", "Champions"],
     accroche: "36 clubs, les soirées européennes",
-    fond1: "#0a1e4a", fond2: "#050914", accent: "#d4af37",
-    motif: "etoiles", statut: "disponible" },
-  { albumId: "ligue-1", nom: "Ligue 1",
+    fond1: "#0a2a6e", fond2: "#03091f", accent: "#9cc4ff", accent2: "#d4af37",
+    eclat: "rgba(90,150,255,0.45)",
+    motif: "etoiles", embleme: "etoiles-europe", statut: "disponible" },
+  { albumId: "ligue-1", nom: "Ligue 1", lignes: ["Ligue 1"],
     accroche: "18 clubs, le championnat de France",
-    fond1: "#123a24", fond2: "#06130b", accent: "#f6e27a",
-    motif: "terrain", statut: "disponible" },
-  { albumId: "icones", nom: "Icônes",
+    fond1: "#0a2342", fond2: "#030d1c", accent: "#2fe6a8", accent2: "#d4af37",
+    eclat: "rgba(47,230,168,0.32)",
+    motif: "terrain", embleme: "hexagone", statut: "disponible" },
+  { albumId: "icones", nom: "Icônes", lignes: ["Icônes"],
     accroche: "Les légendes éternelles",
-    fond1: "#1c1708", fond2: "#070605", accent: "#f3d577",
-    motif: "laurier", statut: "disponible" },
-  { albumId: "stars-signees", nom: "Stars signées",
+    fond1: "#211a08", fond2: "#070605", accent: "#f3d577", accent2: "#fff3c4",
+    eclat: "rgba(243,213,119,0.38)",
+    motif: "laurier", embleme: "laurier-etoile", statut: "disponible" },
+  { albumId: "stars-signees", nom: "Stars signées", lignes: ["Stars", "Signées"],
     accroche: "La star de chaque club, signée or",
-    fond1: "#2a1030", fond2: "#0d0512", accent: "#e7c25c",
-    motif: "signature", statut: "disponible" },
-  { albumId: "coachs", nom: "Coachs",
+    fond1: "#341243", fond2: "#0d0512", accent: "#e7c25c", accent2: "#c9b8ff",
+    eclat: "rgba(190,150,255,0.36)",
+    motif: "signature", embleme: "carte-signee", statut: "disponible" },
+  { albumId: "coachs", nom: "Coachs", lignes: ["Coachs"],
     accroche: "Les stratèges du banc",
-    fond1: "#10262e", fond2: "#050d10", accent: "#d4af37",
-    motif: "terrain", statut: "disponible" },
-  { albumId: "ligue-europa", nom: "Ligue Europa",
+    fond1: "#12303a", fond2: "#050d10", accent: "#d4af37", accent2: "#7fd4c1",
+    eclat: "rgba(127,212,193,0.3)",
+    motif: "terrain", embleme: "tactique", statut: "disponible" },
+  { albumId: "ligue-europa", nom: "Ligue Europa", lignes: ["Ligue", "Europa"],
     accroche: "Les jeudis européens arrivent",
-    fond1: "#3a1c05", fond2: "#140a02", accent: "#f0a13c",
-    motif: "etoiles", statut: "bientot" },
-  { albumId: "coupe-du-monde", nom: "Coupe du Monde",
+    fond1: "#4a2406", fond2: "#170b02", accent: "#ff9a3c", accent2: "#d4af37",
+    eclat: "rgba(255,138,60,0.4)",
+    motif: "etoiles", embleme: "orbites", statut: "bientot" },
+  { albumId: "ligue-conference", nom: "Ligue Conférence", lignes: ["Ligue", "Conférence"],
+    accroche: "Le tour d'Europe des clubs",
+    fond1: "#07301e", fond2: "#02120a", accent: "#2fe6a8", accent2: "#d4af37",
+    eclat: "rgba(47,230,168,0.34)",
+    motif: "arcs", embleme: "anneaux", statut: "bientot" },
+  { albumId: "premier-league", nom: "Premier League", lignes: ["Premier", "League"],
+    accroche: "Le championnat d'Angleterre",
+    fond1: "#34105e", fond2: "#12041f", accent: "#ff2e7e", accent2: "#04d8e8",
+    eclat: "rgba(255,46,126,0.36)",
+    motif: "diagonale", embleme: "couronne", statut: "bientot" },
+  { albumId: "liga", nom: "Liga", lignes: ["Liga"],
+    accroche: "Le championnat d'Espagne",
+    fond1: "#4d0d0d", fond2: "#180404", accent: "#ff5a3c", accent2: "#ffb03c",
+    eclat: "rgba(255,90,60,0.4)",
+    motif: "diagonale", embleme: "flamme", statut: "bientot" },
+  { albumId: "serie-a", nom: "Serie A", lignes: ["Serie A"],
+    accroche: "Le championnat d'Italie",
+    fond1: "#07264f", fond2: "#03101f", accent: "#2e9bff", accent2: "#37d67a",
+    eclat: "rgba(46,155,255,0.4)",
+    motif: "rayures", embleme: "bouclier", statut: "bientot" },
+  { albumId: "bundesliga", nom: "Bundesliga", lignes: ["Bundesliga"],
+    accroche: "Le championnat d'Allemagne",
+    fond1: "#38060a", fond2: "#140203", accent: "#ff3355", accent2: "#f6e27a",
+    eclat: "rgba(255,51,85,0.36)",
+    motif: "diagonale", embleme: "sprint", statut: "bientot" },
+  { albumId: "euro", nom: "Euro", lignes: ["Euro"],
+    accroche: "Le championnat d'Europe des nations",
+    fond1: "#0a2a5e", fond2: "#040f24", accent: "#ffd23c", accent2: "#35c4ff",
+    eclat: "rgba(53,196,255,0.38)",
+    motif: "arcs", embleme: "anneaux", statut: "bientot" },
+  { albumId: "coupe-du-monde", nom: "Coupe du Monde", lignes: ["Coupe du", "Monde"],
     accroche: "Le rendez-vous planétaire",
-    fond1: "#2e2405", fond2: "#100c02", accent: "#f6e27a",
-    motif: "continents", statut: "bientot" },
-  { albumId: "can", nom: "CAN",
+    fond1: "#0d3038", fond2: "#04141a", accent: "#f6e27a", accent2: "#35d0ba",
+    eclat: "rgba(246,226,122,0.36)",
+    motif: "continents", embleme: "globe", statut: "bientot" },
+  { albumId: "can", nom: "CAN", lignes: ["CAN"],
     accroche: "La fête du football africain",
-    fond1: "#12300f", fond2: "#060f04", accent: "#e7c25c",
-    motif: "continents", statut: "bientot" },
-  { albumId: "copa-america", nom: "Copa América",
+    fond1: "#16400f", fond2: "#060f04", accent: "#e7c25c", accent2: "#d64541",
+    eclat: "rgba(231,194,92,0.36)",
+    motif: "continents", embleme: "continent", continent: "afrique", statut: "bientot" },
+  { albumId: "copa-america", nom: "Copa América", lignes: ["Copa", "América"],
     accroche: "Le football sud-américain",
-    fond1: "#0d2a3a", fond2: "#04101a", accent: "#f3d577",
-    motif: "continents", statut: "bientot" },
-  { albumId: "coupe-asie", nom: "Coupe d'Asie",
+    fond1: "#0f3a52", fond2: "#04101a", accent: "#6fc3ff", accent2: "#f3d577",
+    eclat: "rgba(111,195,255,0.38)",
+    motif: "continents", embleme: "continent", continent: "amerique", statut: "bientot" },
+  { albumId: "coupe-asie", nom: "Coupe d'Asie", lignes: ["Coupe", "d'Asie"],
     accroche: "Le continent asiatique en jeu",
-    fond1: "#30102a", fond2: "#12040e", accent: "#e7c25c",
-    motif: "continents", statut: "bientot" },
-  { albumId: "coupe-oceanie", nom: "Coupe d'Océanie",
+    fond1: "#3d1230", fond2: "#12040e", accent: "#ff7a9c", accent2: "#e7c25c",
+    eclat: "rgba(255,122,156,0.34)",
+    motif: "continents", embleme: "continent", continent: "asie", statut: "bientot" },
+  { albumId: "coupe-oceanie", nom: "Coupe d'Océanie", lignes: ["Coupe", "d'Océanie"],
     accroche: "Les îles du Pacifique",
-    fond1: "#07303a", fond2: "#021014", accent: "#f6e27a",
-    motif: "continents", statut: "bientot" },
+    fond1: "#083a46", fond2: "#021014", accent: "#35d0ba", accent2: "#f6e27a",
+    eclat: "rgba(53,208,186,0.36)",
+    motif: "continents", embleme: "continent", continent: "oceanie", statut: "bientot" },
+  { albumId: "stades", nom: "Stades", lignes: ["Stades"],
+    accroche: "Les cathédrales du football",
+    fond1: "#1a2438", fond2: "#070a12", accent: "#d4af37", accent2: "#9cc4ff",
+    eclat: "rgba(156,196,255,0.32)",
+    motif: "arcs", embleme: "stade", statut: "bientot" },
+  { albumId: "ballon-dor", nom: "Ballon d'Or", lignes: ["Ballon", "d'Or"],
+    accroche: "Le meilleur joueur du monde",
+    fond1: "#241c08", fond2: "#0a0803", accent: "#f6e27a", accent2: "#fff3c4",
+    eclat: "rgba(246,226,122,0.42)",
+    motif: "etoiles", embleme: "sphère-or", statut: "bientot" },
 ];
 
 export const designPack = (albumId: string): DesignPack =>
