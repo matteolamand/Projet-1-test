@@ -36,11 +36,12 @@ export const estRare = (c: CarteTiree): boolean =>
 // liseré doré), glisse sur les pointillés (traînée, grain, vibration),
 // haut qui s'envole, lumières verticales blanches/or/noires (aucun rond,
 // aucun confetti). Ajout 2026-12-30 : ouverture x1/x5/x10 (5/25/50
-// cartes) et animation spéciale réservée aux cartes rares — aucune rare
-// = récap direct sans cartes une par une ni lumières spéciales ; rares =
-// elles seules face cachée (tension, tremblement, lumières, retournement
-// lent), ouvert par le dos = toutes face cachée en retournement simple
-// sans tension pour les non-rares, puis récap multi scrollable en grille
+// cartes). Toutes les cartes sortent une par une, triées bas -> haut :
+// appui ou glisser pour passer à la suivante, récap seulement après la
+// dernière. Animation spéciale réservée aux cartes rares, face cachée
+// (tension, tremblement, lumières, retournement lent) ; ouvert par le
+// dos = toutes face cachée en retournement simple sans tension pour les
+// non-rares, puis récap multi scrollable en grille
 // 3 colonnes mobile / 5 desktop avec compteurs. Le pack et les lumières
 // sont en Three.js comme le modèle ; les vraies cartes (design validé)
 // sont en DOM par-dessus pour garder photos et niveaux exacts.
@@ -143,8 +144,8 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
 }) {
   const [phase, setPhase] = useState<Phase>("home");
   const [cartes, setCartes] = useState<CarteTiree[]>([]);
-  // File des cartes montrées une par une (indices dans cartes) : les
-  // rares seules, ou toutes si le pack est ouvert par le dos.
+  // File des cartes montrées une par une (indices dans cartes) :
+  // toutes les cartes, triées bas -> haut, rares en dernier.
   const [file, setFile] = useState<number[]>([]);
   const [idx, setIdx] = useState(0);
   const [montrees, setMontrees] = useState<boolean[]>([]);
@@ -808,13 +809,14 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
       sleep(2500),
     ]);
     setCartes(triees);
-    // File une par une : aucune rare = récap direct ; rares = elles
-    // seules face cachée ; ouvert par le dos = toutes face cachée, les
-    // non-rares en retournement simple sans tension ni lumières.
-    const fileCartes = !aDesRares ? []
-      : e.fromBack ? triees.map((_, i) => i) : rares;
+    // File une par une : toutes les cartes, dans l'ordre trié. Les
+    // non-rares arrivent face visible (appui = suivante), les rares
+    // face cachée (appui = révélation, puis appui = suivante) ; ouvert
+    // par le dos = toutes face cachée, retournement simple sans
+    // tension ni lumières pour les non-rares.
+    const fileCartes = triees.map((_, i) => i);
     setFile(fileCartes);
-    setMontrees(triees.map(() => false));
+    setMontrees(triees.map(c => !e.fromBack && !estRare(c)));
     setIdx(0);
     // Durée minimale de la déchirure, déjà écoulée pendant l'appel
     // serveur : on ne rajoute que ce qui manque, jamais un temps mort.
@@ -896,8 +898,8 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     : phase === "idle" ? "Glisse horizontalement sur les pointillés pour l'ouvrir"
     : phase === "opening" ? ""
     : phase === "summary" ? `${cartes.length} cartes${nbRares ? ` · ${nbRares} rare${nbRares > 1 ? "s" : ""}` : ""}`
-    : carte && !montrees[indexCourant] ? (rare ? "Une carte rare brille… touche-la" : `Carte ${idx + 1} / ${file.length} · touche pour la retourner`)
-    : `Carte ${idx + 1} / ${file.length} · glisse vers le haut`);
+    : carte && !montrees[indexCourant] ? (rare ? `Carte ${idx + 1} / ${file.length} · une rare brille… touche-la` : `Carte ${idx + 1} / ${file.length} · touche pour la retourner`)
+    : `Carte ${idx + 1} / ${file.length} · touche pour la suivante`);
 
   const rendreCarte = (c: CarteTiree, grand = true) => (
     <CarteAlbum grand={grand} numero={c.numero} joueur={c.joueur} club={c.club} poste={c.poste}
