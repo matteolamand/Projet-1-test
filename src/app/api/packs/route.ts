@@ -14,6 +14,7 @@ import { BOOSTERS, NIVEAUX_CARTES, POINTS, SAISON_ACTUELLE,
 import { crediterCoins, debiterCoins } from "@/lib/coins-serveur";
 import { crediterClubComplete, crediterMissionJour, crediterPoints,
   estAlbumPoints, pointsDoublon, soldePoints } from "@/lib/points-serveur";
+import { badgesRarete } from "@/lib/rarete-sources";
 
 // Ouverture de sachets (Matteo 2026-12-30). Corps accepté :
 //   { album }                                            (historique)
@@ -196,6 +197,7 @@ export async function POST(req: Request) {
         }
         resultat.push({ ...carte, exemplaires: nombre, nouveau, niveauCarte,
           points, rare: estRare(carte, niveauCarte), packIndex,
+          badgesRarete: badgesRarete(carte.joueur, carte.info?.nomComplet),
           palier: `Niveau ${niveauCarte} — ${NIVEAUX_CARTES[niveauCarte - 1].nom}`,
           palierMonte: false });
         index++;

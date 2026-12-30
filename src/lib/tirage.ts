@@ -1,6 +1,7 @@
 import type { CarteAlbum } from "./cartes-ldc";
 import { BOOSTERS, categorieTirageCarte, estCarteRare, tirerCategorie,
   type QuantitePack, type TypePack } from "./config-jeu";
+import { estRareSemaine } from "./rarete-sources";
 
 // Tirage des sachets (étape 2, premium Matteo 2026-12-30) : chaque pack
 // = 5 cartes, chaque carte d'abord classée par catégorie selon les
@@ -72,10 +73,14 @@ export function tirerPacks(cartes: CarteTirage[], quantite: QuantitePack,
     tirerCartes(cartes, BOOSTERS.cartesParBooster, rng,
       { rareGarantie: !!garanties[i] }));
 }
-// Animation spéciale seulement si rare (voir estCarteRare, config-jeu).
-export const estRare = (carte: { categorieTirage?: string; album?: string },
+// Animation spéciale seulement si rare (voir estCarteRare, config-jeu),
+// ou si le joueur est dans l'équipe de la semaine L'Équipe en cours
+// (rarete-sources.ts) : badge temporaire daté, probabilité inchangée.
+export const estRare = (carte: { categorieTirage?: string; album?: string;
+    joueur?: string; info?: { nomComplet?: string } },
   niveau: number): boolean =>
-  estCarteRare(carte.categorieTirage ?? "effectif", niveau, carte.album);
+  estCarteRare(carte.categorieTirage ?? "effectif", niveau, carte.album)
+  || (!!carte.joueur && estRareSemaine(carte.joueur, carte.info?.nomComplet));
 
 // --- Idempotence forte des ouvertures (logique pure, testée) ---
 // Le client envoie une cleIdempotence par ouverture voulue. Le serveur

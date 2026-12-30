@@ -7,6 +7,10 @@ import {
   ALBUMS_RARETE, formaterPourcent, normaliserRecherche, rareteAlbum,
   type CategorieRarete,
 } from "@/lib/rarete";
+import {
+  BALLON_DOR_2026, ENTRAINEUR_SEMAINE, EQUIPE_SEMAINE, SOURCES_RARETE,
+  badgesRarete, titreBallonDor,
+} from "@/lib/rarete-sources";
 
 // Rareté et chances : les probabilités exactes du tirage, calculées depuis
 // config-jeu.ts (chances par catégorie) et les effectifs réels de chaque
@@ -103,6 +107,96 @@ export default function Rarete() {
               </p>
             </section>
 
+            {/* Ballon d'Or 2026 : catégories selon le classement officiel */}
+            <section className="mt-8" aria-label="Classement Ballon d'Or 2026">
+              <h2 className="font-display text-2xl font-black">Ballon d&apos;Or 2026</h2>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">
+                Cérémonie du {SOURCES_RARETE.ballonDor.ceremonie}. Le vainqueur est la
+                Légende Ballon d&apos;Or (dans le pool Icône, sans nouvelle probabilité),
+                les rangs 2 à 5 sont Icône, 6 à 10 Star, 11 à 29 Confirmé nominé.
+                C&apos;est un plancher : une carte déjà mieux classée dans son album
+                n&apos;est jamais rétrogradée, et les chances restent Icône 1 %,
+                Star 6 %, Confirmé 18 %, Effectif 75 %.
+              </p>
+              <ol className="mt-3 divide-y divide-white/5 overflow-hidden rounded-[var(--radius-card)] bg-surface/80 ring-1 ring-white/10">
+                {BALLON_DOR_2026.map(j => (
+                  <li key={`${j.rang}-${j.nom}`} className="flex items-center gap-3 px-4 py-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/40 font-display text-sm font-black text-primary-bright ring-1 ring-primary/40">
+                      {j.rang}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{j.nom}</span>
+                      <span className="block truncate text-xs text-muted">{titreBallonDor(j.rang)}</span>
+                    </span>
+                    <span className="shrink-0 text-sm font-bold text-primary-bright">
+                      {j.points.toLocaleString("fr-FR")} pts
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                Sources gratuites : nominés ballondor.com ({SOURCES_RARETE.ballonDor.nomines.date}),{" "}
+                <a className="font-semibold text-primary" href={SOURCES_RARETE.ballonDor.nomines.url} target="_blank" rel="noreferrer">page des nominés</a> ;
+                classement et points ballondor.com ({SOURCES_RARETE.ballonDor.classementPrimaire.date}),{" "}
+                <a className="font-semibold text-primary" href={SOURCES_RARETE.ballonDor.classementPrimaire.url} target="_blank" rel="noreferrer">page du classement</a>{" "}
+                ({SOURCES_RARETE.ballonDor.classementPrimaire.limite}) ; UEFA ({SOURCES_RARETE.ballonDor.uefa.date}),{" "}
+                <a className="font-semibold text-primary" href={SOURCES_RARETE.ballonDor.uefa.url} target="_blank" rel="noreferrer">Harry Kane vainqueur</a>.
+                Le détail des votes des rangs 13 à 29, publié par France Football / L&apos;Équipe
+                le 30 octobre 2026 sans URL primaire gratuite retrouvée, est recoupé par deux
+                sources secondaires concordantes :{" "}
+                <a className="font-semibold text-primary" href={SOURCES_RARETE.ballonDor.detailVotesSecondaire[0]} target="_blank" rel="noreferrer">Sport.fr</a>{" "}
+                et{" "}
+                <a className="font-semibold text-primary" href={SOURCES_RARETE.ballonDor.detailVotesSecondaire[1]} target="_blank" rel="noreferrer">TopSportsRef</a>.
+                Mise à jour une fois par an après la cérémonie.
+              </p>
+            </section>
+
+            {/* Équipe de la semaine L'Équipe : rares de la semaine */}
+            <section className="mt-8" aria-label="Équipe de la semaine L'Équipe">
+              <h2 className="font-display text-2xl font-black">
+                Rares de la semaine · L&apos;Équipe {SOURCES_RARETE.equipeSemaine.journee}
+              </h2>
+              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">
+                Équipe type L&apos;Équipe de {SOURCES_RARETE.equipeSemaine.competition},
+                publiée le {SOURCES_RARETE.equipeSemaine.date}. Ces 11 joueurs portent le
+                badge « Équipe de la semaine » et leur carte a droit à l&apos;animation
+                rare à l&apos;ouverture, sans changer sa probabilité de tirage.
+                Prochaine mise à jour : {SOURCES_RARETE.equipeSemaine.prochaine},
+                vérification manuelle chaque lundi, sans contournement de paywall.
+              </p>
+              <ul className="mt-3 divide-y divide-white/5 overflow-hidden rounded-[var(--radius-card)] bg-surface/80 ring-1 ring-white/10">
+                {EQUIPE_SEMAINE.map(j => (
+                  <li key={j.nom} className="flex items-center gap-3 px-4 py-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/40 font-display text-sm font-black text-primary-bright ring-1 ring-primary/40">
+                      {j.note}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{j.nom}</span>
+                      <span className="block truncate text-xs text-muted">{j.poste} · {j.club}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-[#3a2c07] px-2 py-0.5 text-[10px] font-black uppercase text-[#f6e27a] ring-1 ring-[#d4af37]/60">
+                      Semaine {SOURCES_RARETE.equipeSemaine.journee}
+                    </span>
+                  </li>
+                ))}
+                <li className="flex items-center gap-3 px-4 py-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/40 font-display text-sm font-black text-primary-bright ring-1 ring-primary/40">
+                    {ENTRAINEUR_SEMAINE.note}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{ENTRAINEUR_SEMAINE.nom}</span>
+                    <span className="block truncate text-xs text-muted">Entraîneur · {ENTRAINEUR_SEMAINE.club}</span>
+                  </span>
+                </li>
+              </ul>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                {SOURCES_RARETE.equipeSemaine.limite} Preuves gratuites relayées par les clubs :{" "}
+                <a className="font-semibold text-primary" href={SOURCES_RARETE.equipeSemaine.preuves[0]} target="_blank" rel="noreferrer">Le Havre AC</a>,{" "}
+                <a className="font-semibold text-primary" href={SOURCES_RARETE.equipeSemaine.preuves[1]} target="_blank" rel="noreferrer">RC Lens</a>,{" "}
+                <a className="font-semibold text-primary" href={SOURCES_RARETE.equipeSemaine.preuves[2]} target="_blank" rel="noreferrer">Angers SCO</a>.
+              </p>
+            </section>
+
             {/* Recherche */}
             <label className="mt-5 flex min-h-11 items-center gap-2.5 rounded-full bg-surface px-4 ring-1 ring-white/15 focus-within:ring-primary/70">
               <span className="text-muted"><IconeJeu nom="recherche" taille={18} /></span>
@@ -151,6 +245,11 @@ export default function Rarete() {
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{carte.joueur}</span>
                           <span className="block truncate text-xs text-muted">{carte.club} · {s.nom}</span>
+                          {badgesRarete(carte.joueur, carte.info?.nomComplet).map(badge => (
+                            <span key={badge} className="mt-1 inline-block rounded-full bg-[#3a2c07] px-2 py-0.5 text-[10px] font-black uppercase text-[#f6e27a] ring-1 ring-[#d4af37]/60">
+                              {badge}
+                            </span>
+                          ))}
                         </span>
                         <span className="shrink-0 text-right">
                           <span className="block text-sm font-bold text-primary-bright">{formaterPourcent(parCarte)}</span>

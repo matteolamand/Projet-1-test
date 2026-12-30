@@ -10,13 +10,15 @@ import { designPack } from "@/lib/designs-pack";
 import { emblemePackUrl } from "@/lib/embleme-pack";
 import { LOGO_LIGUE_PACK, murClubsPack } from "@/lib/logos-pack";
 import { murDrapeauxPack } from "@/lib/drapeaux-pack";
+import { angleFaceProche, ancreDecoupe, progressionDecoupe, SEUIL_DECOUPE,
+  surLigneDecoupe, type LigneDecoupe } from "@/lib/gestes-pack";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
   photoContain?: boolean; photoAction?: string; info?: InfoJoueur;
   exemplaires: number; nouveau: boolean; niveauCarte?: number; palier: string | null;
   palierMonte: boolean; points?: number; categorie?: "joueur" | "icone" | "coach" | "star"; numeroMaillot?: number;
-  album?: string; categorieTirage?: string; rare?: boolean;
+  album?: string; categorieTirage?: string; rare?: boolean; badgesRarete?: string[];
 }
 
 // Carte rare (Matteo 2026-12-30) : seule elle a droit à l'animation
@@ -156,31 +158,80 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
   const [tremble, setTremble] = useState(false);
   const boite = useRef<HTMLDivElement>(null);
   const etat = useRef({ yaw: 0, pitch: 0, vy: 0, prog: 0, power: 0, powerGoal: 0, baseY: 0, baseZ: 0,
-    scale: SMALL, topT: 0, bodyY: 0, phase: "home" as Phase, fromBack: false });
-  const down = useRef<{ x: number; y: number; lx: number; ly: number; mode: string; moved: number } | null>(null);
-  const audioRef = useRef<{ ac: AudioContext; master: GainNode; buffers: Record<string, AudioBuffer> } | null>(null);
+    scale: SMALL, topT: 0, bodyY: 0, phase: "home" as Phase, fromBack: false, ancreDecoupe: -1 });
+  // Position écran réelle des pointillés, projetée depuis la scène 3D
+  // à chaque image : la zone tactile suit le pack, pas une estimation.
+  const ligneDecoupe = useRef<LigneDecoupe>({ gauche: 0, droite: 0, y: 0, visible: false });
+  const down = useRef<{ x: number; y: number; lx: number; ly: number; mode: string; moved: number;
+    yawDepart: number; pitchDepart: number; xDecoupe: number } | null>(null);
+  const audioRef = useRef<{ ac: AudioContext; master: GainNode; buffers: Record<string, AudioBuffer>;
+    sources: Partial<Record<string, AudioBufferSourceNode>>; pret: Promise<void> } | null>(null);
   const sonRef = useRef(true); sonRef.current = son;
   const dernierGrain = useRef(0);
   const decoupeFaite = useRef(false);
+  const retournementEnCours = useRef(false);
 
-  const jouer = useCallback((nom: typeof SONS[number], vol = 1, rate = 1) => {
-    if (!sonRef.current) return;
+  // Sons du modèle décodés dès le montage, pas au premier geste :
+  // sinon le premier son arrive en retard ou pas du tout, et tous les
+  // suivants donnent l'impression d'un décalage. Le contexte est
+  // débloqué dans le geste du doigt (resume), puis chaque son part
+  // immédiatement, aligné sur l'événement visuel qui l'appelle.
+  const preparerAudio = useCallback((debloquer = false) => {
     if (!audioRef.current) {
       const ac = new AudioContext();
       const master = ac.createGain(); master.connect(ac.destination);
-      audioRef.current = { ac, master, buffers: {} };
-      for (const s of SONS) { const bin = atob(SONS_PACK_B64[s]);
+      const etatAudio = { ac, master, buffers: {} as Record<string, AudioBuffer>,
+        sources: {} as Partial<Record<string, AudioBufferSourceNode>>, pret: Promise.resolve() };
+      etatAudio.pret = Promise.all(SONS.map(async s => {
+        const bin = atob(SONS_PACK_B64[s]);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        ac.decodeAudioData(bytes.buffer).then(buf => { audioRef.current!.buffers[s] = buf; }).catch(() => {}); }
+        try { etatAudio.buffers[s] = await ac.decodeAudioData(bytes.buffer); } catch { /* son absent */ }
+      })).then(() => undefined);
+      audioRef.current = etatAudio;
     }
-    const { ac, master, buffers } = audioRef.current;
-    if (ac.state === "suspended") void ac.resume();
-    const buf = buffers[nom]; if (!buf) return;
-    const src = ac.createBufferSource(), g = ac.createGain();
-    src.buffer = buf; src.playbackRate.value = rate; g.gain.value = vol;
-    src.connect(g).connect(master); src.start();
+    const a = audioRef.current;
+    if (debloquer && a.ac.state === "suspended") void a.ac.resume();
+    return a.pret;
   }, []);
+  useEffect(() => { void preparerAudio(); }, [preparerAudio]);
+
+  const arreterSon = useCallback((nom: typeof SONS[number], fonduMs = 90) => {
+    const a = audioRef.current; const src = a?.sources[nom];
+    if (!a || !src) return;
+    delete a.sources[nom];
+    try {
+      const g = (src as AudioBufferSourceNode & { __gain?: GainNode }).__gain;
+      if (g && fonduMs > 0) {
+        g.gain.cancelScheduledValues(a.ac.currentTime);
+        g.gain.setValueAtTime(g.gain.value, a.ac.currentTime);
+        g.gain.linearRampToValueAtTime(0, a.ac.currentTime + fonduMs / 1000);
+        src.stop(a.ac.currentTime + fonduMs / 1000 + 0.02);
+      } else src.stop();
+    } catch { /* déjà arrêté */ }
+  }, []);
+
+  const jouer = useCallback((nom: typeof SONS[number], vol = 1, rate = 1) => {
+    if (!sonRef.current) return;
+    const lancer = () => {
+      const a = audioRef.current; if (!a || !sonRef.current) return;
+      const buf = a.buffers[nom]; if (!buf) return;
+      arreterSon(nom, 30); // jamais deux fois le même son empilé
+      const src = a.ac.createBufferSource(), g = a.ac.createGain();
+      (src as AudioBufferSourceNode & { __gain?: GainNode }).__gain = g;
+      src.buffer = buf; src.playbackRate.value = rate; g.gain.value = vol;
+      src.connect(g).connect(a.master);
+      a.sources[nom] = src;
+      src.onended = () => { if (a.sources[nom] === src) delete a.sources[nom]; };
+      src.start(a.ac.currentTime);
+    };
+    const a = audioRef.current;
+    if (a?.buffers[nom] && a.ac.state === "running") lancer();
+    else void preparerAudio(true).then(async () => {
+      if (audioRef.current?.ac.state === "suspended") await audioRef.current.ac.resume();
+      lancer();
+    });
+  }, [preparerAudio, arreterSon]);
 
   // Scène Three.js : pack (corps + haut découpable) et lumières verticales.
   useEffect(() => {
@@ -600,22 +651,37 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
       const e = etat.current;
       if (e.phase === "home") { pack.position.y = Math.sin(now / 900) * 0.07;
         e.yaw = Math.sin(now / 1500) * 0.2; e.pitch = Math.sin(now / 2100) * 0.05;
-        dash.visible = line.visible = dot.visible = false; }
+        dash.visible = line.visible = dot.visible = false;
+        ligneDecoupe.current.visible = false; }
       if (e.phase === "idle") {
         if (!down.current) { e.yaw += e.vy * dt; e.vy *= Math.pow(0.93, dt);
           if (Math.abs(e.vy) < 0.006) { const goal = Math.round(e.yaw / Math.PI) * Math.PI;
             e.yaw += (goal + Math.sin(now / 1500) * 0.16 - e.yaw) * 0.05 * dt;
             e.pitch += (Math.sin(now / 2100) * 0.05 - e.pitch) * 0.04 * dt; } }
         pack.position.y = Math.sin(now / 900) * 0.06;
-        const d = Math.sign(Math.cos(e.yaw)), flatOn = Math.abs(Math.cos(e.yaw)) > 0.9, z = d * 0.24;
+        const d = Math.sign(Math.cos(e.yaw)), flatOn = Math.abs(Math.cos(e.yaw)) > 0.55, z = d * 0.24;
         const p = (now % 1500) / 1500;
         dash.visible = flatOn; line.visible = flatOn && e.prog > 0; dot.visible = flatOn;
         dash.position.set(0, yCut, z);
         (dash.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.25 * Math.sin(now / 250);
         line.scale.x = Math.max(0.001, W * 0.94 * e.prog);
-        line.position.set(d * (-W * 0.47 + line.scale.x / 2), yCut, z);
-        dot.position.set(d * (-W * 0.47 + W * 0.94 * (e.prog || p)), yCut, z);
+        line.position.set(e.ancreDecoupe * (W * 0.47 - line.scale.x / 2), yCut, z);
+        dot.position.set(e.prog
+          ? e.ancreDecoupe * (W * 0.47 - W * 0.94 * e.prog)
+          : d * (-W * 0.47 + W * 0.94 * p), yCut, z);
         (dot.material as THREE.MeshBasicMaterial).opacity = e.prog ? 1 : 0.7 * Math.sin(Math.PI * p);
+        // Projection écran des pointillés : zone tactile exacte.
+        pack.rotation.set(e.pitch, e.yaw, 0); pack.scale.setScalar(e.scale);
+        pack.updateMatrixWorld(true);
+        const rect = el.getBoundingClientRect();
+        const projeter = (x: number) => {
+          const v = new THREE.Vector3(x, yCut, z).applyMatrix4(pack.matrixWorld).project(cam);
+          return { x: rect.left + (v.x * 0.5 + 0.5) * rect.width,
+            y: rect.top + (-v.y * 0.5 + 0.5) * rect.height };
+        };
+        const pa = projeter(-W * 0.47), pb = projeter(W * 0.47);
+        ligneDecoupe.current = { gauche: Math.min(pa.x, pb.x), droite: Math.max(pa.x, pb.x),
+          y: (pa.y + pb.y) / 2, visible: flatOn };
       }
       if (e.phase === "opening" || e.phase === "cards" || e.phase === "summary") {
         dash.visible = line.visible = dot.visible = false;
@@ -653,6 +719,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
 
   async function selectionner() {
     if (phase !== "home") return;
+    void preparerAudio(true);
     navigator.vibrate?.(20); jouer("touche");
     const debut = performance.now();
     const anim = (now: number) => { const t = Math.min(1, (now - debut) / 380);
@@ -667,17 +734,30 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     decoupeFaite.current = true;
     const e = etat.current;
     e.fromBack = Math.cos(e.yaw) < 0;
+    e.yaw = angleFaceProche(e.yaw); e.pitch = 0; e.vy = 0;
     changerPhase("opening");
-    navigator.vibrate?.([30, 40, 60]); jouer("dechire");
-    // Lumière de découpe contenue : les lumières spéciales ne montent
-    // qu'une fois les cartes connues, et seulement s'il y a une rare.
-    lumieres(passer ? 0 : 0.3, (CUT - 0.5) * H - 0.2, 1.05);
-    // API seulement maintenant, à la découpe.
+    const debutOuverture = performance.now();
+    // API seulement maintenant, à la découpe, mais en parallèle de
+    // l'animation : le haut s'envole tout de suite, avec le son de
+    // déchirure au même instant, sans attendre le serveur ni les
+    // images (c'était la cause du décalage son/image).
+    const promesseCartes = cartesDemo ? Promise.resolve(cartesDemo) : onDecoupe();
+    arreterSon("grain", 40);
+    if (!passer) {
+      navigator.vibrate?.([30, 40, 60]); jouer("dechire");
+      // Lumière de découpe contenue : les lumières spéciales ne montent
+      // qu'une fois les cartes connues, et seulement s'il y a une rare.
+      lumieres(0.3, (CUT - 0.5) * H - 0.2, 1.05);
+      const anim = (now: number) => { const t = Math.min(1, (now - debutOuverture) / 620);
+        e.topT = t; if (t < 1 && etat.current.phase === "opening") requestAnimationFrame(anim); };
+      requestAnimationFrame(anim);
+    }
     let tirees: CarteTiree[];
     try {
-      tirees = cartesDemo ?? await onDecoupe();
+      tirees = await promesseCartes;
     } catch (err) {
-      decoupeFaite.current = false; e.prog = 0; lumieres(0);
+      decoupeFaite.current = false; e.prog = 0; e.topT = 0; e.bodyY = 0;
+      arreterSon("dechire", 80); lumieres(0);
       setErreur(err instanceof Error ? err.message : "Ouverture impossible.");
       changerPhase("idle"); return;
     }
@@ -706,49 +786,71 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     setFile(fileCartes);
     setMontrees(triees.map(() => false));
     setIdx(0);
-    const debut = performance.now();
-    const anim = (now: number) => { const t = Math.min(1, (now - debut) / 620);
-      e.topT = t; if (t < 1) requestAnimationFrame(anim); };
-    requestAnimationFrame(anim);
-    await sleep(passer ? 150 : 1100);
+    // Durée minimale de la déchirure, déjà écoulée pendant l'appel
+    // serveur : on ne rajoute que ce qui manque, jamais un temps mort.
+    await sleep(Math.max(0, (passer ? 150 : 1050) - (performance.now() - debutOuverture)));
     if (aDesRares && !passer) lumieres(0.85, -2.6);
     const debut2 = performance.now();
     const chute = (now: number) => { const t = Math.min(1, (now - debut2) / 520);
       e.bodyY = -7 * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
       if (t < 1) requestAnimationFrame(chute); };
     requestAnimationFrame(chute);
-    await sleep(passer ? 100 : 650);
+    await sleep(passer ? 100 : 560);
     lumieres(0);
-    if (passer || fileCartes.length === 0) { jouer("recap"); changerPhase("summary"); }
+    if (passer || fileCartes.length === 0) {
+      arreterSon("dechire", 120); jouer("recap"); changerPhase("summary");
+    }
     else changerPhase("cards");
   }
 
   const indexCourant = file[idx];
   async function retourner() {
-    const c = cartes[indexCourant]; if (!c || montrees[indexCourant]) return;
-    // Animation spéciale uniquement pour une rare ; une non-rare
-    // (pack ouvert par le dos) se retourne simplement, sans tension.
-    const rare = estRare(c);
-    if (rare) { jouer("tension"); lumieres(1, -2.4); setTremble(true); await sleep(1000);
-      setTremble(false); jouer("revele"); navigator.vibrate?.([40, 30, 90]); }
-    else jouer("retourne");
-    setMontrees(m => m.map((v, i) => i === indexCourant ? true : v));
-    if (rare) { lumieres(1.3, -2.4); setTimeout(() => lumieres(0), 900); }
+    const c = cartes[indexCourant];
+    if (!c || montrees[indexCourant] || retournementEnCours.current) return;
+    retournementEnCours.current = true;
+    try {
+      // Animation spéciale uniquement pour une rare ; une non-rare
+      // (pack ouvert par le dos) se retourne simplement, sans tension.
+      const rare = estRare(c);
+      if (rare) {
+        arreterSon("dechire", 100);
+        jouer("tension"); lumieres(1, -2.4); setTremble(true); await sleep(1000);
+        setTremble(false); arreterSon("tension", 70);
+        navigator.vibrate?.([40, 30, 90]);
+        // Son et retournement dans la même image : aucun décalage.
+        requestAnimationFrame(() => {
+          jouer("revele");
+          setMontrees(m => m.map((v, i) => i === indexCourant ? true : v));
+        });
+        lumieres(1.3, -2.4); setTimeout(() => lumieres(0), 900);
+      } else {
+        requestAnimationFrame(() => {
+          jouer("retourne");
+          setMontrees(m => m.map((v, i) => i === indexCourant ? true : v));
+        });
+      }
+    } finally {
+      retournementEnCours.current = false;
+    }
   }
 
   async function suivante(dx: number, dy: number) {
     if (sortie) return;
+    arreterSon("revele", 80); arreterSon("dechire", 80);
     jouer("glisse", 0.8, 0.92 + Math.random() * 0.16); navigator.vibrate?.(10);
     setSortie({ x: dx, y: dy });
     await sleep(260);
     setSortie(null); setDragCarte({ x: 0, y: 0 }); lumieres(0);
-    if (idx + 1 >= file.length) { jouer("recap"); changerPhase("summary"); }
+    if (idx + 1 >= file.length) { arreterSon("glisse", 60); jouer("recap"); changerPhase("summary"); }
     else setIdx(idx + 1);
   }
 
   function passer() {
     if (phase === "home" || phase === "idle") void ouvrir(true);
-    else if (phase === "cards") { jouer("recap"); changerPhase("summary"); }
+    else if (phase === "cards") {
+      arreterSon("tension", 60); arreterSon("revele", 60); arreterSon("dechire", 60);
+      jouer("recap"); changerPhase("summary");
+    }
   }
 
   const carte = cartes[indexCourant];
@@ -779,12 +881,19 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
       <div ref={boite} className="absolute inset-0 touch-none select-none"
         onPointerDown={ev => {
           (ev.target as Element).setPointerCapture?.(ev.pointerId);
-          down.current = { x: ev.clientX, y: ev.clientY, lx: ev.clientX, ly: ev.clientY, mode: "rot", moved: 0 };
-          etat.current.vy = 0;
-          if (phase === "idle" && Math.abs(Math.cos(etat.current.yaw)) > 0.9) {
-            const r = boite.current!.getBoundingClientRect();
-            const yCutPx = r.top + r.height * 0.5 - r.height * 0.365;
-            if (Math.abs(ev.clientY - yCutPx) < 48 && ev.clientX < r.left + r.width * 0.62) down.current.mode = "cut";
+          void preparerAudio(true);
+          const e = etat.current;
+          // Découpe prioritaire : commencer sur les pointillés (bande
+          // tactile large autour de leur position réelle) verrouille
+          // la rotation. Hors de la ligne seulement, on tourne.
+          const decoupe = phase === "idle"
+            && surLigneDecoupe(ev.clientX, ev.clientY, ligneDecoupe.current);
+          down.current = { x: ev.clientX, y: ev.clientY, lx: ev.clientX, ly: ev.clientY,
+            mode: decoupe ? "cut" : "rot", moved: 0,
+            yawDepart: e.yaw, pitchDepart: e.pitch, xDecoupe: ev.clientX };
+          e.vy = 0;
+          if (decoupe) {
+            e.yaw = angleFaceProche(e.yaw); e.pitch = 0; e.prog = 0;
           }
         }}
         onPointerMove={ev => {
@@ -793,17 +902,30 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           d.lx = ev.clientX; d.ly = ev.clientY; d.moved += Math.hypot(dx, dy);
           const e = etat.current;
           if (phase === "idle") {
+            // Bascule prioritaire : un glisser commencé hors ligne qui
+            // rejoint les pointillés devient une découpe, rotation
+            // annulée et pack remis à plat.
+            if (d.mode === "rot" && d.moved > 10
+              && Math.abs(ev.clientX - d.x) >= Math.abs(ev.clientY - d.y)
+              && surLigneDecoupe(ev.clientX, ev.clientY, ligneDecoupe.current)) {
+              d.mode = "cut"; d.xDecoupe = ev.clientX;
+              e.yaw = angleFaceProche(d.yawDepart); e.pitch = 0; e.vy = 0; e.prog = 0;
+            }
             if (d.mode === "cut") {
-              const r = boite.current!.getBoundingClientRect();
-              const a = r.left + r.width * 0.18, b = r.left + r.width * 0.82;
-              const p = Math.min(1, Math.max(0, (ev.clientX - a) / (b - a)));
-              if (p > e.prog) { e.prog = p; lumieres(0.15 + 0.35 * p, (CUT - 0.5) * H);
-                if (performance.now() - dernierGrain.current > 55) {
+              // Rotation verrouillée pendant toute la découpe.
+              e.yaw = angleFaceProche(e.yaw); e.pitch = 0; e.vy = 0;
+              const p = progressionDecoupe(d.xDecoupe, ev.clientX, ligneDecoupe.current);
+              if (p > e.prog) {
+                e.prog = p;
+                e.ancreDecoupe = ancreDecoupe(ev.clientX - d.xDecoupe, Math.cos(e.yaw) > 0);
+                lumieres(0.15 + 0.35 * p, (CUT - 0.5) * H);
+                if (performance.now() - dernierGrain.current > 85) {
                   dernierGrain.current = performance.now();
-                  jouer("grain", 0.6, 0.85 + Math.random() * 0.35);
+                  jouer("grain", 0.55, 0.9 + p * 0.25);
                 }
-                navigator.vibrate?.(5); }
-              if (e.prog > 0.9) { down.current = null; void ouvrir(); }
+                navigator.vibrate?.(5);
+              }
+              if (e.prog >= SEUIL_DECOUPE) { down.current = null; void ouvrir(); }
             } else {
               e.vy = dx * 0.011; e.yaw += e.vy * 0.8;
               e.pitch = Math.max(-0.55, Math.min(0.55, e.pitch + dy * 0.006));
@@ -820,9 +942,18 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
             else if (tap) void suivante(0, 1);
             else if (Math.hypot(dx, dy) > 90 || dy < -55) void suivante(dx, -dy);
           }
-          if (phase === "idle" && d.mode === "cut" && etat.current.prog < 0.9) {
-            etat.current.prog = 0; lumieres(0);
+          if (phase === "idle" && d.mode === "cut" && etat.current.prog < SEUIL_DECOUPE) {
+            etat.current.prog = 0; etat.current.vy = 0;
+            arreterSon("grain", 50); lumieres(0);
           }
+        }}
+        onPointerCancel={() => {
+          const d = down.current; down.current = null;
+          if (phase === "idle" && d?.mode === "cut") {
+            etat.current.prog = 0; etat.current.vy = 0;
+            arreterSon("grain", 50); lumieres(0);
+          }
+          if (phase === "cards") setDragCarte({ x: 0, y: 0 });
         }}>
         {/* Cartes une par une */}
         {phase === "cards" && carte && (
@@ -896,6 +1027,9 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
                     <span className="mt-1.5 flex flex-wrap justify-center gap-1">
                       {c.nouveau && <span className="rounded-full bg-[#e7c561] px-2 py-0.5 text-[10px] font-black uppercase text-[#1c1405]">Nouveau</span>}
                       {estRare(c) && <span className="rounded-full px-2 py-0.5 text-[10px] font-black uppercase text-[#1c1405]" style={{ background: "linear-gradient(90deg,#ff9d9d,#ffc98a,#fff3a6,#a8e6a1,#9fd8ff,#c9b8ff)" }}>Rare</span>}
+                      {(c.badgesRarete ?? []).map(badge => (
+                        <span key={badge} className="rounded-full bg-[#3a2c07] px-2 py-0.5 text-center text-[10px] font-black uppercase text-[#f6e27a] ring-1 ring-[#d4af37]/60">{badge}</span>
+                      ))}
                     </span>
                     {parAlbum.length > 1 && (
                       <span className="mt-0.5 block text-center text-[10px] font-semibold text-white/70">

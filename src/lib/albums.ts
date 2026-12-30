@@ -6,6 +6,7 @@ import { NUMEROS_MAILLOT } from "./numeros-maillot";
 import { CARTES_LIGUE1_AUTRES } from "./cartes-ligue1";
 import { CATEGORIES_OVERRIDES, ICONES_TIRAGE, SAISON_ACTUELLE } from "./config-jeu";
 import { CORRECTIONS_PHOTOS } from "./photos-audit";
+import { appliquerPlancherBallon } from "./rarete-sources";
 
 // Audit photos point 6 : photo douteuse avérée corrigée ou retirée
 // (silhouette dorée unique), voir photos-audit.ts.
@@ -142,8 +143,13 @@ function classerCategories(cartes: CarteAlbum[], albumId: string): CarteAlbum[] 
       const c = liste[r];
       if (c && !cat.has(c.id) && [...cat.values()].filter(v => v === "confirme").length < 90) cat.set(c.id, "confirme");
     }
+  // Plancher Ballon d'Or 2026 (rarete-sources.ts) : Légende/Icône
+  // rangs 1-5, Star 6-10, Confirmé nominé 11-29, jamais de
+  // rétrogradation, probabilités de tirage inchangées.
   return cartes.map(c => ({ ...c,
-    categorieTirage: (CATEGORIES_OVERRIDES[c.id] as CategorieTirage | undefined) ?? cat.get(c.id) ?? "effectif" }));
+    categorieTirage: appliquerPlancherBallon(
+      (CATEGORIES_OVERRIDES[c.id] as CategorieTirage | undefined) ?? cat.get(c.id) ?? "effectif",
+      c.joueur, c.info?.nomComplet) as CategorieTirage }));
 }
 const CARTES_LDC_CLASSEES = classerCategories(CARTES_LDC, "ligue-des-champions");
 const CARTES_L1 = classerCategories(CARTES_L1_BRUTES, "ligue-1");
