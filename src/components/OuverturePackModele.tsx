@@ -8,6 +8,7 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";import { logoClub } from "
 import { SONS_PACK_B64 } from "@/lib/sons-pack-data";
 import { designPack } from "@/lib/designs-pack";
 import { emblemePackUrl } from "@/lib/embleme-pack";
+import { LOGO_LIGUE_PACK, murClubsPack } from "@/lib/logos-pack";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
@@ -270,6 +271,13 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
       setDosUrl(dosCarteUrl(dust));
       const design = designPack(albumId);
       const embleme = await chargerImg(emblemePackUrl(design)).catch(() => null);
+      // Déclinaison A : mur de clubs (proxy même origine, canvas WebGL)
+      // + logo de ligue foil, chargés avant de peindre la texture.
+      const murImgs = (await Promise.all(murClubsPack(albumId).map(u =>
+        chargerImg(u).catch(() => null))))
+        .filter((i): i is HTMLImageElement => !!i);
+      const ligueImg = LOGO_LIGUE_PACK[albumId]
+        ? await chargerImg(LOGO_LIGUE_PACK[albumId]).catch(() => null) : null;
       if (annule) return;
       // Texture du sachet premium (Matteo 2026-12-30) : mêmes paramètres
       // et même emblème SVG dessiné maison que le sachet DOM — dégradés
@@ -295,6 +303,23 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
               .forEach((col2, i, a) => voile.addColorStop(i / (a.length - 1), col2));
             g.fillStyle = voile; g.fillRect(0, 0, TW, TH); }
         }
+        if (col && murImgs.length) { // Mur de clubs, léger flou de profondeur
+          g.save(); g.globalAlpha = front ? 0.88 : 0.35;
+          try { g.filter = "blur(2.5px) saturate(1.02) brightness(.92)"; } catch { /* Safari */ }
+          const cell = TW / 4, gap = 44;
+          murImgs.forEach((img, i) => { const x = (i % 4) * cell - 30, y = 190 + Math.floor(i / 4) * (cell + gap);
+            const k = Math.min((cell - 36) / img.width, (cell - 36) / img.height);
+            g.save(); g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 14; g.shadowOffsetY = 10;
+            g.drawImage(img, x + (cell - img.width * k) / 2, y + (cell - img.height * k) / 2, img.width * k, img.height * k);
+            g.restore(); });
+          g.restore();
+          const prof = g.createRadialGradient(TW/2, TH*0.4, 80, TW/2, TH*0.4, 760);
+          prof.addColorStop(0, "rgba(0,0,0,.52)"); prof.addColorStop(0.55, "rgba(0,0,0,.28)"); prof.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = prof; g.fillRect(0, 0, TW, TH);
+          const bas = g.createLinearGradient(0, 0, 0, TH);
+          bas.addColorStop(0, "rgba(0,0,0,.55)"); bas.addColorStop(0.22, "rgba(0,0,0,0)");
+          bas.addColorStop(0.62, "rgba(0,0,0,0)"); bas.addColorStop(0.92, "rgba(0,0,0,.82)");
+          g.fillStyle = bas; g.fillRect(0, 0, TW, TH); }
         // Brossage foil vertical, teinté aux couleurs de la ligue.
         for (let i = 0; i < 2600; i++) { const x = rnd() * TW, y = rnd() * TH;
           g.strokeStyle = col ? (i % 3 ? `rgba(255,255,255,${rnd() * 0.05})` : `${design.accent}${"14"}`)
@@ -418,14 +443,23 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         if (front) {
           if (kind === "mr") { g.fillStyle = "rgb(0,235,0)"; g.beginPath();
             g.roundRect(TW / 2 - 80, 252, 160, 216, 26); g.fill(); }
-          if (col && logo) { const lh = 216, lw = lh * (logo.width / logo.height);
-            g.save(); g.beginPath(); g.roundRect(TW / 2 - lw / 2, 252, lw, lh, 26); g.clip();
-            g.drawImage(logo, TW / 2 - lw / 2, 252, lw, lh); g.restore();
-            g.strokeStyle = "rgba(212,175,55,.75)"; g.lineWidth = 3;
-            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 252, lw, lh, 26); g.stroke(); }
-          if (col) { g.font = "700 35px Arial, Helvetica, sans-serif"; espacement(13);
-            g.fillStyle = "rgba(255,255,255,.82)"; g.fillText("CARDS COLLECTOR", TW / 2 + 6, 522); espacement(0); }
-          dessinerEmbleme(TW / 2, 884, 640, 1);
+          if (col) { g.font = "900 40px Arial, Helvetica, sans-serif"; espacement(14);
+            g.fillStyle = "#f7ecd2"; g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 8;
+            g.fillText("CARD COLLECTOR", TW / 2 + 7, 238); espacement(0);
+            g.shadowColor = "transparent"; g.shadowBlur = 0; }
+          if (col && ligueImg) { // Logo de ligue en foil blanc, sans fond blanc
+            const [tc, tg] = cv(820, 820); const k = Math.min(780 / ligueImg.width, 780 / ligueImg.height);
+            tg.drawImage(ligueImg, (820 - ligueImg.width * k) / 2, (820 - ligueImg.height * k) / 2, ligueImg.width * k, ligueImg.height * k);
+            tg.globalCompositeOperation = "source-in"; tg.fillStyle = "#ffffff"; tg.fillRect(0, 0, 820, 820);
+            g.save(); g.globalAlpha = 0.97; g.shadowColor = design.eclat; g.shadowBlur = 46;
+            g.drawImage(tc, TW / 2 - 410, 470); g.restore(); }
+          else if (col && design.premium) { g.font = "900 330px Georgia, serif";
+            const grad = g.createLinearGradient(0, 560, 0, 950);
+            grad.addColorStop(0, "#fff3c4"); grad.addColorStop(0.45, "#d4af37");
+            grad.addColorStop(0.7, "#8a6414"); grad.addColorStop(1, "#f6e27a");
+            g.fillStyle = grad; g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 18; g.shadowOffsetY = 10;
+            g.fillText("CC", TW / 2, 760); g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0; }
+          else dessinerEmbleme(TW / 2, 884, 640, 1);
           separateur(1246);
           nomMetal(design.lignes.length > 1 ? 1378 : 1346, 118);
           if (col) { g.font = "600 41px Arial, Helvetica, sans-serif"; espacement(1);
@@ -450,21 +484,20 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         for (const [y0, y1] of [[0, TH * 0.085], [TH * 0.915, TH]] as const) {
           if (col) { const grad = g.createLinearGradient(0, y0, 0, y1);
             const haut = y0 === 0;
-            grad.addColorStop(0, haut ? "#fff3c4" : "rgba(0,0,0,.55)");
-            grad.addColorStop(haut ? 0.24 : 0.45, design.accent2);
-            grad.addColorStop(haut ? 0.55 : 0.68, "#a97e22");
-            grad.addColorStop(haut ? 0.88 : 0.94, design.accent);
-            grad.addColorStop(1, haut ? "rgba(0,0,0,.55)" : "#fff3c4");
+            // Sertissage métal bronze sombre (déclinaison A affinée)
+            const stops: [number, string][] = [[0,"#241a08"],[0.32,"#5e4716"],[0.52,"#9a7a34"],[0.8,"#4a380f"],[1,"#1c1406"]];
+            (haut ? stops : [...stops].reverse().map(([o,c]) => [1-o,c] as [number,string]))
+              .forEach(([o,c]) => grad.addColorStop(o, c));
             g.fillStyle = grad; } else g.fillStyle = gold;
           g.fillRect(0, y0, TW, y1 - y0);
           for (let x = 0; x < TW; x += 18) {
-            g.fillStyle = col ? "rgba(30,18,0,.42)" : kind === "bump" ? "#202020" : "rgb(0,110,255)";
+            g.fillStyle = col ? "rgba(0,0,0,.34)" : kind === "bump" ? "#202020" : "rgb(0,110,255)";
             g.fillRect(x, y0, 7, y1 - y0);
             if (col) { g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(x + 7, y0, 3, y1 - y0); }
             if (kind === "bump") { g.fillStyle = "#fff"; g.fillRect(x + 7, y0, 6, y1 - y0); }
           }
-          if (col) { g.fillStyle = "rgba(255,248,214,.8)";
-            g.fillRect(0, y0 === 0 ? y1 - 3 : y0, TW, 3); }
+          if (col) { g.fillStyle = "rgba(255,240,190,.5)";
+            g.fillRect(0, y0 === 0 ? 0 : y1 - 3, TW, 3); }
         }
         if (col && design.premium) {
           const arc = g.createLinearGradient(0, 0, TW, 0);
