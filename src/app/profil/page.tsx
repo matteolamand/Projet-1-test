@@ -325,13 +325,14 @@ export default function Profil() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={club.logo} alt={`Logo ${club.nom}`} className="h-16 w-16 object-contain" />) : null; })()}
             {nationalite && codeNationalite(nationalite) && (
-              <span aria-hidden className={`fi fi-${codeNationalite(nationalite)} h-11 w-16 rounded ring-1 ring-white/20`} />)}
-            <div className="min-w-0 flex-1">
+              <span aria-hidden className={`fi fi-${codeNationalite(nationalite)} shrink-0`}
+                style={{ width: 64, height: 48, backgroundSize: "cover" }} />)}
+            <div className="min-w-0 flex-1 basis-36">
               <h2 className="font-display text-xl font-bold">{clubCoeur || "Choisis ton club de cœur"}</h2>
               <p className="text-sm text-muted">{nationalite || "Choisis ta nationalité avec son drapeau"}</p>
             </div>
             <button type="button" onClick={() => setEditionIdentite(v => !v)}
-              className="cc-bouton min-h-11 rounded-full bg-surface-high px-5 font-semibold ring-1 ring-white/15">
+              className="cc-bouton min-h-11 w-full rounded-full bg-surface-high px-5 font-semibold ring-1 ring-white/15 sm:w-auto">
               {editionIdentite ? "Fermer" : "Modifier"}
             </button>
           </div>

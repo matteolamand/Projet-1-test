@@ -47,7 +47,8 @@ export default function ChoixIdentite({ club, nationalite, onClub, onNationalite
             <button key={n.nom} type="button" onClick={() => onNationalite(n.nom)}
               aria-pressed={nationalite === n.nom} title={n.nom}
               className={`cc-bouton flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl p-2 ring-1 ${nationalite === n.nom ? "bg-primary/20 ring-2 ring-[#d4af37]" : "bg-surface-high ring-white/10"}`}>
-<span aria-hidden className={`fi fi-${n.code} h-8 w-12 rounded ring-1 ring-white/20`} />
+              <span aria-hidden className={`fi fi-${n.code} shrink-0`}
+                style={{ width: 48, height: 36, backgroundSize: "cover" }} />
               <span className="line-clamp-2 text-center text-[10px] font-semibold leading-tight">{n.nom}</span>
             </button>
           ))}
