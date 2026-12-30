@@ -5,7 +5,8 @@
 // Lancer : npx jiti scripts/test-jour-match.mjs
 import assert from "node:assert";
 import {
-  RECOMPENSES_JOUR_MATCH, analyserCalendrier, choisirMatchVedette,
+  RECOMPENSES_JOUR_MATCH, analyserCalendrier, buteursDisponiblesMatch,
+  choisirMatchVedette,
   cleCoinsJourMatch, clePackJourMatch, defiHebdo, enregistrerPronostic,
   etatJourMatch, evaluerPronostic, normaliserNomButeur,
   prochainSamedi21hParis, reglerPronostics, trierClassementPronos,
@@ -48,7 +49,7 @@ assert.equal(normaliserNomButeur("  Ousmane   Dembélé "), "ousmane dembele");
 
 // --- Validation du pronostic ---
 assert.deepEqual(validerPronostic({ domicile: 1, exterieur: 1, buteur: "  " }),
-  { domicile: 1, exterieur: 1, buteur: null });
+  { domicile: 1, exterieur: 1, buteur: null, buteurId: null });
 for (const mauvais of [
   { domicile: 16, exterieur: 0 }, { domicile: -1, exterieur: 0 },
   { domicile: 1.5, exterieur: 0 }, { domicile: "2", exterieur: 0 },
@@ -76,6 +77,43 @@ assert.equal(calendrier[0].albumDomicile, "ligue-1");
 assert.equal(calendrier[0].resultat, null);
 assert.deepEqual(analyserCalendrier("{json cassé"), []);
 assert.deepEqual(analyserCalendrier(undefined), []);
+
+// --- Liste déroulante du buteur : tous les joueurs des deux équipes ---
+const effectifsPsgOm = buteursDisponiblesMatch(calendrier[0]);
+assert.ok(effectifsPsgOm.length >= 40,
+  `effectifs PSG + Marseille trop courts : ${effectifsPsgOm.length}`);
+assert.deepEqual([...new Set(effectifsPsgOm.map(b => b.club))],
+  ["Paris Saint-Germain", "Marseille"]);
+assert.equal(new Set(effectifsPsgOm.map(b => b.id)).size,
+  effectifsPsgOm.length);
+const dembele = effectifsPsgOm.find(b => b.nom === "Ousmane Dembélé");
+assert.ok(dembele, "Dembélé doit être dans l'effectif du PSG");
+assert.equal(dembele.club, "Paris Saint-Germain");
+assert.ok(effectifsPsgOm.some(b => b.club === "Marseille"
+  && /Greenwood/.test(b.nom)), "Greenwood doit être dans l'effectif de Marseille");
+assert.ok(!effectifsPsgOm.some(b => /Mbappé/.test(b.nom)),
+  "aucun joueur d'une autre équipe dans la liste");
+// Choix par identifiant (liste déroulante) : nom canonique retrouvé.
+assert.deepEqual(
+  validerPronostic({ domicile: 2, exterieur: 1, buteurId: dembele.id },
+    effectifsPsgOm),
+  { domicile: 2, exterieur: 1, buteur: "Ousmane Dembélé",
+    buteurId: dembele.id });
+// Ancien client : nom de famille sans ambiguïté rattaché au joueur.
+assert.equal(
+  validerPronostic({ domicile: 2, exterieur: 1, buteur: "dembele" },
+    effectifsPsgOm).buteurId, dembele.id);
+// Joueur hors des deux effectifs, identifiant inconnu ou incohérent : refus.
+for (const mauvais of [
+  { domicile: 1, exterieur: 0, buteur: "Kylian Mbappé" },
+  { domicile: 1, exterieur: 0, buteurId: "l1-real-madrid-mbappe" },
+  { domicile: 1, exterieur: 0, buteurId: dembele.id, buteur: "Greenwood" },
+]) assert.throws(
+  () => validerPronostic(mauvais, effectifsPsgOm), /effectifs|correspond/i);
+// Résultat saisi au nom de famille, prono au nom complet : trouvé.
+assert.equal(evaluerPronostic(
+  { domicile: 2, exterieur: 1, buteur: "Ousmane Dembélé" }, resultat)
+  .buteurTrouve, true);
 
 // Match vedette : prochain configuré à venir ; passé ignoré ; repli
 // défi hebdo étiqueté fictif si rien n'est configuré.
@@ -196,7 +234,9 @@ assert.equal(etatAvant.match.resultat, null);
 assert.equal(etatAvant.match.ouvert, true);
 assert.ok(etatAvant.cartesVedette.length >= 2);
 assert.ok(etatAvant.cartesVedette.every(c => c.lienAlbum === "/albums/ligue-1"));
-assert.ok(etatAvant.suggestionsButeurs.length > 0);
+assert.ok(etatAvant.buteursDisponibles.length >= 40);
+assert.deepEqual([...new Set(etatAvant.buteursDisponibles.map(b => b.club))],
+  ["Paris Saint-Germain", "Marseille"]);
 
 // Un prono par joueur/match, modifiable avant la deadline.
 await enregistrerPronostic(db, "moi@exemple.fr",
@@ -205,6 +245,16 @@ const modifie = await enregistrerPronostic(db, "moi@exemple.fr",
   { matchId: "test-psg-om", domicile: 2, exterieur: 1, buteur: "Dembélé" }, avant);
 assert.equal(db._docs("pronostics_jour_match").length, 1);
 assert.equal(modifie.monPronostic.domicile, 2);
+assert.equal(modifie.monPronostic.buteur, "Ousmane Dembélé");
+assert.ok(modifie.monPronostic.buteurId);
+// Un buteur d'une autre équipe est refusé, sans écraser le prono.
+await assert.rejects(
+  enregistrerPronostic(db, "moi@exemple.fr",
+    { matchId: "test-psg-om", domicile: 1, exterieur: 0,
+      buteur: "Kylian Mbappé" }, avant),
+  e => e.statut === 400 && /effectifs/.test(e.message));
+assert.equal(db._docs("pronostics_jour_match")[0].buteur,
+  "Ousmane Dembélé");
 await enregistrerPronostic(db, "ami@exemple.fr",
   { matchId: "test-psg-om", domicile: 1, exterieur: 0, buteur: null }, avant);
 
@@ -248,5 +298,5 @@ assert.equal(etatApres.mesReglements[0].evaluation.coins, 100);
 assert.equal(etatApres.mesReglements[0].evaluation.packLigue1, true);
 
 delete process.env.JOUR_MATCH_CALENDRIER_JSON;
-console.log("test-jour-match : OK (scoring, calendrier, défi hebdo, "
+console.log("test-jour-match : OK (scoring, effectifs buteur, calendrier, défi hebdo, "
   + "deadline, règlement idempotent, classements)");

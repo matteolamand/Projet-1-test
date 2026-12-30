@@ -4,7 +4,10 @@ import { LOGOS_CLUBS } from "./logos-clubs";
 // Onboarding validé : club de cœur (logos) et nationalité (drapeaux)
 // demandés dès la première inscription, modifiables ensuite au profil.
 export const CLUBS_COEUR = Object.keys(LOGOS_CLUBS).slice(0, 54)
-  .map(nom => ({ nom, logo: LOGOS_CLUBS[nom] }));
+  // Proxy même origine déjà utilisé pour les packs : les badges
+  // TheSportsDB chargent de façon fiable dans le choix du club.
+  .map(nom => ({ nom,
+    logo: `/api/logo-pack?url=${encodeURIComponent(LOGOS_CLUBS[nom])}` }));
 const nomsFrancais = new Set([
   "France","Espagne","Allemagne","Italie","Brésil","Angleterre","Portugal",
   "Belgique","Pays-Bas","Norvège","Argentine","Suède","Danemark","Tchéquie",

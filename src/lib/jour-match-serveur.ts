@@ -85,6 +85,15 @@ export interface Pronostic {
   domicile: number;
   exterieur: number;
   buteur: string | null;
+  buteurId?: string | null;
+}
+
+export interface ButeurDisponible {
+  id: string;
+  nom: string;
+  club: string;
+  poste: string | null;
+  numeroMaillot: number | null;
 }
 
 export interface EvaluationPronostic {
@@ -110,14 +119,37 @@ export function normaliserNomButeur(nom: unknown): string {
 const scoreValide = (v: unknown): v is number =>
   typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 15;
 
-// Valide un pronostic reçu du client. Lève ErreurJourMatch si invalide.
+// Deux formes du même nom correspondent si elles sont égales une fois
+// normalisées, ou si la forme courte (souvent le nom de famille saisi
+// dans un résultat, ex. « Dembélé ») termine la forme complète
+// (« Ousmane Dembélé »).
+export function nomsButeurCorrespondent(a: unknown, b: unknown): boolean {
+  const na = normaliserNomButeur(a);
+  const nb = normaliserNomButeur(b);
+  if (!na || !nb) return false;
+  return na === nb || na.endsWith(` ${nb}`) || nb.endsWith(` ${na}`);
+}
+
+// Valide un pronostic reçu du client. Quand les effectifs du match
+// sont fournis, le buteur doit en faire partie : le client envoie
+// l'identifiant choisi dans la liste déroulante, le serveur retrouve
+// le nom canonique et refuse tout joueur d'une autre équipe. Un nom
+// seul (ancien client) n'est accepté que s'il désigne sans ambiguïté
+// un joueur des deux effectifs.
 export function validerPronostic(entree: {
   domicile?: unknown; exterieur?: unknown; buteur?: unknown;
-}): Pronostic {
+  buteurId?: unknown;
+}, buteursDisponibles?: ButeurDisponible[]): Pronostic {
   if (!scoreValide(entree.domicile) || !scoreValide(entree.exterieur))
     throw new ErreurJourMatch(
       "Choisis un score entre 0 et 15 buts pour chaque équipe.");
   let buteur: string | null = null;
+  let buteurId: string | null = null;
+  const idDemande = typeof entree.buteurId === "string"
+    && entree.buteurId.trim() ? entree.buteurId.trim() : null;
+  if (entree.buteurId !== undefined && entree.buteurId !== null
+      && entree.buteurId !== "" && !idDemande)
+    throw new ErreurJourMatch("Buteur invalide : choisis-le dans la liste.");
   if (entree.buteur !== undefined && entree.buteur !== null
       && !(typeof entree.buteur === "string" && !entree.buteur.trim())) {
     if (typeof entree.buteur !== "string"
@@ -126,7 +158,32 @@ export function validerPronostic(entree: {
       throw new ErreurJourMatch("Nom de buteur invalide (60 caractères max).");
     buteur = entree.buteur.trim().replace(/\s+/g, " ");
   }
-  return { domicile: entree.domicile, exterieur: entree.exterieur, buteur };
+  if (buteursDisponibles) {
+    let choisi: ButeurDisponible | undefined;
+    if (idDemande) {
+      choisi = buteursDisponibles.find(b => b.id === idDemande);
+      if (!choisi)
+        throw new ErreurJourMatch(
+          "Choisis un buteur dans les effectifs des deux équipes du match.");
+      if (buteur && !nomsButeurCorrespondent(buteur, choisi.nom))
+        throw new ErreurJourMatch(
+          "Le buteur envoyé ne correspond pas au joueur choisi dans la liste.");
+    } else if (buteur) {
+      const candidats = buteursDisponibles.filter(b =>
+        nomsButeurCorrespondent(buteur, b.nom));
+      if (candidats.length !== 1)
+        throw new ErreurJourMatch(candidats.length === 0
+          ? "Choisis un buteur dans les effectifs des deux équipes du match."
+          : "Plusieurs joueurs portent ce nom : choisis le buteur dans la liste déroulante.");
+      choisi = candidats[0];
+    }
+    buteur = choisi?.nom ?? null;
+    buteurId = choisi?.id ?? null;
+  } else if (idDemande) {
+    buteurId = idDemande;
+  }
+  return { domicile: entree.domicile, exterieur: entree.exterieur,
+    buteur, buteurId };
 }
 
 // Scoring d'un pronostic face à un résultat saisi côté serveur.
@@ -140,7 +197,7 @@ export function evaluerPronostic(
   const scoreExact = prono.domicile === resultat.domicile
     && prono.exterieur === resultat.exterieur;
   const buteurTrouve = !!prono.buteur && resultat.buteurs.some(
-    b => normaliserNomButeur(b) === normaliserNomButeur(prono.buteur));
+    b => nomsButeurCorrespondent(b, prono.buteur));
   const p = RECOMPENSES_JOUR_MATCH.points;
   return {
     bonResultat,
@@ -426,17 +483,19 @@ export async function reglerPronostics(db: Db, maintenant = new Date()) {
 export async function enregistrerPronostic(
   db: Db, email: string,
   entree: { matchId?: unknown; domicile?: unknown;
-    exterieur?: unknown; buteur?: unknown },
+    exterieur?: unknown; buteur?: unknown; buteurId?: unknown },
   maintenant = new Date(),
 ) {
   await assurerIndex(db);
-  const prono = validerPronostic(entree);
   const connus = await matchsConnus(db);
   const vedette = choisirMatchVedette(connus, maintenant);
   const match = connus.find(m => m.id === entree.matchId)
     ?? (vedette.id === entree.matchId ? vedette : null);
   if (!match)
     throw new ErreurJourMatch("Match inconnu : recharge la page.", 404);
+  // Validation contre les effectifs des deux équipes de CE match :
+  // un joueur d'un autre club est refusé avant toute écriture.
+  const prono = validerPronostic(entree, buteursDisponiblesMatch(match));
   if (new Date(match.coupEnvoi) <= maintenant)
     throw new ErreurJourMatch(
       "Trop tard : les pronostics ferment au coup d'envoi.", 409);
@@ -454,15 +513,57 @@ export async function enregistrerPronostic(
   return etatJourMatch(db, email, maintenant);
 }
 
-// Cartes en vedette des deux clubs (album du match) + noms proposés
-// pour le buteur. Lien vers l'album du club, aucune chance de tirage
-// modifiée : c'est une vitrine, pas un bonus de pack.
+const rangPosteButeur = (poste: string | null) => {
+  const p = normaliserNomButeur(poste);
+  if (/gardien|goalkeeper/.test(p)) return 0;
+  if (/defenseur|defender|back|arriere|central/.test(p)) return 1;
+  if (/milieu|midfield/.test(p)) return 2;
+  if (/attaquant|forward|striker|ailier|wing/.test(p)) return 3;
+  return 4;
+};
+
+// Tous les joueurs des effectifs des deux équipes du match, pour la
+// liste déroulante du buteur : album de chaque club, nom complet
+// quand il est connu, poste et numéro seulement s'ils existent dans
+// les données (rien d'inventé). Triés par équipe, puis gardien →
+// défenseurs → milieux → attaquants, puis nom.
+export function buteursDisponiblesMatch(
+  match: MatchVedette,
+): ButeurDisponible[] {
+  const parId = new Map<string, ButeurDisponible>();
+  for (const [club, albumId] of [
+    [match.domicile, match.albumDomicile],
+    [match.exterieur, match.albumExterieur],
+  ] as const) {
+    const album = ALBUMS.find(a => a.id === albumId)
+      ?? ALBUMS.find(a => a.id === "ligue-1")!;
+    for (const c of album.cartes.filter(x => x.club === club)) {
+      if (parId.has(c.id)) continue;
+      parId.set(c.id, {
+        id: c.id,
+        nom: c.info?.nomComplet?.trim() || c.joueur,
+        club: c.club,
+        poste: c.poste?.trim() || c.info?.poste?.trim() || null,
+        numeroMaillot: c.numeroMaillot ?? null,
+      });
+    }
+  }
+  const ordreClub = new Map([[match.domicile, 0], [match.exterieur, 1]]);
+  return [...parId.values()].sort((a, b) =>
+    (ordreClub.get(a.club) ?? 2) - (ordreClub.get(b.club) ?? 2)
+    || rangPosteButeur(a.poste) - rangPosteButeur(b.poste)
+    || a.nom.localeCompare(b.nom, "fr"));
+}
+
+// Cartes en vedette des deux clubs (album du match) + effectifs des
+// deux équipes pour le choix du buteur. Lien vers l'album du club,
+// aucune chance de tirage modifiée : c'est une vitrine, pas un bonus
+// de pack.
 function cartesVedette(match: MatchVedette) {
   const rangCategorie: Record<string, number> = {
     icone: 0, star: 1, confirme: 2, effectif: 3,
   };
   const cartes = [];
-  const suggestions = new Set<string>();
   for (const [club, albumId] of [
     [match.domicile, match.albumDomicile],
     [match.exterieur, match.albumExterieur],
@@ -470,7 +571,6 @@ function cartesVedette(match: MatchVedette) {
     const album = ALBUMS.find(a => a.id === albumId)
       ?? ALBUMS.find(a => a.id === "ligue-1")!;
     const duClub = album.cartes.filter(c => c.club === club);
-    for (const c of duClub) suggestions.add(c.joueur);
     const meilleures = [...duClub].sort((x, y) =>
       (rangCategorie[x.categorieTirage ?? "effectif"] ?? 3)
         - (rangCategorie[y.categorieTirage ?? "effectif"] ?? 3)
@@ -484,8 +584,10 @@ function cartesVedette(match: MatchVedette) {
         photo: c.photo ?? null, lienAlbum: `/albums/${album.id}`,
       });
   }
-  return { cartes, suggestionsButeurs: [...suggestions].sort(
-    (a, b) => a.localeCompare(b, "fr")) };
+  const buteursDisponibles = buteursDisponiblesMatch(match);
+  return { cartes, buteursDisponibles,
+    // Compatibilité : anciens clients, noms canoniques des effectifs.
+    suggestionsButeurs: buteursDisponibles.map(b => b.nom) };
 }
 
 function resumeMatch(match: MatchVedette, maintenant: Date) {
@@ -514,7 +616,8 @@ const reglesPubliques = () => ({
 export async function etatJourMatchSansBase(maintenant = new Date()) {
   const connus = await matchsConnus(null);
   const vedette = choisirMatchVedette(connus, maintenant);
-  const { cartes, suggestionsButeurs } = cartesVedette(vedette);
+  const { cartes, buteursDisponibles, suggestionsButeurs } =
+    cartesVedette(vedette);
   return {
     connecte: false, baseDisponible: false,
     maintenant: maintenant.toISOString(),
@@ -523,7 +626,7 @@ export async function etatJourMatchSansBase(maintenant = new Date()) {
       .slice(0, 5).map(m => resumeMatch(m, maintenant)),
     monPronostic: null, mesReglements: [],
     classement: { global: [], amis: [] },
-    cartesVedette: cartes, suggestionsButeurs,
+    cartesVedette: cartes, buteursDisponibles, suggestionsButeurs,
     regles: reglesPubliques(),
   };
 }
@@ -537,7 +640,8 @@ export async function etatJourMatch(
   await reglerPronostics(db, maintenant);
   const connus = await matchsConnus(db);
   const vedette = choisirMatchVedette(connus, maintenant);
-  const { cartes, suggestionsButeurs } = cartesVedette(vedette);
+  const { cartes, buteursDisponibles, suggestionsButeurs } =
+    cartesVedette(vedette);
 
   const [participants, monProno, mesReglements, pronosRegles,
     utilisateurs, amis] = await Promise.all([
@@ -594,6 +698,16 @@ export async function etatJourMatch(
     domicile: p.domicile as number,
     exterieur: p.exterieur as number,
     buteur: typeof p.buteur === "string" ? p.buteur : null,
+    // Ancien prono sans identifiant : rattaché au joueur des effectifs
+    // du match vedette si le nom le désigne sans ambiguïté.
+    buteurId: typeof p.buteurId === "string" ? p.buteurId
+      : p.matchId === vedette.id && typeof p.buteur === "string"
+        ? (() => {
+            const candidats = buteursDisponibles.filter(b =>
+              nomsButeurCorrespondent(p.buteur, b.nom));
+            return candidats.length === 1 ? candidats[0].id : null;
+          })()
+        : null,
     domicileClub: (p.domicileClub as string) ?? null,
     exterieurClub: (p.exterieurClub as string) ?? null,
     regle: p.regle === true,
@@ -611,7 +725,7 @@ export async function etatJourMatch(
     monPronostic: resumeProno(monProno),
     mesReglements: mesReglements.map(p => resumeProno(p)!),
     classement: { global, amis: classementAmis },
-    cartesVedette: cartes, suggestionsButeurs,
+    cartesVedette: cartes, buteursDisponibles, suggestionsButeurs,
     regles: reglesPubliques(),
   };
 }

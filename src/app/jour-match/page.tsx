@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Nav from "@/components/Nav";
 import IconeJeu from "@/components/IconesJeu";
 
@@ -26,13 +26,18 @@ interface Evaluation {
 }
 interface Pronostic {
   matchId: string; domicile: number; exterieur: number;
-  buteur: string | null; domicileClub: string | null;
+  buteur: string | null; buteurId: string | null;
+  domicileClub: string | null;
   exterieurClub: string | null; regle: boolean;
   evaluation: Evaluation | null; resultat: Resultat | null;
 }
 interface LigneClassement {
   rang: number; pseudo: string; moi: boolean; points: number;
   pronos: number; scoresExacts: number; buteurs: number;
+}
+interface ButeurDisponible {
+  id: string; nom: string; club: string;
+  poste: string | null; numeroMaillot: number | null;
 }
 interface CarteVedette {
   carteId: string; joueur: string; club: string; albumNom: string;
@@ -43,7 +48,7 @@ interface Etat {
   prochains: Match[]; monPronostic: Pronostic | null;
   mesReglements: Pronostic[];
   classement: { global: LigneClassement[]; amis: LigneClassement[] };
-  cartesVedette: CarteVedette[]; suggestionsButeurs: string[];
+  cartesVedette: CarteVedette[]; buteursDisponibles: ButeurDisponible[];
   regles: { coinsScoreExact: number; packButeurAlbum: string;
     points: { bonResultat: number; scoreExactBonus: number; buteur: number } };
 }
@@ -53,6 +58,9 @@ const formaterDate = (iso: string) =>
     timeZone: "Europe/Paris", weekday: "long", day: "numeric",
     month: "long", hour: "2-digit", minute: "2-digit",
   }).format(new Date(iso));
+
+const normaliserRecherche = (texte: string) => texte
+  .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const LIBELLES_CATEGORIE: Record<string, string> = {
   icone: "Icône", star: "Star", confirme: "Confirmé", effectif: "Effectif",
@@ -86,7 +94,8 @@ export default function JourMatch() {
   const [etat, setEtat] = useState<Etat | null>(null);
   const [scoreDomicile, setScoreDomicile] = useState(1);
   const [scoreExterieur, setScoreExterieur] = useState(0);
-  const [buteur, setButeur] = useState("");
+  const [buteurId, setButeurId] = useState("");
+  const [rechercheButeur, setRechercheButeur] = useState("");
   const [onglet, setOnglet] = useState<"global" | "amis">("global");
   const [occupe, setOccupe] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -97,7 +106,7 @@ export default function JourMatch() {
     if (d.monPronostic) {
       setScoreDomicile(d.monPronostic.domicile);
       setScoreExterieur(d.monPronostic.exterieur);
-      setButeur(d.monPronostic.buteur ?? "");
+      setButeurId(d.monPronostic.buteurId ?? "");
     }
   };
 
@@ -115,7 +124,9 @@ export default function JourMatch() {
         body: JSON.stringify({
           action: "pronostiquer", matchId: etat.match.id,
           domicile: scoreDomicile, exterieur: scoreExterieur,
-          buteur: buteur.trim() || null,
+          buteurId: buteurId || null,
+          buteur: etat.buteursDisponibles.find(b => b.id === buteurId)?.nom
+            ?? null,
         }),
       });
       const d = await r.json();
@@ -129,6 +140,19 @@ export default function JourMatch() {
 
   const match = etat?.match;
   const classement = etat?.classement[onglet] ?? [];
+  const buteurChoisi = etat?.buteursDisponibles.find(b => b.id === buteurId);
+  const groupesButeurs = useMemo(() => {
+    if (!etat || !match) return [];
+    const q = normaliserRecherche(rechercheButeur.trim());
+    return [match.domicile, match.exterieur].map(club => ({
+      club,
+      joueurs: etat.buteursDisponibles.filter(b => b.club === club
+        && (!q || b.id === buteurId
+          || normaliserRecherche(`${b.nom} ${b.poste ?? ""}`).includes(q))),
+    })).filter(g => g.joueurs.length > 0);
+  }, [etat, match, rechercheButeur, buteurId]);
+  const nbButeursAffiches = groupesButeurs
+    .reduce((total, g) => total + g.joueurs.length, 0);
 
   return (
     <>
@@ -206,14 +230,43 @@ export default function JourMatch() {
               <label className="mt-5 block text-sm font-bold" htmlFor="buteur">
                 Buteur exact <span className="font-normal text-muted">(optionnel — 1 pack Ligue 1 s&apos;il marque)</span>
               </label>
-              <input id="buteur" list="suggestions-buteurs" value={buteur}
-                onChange={e => setButeur(e.target.value)} maxLength={60}
+              <p className="mt-1 text-xs text-muted">
+                Choisis dans les effectifs des deux équipes : {etat.buteursDisponibles.length} joueurs.
+              </p>
+              <input id="recherche-buteur" type="search" value={rechercheButeur}
+                onChange={e => setRechercheButeur(e.target.value)}
                 disabled={!match.ouvert || occupe}
-                placeholder="Nom du buteur, ex. Dembélé"
+                placeholder="Rechercher un joueur des deux équipes…"
+                aria-label="Rechercher un buteur parmi les joueurs des deux équipes"
                 className="mt-2 min-h-11 w-full rounded-2xl bg-black/35 px-4 py-2.5 ring-1 ring-white/15 outline-none focus:ring-primary/70 disabled:opacity-40" />
-              <datalist id="suggestions-buteurs">
-                {etat.suggestionsButeurs.map(nom => <option key={nom} value={nom} />)}
-              </datalist>
+              <select id="buteur" value={buteurId}
+                onChange={e => setButeurId(e.target.value)}
+                disabled={!match.ouvert || occupe}
+                aria-label="Choisir le buteur dans les effectifs des deux équipes"
+                className="mt-2 min-h-11 w-full rounded-2xl bg-black/60 px-4 py-2.5 ring-1 ring-white/15 outline-none focus:ring-primary/70 disabled:opacity-40">
+                <option value="">Aucun buteur</option>
+                {groupesButeurs.map(groupe => (
+                  <optgroup key={groupe.club} label={groupe.club}>
+                    {groupe.joueurs.map(joueur => (
+                      <option key={joueur.id} value={joueur.id}>
+                        {joueur.nom}
+                        {joueur.poste ? ` — ${joueur.poste}` : ""}
+                        {joueur.numeroMaillot !== null
+                          ? ` · n°${joueur.numeroMaillot}` : ""}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              <p className="mt-1.5 text-xs text-muted" aria-live="polite">
+                {rechercheButeur.trim()
+                  ? nbButeursAffiches > 0
+                    ? `${nbButeursAffiches} joueur${nbButeursAffiches > 1 ? "s" : ""} trouvé${nbButeursAffiches > 1 ? "s" : ""} dans les deux effectifs.`
+                    : "Aucun joueur des deux équipes ne correspond à cette recherche."
+                  : buteurChoisi
+                    ? `Buteur choisi : ${buteurChoisi.nom} (${buteurChoisi.club}).`
+                    : "Ouvre la liste pour choisir un joueur de l'une des deux équipes."}
+              </p>
 
               <p className="mt-4 text-sm text-muted">
                 Score exact : <b className="text-primary-bright">+{etat.regles.coinsScoreExact} Coins</b>.
