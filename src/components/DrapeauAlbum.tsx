@@ -65,7 +65,11 @@ type Embleme = "coupe-du-monde" | "can" | "copa-america" | "stades" | "ballon-do
 // reflets et ombres portées — aucun trait enfantin, aucun emoji.
 function EmblemePremium({ forme }: { forme: Embleme }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const or = `or${uid}`, orClair = `orc${uid}`, plaque = `pl${uid}`, ombre = `om${uid}`;
+  const or = `or${uid}`, orClair = `orc${uid}`, plaque = `pl${uid}`, ombre = `om${uid}`, clip = `cl${uid}`;
+  // Contours géographiques détaillés (côtes reconnaissables à taille de tuile).
+  const afrique = "M8 4 11 3.2 13.5 3.8 16 3l3 .4 2.5-.6L24 4l3 .2 1.5 1.6-.7 2 1.9 2.2 3.3 1.6-1.4 1.8-2.2 1-0.8 2.4-1.4 2-.6 3-2 3-1.8 2.6-1.8-2.6-1.2-3.2-1.8-3.4-2.8-1.2-2.4-2.2-2.8-1-2.8-1.2-2.2-1.8-.8-2.6 1.2-1.8Z";
+  const madagascar = "M30.5 17.5l1.7.8-.4 2.7-1.2 3-1-2.6.2-2.8Z";
+  const ameriqueSud = "M13 4.8l2.5-1.6 2.7.6 3.3-.6L24 4.8l3 1.2 2.5 2.6 1.5 3-2.2 1.6-3 1-1.6 2.2-1.7 3.4-1.9 5-1.4 3.2-1.4-3.6-.8-4.6-1.5-3.8-2.9-2.2-2.2-3 .6-3.4 1.6-.6Z";
   const metal = { fill: `url(#${or})`, stroke: "#5c430d", strokeWidth: 0.55, strokeLinejoin: "round" as const };
   const grave = { fill: "none", stroke: "#3d2c07", strokeWidth: 0.55, strokeLinecap: "round" as const, opacity: 0.75 };
   const reflet = { fill: `url(#${orClair})`, opacity: 0.85 };
@@ -102,17 +106,52 @@ function EmblemePremium({ forme }: { forme: Embleme }) {
           <rect x="14.6" y="24.2" width="10.8" height="1.9" rx="0.6" {...metal} />
         </>)}
         {forme === "can" && (<>
-          {/* Afrique pleine, gravée, Madagascar */}
-          <path d="M8.6 8.2 12.8 4.8l6.4-.6 4.6 1.2 2.2 2.8 5 2.6-3.4 2.6-2 3.4-1.8 4.8-2.6 4.6-2.4-3.4-1.7-4.4-4-1.6-3.2-2.9-2.2.2.9-3.9Z" {...metal} />
-          <path d="M29.4 18.6l2 1.7-1 4.4-2-1.8Z" {...metal} />
-          <path d="M10.5 9.4c4.5 1.2 9.4 1.1 14-.2M12.8 13.2c3.6.8 7.4.7 11-.3M16.4 17.4c2.4.4 4.8.2 7-.6" {...grave} />
-          <ellipse cx="15" cy="6.6" rx="4.4" ry="1.3" transform="rotate(-14 15 6.6)" {...reflet} opacity="0.5" />
+          {/* Afrique + Madagascar : relief métal gravé, frontières sobres,
+              trophée CAN intégré au premier plan */}
+          <clipPath id={clip}><path d={afrique} /><path d={madagascar} /></clipPath>
+          <g transform="translate(.55 .7)" fill="#2a1e05"><path d={afrique} /><path d={madagascar} /></g>
+          <path d={afrique} {...metal} /><path d={madagascar} {...metal} />
+          <g clipPath={`url(#${clip})`}>
+            <path d="M4 9.2c8 2 17 2 26-.6M5 14.4c7.5 1.8 15.5 1.7 23-.4M8 20c6 1.3 12 1.2 18-.3" fill="none" stroke="#4a3608" strokeOpacity=".38" strokeWidth=".45" />
+            <path d="M13.5 3v10l2 5M20 3.4l-.5 7 2.5 5 1 6M25.5 5l-1 6-3 4M8 10l5 2 4-1 5 2M11 15l5 1 6-1" fill="none" stroke="#3d2c07" strokeOpacity=".55" strokeWidth=".42" />
+            <ellipse cx="14" cy="5.6" rx="7" ry="2.4" transform="rotate(-16 14 5.6)" {...reflet} opacity=".42" />
+            <path d="M6 24c7-7 15-13 25-18v24H6Z" fill="#5c430d" opacity=".28" />
+          </g>
+          <path d={afrique} fill="none" stroke="#fff3c4" strokeOpacity=".65" strokeWidth=".45" />
+          {/* trophée : coupe à anses, pied et socle */}
+          <g transform="translate(11 8) scale(.62)">
+            <path d="M16.7 17.2h6.6c0 3-1.4 5-3.3 5.6-1.9-.6-3.3-2.6-3.3-5.6Z" fill={`url(#${or})`} stroke="#3d2c07" strokeWidth=".55" />
+            <path d="M16.7 18c-2-.7-3.2.5-2.7 2 .4 1.3 1.8 2 3.2 1.7M23.3 18c2-.7 3.2.5 2.7 2-.4 1.3-1.8 2-3.2 1.7" fill="none" stroke="#e9c766" strokeWidth=".85" />
+            <ellipse cx="20" cy="17.2" rx="3.3" ry=".75" fill="#fff3c4" stroke="#7c5a12" strokeWidth=".4" />
+            <path d="M19.2 22.8h1.6l.5 2h-2.6Z" {...metal} />
+            <rect x="16.9" y="24.8" width="6.2" height="1.5" rx=".45" {...metal} />
+            <path d="M18.2 18.2c.5 1.8 1.4 3 2.8 3.7" fill="none" stroke="#fff8d6" strokeOpacity=".8" strokeWidth=".55" strokeLinecap="round" />
+          </g>
         </>)}
         {forme === "copa-america" && (<>
-          {/* Amérique du Sud pleine, gravée */}
-          <path d="M13.6 5.4 18.8 3.4l5.4 1.4 4.9 3.4 2.2 3.8-4.2 2.6-3 1.8-1.7 4.4-2.2 5.4-2-5.8-1.4-4.8-4-2.8-2.4-3.6 3.2-3.8Z" {...metal} />
-          <path d="M14.6 8.2c3.8 1 7.8 1 11.6-.1M16.8 12.2c2.8.6 5.7.5 8.5-.3M18.8 16.6c1.7.3 3.4.2 5-.4" {...grave} />
-          <ellipse cx="17.4" cy="5.6" rx="3.8" ry="1.1" transform="rotate(-12 17.4 5.6)" {...reflet} opacity="0.5" />
+          {/* Amérique du Sud : relief métal gravé, Andes et frontières sobres,
+              trophée Copa América élancé au premier plan */}
+          <clipPath id={clip}><path d={ameriqueSud} /></clipPath>
+          <g transform="translate(.55 .7)" fill="#2a1e05"><path d={ameriqueSud} /></g>
+          <path d={ameriqueSud} {...metal} />
+          <g clipPath={`url(#${clip})`}>
+            <path d="M10 8.4c6 1.6 13 1.6 20-.4M11 13.6c5.5 1.4 11.5 1.3 17-.3M13 19c4 .9 8 .8 12-.2" fill="none" stroke="#4a3608" strokeOpacity=".38" strokeWidth=".45" />
+            <path d="M15 4.5c-.8 4-.4 8 1.2 12l2 8M18.5 5l1 5 4 3 1 5M13 9l5 1 6-1M16 15l5 .5 4-1" fill="none" stroke="#3d2c07" strokeOpacity=".55" strokeWidth=".42" />
+            <path d="M14.2 6.2l1 2 1.2 2.4.8 3 1.3 3.2 1 3.4" fill="none" stroke="#fff3c4" strokeOpacity=".55" strokeWidth=".6" strokeLinecap="round" />
+            <ellipse cx="17" cy="5" rx="6" ry="2.1" transform="rotate(-14 17 5)" {...reflet} opacity=".42" />
+            <path d="M11 26c6-7 13-14 21-20v22H11Z" fill="#5c430d" opacity=".28" />
+          </g>
+          <path d={ameriqueSud} fill="none" stroke="#fff3c4" strokeOpacity=".65" strokeWidth=".45" />
+          {/* trophée élancé à couvercle, anses et socle */}
+          <g transform="translate(11 6.8) scale(.62)">
+            <circle cx="20" cy="13.7" r=".85" {...metal} />
+            <path d="M16.9 15.4c2-.9 4.2-.9 6.2 0l-.5 1.1h-5.2Z" {...metal} />
+            <path d="M17.4 16.5h5.2c.2 3.2-.8 5.5-2.6 6.6-1.8-1.1-2.8-3.4-2.6-6.6Z" fill={`url(#${or})`} stroke="#3d2c07" strokeWidth=".55" />
+            <path d="M17.4 17.5c-1.8-.5-2.8.7-2.3 2 .4 1.1 1.6 1.7 2.8 1.4M22.6 17.5c1.8-.5 2.8.7 2.3 2-.4 1.1-1.6 1.7-2.8 1.4" fill="none" stroke="#e9c766" strokeWidth=".8" />
+            <path d="M19.3 23.1h1.4l.5 1.8h-2.4Z" {...metal} />
+            <rect x="17" y="24.9" width="6" height="1.5" rx=".45" {...metal} />
+            <path d="M18.6 17.6c.3 2 1 3.5 2.1 4.5" fill="none" stroke="#fff8d6" strokeOpacity=".8" strokeWidth=".55" strokeLinecap="round" />
+          </g>
         </>)}
         {forme === "stades" && (<>
           {/* stade en perspective : gradins, toit, projecteurs, pelouse */}

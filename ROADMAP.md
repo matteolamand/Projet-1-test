@@ -115,3 +115,4 @@
 
 - [x] Pack modèle + photos cutout/render + drapeaux albums (2026-12-29 soir, validé captures par Matteo le 2026-12-30, publié) : déroulé modèle exact, API à la découpe, sons exacts embarqués base64, fond-or SVG à JPEG embarqué (push snapshot texte), ancienne animation retirée des références ; photos détourées cadrage mesuré + silhouette dorée + /controle-photos ; drapeaux flag-icons tuiles et en-têtes albums.
 - [x] Emblèmes albums premium noir/or (2026-12-30, retour Matteo) : trophée Coupe du Monde, continents pleins gravés CAN/Copa, stade architectural, Ballon d'Or à facettes, étoile-laurier Icônes, tableau tactique Coachs, carte signée Stars, Vitrine cartes empilées ; fini les icônes au trait enfantines, captures desktop/mobile vérifiées.
+- [x] Emblèmes CAN/Copa améliorés (2026-12-30) : continents géographiques détaillés en relief doré gravé + trophées intégrés, autres icônes inchangées, captures comparées.
