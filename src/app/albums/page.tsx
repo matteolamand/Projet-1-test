@@ -50,7 +50,7 @@ export default function Albums() {
             <Link className="inline-flex min-h-11 items-center font-semibold text-primary" href="/connexion">Connexion →</Link></p>
         )}
         <Link href="/vitrine" className="cc-bloc mt-6 block rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-primary/40 transition hover:ring-primary/70">
-          <IconeTrait nom="vitrine" taille={30} className="text-primary-bright" />
+          <DrapeauAlbum id="vitrine" nom="Ma Vitrine" />
           <h2 className="mt-2 font-display text-xl font-bold">Ma Vitrine</h2>
           <p className="mt-1 text-sm text-muted">Tes cartes améliorées, conservées pour toujours, même après le renouvellement de saison.</p>
         </Link>
@@ -98,7 +98,7 @@ export default function Albums() {
             return a.actif ? (
               <Link key={a.id} href={`/albums/${a.id}`} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-5 ring-1 ring-white/10 transition hover:ring-primary/60">{contenu}</Link>
             ) : (
-              <div key={a.id} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-5 opacity-60 ring-1 ring-white/10">{contenu}</div>
+              <div key={a.id} className="cc-bloc rounded-[var(--radius-card)] bg-surface p-5 opacity-90 ring-1 ring-white/10">{contenu}</div>
             );
           })}
         </div>
