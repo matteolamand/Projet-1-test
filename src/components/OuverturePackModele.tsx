@@ -9,6 +9,7 @@ import { SONS_PACK_B64 } from "@/lib/sons-pack-data";
 import { designPack } from "@/lib/designs-pack";
 import { emblemePackUrl } from "@/lib/embleme-pack";
 import { LOGO_LIGUE_PACK, murClubsPack } from "@/lib/logos-pack";
+import { murDrapeauxPack } from "@/lib/drapeaux-pack";
 
 export interface CarteTiree {
   id: string; club: string; joueur: string; numero: number; poste?: string; photo?: string;
@@ -271,9 +272,12 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
       setDosUrl(dosCarteUrl(dust));
       const design = designPack(albumId);
       const embleme = await chargerImg(emblemePackUrl(design)).catch(() => null);
-      // Déclinaison A : mur de clubs (proxy même origine, canvas WebGL)
-      // + logo de ligue foil, chargés avant de peindre la texture.
-      const murImgs = (await Promise.all(murClubsPack(albumId).map(u =>
+      // Déclinaison A : mur de clubs (proxy même origine, canvas WebGL),
+      // ou mur de drapeaux des nations participantes pour les
+      // compétitions de sélections (Matteo 2026-12-30), + logo de ligue
+      // foil, chargés avant de peindre la texture.
+      const drapeauxUrls = murDrapeauxPack(albumId);
+      const murImgs = (await Promise.all((drapeauxUrls.length ? drapeauxUrls : murClubsPack(albumId)).map(u =>
         chargerImg(u).catch(() => null))))
         .filter((i): i is HTMLImageElement => !!i);
       const ligueImg = LOGO_LIGUE_PACK[albumId]
@@ -308,9 +312,16 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           try { g.filter = "blur(2.5px) saturate(1.02) brightness(.92)"; } catch { /* Safari */ }
           const cell = TW / 4, gap = 44;
           murImgs.forEach((img, i) => { const x = (i % 4) * cell - 30, y = 190 + Math.floor(i / 4) * (cell + gap);
-            const k = Math.min((cell - 36) / img.width, (cell - 36) / img.height);
             g.save(); g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 14; g.shadowOffsetY = 10;
-            g.drawImage(img, x + (cell - img.width * k) / 2, y + (cell - img.height * k) / 2, img.width * k, img.height * k);
+            if (drapeauxUrls.length) { // drapeau rectangulaire 4:3, plein cadre
+              const w = cell - 28, h = w * 0.75;
+              g.drawImage(img, x + 14, y + (cell - h) / 2, w, h);
+              g.shadowColor = "transparent"; g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 3;
+              g.strokeRect(x + 14, y + (cell - h) / 2, w, h);
+            } else {
+              const k = Math.min((cell - 36) / img.width, (cell - 36) / img.height);
+              g.drawImage(img, x + (cell - img.width * k) / 2, y + (cell - img.height * k) / 2, img.width * k, img.height * k);
+            }
             g.restore(); });
           g.restore();
           const prof = g.createRadialGradient(TW/2, TH*0.4, 80, TW/2, TH*0.4, 760);
@@ -386,7 +397,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         // Cadre intérieur gravé double filet + losanges aux coins.
         const cadre = (inset: number, style: string | CanvasGradient, lw: number) => {
           g.strokeStyle = style; g.lineWidth = lw;
-          g.beginPath(); g.roundRect(inset, TH * 0.102 + inset * 0.4, TW - inset * 2, TH * 0.796 - inset * 0.8, 44); g.stroke(); };
+          g.beginPath(); g.roundRect(inset, TH * 0.102 + inset * 0.4, TW - inset * 2, TH * 0.796 - inset * 0.8, 0); g.stroke(); };
         if (col) { cadre(58, `${design.accent}8c`, 3); cadre(76, `${design.accent2}59`, 2); }
         else cadre(58, gold, 3);
         // Contenu face et dos : même sens de dessin, le plan dos
@@ -435,7 +446,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         const pilule = (y: number, texte: string) => {
           g.font = "800 38px Arial, Helvetica, sans-serif"; espacement(6);
           const w = g.measureText(texte).width + 84;
-          g.beginPath(); g.roundRect(TW / 2 - w / 2, y - 36, w, 72, 36);
+          g.beginPath(); g.roundRect(TW / 2 - w / 2, y - 36, w, 72, 0);
           if (col) { g.fillStyle = "rgba(0,0,0,.55)"; g.fill();
             g.strokeStyle = `${design.accent}b3`; g.lineWidth = 2.5; g.stroke();
             g.fillStyle = "#ffffff"; } else { g.strokeStyle = gold; g.lineWidth = 3; g.stroke(); g.fillStyle = gold; }
@@ -480,6 +491,32 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           pilule(1664, design.premium ? "TOUTES LES CARTES" : "5 CARTES · BOOSTER");
         }
         g.restore();
+        if (col && albumId === "stars-signees") {
+          // Édition signature distincte : ruban or diagonal, autographes
+          // foil et sceau étoile, sans mur de clubs.
+          g.save(); g.translate(TW / 2, TH * 0.31); g.rotate(-0.42);
+          const ruban = g.createLinearGradient(0, -125, 0, 125);
+          ruban.addColorStop(0, "#8a6414"); ruban.addColorStop(0.38, "#f6e27a");
+          ruban.addColorStop(0.62, "#d4af37"); ruban.addColorStop(1, "#6e4c0d");
+          g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 34; g.shadowOffsetY = 18;
+          g.fillStyle = ruban; g.globalAlpha = 0.94; g.fillRect(-TW * 0.82, -125, TW * 1.64, 250);
+          g.restore();
+          g.save(); g.strokeStyle = "#f6e27a"; g.lineCap = "round";
+          const autographe = (y: number, lw: number, alpha: number) => {
+            g.globalAlpha = alpha; g.lineWidth = lw; g.beginPath();
+            g.moveTo(90, y); g.bezierCurveTo(300, y - 150, 420, y + 90, 620, y - 70);
+            g.bezierCurveTo(760, y - 180, 850, y + 40, 950, y - 90); g.stroke(); };
+          autographe(760, 13, 0.9); autographe(900, 9, 0.65); autographe(1320, 11, 0.8);
+          g.globalAlpha = 1; g.translate(800, 1080);
+          g.beginPath(); g.arc(0, 0, 104, 0, Math.PI * 2);
+          g.fillStyle = "rgba(20,10,28,.88)"; g.fill();
+          g.strokeStyle = "#d4af37"; g.lineWidth = 9; g.stroke();
+          g.beginPath();
+          for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5;
+            const r = i % 2 ? 30 : 66; const x = Math.cos(a) * r, yy = Math.sin(a) * r;
+            i ? g.lineTo(x, yy) : g.moveTo(x, yy); }
+          g.closePath(); g.fillStyle = "#f6e27a"; g.fill(); g.restore();
+        }
         // Sertissages métal haut/bas, nervures fines, liseré lumineux.
         for (const [y0, y1] of [[0, TH * 0.085], [TH * 0.915, TH]] as const) {
           if (col) { const grad = g.createLinearGradient(0, y0, 0, y1);

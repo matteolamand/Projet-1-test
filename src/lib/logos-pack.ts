@@ -404,7 +404,6 @@ const MURS: Record<string, string[]> = {
   "ligue-des-champions": LDC,
   "ligue-1": L1,
   icones: ["Real Madrid","FC Barcelone","Santos","Naples","Juventus","Arsenal","Manchester United","Milan AC","Bayern Munich","Liverpool","Ajax","Benfica"],
-  "stars-signees": LDC,
   coachs: LDC,
   "ligue-europa": LDC,
   "ligue-conference": LDC,
@@ -414,8 +413,9 @@ const MURS: Record<string, string[]> = {
   bundesliga: ["Bayern Munich","Borussia Dortmund","Bayer Leverkusen","Eintracht Francfort"],
 };
 // Mur de clubs de l'album (répété pour remplir la grille) ; albums
-// nations/stades/ballon : pas de mur de clubs trompeur, l'emblème
-// premium reste le héros sur motif foil.
+// nations : mur de drapeaux des participants (drapeaux-pack.ts) ;
+// Stars signées : design signature distinct, sans mur ; stades/ballon :
+// pas de mur trompeur, l'emblème premium reste le héros sur motif foil.
 export const murClubsPack = (albumId: string): string[] => {
   const noms = MURS[albumId] ?? [];
   const urls = noms.map(n => LOGOS_CLUBS[n]).filter(Boolean);
