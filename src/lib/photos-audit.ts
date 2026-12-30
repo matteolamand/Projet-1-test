@@ -2,7 +2,7 @@
 // le maillot du club de la carte. Liste des photos douteuses AVÉRÉES
 // (identité ou maillot vérifiés visuellement / par la fiche source),
 // corrigées quand une photo au bon maillot existe, sinon silhouette
-// aux couleurs du club (photo retirée, jamais un mauvais visage).
+// dorée unique (photo retirée, jamais un mauvais visage).
 // Distinction importante : une licence simplement « pas encore
 // collectée » (collecte TheSportsDB limitée, 429) n'est PAS une photo
 // douteuse — ces photos restent affichées, sinon l'album serait vidé.
@@ -41,6 +41,8 @@ export const CORRECTIONS_PHOTOS: Record<string, CorrectionPhoto> = {
   "ldc-borussia-dortmund-aaron-anselmino": S("maillot Chelsea, pas Borussia Dortmund"),
   "l1-strasbourg-aaron-anselmino": S("maillot Chelsea, pas Strasbourg"),
   "l1-lyon-endrick": S("maillot Real Madrid, pas Lyon"),
+  // Repéré sur la capture échantillon du chantier photos (2026-12-29).
+  "ldc-pafos-fc-david-luiz": S("maillot Arsenal, pas Pafos FC"),
   // Sélection nationale ou ancien club (Wikimedia, licence libre mais
   // pas le maillot du club de la carte).
   "ldc-fc-barcelone-pedri": S("maillot Espagne, pas FC Barcelone"),

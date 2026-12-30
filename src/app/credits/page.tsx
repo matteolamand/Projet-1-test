@@ -80,13 +80,17 @@ export default function Credits() {
           <p className="mt-2 text-sm text-muted">
             Chaque photo doit montrer le maillot du club de la carte.{" "}
             {Object.keys(CORRECTIONS_PHOTOS).length} photos douteuses avérées ont été
-            corrigées quand une photo au bon maillot existait, sinon remplacées par une
-            silhouette aux couleurs du club (homonymes, ancien club, sélection nationale,
-            licence « No »). Une licence simplement pas encore collectée ne retire pas la
+            corrigées quand une photo au bon maillot existait, sinon remplacées par la
+            silhouette dorée unique (homonymes, ancien club, sélection nationale,
+            licence « No »). Seules les photos détourées à fond transparent
+            (strCutout, sinon strRender) sont affichées, jamais les photos
+            d&apos;action ou avec décor. Une licence simplement pas encore collectée ne retire pas la
             photo : la collecte TheSportsDB est limitée et se poursuit petit à petit.{" "}
             {ALBUMS.filter(a => a.actif).reduce((n, a) => n + a.cartes.filter(c => !c.photo).length, 0)} cartes
             sont en silhouette, liste complète dans{" "}
-            <a className="text-primary hover:underline" href="/audit-photos.json">audit-photos.json</a>.
+            <a className="text-primary hover:underline" href="/audit-photos.json">audit-photos.json</a>.{" "}
+            Pour signaler un mauvais maillot, page{" "}
+            <a className="text-primary hover:underline" href="/controle-photos">contrôle des photos</a>.
           </p>
         </section>
 

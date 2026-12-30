@@ -5,6 +5,8 @@ import { teintePoussiereClub } from "@/lib/config-jeu";
 import { codePays } from "@/lib/couleurs-clubs";
 import { logoClub } from "@/lib/logos-clubs";
 import { photoSiVisible } from "@/lib/licences-photos";
+import { estPhotoDetouree, placementPhoto } from "@/lib/cadrage-photos";
+import { photoSignalee, usePhotosSignalees } from "@/lib/photos-signalees";
 
 // Composant carte unique 8 niveaux : reçoit joueur, club, niveau
 // (1 Bronze … 8 Holographique). SVG en ligne réutilisé tel quel depuis
@@ -34,15 +36,17 @@ function tableTeinte(couleurs: string[], facteur: number): [string, string, stri
   return canaux.map(c => c.map(v => v.toFixed(3)).join(" ")) as [string, string, string];
 }
 export default function CarteNiveau({ joueur, club, niveau, numero, poste, nationalite,
-  portrait, logo, animee = false }: {
+  portrait, logo, animee = false, carteId }: {
   joueur: string; club: string; niveau: number; numero?: number | string;
   poste?: string; nationalite?: string; portrait?: string; logo?: string;
+  carteId?: string;
   // Étape 4 animations par niveau : vrai seulement pour la carte ouverte
   // en grand (focus, ouverture une par une) et l'aperçu démo, jamais
   // dans les grilles d'album (fluidité téléphone).
   animee?: boolean;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const signalees = usePhotosSignalees();
   const niv = Math.max(1, Math.min(8, niveau));
   let svg = GABARITS_NIVEAUX[niv - 1];
   const mots = joueur.trim().split(/\s+/);
@@ -65,22 +69,31 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
   svg = svg.replace(
     /<circle cx="462" cy="357"[^>]*\/><text[^>]*>LOGO<\/text>/,
     badge ? `<image decoding="async" href="${echapper(badge)}" x="444" y="339" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>` : "");
-  // Photo détourée, aucun filtre de couleur. Buste (souvent carré) placé
-  // exactement comme demandé par Matteo (2026-12-25) : x=42 y=192
-  // width=416 height=416, ancré en bas au centre. Buste seul : la petite
-  // photo d'action devant a été retirée à la demande de Matteo (2026-12-25).
-  // Réglage licences : photo masquée si sans licence vérifiée (config).
-  const buste = photoSiVisible(portrait);
-  // Sans bonne photo (absente, douteuse avérée ou licence non libre) :
-  // silhouette honnête aux couleurs du club, jamais un mauvais visage.
-  const teintes = teintePoussiereClub(club).teinte;
+  // Section 2 (Matteo) : uniquement une photo détourée transparente
+  // (/cutout/, sinon /render/), jamais strThumb/action/décor, aucun
+  // filtre de couleur. Cadrage buste uniforme sur les 8 niveaux,
+  // mesuré par scripts/mesurer-cadrage-photos.py (cadrage-photos.ts) :
+  // bords transparents rognés, tête ≈ 34 % de la carte centrée, crâne
+  // à ≈ 18 % de la hauteur, bas derrière le bandeau poste/nom. Sans
+  // mesure (nouvelle photo pas encore collectée) : repli sur l'ancien
+  // placement 416x416 ancré en bas. Réglage licences inchangé, et
+  // photo signalée mauvais maillot (/controle-photos) = silhouette.
+  const buste = estPhotoDetouree(portrait) &&
+    !photoSignalee(signalees, club, portrait, carteId)
+    ? photoSiVisible(portrait) : undefined;
+  // Photo absente, non détourée, ancien club signalé ou licence non
+  // libre : UNE silhouette dorée, la même pour tous les clubs (même
+  // géométrie que le buste photo : tête 170, crâne à 126).
   const silhouette = club === "À découvrir" ? "" :
-    `<g opacity="0.9"><circle cx="250" cy="330" r="72" fill="${teintes[2]}"/>` +
-    `<path d="M118 608c8-96 62-148 132-148s124 52 132 148z" fill="${teintes[2]}"/>` +
-    `<circle cx="250" cy="330" r="72" fill="none" stroke="${teintes[3]}" stroke-width="3" opacity="0.65"/>` +
-    `<path d="M118 608c8-96 62-148 132-148s124 52 132 148" fill="none" stroke="${teintes[3]}" stroke-width="3" opacity="0.65"/></g>`;
+    `<g><circle cx="250" cy="211" r="85" fill="#c9a227" opacity="0.92"/>` +
+    `<path d="M82 608c10-150 82-228 168-228s158 78 168 228z" fill="#c9a227" opacity="0.92"/>` +
+    `<circle cx="250" cy="211" r="85" fill="none" stroke="#f6e27a" stroke-width="3" opacity="0.8"/>` +
+    `<path d="M82 608c10-150 82-228 168-228s158 78 168 228" fill="none" stroke="#f6e27a" stroke-width="3" opacity="0.8"/></g>`;
+  const placement = buste ? placementPhoto(buste) : null;
   const images = buste
-    ? `<image decoding="async" href="${echapper(buste)}" x="42" y="192" width="416" height="416" preserveAspectRatio="xMidYMax meet"/>`
+    ? placement
+      ? `<image decoding="async" href="${echapper(buste)}" x="${placement.x.toFixed(1)}" y="${placement.y.toFixed(1)}" width="${placement.width.toFixed(1)}" height="${placement.height.toFixed(1)}" preserveAspectRatio="none"/>`
+      : `<image decoding="async" href="${echapper(buste)}" x="42" y="192" width="416" height="416" preserveAspectRatio="xMidYMax meet"/>`
     : silhouette;
   svg = svg.replace(/(<g id="joueur"[^>]*>)<\/g>/, `$1${images}</g>`);
   // Teinte du fond aux couleurs du club (niveaux 1 à 3 seulement).

@@ -3,14 +3,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import FeuilleInfo from "@/components/FeuilleInfo";
-import { DetailPacks, IconeTrait, MonnaiesExplication, type NomIcone } from "@/components/IconesTrait";
+import { DetailPacks, IconeTrait, MonnaiesExplication } from "@/components/IconesTrait";
+import DrapeauAlbum from "@/components/DrapeauAlbum";
 import { classement, mesAlbums } from "@/lib/store";
 interface AlbumInfo { id: string; nom: string; icone: string; actif: boolean; total: number; possedees: number; saison?: string | null; boosters?: boolean; booster?: { restants: number; parJour: number } | null; points?: number | null; mission?: { faite: boolean; points: number } | null }
 interface Packs { quotidiens?: number; offerts?: number; bonus?: number; achetes?: number }
-const ICONES_ALBUM: Record<string, NomIcone> = {
-  "ligue-des-champions": "trophee", "ligue-1": "album", icones: "etoile",
-  coachs: "cible", "stars-signees": "medaille",
-};
 export default function Albums() {
   const [albums, setAlbums] = useState<AlbumInfo[]>([]);
   const [connecte, setConnecte] = useState<boolean | null>(null);
@@ -68,7 +65,7 @@ export default function Albums() {
             const contenu = (
               <>
                 <div className="flex items-center justify-between">
-                  <IconeTrait nom={ICONES_ALBUM[a.id] ?? "album"} taille={30} className="text-primary-bright" />
+                  <DrapeauAlbum id={a.id} nom={a.nom} grise={!a.actif} />
                   {a.actif
                     ? <span className="rounded-full bg-primary/20 px-2 py-1 font-label text-[11px] font-bold text-primary">EN COURS</span>
                     : <span className="rounded-full bg-white/10 px-2 py-1 font-label text-[11px] font-bold text-muted">BIENTÔT</span>}

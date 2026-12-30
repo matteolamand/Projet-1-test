@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import Nav from "@/components/Nav";
 import FeuilleInfo from "@/components/FeuilleInfo";
 import { DetailPacks, IconeTrait, MonnaiesExplication, type NomIcone } from "@/components/IconesTrait";
+import DrapeauAlbum from "@/components/DrapeauAlbum";
 import { ALBUMS } from "@/lib/albums";
 import { COUTS_AMELIORATION, NIVEAUX_CARTES } from "@/lib/config-jeu";
 import { couleursClub } from "@/lib/couleurs-clubs";
 import CarteAlbum from "@/components/CarteAlbum";
 import FocusCarte from "@/components/FocusCarte";
-import OuverturePack, { type CarteTiree } from "@/components/OuverturePack";
+import type { CarteTiree } from "@/components/OuverturePackModele";
+import OuverturePackModele from "@/components/OuverturePackModele";
 import { mesAlbums, ouvrirPack } from "@/lib/store";
 import PackOffert from "@/components/PackOffert";
 
@@ -35,7 +37,7 @@ export default function AlbumPage({ id }: { id: string }) {
   const [connecte, setConnecte] = useState<boolean | null>(null);
   const [packsRestants, setPacksRestants] = useState(0);
   const [packOffert, setPackOffert] = useState<{ offerts: number; bonus?: number; achetes?: number; prochainResetBoosters?: string | null; boostersParAlbum?: Record<string, { restants: number; parJour: number; prochainReset: string }> } | null>(null);
-  const [tirage, setTirage] = useState<CarteTiree[] | null>(null);
+  const [packOuvert, setPackOuvert] = useState(0); // 0 fermé, sinon clé du pack affiché (API à la découpe seulement)
   const [message, setMessage] = useState("");
   const [clubChoisi, setClubChoisi] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -77,11 +79,13 @@ export default function AlbumPage({ id }: { id: string }) {
 
   function choisirClub(club: string | null) { setClubChoisi(club); setFiltre("toutes"); }
 
-  async function pack() {
-    setMessage("");
+  // Modèle 2026-12-29 : on affiche d'abord le pack fermé, POST /api/packs
+  // n'est appelé qu'au moment de la découpe (onDecoupe ci-dessous).
+  function pack() { setMessage(""); setPackOuvert(k => k + 1); }
+  async function decouper(): Promise<CarteTiree[]> {
     try {
       const d = await ouvrirPack(album!.id);
-      setTirage(d.cartes); setPacksRestants(d.packsRestants); setPackOffert(d.packs ?? null);
+      setPacksRestants(d.packsRestants); setPackOffert(d.packs ?? null);
       if (typeof d.soldePoints === "number") setPointsAlbum(d.soldePoints);
       const gains = [
         d.pointsGagnes ? `+${d.pointsGagnes} Points de doublons` : "",
@@ -90,7 +94,8 @@ export default function AlbumPage({ id }: { id: string }) {
       ].filter(Boolean);
       if (gains.length) setMessage(gains.join(" · "));
       charger();
-    } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); }
+      return d.cartes;
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Erreur."); throw e; }
   }
 
   const blocPack = parEquipe ? (
@@ -226,7 +231,7 @@ export default function AlbumPage({ id }: { id: string }) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Link href="/albums" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">← Tous les albums</Link>
         <h1 className="mt-1 flex items-center gap-3 font-display text-4xl font-black">
-          <IconeTrait nom={ICONES_ALBUM[album.id] ?? "album"} taille={34} className="text-primary-bright" />
+          <DrapeauAlbum id={album.id} nom={album.nom} grise={!album.actif} />
           {album.nom}
         </h1>
         {chargement ? (
@@ -247,7 +252,9 @@ export default function AlbumPage({ id }: { id: string }) {
           <div className="h-full origin-left bg-primary transition-transform" style={{ transform: `scaleX(${pct / 100})` }} />
         </div>
 
-        {tirage && <OuverturePack cartes={tirage} albumNom={album.nom} onFermer={() => setTirage(null)} />}
+        {packOuvert > 0 && <OuverturePackModele key={packOuvert} albumNom={album.nom} onDecoupe={decouper}
+          onFermer={() => setPackOuvert(0)}
+          onAutrePack={packsRestants > 0 ? () => setPackOuvert(k => k + 1) : undefined} />}
 
         {parEquipe && !clubChoisi ? (
           <>

@@ -21,10 +21,13 @@ const CODES_POSTE: Record<string, string> = {
   "Ailier droit": "RW", "Ailier": "W", "Avant-centre": "ST",
   "Attaquant": "ST", "Attaquant de soutien": "SS", "Entraîneur": "COACH",
 };
-export default function CarteNouveauDesign({ joueur, club, photo, photoAction, portrait,
+export default function CarteNouveauDesign({ joueur, club, photo, portrait, carteId,
   info, numeroMaillot, codePoste, poste, pays, categorie = "joueur", eager = false,
-  exemplaires, mention, grand = false, photoContain, tiltActif = true, vivante = false, pleinCadre = false, niveauForce }: {
-  joueur: string; club: string; photo?: string; photoAction?: string;
+  exemplaires, mention, grand = false, tiltActif = true, vivante = false, niveauForce }: {
+  joueur: string; club: string; photo?: string; carteId?: string;
+  // Conservées pour compatibilité des appels, jamais affichées
+  // (section 2 : détourée seule, pas d'action ni de plein cadre).
+  photoAction?: string;
   portrait?: string; info?: InfoJoueur;
   numeroMaillot?: number; codePoste?: string; poste?: string;
   bordure?: "or"; pays?: "PT" | "FR";
@@ -43,8 +46,9 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
     : nationaliteFr(info?.nationalite) ?? info?.nationalite;
   const code = codePoste ?? CODES_POSTE[posteFr(poste ?? info?.poste) ?? ""]
     ?? (categorie === "coach" ? "COACH" : undefined);
-  const buste = pleinCadre ? (photoAction ?? photo)
-    : portrait ?? (photoContain === false ? photoAction ?? photo : photo);
+  // Section 2 : le buste est la photo détourée seule ; CarteNiveau
+  // rejette tout ce qui n'est pas /cutout/ ou /render/ (silhouette).
+  const buste = portrait ?? photo;
   const refCarte = useRef<HTMLDivElement>(null);
   const rafTilt = useRef(0);
   const inclinable = tiltActif && !inconnu && (vivante || niveau >= 7);
@@ -112,7 +116,7 @@ export default function CarteNouveauDesign({ joueur, club, photo, photoAction, p
         ) : (
           <CarteNiveau joueur={nomComplet} club={clubCadre} niveau={niveau}
             numero={numeroMaillot} poste={code} nationalite={nationalite}
-            portrait={buste} logo={logo} animee={vivante} />
+            portrait={buste} logo={logo} animee={vivante} carteId={carteId} />
         )}
         {!inconnu && categorie === "star" && (
           <p aria-hidden className="absolute inset-x-[14%] bottom-[16.5%] z-20 truncate text-center font-signature text-[9cqw] leading-none text-[#f6e27a]"

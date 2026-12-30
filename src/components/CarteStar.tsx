@@ -6,12 +6,12 @@ import type { InfoJoueur } from "@/lib/infos-joueurs";
 // les autres cartes — numéro dans le panneau latéral gauche, logo du club
 // à droite, drapeau en haut, poste en trapèze au-dessus du nom, bordure
 // dorée pailletée — plus signature dorée stylisée (jamais la vraie copiée).
-// pleinCadre : photo célébration/émotion unique plein cadre (aperçu
-// Dembélé d'abord, pas généralisé aux autres Stars avant validation).
+// Section 2 : photo détourée seule comme les autres cartes, plus de
+// plein cadre célébration/action.
 export default function CarteStar({ joueur, club, poste, photo, photoAction, photoContain,
   exemplaires, mention, grand = false, info, eager = false, vivante = false,
-  numeroMaillot, codePoste, pleinCadre = false }: {
-  joueur: string; club: string; poste?: string; photo?: string; photoAction?: string;
+  numeroMaillot, codePoste, pleinCadre = false, carteId }: {
+  joueur: string; club: string; poste?: string; photo?: string; photoAction?: string; carteId?: string;
   photoContain?: boolean; exemplaires: number; mention?: string;
   grand?: boolean; info?: InfoJoueur; eager?: boolean; vivante?: boolean;
   numeroMaillot?: number; codePoste?: string; pleinCadre?: boolean;
@@ -22,6 +22,6 @@ export default function CarteStar({ joueur, club, poste, photo, photoAction, pho
       mention={mention ?? (exemplaires > 0 ? "✍️ Star signée" : undefined)}
       grand={grand} info={info} eager={eager} vivante={vivante}
       categorie="star" numeroMaillot={numeroMaillot} codePoste={codePoste}
-      pleinCadre={pleinCadre} />
+      pleinCadre={pleinCadre} carteId={carteId} />
   );
 }

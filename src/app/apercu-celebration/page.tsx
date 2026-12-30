@@ -1,8 +1,7 @@
 import Nav from "@/components/Nav";
 import CarteNiveau from "@/components/CarteNiveau";
 import DemoOuverture from "@/components/DemoOuverture";
-import { Pack3DDemo } from "@/components/OuverturePack";
-import type { CarteTiree } from "@/components/OuverturePack";
+import type { CarteTiree } from "@/components/OuverturePackModele";
 import { NIVEAUX_CARTES } from "@/lib/config-jeu";
 import { ALBUMS } from "@/lib/albums";
 
@@ -92,7 +91,6 @@ export default function Apercu() {
 
         <section className="mt-10 flex flex-col items-center gap-5">
           <h2 className="font-display text-2xl font-black">Le nouveau pack, à essayer</h2>
-          <Pack3DDemo albumNom="Ligue des champions" />
           <DemoOuverture cartes={demo} />
           <p className="max-w-xl text-center text-sm text-muted">
             Sachet 3D long et fin, poussière d&apos;or, dos avec soudure verticale

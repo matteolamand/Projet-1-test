@@ -1,9 +1,6 @@
 import { CARTES_LDC as CARTES_LDC_BRUTES, type CarteAlbum } from "./cartes-ldc";
 import { PHOTOS_LDC } from "./photos-ldc";
 import { INFOS_JOUEURS } from "./infos-joueurs";
-import { PHOTOS_CELEBRATION_LDC } from "./photos-celebration-ldc";
-import { PHOTOS_ACTION_LDC } from "./photos-action-ldc";
-import { PHOTOS_COMPLEMENT_LDC } from "./photos-complement-ldc";
 import { CARTES_COACHS, CARTES_EFFECTIFS, CARTES_ICONES } from "./cartes-speciales";
 import { NUMEROS_MAILLOT } from "./numeros-maillot";
 import { CARTES_LIGUE1_AUTRES } from "./cartes-ligue1";
@@ -11,14 +8,25 @@ import { CATEGORIES_OVERRIDES, ICONES_TIRAGE, SAISON_ACTUELLE } from "./config-j
 import { CORRECTIONS_PHOTOS } from "./photos-audit";
 
 // Audit photos point 6 : photo douteuse avérée corrigée ou retirée
-// (silhouette aux couleurs du club), voir photos-audit.ts.
+// (silhouette dorée unique), voir photos-audit.ts.
+// Règle section 2 (Matteo) : uniquement des photos détourées à fond
+// transparent, strCutout sinon strRender (URLs /cutout/ ou /render/),
+// jamais strThumb, photo d'action, célébration, complément Wikimedia
+// ou décor. Toute autre photo devient la silhouette dorée, et
+// photoAction n'est plus jamais affichée (données sources conservées
+// dans photos-action-ldc.ts / photos-celebration-ldc.ts /
+// photos-complement-ldc.ts, simplement plus branchées).
+export const estPhotoDetoureeUrl = (url?: string): boolean =>
+  !!url && (url.includes("/cutout/") || url.includes("/render/"));
 function appliquerAuditPhotos<T extends CarteAlbum>(cartes: T[]): T[] {
   return cartes.map(c => {
     const correction = CORRECTIONS_PHOTOS[c.id];
-    if (!correction) return c;
-    return correction.photo
-      ? { ...c, photo: correction.photo, photoAction: undefined, photoContain: true }
-      : { ...c, photo: undefined, photoAction: undefined, photoContain: false };
+    const corrigee = correction
+      ? { ...c, photo: correction.photo ?? undefined }
+      : c;
+    const photo = estPhotoDetoureeUrl(corrigee.photo) ? corrigee.photo : undefined;
+    return { ...corrigee, photo, photoAction: undefined,
+      photoType: undefined, photoContain: !!photo };
   });
 }
 
@@ -26,25 +34,21 @@ function appliquerAuditPhotos<T extends CarteAlbum>(cartes: T[]): T[] {
 const CARTES_LDC: CarteAlbum[] = appliquerAuditPhotos([...CARTES_LDC_BRUTES, ...CARTES_EFFECTIFS].map(c => {
   const p = PHOTOS_LDC[c.id];
   const info = INFOS_JOUEURS[c.id];
-  const celebration = PHOTOS_CELEBRATION_LDC[c.id];
-  const complement = PHOTOS_COMPLEMENT_LDC[c.id];
-  const action = PHOTOS_ACTION_LDC[c.id] ?? celebration?.photo ?? complement;
   return {
     ...c,
     ...(NUMEROS_MAILLOT[c.id] !== undefined ? { numeroMaillot: NUMEROS_MAILLOT[c.id] } : {}),
-    // Design de base (retour demandé par Matteo 2026-12-22) : joueur
-    // détouré au premier plan, photo d'action en fond. Sans détouré, la
-    // meilleure photo disponible devient la photo principale plein cadre.
-    ...(p ? { photo: p.photo, photoContain: p.cutout, poste: c.poste ?? p.poste }
-      : complement ? { photo: complement, photoContain: false }
-      : celebration ? { photo: celebration.photo, photoContain: false } : {}),
-    ...(action ? { photoAction: action, photoType: celebration?.type } : {}),
+    // Section 2 : seule la photo détourée (cutout/render) est gardée ;
+    // un strThumb en cache (cutout: false) donne la silhouette dorée,
+    // sans repli action/célébration/complément.
+    photo: estPhotoDetoureeUrl(p?.photo) ? p!.photo
+      : estPhotoDetoureeUrl(c.photo) ? c.photo : undefined,
+    ...(p?.poste && !c.poste ? { poste: p.poste } : {}),
     ...(info ? { info, poste: c.poste ?? p?.poste ?? info.poste } : {}),
   };
 }));
 // Album Stars signées (Matteo 2026-12-24) : le meilleur joueur de chaque
 // club LDC, 36 cartes sobres façon référence Baturina (cadre doré épais,
-// photo action plein cadre, nom + signature dorée stylisée — pas la vraie
+// photo détourée comme les autres albums (section 2), nom + signature dorée stylisée — pas la vraie
 // signature copiée). Dérivées des cartes LDC existantes : mêmes photos et
 // infos, identifiant propre « star-… », collection séparée.
 const STARS_LDC: [string, string][] = [
