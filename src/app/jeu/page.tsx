@@ -9,7 +9,7 @@ const JEUX: { href: string; icone: NomIconeJeu; nom: string; desc: string }[] = 
   { href: "/jeu/quiz-eclair", icone: "eclair", nom: "Quiz éclair", desc: "10 questions en rafale, 20/15/10 s selon le niveau." },
   { href: "/jeu/4-indices", icone: "indices", nom: "4 indices 1 joueur", desc: "4 indices révélés un par un, sans chrono, 4 réponses." },
   { href: "/duels", icone: "duel", nom: "Duels quiz", desc: "Mêmes 10 questions que ton adversaire, score sur 100." },
-  { href: "/jeu/le-ballon", icone: "ballon", nom: "Le ballon", desc: "Ton 11 contre l'ordinateur : 11 questions pour pousser le ballon dans le but adverse." },
+  { href: "/jeu/coup-denvoi", icone: "ballon", nom: "Coup d'envoi", desc: "Deck de 11 cartes, 6 tours, 3 zones à gagner contre l'ordinateur." },
 ];
 
 export default function MiniJeux() {

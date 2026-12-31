@@ -59,7 +59,7 @@ function parseTailleCm(taille?: string): number | undefined {
   return m ? Number(m[1]) * 100 + Number(m[2]) : undefined;
 }
 
-function joueurDepuisCarte(carte: CarteAlbum,
+export function joueurDepuisCarte(carte: CarteAlbum,
   niveauCarte: number): JoueurEquipe {
   return {
     carteId: carte.id, joueur: carte.joueur, club: carte.club,
