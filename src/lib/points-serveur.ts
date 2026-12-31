@@ -64,6 +64,72 @@ export async function crediterPoints(db: Db, email: string,
   return true;
 }
 
+// Crédits en lot (ouverture de packs : doublons + mission + clubs) :
+// mêmes règles que crediterPoints répété, en 3 allers-retours au lieu
+// de 3 par crédit (solde assuré et clés existantes lues en $in en
+// parallèle, transactions insérées en insertMany, solde incrémenté une fois du
+// total réellement inséré). Idempotence : une clé déjà en base (ou en
+// double dans le lot, première occurrence gagnante) n'est pas recréditée
+// et rend false, comme l'insertion en échec de crediterPoints. Si
+// insertMany signale des erreurs d'écriture, seules les transactions
+// effectivement insérées sont comptées dans le solde ; une erreur autre
+// qu'un doublon de clé est ensuite relancée (les crédits insérés restent
+// acquis, comme dans la boucle séquentielle d'origine). Retourne un
+// booléen par crédit, dans l'ordre d'entrée.
+export interface CreditPointsLot {
+  montant: number; source: string; cle: string; detail?: string;
+  albumOrigine?: string;
+}
+export async function crediterPointsLot(db: Db, email: string,
+  credits: CreditPointsLot[]): Promise<boolean[]> {
+  const credites = credits.map(() => false);
+  const aTraiter: number[] = [];
+  const clesVues = new Set<string>();
+  credits.forEach((c, i) => {
+    if (c.montant <= 0 || clesVues.has(c.cle)) return;
+    clesVues.add(c.cle);
+    aTraiter.push(i);
+  });
+  if (!aTraiter.length) return credites;
+  const [, docsExistants] = await Promise.all([
+    assurerSoldeCommun(db, email),
+    collTx(db).find({ cle: { $in: aTraiter.map(i => credits[i].cle) } },
+      { projection: { cle: 1 } }).toArray(),
+  ]);
+  const existantes = new Set(docsExistants.map(d => d.cle as string));
+  const nouveaux = aTraiter.filter(i => !existantes.has(credits[i].cle));
+  if (!nouveaux.length) return credites;
+  const jour = jourParis();
+  const date = new Date();
+  let inseres = nouveaux;
+  let erreurAutre: unknown = null;
+  try {
+    await collTx(db).insertMany(nouveaux.map(i => {
+      const c = credits[i];
+      return { email, album: c.albumOrigine ?? null, saison: SAISON_ACTUELLE,
+        montant: c.montant, source: c.source, cle: c.cle,
+        detail: c.detail ?? "", jour, date };
+    }), { ordered: false });
+  } catch (e) {
+    // BulkWriteError : writeErrors[].index désigne les documents refusés
+    // (doublon de clé = déjà crédité par une requête concurrente).
+    const writeErrors = (e as { writeErrors?: { index: number; code?: number }[] })
+      ?.writeErrors;
+    if (!Array.isArray(writeErrors)) throw e; // état inconnu : ne rien incrémenter
+    const refuses = new Set(writeErrors.map(w => w.index));
+    inseres = nouveaux.filter((_, j) => !refuses.has(j));
+    if (writeErrors.some(w => w.code !== 11000)) erreurAutre = e;
+  }
+  if (inseres.length) {
+    const total = inseres.reduce((t, i) => t + credits[i].montant, 0);
+    await collSoldes(db).updateOne({ email, saison: SAISON_ACTUELLE },
+      { $inc: { solde: total }, $set: { maj: new Date() } });
+    for (const i of inseres) credites[i] = true;
+  }
+  if (erreurAutre) throw erreurAutre;
+  return credites;
+}
+
 // Mission du jour globale : ouvrir au moins 1 booster, quel que soit
 // l'album, une fois par jour au total (anciennes clés par album du jour
 // comptées pour ne pas créditer deux fois le jour de la migration).
@@ -71,16 +137,25 @@ export async function missionJourFaite(db: Db, email: string): Promise<boolean> 
   const jour = jourParis();
   const cles = [`mission:${email}:${SAISON_ACTUELLE}:${jour}`,
     ...ALBUMS_BOOSTERS.map(a => `mission:${email}:${a}:${SAISON_ACTUELLE}:${jour}`)];
-  for (const cle of cles)
-    if (await collTx(db).findOne({ cle })) return true;
-  return false;
+  // Un seul aller-retour ($in) au lieu d'un findOne par clé.
+  return !!(await collTx(db).findOne({ cle: { $in: cles } },
+    { projection: { cle: 1 } }));
+}
+// Même crédit que crediterMissionJour, sous forme d'élément de lot
+// (l'appelant a déjà vérifié missionJourFaite ; la clé reste le garde
+// d'idempotence si une ouverture concurrente crédite entre-temps).
+export function creditMissionJourLot(email: string,
+  albumOrigine?: string): CreditPointsLot {
+  return { montant: POINTS.missionJour, source: "mission-jour",
+    cle: `mission:${email}:${SAISON_ACTUELLE}:${jourParis()}`,
+    detail: "Mission du jour : ouvrir un booster", albumOrigine };
 }
 export async function crediterMissionJour(db: Db, email: string,
   albumOrigine?: string): Promise<boolean> {
   if (await missionJourFaite(db, email)) return false;
-  return crediterPoints(db, email, POINTS.missionJour, "mission-jour",
-    `mission:${email}:${SAISON_ACTUELLE}:${jourParis()}`,
-    "Mission du jour : ouvrir un booster", albumOrigine);
+  const c = creditMissionJourLot(email, albumOrigine);
+  return crediterPoints(db, email, c.montant, c.source, c.cle, c.detail,
+    c.albumOrigine);
 }
 
 // Mini-jeu gagné : 5 points, 3 fois par jour au total (tous albums).
@@ -99,10 +174,17 @@ export async function crediterMiniJeu(db: Db, email: string,
 }
 
 // Club complété dans un album : 200 points, une fois par saison et par club.
+export function creditClubCompleteLot(email: string, album: AlbumPoints,
+  club: string): CreditPointsLot {
+  return { montant: POINTS.clubComplete, source: "club-complete",
+    cle: `club:${email}:${album}:${SAISON_ACTUELLE}:${club}`,
+    detail: `Club complété : ${club}`, albumOrigine: album };
+}
 export async function crediterClubComplete(db: Db, email: string, album: AlbumPoints,
   club: string): Promise<boolean> {
-  return crediterPoints(db, email, POINTS.clubComplete, "club-complete",
-    `club:${email}:${album}:${SAISON_ACTUELLE}:${club}`, `Club complété : ${club}`, album);
+  const c = creditClubCompleteLot(email, album, club);
+  return crediterPoints(db, email, c.montant, c.source, c.cle, c.detail,
+    c.albumOrigine);
 }
 
 // Améliorer une carte d'un niveau : débit atomique conditionnel au solde

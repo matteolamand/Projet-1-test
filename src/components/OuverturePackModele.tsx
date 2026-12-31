@@ -3,13 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import CarteAlbum from "@/components/CarteAlbum";
-import { LOGO_CC } from "@/components/Logo";
 import type { InfoJoueur } from "@/lib/infos-joueurs";import { logoClub } from "@/lib/logos-clubs";
 import { SONS_PACK_B64 } from "@/lib/sons-pack-data";
-import { designPack } from "@/lib/designs-pack";
-import { emblemePackUrl } from "@/lib/embleme-pack";
-import { LOGO_LIGUE_PACK, murClubsPack } from "@/lib/logos-pack";
-import { murDrapeauxPack } from "@/lib/drapeaux-pack";
+import { bandePack, designPack, nomPack, packPleinOr } from "@/lib/designs-pack";
 import { angleFaceProche, ancreDecoupe, modeGestePack, progressionDecoupe, SEUIL_DECOUPE,
   type LigneDecoupe } from "@/lib/gestes-pack";
 
@@ -30,12 +26,18 @@ export const estRare = (c: CarteTiree): boolean =>
   || ["icone", "star", "coach"].includes(c.categorie ?? "")
   || (c.niveauCarte ?? 1) >= 4;
 
-// Ouverture de pack modèle de Matteo (2026-12-29, pour-muse_3.zip,
-// code et sons autorisés) : déroulé repris du pack.js de référence —
-// un seul pack flottant, tap pour avancer, retournement (dos soudure +
-// liseré doré), glisse sur les pointillés (traînée, grain, vibration),
-// haut qui s'envole, lumières verticales blanches/or/noires (aucun rond,
-// aucun confetti). Ajout 2026-12-30 : ouverture x1/x5/x10 (5/25/50
+// Nouveau pack de Matteo (2026-12-31, pour-muse_4.zip,
+// prompt-muse-nouveau-pack.md) : code de source/pack.js intégré sans
+// réinterprétation — fond noir à poussière d'or, losange CC central
+// (or plein Premium), nom de l'album une fois + bande de couleurs,
+// aucun écusson/logo de ligue/sponsor/cercle. Ouverture en UN seul
+// mouvement fluide : courbes et durées de open/animLights/flash de la
+// référence, lumière qui fuit le long de la fente en suivant le doigt,
+// éclat blanc-or (#flash), coup de caméra, haut qui s'envole en
+// tournant et retombe, rayons blancs/or/noirs en éventail, fins éclats
+// qui montent, aucun rond ; pendant l'attente du serveur, attendre() :
+// le pack tremble de plus en plus fort, les lumières montent.
+// Ajout 2026-12-30 conservé : ouverture x1/x5/x10 (5/25/50
 // cartes). Toutes les cartes sortent une par une, triées bas -> haut :
 // appui ou glisser pour passer à la suivante, récap seulement après la
 // dernière. Animation spéciale réservée aux cartes rares, face cachée
@@ -157,8 +159,10 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
   const [sortie, setSortie] = useState<{ x: number; y: number } | null>(null);
   const [dragCarte, setDragCarte] = useState({ x: 0, y: 0 });
   const [tremble, setTremble] = useState(false);
+  const [montee, setMontee] = useState(false);
   const boite = useRef<HTMLDivElement>(null);
   const etat = useRef({ yaw: 0, pitch: 0, vy: 0, prog: 0, power: 0, powerGoal: 0, baseY: 0, baseZ: 0,
+    span: 1, spanGoal: 1, waitFrom: 0, camZoom: 1, shakeX: 0, packY: 0,
     scale: SMALL, topT: 0, bodyY: 0, phase: "home" as Phase, fromBack: false, ancreDecoupe: -1 });
   // Position écran réelle des pointillés, projetée depuis la scène 3D
   // à chaque image : la zone tactile suit le pack, pas une estimation.
@@ -169,7 +173,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     sources: Partial<Record<string, AudioBufferSourceNode>> } | null>(null);
   const buffersRef = useRef<Record<string, AudioBuffer>>({});
   const decodeRef = useRef<Promise<void> | null>(null);
-  const zoneDecoupeRef = useRef<HTMLDivElement>(null);
+  const flashRef = useRef<HTMLDivElement>(null);
   const sonRef = useRef(true); sonRef.current = son;
   const dernierGrain = useRef(0);
   const decoupeFaite = useRef(false);
@@ -307,20 +311,46 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     const light = new THREE.Group(); scene.add(light);
     const unit = new THREE.PlaneGeometry(1, 1); unit.translate(0, 0.5, 0);
     const R2 = ((s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
-    const beams = Array.from({ length: 90 }, (_, i) => {
-      const k = (i < 34 ? "or" : i < 56 ? "blanc" : i < 72 ? "clair" : "noir") as keyof typeof BEAMS;
+    const beams = Array.from({ length: 96 }, (_, i) => {
+      const k = (i < 36 ? "or" : i < 60 ? "blanc" : i < 80 ? "clair" : "noir") as keyof typeof BEAMS;
       const col = i % 3 === 0;
       const m = new THREE.Mesh(unit, new THREE.MeshBasicMaterial({ map: BEAMS[k], transparent: true,
         opacity: 0, depthWrite: false, toneMapped: false,
         blending: k === "noir" ? THREE.NormalBlending : THREE.AdditiveBlending }));
       m.renderOrder = k === "noir" ? -2 : -1; light.add(m);
-      m.userData = { k, col, x: (R2() - 0.5) * (col ? 2 : 2.7),
-        w: col ? (k === "noir" ? 0.3 : 0.14 + R2() * 0.32) : 0.025 + R2() * 0.07,
-        h: col ? 3 + R2() * 2.8 : 0.5 + R2() * 1.6, v: col ? 0 : 1.8 + R2() * 3.4,
-        ph: R2() * 10, a: k === "noir" ? 0.85 : col ? (k === "blanc" ? 0.34 : 0.46) : 0.95 };
+      m.userData = { k, col, f: R2(),
+        w: col ? (k === "noir" ? 0.26 : 0.12 + R2() * 0.3) : 0.018 + R2() * 0.06,
+        h: col ? 2.8 + R2() * 3 : 0.4 + R2() * 1.5, v: col ? 0 : 1.4 + R2() * 3.6,
+        ph: R2() * 20, a: k === "noir" ? 0.8 : col ? (k === "blanc" ? 0.32 : 0.44) : 0.9 };
       return m;
     });
-    // Pointillés de découpe + traînée lumineuse.
+    // Fins éclats qui montent (glints de la référence), aucun rond.
+    const glints = Array.from({ length: 70 }, (_, i) => {
+      const m = new THREE.Mesh(unit, new THREE.MeshBasicMaterial({
+        map: i % 2 ? BEAMS.blanc : BEAMS.clair, transparent: true, opacity: 0,
+        depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+      m.userData = { f: R2(), v: 0.5 + R2() * 1.5, ph: R2() * 30,
+        w: 0.022 + R2() * 0.03, h: 0.08 + R2() * 0.2, drift: R2() - 0.5 };
+      light.add(m); return m;
+    });
+    // Lumière qui fuit le long de la fente (slit de la référence).
+    const slit = (() => {
+      const [c, g] = cv(512, 128); const im = g.createImageData(512, 128);
+      for (let y = 0; y < 128; y++) for (let x = 0; x < 512; x++) {
+        const dy = (y - 63.5) / 63.5, u = x / 511, i = (y * 512 + x) * 4;
+        const v = (Math.exp(-dy * dy * 60) + 0.55 * Math.exp(-dy * dy * 7) * (1 - dy * dy))
+          * sm(0, 0.12, u) * (1 - sm(0.88, 1, u));
+        im.data[i] = 255; im.data[i + 1] = 240 - 70 * Math.abs(dy);
+        im.data[i + 2] = 200 - 160 * Math.abs(dy); im.data[i + 3] = 255 * Math.min(1, v);
+      }
+      g.putImageData(im, 0, 0);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0,
+          depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+      m.renderOrder = 4; scene.add(m); return m;
+    })();
+    // UNE seule ligne de pointillés + traînée lumineuse (référence).
     const yCut = (CUT - 0.5) * H;
     const dashTex = (() => { const [c, g] = cv(512, 16); g.fillStyle = "#fff3c0";
       for (let x = 4; x < 512; x += 32) g.fillRect(x, 5, 18, 6);
@@ -341,282 +371,83 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     });
     void (async () => {
       const dust = await chargerImg("/pack-modele/fond-or.svg");
-      const logo = await chargerImg(LOGO_CC).catch(() => null);
       if (annule) return;
       setDosUrl(dosCarteUrl(dust));
-      const design = designPack(albumId);
-      const embleme = await chargerImg(emblemePackUrl(design)).catch(() => null);
-      // Déclinaison A : mur de clubs (proxy même origine, canvas WebGL),
-      // ou mur de drapeaux des nations participantes pour les
-      // compétitions de sélections (Matteo 2026-12-30), + logo de ligue
-      // foil, chargés avant de peindre la texture.
-      const drapeauxUrls = murDrapeauxPack(albumId);
-      const murImgs = (await Promise.all((drapeauxUrls.length ? drapeauxUrls : murClubsPack(albumId)).map(u =>
-        chargerImg(u).catch(() => null))))
-        .filter((i): i is HTMLImageElement => !!i);
-      const ligueImg = LOGO_LIGUE_PACK[albumId]
-        ? await chargerImg(LOGO_LIGUE_PACK[albumId]).catch(() => null) : null;
-      if (annule) return;
-      // Texture du sachet premium (Matteo 2026-12-30) : mêmes paramètres
-      // et même emblème SVG dessiné maison que le sachet DOM — dégradés
-      // aux couleurs de la compétition, halo, motif foil, cadre gravé,
-      // emblème héros au centre, nom de la ligue en typographie métal.
-      // Face : marque CC en haut. Dos : emblème en filigrane, CC central
-      // sous la soudure, nom en bas, lisible à l'endroit.
+      // art() de source/pack.js, intégré tel quel : fond noir à
+      // poussière d'or, losange CC central, nom de l'album UNE fois
+      // (face seulement) + fine bande de couleurs, sertissages or
+      // crantés. Dos : poussière d'or et soudure, aucun nom répété.
+      const nom = nomPack(albumId), bande = bandePack(albumId), plein = packPleinOr(albumId);
       const art = (front: boolean, kind: string) => {
         const [c, g] = cv(TW, TH); const col = kind === "color";
-        g.fillStyle = col ? design.fond2 : kind === "mr" ? "rgb(0,150,88)" : "#808080";
+        g.fillStyle = col ? "#0d0c0a" : kind === "mr" ? "rgb(0,120,150)" : "#808080";
         g.fillRect(0, 0, TW, TH);
-        const rnd = ((s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
-        if (col) {
-          const q = g.createLinearGradient(0, 0, TW * 0.4, TH);
-          q.addColorStop(0, design.fond1); q.addColorStop(0.52, design.fond2); q.addColorStop(1, design.fond1);
-          g.fillStyle = q; g.fillRect(0, 0, TW, TH);
-          const halo = g.createRadialGradient(TW / 2, TH * 0.42, 60, TW / 2, TH * 0.42, 660);
-          halo.addColorStop(0, design.eclat); halo.addColorStop(1, "rgba(0,0,0,0)");
-          g.fillStyle = halo; g.fillRect(0, 0, TW, TH);
-          if (design.premium) { const voile = g.createLinearGradient(0, 0, TW, TH);
-            ["rgba(255,90,90,.12)", "rgba(255,190,90,.09)", "rgba(255,240,150,.07)",
-             "rgba(140,230,160,.09)", "rgba(120,190,255,.12)", "rgba(190,150,255,.12)"]
-              .forEach((col2, i, a) => voile.addColorStop(i / (a.length - 1), col2));
-            g.fillStyle = voile; g.fillRect(0, 0, TW, TH); }
-        }
-        if (col && murImgs.length) { // Mur de clubs, léger flou de profondeur
-          g.save(); g.globalAlpha = front ? 0.88 : 0.35;
-          try { g.filter = "blur(2.5px) saturate(1.02) brightness(.92)"; } catch { /* Safari */ }
-          const cell = TW / 4, gap = 44;
-          murImgs.forEach((img, i) => { const x = (i % 4) * cell - 30, y = 190 + Math.floor(i / 4) * (cell + gap);
-            g.save(); g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 14; g.shadowOffsetY = 10;
-            if (drapeauxUrls.length) { // drapeau rectangulaire 4:3, plein cadre
-              const w = cell - 28, h = w * 0.75;
-              g.drawImage(img, x + 14, y + (cell - h) / 2, w, h);
-              g.shadowColor = "transparent"; g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = 3;
-              g.strokeRect(x + 14, y + (cell - h) / 2, w, h);
-            } else {
-              const k = Math.min((cell - 36) / img.width, (cell - 36) / img.height);
-              g.drawImage(img, x + (cell - img.width * k) / 2, y + (cell - img.height * k) / 2, img.width * k, img.height * k);
-            }
-            g.restore(); });
-          g.restore();
-          const prof = g.createRadialGradient(TW/2, TH*0.4, 80, TW/2, TH*0.4, 760);
-          prof.addColorStop(0, "rgba(0,0,0,.52)"); prof.addColorStop(0.55, "rgba(0,0,0,.28)"); prof.addColorStop(1, "rgba(0,0,0,0)");
-          g.fillStyle = prof; g.fillRect(0, 0, TW, TH);
-          const bas = g.createLinearGradient(0, 0, 0, TH);
-          bas.addColorStop(0, "rgba(0,0,0,.55)"); bas.addColorStop(0.22, "rgba(0,0,0,0)");
-          bas.addColorStop(0.62, "rgba(0,0,0,0)"); bas.addColorStop(0.92, "rgba(0,0,0,.82)");
-          g.fillStyle = bas; g.fillRect(0, 0, TW, TH); }
-        // Brossage foil vertical, teinté aux couleurs de la ligue.
+        const rnd = ((sd: number) => () => (sd = (sd * 16807) % 2147483647) / 2147483647)(7);
+        if (col) { const q = g.createLinearGradient(0, 0, TW, TH);
+          q.addColorStop(0, "#1d1a13"); q.addColorStop(0.5, "#0b0a08"); q.addColorStop(1, "#1a160d");
+          g.fillStyle = q; g.fillRect(0, 0, TW, TH); }
         for (let i = 0; i < 2600; i++) { const x = rnd() * TW, y = rnd() * TH;
-          g.strokeStyle = col ? (i % 3 ? `rgba(255,255,255,${rnd() * 0.05})` : `${design.accent}${"14"}`)
-            : kind === "mr" ? `rgba(0,${70 + rnd() * 110},150,.5)` : "rgba(255,255,255,.03)";
-          g.lineWidth = 1 + rnd(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2, y + 40 + rnd() * 130); g.stroke(); }
+          g.strokeStyle = col ? `rgba(212,175,85,${rnd() * 0.07})`
+            : `rgba(${rnd() < 0.5 ? 0 : 255},${rnd() < 0.5 ? 0 : 255},255,.03)`;
+          if (kind === "mr") g.strokeStyle = `rgba(0,${70 + rnd() * 110},150,.5)`;
+          g.lineWidth = 1 + rnd(); g.beginPath(); g.moveTo(x, y);
+          g.lineTo(x + 2, y + 40 + rnd() * 130); g.stroke(); }
         const gold = col ? goldGrad(g, 0, 200, TW, 1500) : kind === "mr" ? "rgb(0,62,255)" : "#c4c4c4";
-        // Poussière d'or du modèle, en voile (les couleurs de la ligue
-        // restent dominantes, contrairement à l'ancien fond noir/or).
+        // motif poussière d'or
         if (col) { const k = Math.max(TW / dust.width, TH / dust.height); g.save();
-          g.globalAlpha = 0.42;
           if (!front) { g.translate(TW, 0); g.scale(-1, 1); }
-          g.drawImage(dust, (TW - dust.width * k) / 2, (TH - dust.height * k) / 2, dust.width * k, dust.height * k);
-          g.restore(); }
-        else if (kind === "bump") { g.globalAlpha = 0.35; g.filter = "grayscale(1)"; g.drawImage(dust, 0, 0, TW, TH); g.globalAlpha = 1; g.filter = "none"; }
-        if (col) { // Motif foil de l'album, face et dos
-          g.save(); g.fillStyle = design.accent; g.strokeStyle = design.accent;
-          const mr = ((q2: number) => () => (q2 = (q2 * 16807) % 2147483647) / 2147483647)(31);
-          if (design.motif === "terrain") {
-            g.lineWidth = 4; g.globalAlpha = 0.26;
-            g.beginPath(); g.arc(TW / 2, TH * 0.44, 360, 0, Math.PI * 2); g.stroke();
-            g.beginPath(); g.moveTo(0, TH * 0.44); g.lineTo(TW, TH * 0.44); g.stroke();
-            g.strokeRect(TW / 2 - 190, TH - 330, 380, 330); g.strokeRect(TW / 2 - 190, 0, 380, 260);
-          } else if (design.motif === "rayures") {
-            for (let i = 0; i < 7; i++) { g.globalAlpha = 0.13;
-              g.fillStyle = i % 2 ? design.accent2 : design.accent;
-              g.fillRect(70 + i * 140, 0, 58, TH); }
-          } else if (design.motif === "diagonale") {
-            for (let i = 0; i < 6; i++) { g.globalAlpha = i % 2 ? 0.3 : 0.15;
-              g.strokeStyle = i % 2 ? design.accent2 : design.accent; g.lineWidth = i % 2 ? 10 : 64;
-              g.beginPath(); g.moveTo(-420 + i * 270, TH); g.lineTo(430 + i * 270, 0); g.stroke(); }
-          } else if (design.motif === "arcs") {
-            [360, 540, 720, 900].forEach((r, i) => { g.globalAlpha = 0.32 - i * 0.06;
-              g.strokeStyle = i % 2 ? design.accent2 : design.accent; g.lineWidth = 14;
-              g.beginPath(); g.arc(TW / 2, TH * 0.8, r, Math.PI, 2 * Math.PI); g.stroke(); });
-          } else {
-            const palette = ["#f3d577", "#ff9d9d", "#ffc98a", "#a8e6a1", "#9fd8ff", "#c9b8ff"];
-            for (let i = 0; i < 110; i++) { const x = mr() * TW, y = TH * 0.08 + mr() * TH * 0.84, r = 3 + mr() * 10;
-              g.fillStyle = design.premium ? palette[i % palette.length] : i % 3 === 0 ? design.accent2 : design.accent;
-              g.globalAlpha = 0.14 + mr() * 0.38; g.beginPath();
-              g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.55, y - r * 0.55); g.lineTo(x + r * 2, y);
-              g.lineTo(x + r * 0.55, y + r * 0.55); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.55, y + r * 0.55);
-              g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.55, y - r * 0.55); g.closePath(); g.fill(); }
-            if (design.motif === "signature") { g.globalAlpha = 0.75; g.strokeStyle = design.accent;
-              g.lineWidth = 7; g.lineCap = "round"; g.beginPath();
-              g.moveTo(150, TH * 0.7); g.bezierCurveTo(300, TH * 0.62, 380, TH * 0.74, 500, TH * 0.66);
-              g.bezierCurveTo(610, TH * 0.59, 680, TH * 0.72, 790, TH * 0.65);
-              g.bezierCurveTo(850, TH * 0.61, 880, TH * 0.66, 900, TH * 0.63); g.stroke(); }
-          }
-          g.restore(); }
-        if (col) { // Reflets foil diagonaux + soudures latérales
-          for (const [x0, w, al] of [[180, 300, 0.16], [760, 150, 0.1]] as const) {
-            const band = g.createLinearGradient(x0, 0, x0 + w, TH * 0.35);
-            band.addColorStop(0, "rgba(255,255,255,0)"); band.addColorStop(0.5, `rgba(255,255,255,${al})`);
-            band.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = band;
-            g.save(); g.translate(x0 + w / 2, TH / 2); g.rotate(0.32);
-            g.fillRect(-w / 2, -TH * 0.75, w, TH * 1.5); g.restore(); }
-          for (const cote of [0, 1]) { const x0 = cote ? TW - 46 : 0;
-            const seal = g.createLinearGradient(x0, 0, x0 + 46, 0);
-            seal.addColorStop(0, cote ? "rgba(0,0,0,.28)" : "rgba(0,0,0,.55)");
-            seal.addColorStop(0.55, "rgba(255,255,255,.14)");
-            seal.addColorStop(1, cote ? "rgba(0,0,0,.55)" : "rgba(0,0,0,.28)");
-            g.fillStyle = seal; g.fillRect(x0, 0, 46, TH); }
-        }
-        // Cadre intérieur gravé double filet + losanges aux coins.
-        const cadre = (inset: number, style: string | CanvasGradient, lw: number) => {
-          g.strokeStyle = style; g.lineWidth = lw;
-          g.beginPath(); g.roundRect(inset, TH * 0.102 + inset * 0.4, TW - inset * 2, TH * 0.796 - inset * 0.8, 0); g.stroke(); };
-        if (col) { cadre(58, `${design.accent}8c`, 3); cadre(76, `${design.accent2}59`, 2); }
-        else cadre(58, gold, 3);
-        // Contenu face et dos : même sens de dessin, le plan dos
-        // retourné (rotation Y) se lit à l'endroit une fois le pack
-        // tourné — vérifié sur capture, aucun texte en miroir.
-        g.save();
-        g.textAlign = "center"; g.textBaseline = "middle";
-        const espacement = (px: number) => {
-          try { (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${px}px`; } catch { /* Safari */ } };
-        const emblemeTeinte = (couleur: string) => {
-          if (!embleme) return null;
-          const [tc, tg] = cv(720, 720);
-          tg.drawImage(embleme, 0, 0, 720, 720);
-          tg.globalCompositeOperation = "source-in"; tg.fillStyle = couleur; tg.fillRect(0, 0, 720, 720);
-          return tc; };
-        const dessinerEmbleme = (cx: number, cy: number, taille: number, alpha: number) => {
-          if (!embleme) return;
-          g.save(); g.globalAlpha = alpha;
-          if (col) g.drawImage(embleme, cx - taille / 2, cy - taille / 2, taille, taille);
-          else { const t = emblemeTeinte(kind === "mr" ? "rgb(0,62,255)" : "#d8d8d8");
-            if (t) g.drawImage(t, cx - taille / 2, cy - taille / 2, taille, taille); }
-          g.restore(); };
-        const nomMetal = (cy: number, tailleMax: number) => {
-          const lignes = design.lignes.map(l => l.toUpperCase());
-          let taille = tailleMax;
-          g.font = `900 ${taille}px Arial, Helvetica, sans-serif`; espacement(3);
-          const largeur = Math.max(...lignes.map(l => g.measureText(l).width));
-          if (largeur > 840) { taille = Math.floor(taille * 840 / largeur);
-            g.font = `900 ${taille}px Arial, Helvetica, sans-serif`; }
-          const pas = taille * 1.08, y0 = cy - (pas * (lignes.length - 1)) / 2;
-          lignes.forEach((l, i) => {
-            const y = y0 + i * pas;
-            if (col) { const grad = g.createLinearGradient(0, y - taille / 2, 0, y + taille / 2);
-              grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.52, design.accent); grad.addColorStop(0.92, design.accent2);
-              g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 10; g.shadowOffsetY = 5;
-              g.fillStyle = grad; } else g.fillStyle = gold;
-            g.fillText(l, TW / 2, y); g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0; });
-          return taille; };
-        const separateur = (y: number) => {
-          if (!col) return;
-          for (const cote of [-1, 1]) { const grad = g.createLinearGradient(TW / 2, y, TW / 2 + cote * 300, y);
-            grad.addColorStop(0, design.accent); grad.addColorStop(1, "rgba(0,0,0,0)");
-            g.fillStyle = grad; g.fillRect(cote < 0 ? TW / 2 - 300 : TW / 2, y - 2, 300, 4); }
-          g.save(); g.translate(TW / 2, y); g.rotate(Math.PI / 4);
-          g.fillStyle = design.accent2; g.fillRect(-11, -11, 22, 22); g.restore(); };
-        const pilule = (y: number, texte: string) => {
-          g.font = "800 38px Arial, Helvetica, sans-serif"; espacement(6);
-          const w = g.measureText(texte).width + 84;
-          g.beginPath(); g.roundRect(TW / 2 - w / 2, y - 36, w, 72, 0);
-          if (col) { g.fillStyle = "rgba(0,0,0,.55)"; g.fill();
-            g.strokeStyle = `${design.accent}b3`; g.lineWidth = 2.5; g.stroke();
-            g.fillStyle = "#ffffff"; } else { g.strokeStyle = gold; g.lineWidth = 3; g.stroke(); g.fillStyle = gold; }
-          g.fillText(texte, TW / 2, y + 2); espacement(0); };
+          g.drawImage(dust, (TW - dust.width * k) / 2, (TH - dust.height * k) / 2,
+            dust.width * k, dust.height * k); g.restore(); }
+        else if (kind === "bump") { g.globalAlpha = 0.35;
+          try { g.filter = "grayscale(1)"; } catch { /* Safari */ }
+          g.drawImage(dust, 0, 0, TW, TH); g.globalAlpha = 1; g.filter = "none"; }
+        if (col) { const q = g.createLinearGradient(0, TH * 0.2, 0, TH * 0.75);
+          q.addColorStop(0, "rgba(5,4,3,0)"); q.addColorStop(0.5, "rgba(5,4,3,.55)");
+          q.addColorStop(1, "rgba(5,4,3,0)"); g.fillStyle = q; g.fillRect(0, 0, TW, TH); }
         if (front) {
-          if (kind === "mr") { g.fillStyle = "rgb(0,235,0)"; g.beginPath();
-            g.roundRect(TW / 2 - 80, 252, 160, 216, 26); g.fill(); }
-          if (col) { g.font = "900 40px Arial, Helvetica, sans-serif"; espacement(14);
-            g.fillStyle = "#f7ecd2"; g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 8;
-            g.fillText("CARD COLLECTOR", TW / 2 + 7, 238); espacement(0);
-            g.shadowColor = "transparent"; g.shadowBlur = 0; }
-          if (col && ligueImg) { // Logo de ligue en foil blanc, sans fond blanc
-            const [tc, tg] = cv(820, 820); const k = Math.min(780 / ligueImg.width, 780 / ligueImg.height);
-            tg.drawImage(ligueImg, (820 - ligueImg.width * k) / 2, (820 - ligueImg.height * k) / 2, ligueImg.width * k, ligueImg.height * k);
-            tg.globalCompositeOperation = "source-in"; tg.fillStyle = "#ffffff"; tg.fillRect(0, 0, 820, 820);
-            g.save(); g.globalAlpha = 0.97; g.shadowColor = design.eclat; g.shadowBlur = 46;
-            g.drawImage(tc, TW / 2 - 410, 470); g.restore(); }
-          else if (col && design.premium) { g.font = "900 330px Georgia, serif";
-            const grad = g.createLinearGradient(0, 560, 0, 950);
-            grad.addColorStop(0, "#fff3c4"); grad.addColorStop(0.45, "#d4af37");
-            grad.addColorStop(0.7, "#8a6414"); grad.addColorStop(1, "#f6e27a");
-            g.fillStyle = grad; g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 18; g.shadowOffsetY = 10;
-            g.fillText("CC", TW / 2, 760); g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0; }
-          else dessinerEmbleme(TW / 2, 884, 640, 1);
-          separateur(1246);
-          nomMetal(design.lignes.length > 1 ? 1378 : 1346, 118);
-          if (col) { g.font = "600 41px Arial, Helvetica, sans-serif"; espacement(1);
-            g.fillStyle = design.accent; g.fillText(design.accroche, TW / 2, 1548); espacement(0); }
-          pilule(1664, design.premium ? "TOUTES LES CARTES" : "5 CARTES · BOOSTER");
-        } else {
-          dessinerEmbleme(TW / 2, 856, 840, col ? 0.2 : 0.5);
-          if (kind === "mr") { g.fillStyle = "rgb(0,235,0)"; g.beginPath();
-            g.roundRect(TW / 2 - 175, 856 - 270, 350, 540, 52); g.fill(); }
-          if (col && logo) { const lh = 540, lw = lh * (logo.width / logo.height);
-            g.save(); g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 42; g.shadowOffsetY = 16;
-            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 856 - lh / 2, lw, lh, 0); g.clip();
-            g.drawImage(logo, TW / 2 - lw / 2, 856 - lh / 2, lw, lh); g.restore();
-            g.strokeStyle = "rgba(212,175,55,.8)"; g.lineWidth = 4;
-            g.beginPath(); g.roundRect(TW / 2 - lw / 2, 856 - lh / 2, lw, lh, 0); g.stroke(); }
-          separateur(1246);
-          nomMetal(design.lignes.length > 1 ? 1378 : 1346, 104);
-          pilule(1664, design.premium ? "TOUTES LES CARTES" : "5 CARTES · BOOSTER");
-        }
-        g.restore();
-        if (col && albumId === "stars-signees") {
-          // Édition signature distincte : ruban or diagonal, autographes
-          // foil et sceau étoile, sans mur de clubs.
-          g.save(); g.translate(TW / 2, TH * 0.31); g.rotate(-0.42);
-          const ruban = g.createLinearGradient(0, -125, 0, 125);
-          ruban.addColorStop(0, "#8a6414"); ruban.addColorStop(0.38, "#f6e27a");
-          ruban.addColorStop(0.62, "#d4af37"); ruban.addColorStop(1, "#6e4c0d");
-          g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 34; g.shadowOffsetY = 18;
-          g.fillStyle = ruban; g.globalAlpha = 0.94; g.fillRect(-TW * 0.82, -125, TW * 1.64, 250);
-          g.restore();
-          g.save(); g.strokeStyle = "#f6e27a"; g.lineCap = "round";
-          const autographe = (y: number, lw: number, alpha: number) => {
-            g.globalAlpha = alpha; g.lineWidth = lw; g.beginPath();
-            g.moveTo(90, y); g.bezierCurveTo(300, y - 150, 420, y + 90, 620, y - 70);
-            g.bezierCurveTo(760, y - 180, 850, y + 40, 950, y - 90); g.stroke(); };
-          autographe(760, 13, 0.9); autographe(900, 9, 0.65); autographe(1320, 11, 0.8);
-          g.globalAlpha = 1; g.translate(800, 1080);
-          g.beginPath(); g.arc(0, 0, 104, 0, Math.PI * 2);
-          g.fillStyle = "rgba(20,10,28,.88)"; g.fill();
-          g.strokeStyle = "#d4af37"; g.lineWidth = 9; g.stroke();
-          g.beginPath();
-          for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5;
-            const r = i % 2 ? 30 : 66; const x = Math.cos(a) * r, yy = Math.sin(a) * r;
-            i ? g.lineTo(x, yy) : g.moveTo(x, yy); }
-          g.closePath(); g.fillStyle = "#f6e27a"; g.fill(); g.restore();
-        }
-        // Sertissages métal haut/bas, nervures fines, liseré lumineux.
-        for (const [y0, y1] of [[0, TH * 0.085], [TH * 0.915, TH]] as const) {
-          if (col) { const grad = g.createLinearGradient(0, y0, 0, y1);
-            const haut = y0 === 0;
-            // Sertissage métal bronze sombre (déclinaison A affinée)
-            const stops: [number, string][] = [[0,"#241a08"],[0.32,"#5e4716"],[0.52,"#9a7a34"],[0.8,"#4a380f"],[1,"#1c1406"]];
-            (haut ? stops : [...stops].reverse().map(([o,c]) => [1-o,c] as [number,string]))
-              .forEach(([o,c]) => grad.addColorStop(o, c));
-            g.fillStyle = grad; } else g.fillStyle = gold;
-          g.fillRect(0, y0, TW, y1 - y0);
-          for (let x = 0; x < TW; x += 18) {
-            g.fillStyle = col ? "rgba(0,0,0,.34)" : kind === "bump" ? "#202020" : "rgb(0,110,255)";
-            g.fillRect(x, y0, 7, y1 - y0);
-            if (col) { g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(x + 7, y0, 3, y1 - y0); }
-            if (kind === "bump") { g.fillStyle = "#fff"; g.fillRect(x + 7, y0, 6, y1 - y0); }
+          const cx = TW / 2, cy = TH * 0.43;
+          const dia = (a: number, b: number) => { g.beginPath(); g.moveTo(cx, cy - b);
+            g.lineTo(cx + a, cy); g.lineTo(cx, cy + b); g.lineTo(cx - a, cy); g.closePath(); };
+          const creux = col ? "#0a0806" : kind === "mr" ? "rgb(0,95,200)" : "#6a6a6a";
+          if (col) { g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 60; g.shadowOffsetY = 24; }
+          dia(355, 455); g.fillStyle = gold; g.fill(); g.shadowColor = "transparent";
+          dia(322, 416); g.fillStyle = plein ? gold : creux; g.fill();
+          g.lineWidth = 6; g.strokeStyle = plein ? (col ? "#2a1d04" : creux) : gold;
+          dia(290, 376); g.stroke();
+          g.textAlign = "center"; g.textBaseline = "middle";
+          g.font = "700 430px Garamond, 'Times New Roman', serif";
+          for (const [x, y] of [[-66, -48], [72, 70]] as const) {
+            if (col) { g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 22; g.shadowOffsetY = 12; }
+            g.fillStyle = plein ? creux : gold; g.fillText("C", cx + x, cy + y);
+            g.shadowColor = "transparent"; g.lineWidth = 4;
+            g.strokeStyle = col ? "#fff0b8" : kind === "bump" ? "#fff" : "rgb(0,60,255)";
+            g.strokeText("C", cx + x, cy + y);
           }
-          if (col) { g.fillStyle = "rgba(255,240,190,.5)";
-            g.fillRect(0, y0 === 0 ? 0 : y1 - 3, TW, 3); }
+          const y = TH * 0.77;
+          if (col) { const q = g.createLinearGradient(0, y - 100, 0, y + 120);
+            q.addColorStop(0, "rgba(5,4,3,0)"); q.addColorStop(0.25, "rgba(5,4,3,.92)");
+            q.addColorStop(0.75, "rgba(5,4,3,.92)"); q.addColorStop(1, "rgba(5,4,3,0)");
+            g.fillStyle = q; g.fillRect(0, y - 100, TW, 220); }
+          let px = 96;
+          try { (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "10px"; } catch { /* Safari */ }
+          do { g.font = `700 ${px}px "Times New Roman", "Liberation Serif", serif`; px -= 2; }
+          while (g.measureText(nom).width > TW * 0.84 && px > 20);
+          g.fillStyle = gold; g.fillText(nom, cx + 5, y);
+          try { (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px"; } catch { /* Safari */ }
+          const bw = 360, n = bande.length;
+          bande.forEach((k2, i) => {
+            g.fillStyle = col ? k2 : kind === "mr" ? "rgb(0,90,120)" : "#a0a0a0";
+            g.fillRect(cx - bw / 2 + i * bw / n, y + 68, bw / n, 14);
+          });
         }
-        if (col && design.premium) {
-          const arc = g.createLinearGradient(0, 0, TW, 0);
-          ["#ff8a8a", "#ffc98a", "#fff3a6", "#a8e6a1", "#9fd8ff", "#c9b8ff"]
-            .forEach((col2, i, a) => arc.addColorStop(i / (a.length - 1), col2));
-          g.fillStyle = arc; g.globalAlpha = 0.85;
-          g.fillRect(0, TH * 0.085, TW, 7); g.fillRect(0, TH * 0.915 - 7, TW, 7);
-          g.globalAlpha = 1; }
+        for (const [y0, y1] of [[0, TH * 0.085], [TH * 0.915, TH]] as const) {
+          g.fillStyle = col ? goldGrad(g, 0, y0, TW, y1) : gold; g.fillRect(0, y0, TW, y1 - y0);
+          for (let x = 0; x < TW; x += 20) {
+            g.fillStyle = col ? "rgba(40,25,0,.45)" : kind === "bump" ? "#202020" : "rgb(0,110,255)";
+            g.fillRect(x, y0, 9, y1 - y0);
+            if (kind === "bump") { g.fillStyle = "#fff"; g.fillRect(x + 9, y0, 7, y1 - y0); }
+          }
+        }
         return c;
       };
       const alphaTeeth = () => { const [c, g] = cv(TW, TH); g.fillStyle = "#000"; g.fillRect(0, 0, TW, TH);
@@ -672,7 +503,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
       raf = requestAnimationFrame(frame);
       const dt = Math.min(50, now - last) / 16.7; last = now;
       const e = etat.current;
-      if (e.phase === "home") { pack.position.y = Math.sin(now / 900) * 0.07;
+      if (e.phase === "home") { pack.position.y = 0.22 + Math.sin(now / 900) * 0.07;
         e.yaw = Math.sin(now / 1500) * 0.2; e.pitch = Math.sin(now / 2100) * 0.05;
         dash.visible = line.visible = dot.visible = false;
         ligneDecoupe.current.visible = false; }
@@ -681,8 +512,8 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           if (Math.abs(e.vy) < 0.006) { const goal = Math.round(e.yaw / Math.PI) * Math.PI;
             e.yaw += (goal + Math.sin(now / 1500) * 0.16 - e.yaw) * 0.05 * dt;
             e.pitch += (Math.sin(now / 2100) * 0.05 - e.pitch) * 0.04 * dt; } }
-        pack.position.y = Math.sin(now / 900) * 0.06;
-        const d = Math.sign(Math.cos(e.yaw)), flatOn = Math.abs(Math.cos(e.yaw)) > 0.55, z = d * 0.24;
+        pack.position.y = 0.34 + Math.sin(now / 900) * 0.06;
+        const d = Math.sign(Math.cos(e.yaw)), flatOn = Math.abs(Math.cos(e.yaw)) > 0.9, z = d * 0.24;
         const p = (now % 1500) / 1500;
         dash.visible = flatOn; line.visible = flatOn && e.prog > 0; dot.visible = flatOn;
         dash.position.set(0, yCut, z);
@@ -705,38 +536,65 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         const pa = projeter(-W * 0.47), pb = projeter(W * 0.47);
         ligneDecoupe.current = { gauche: Math.min(pa.x, pb.x), droite: Math.max(pa.x, pb.x),
           y: (pa.y + pb.y) / 2, visible: flatOn };
-        const zone = zoneDecoupeRef.current;
-        if (zone) {
-          const gauche = Math.max(8, ligneDecoupe.current.gauche - 8);
-          zone.style.display = flatOn ? "block" : "none";
-          zone.style.left = `${gauche - rect.left}px`;
-          zone.style.top = `${ligneDecoupe.current.y - rect.top - 36}px`;
-          zone.style.width = `${Math.min(rect.width - 16, ligneDecoupe.current.droite - ligneDecoupe.current.gauche + 16)}px`;
-        }
       }
       if (e.phase === "opening" || e.phase === "cards" || e.phase === "summary") {
         dash.visible = line.visible = dot.visible = false;
-        const dir = e.fromBack ? -1 : 1, t = out(Math.min(1, e.topT));
-        top.position.set(dir * t * 2.2, t * 1.3, dir * e.topT * 0.6);
-        top.rotation.z = -t * 1.1; top.rotation.x = -e.topT * 0.9;
-        pack.position.y = e.bodyY;
+        // Haut qui s'envole en tournant et retombe : formule exacte de
+        // open() dans la référence (1300 ms, s = t*1.3).
+        const dir = e.fromBack ? -1 : 1, t = Math.min(1, e.topT), sc = t * 1.3;
+        top.position.set(dir * (1.1 * sc + 0.7 * sc * sc), 2.4 * sc - 2.1 * sc * sc,
+          dir * 0.9 * Math.sin(Math.PI * t * 0.5));
+        top.rotation.set(-1.9 * sc * sc, dir * 0.5 * sc, -dir * (0.5 * sc + 0.9 * sc * sc));
+        pack.position.y = 0.34 + e.bodyY + e.packY;
+        pack.position.x = e.shakeX;
         pack.visible = e.phase === "opening";
       }
-      pack.rotation.set(e.pitch, e.yaw, 0);
+      // attendre() de la référence : pendant la réponse du serveur, le
+      // pack tremble de plus en plus fort et les lumières montent.
+      if (e.waitFrom) {
+        const w = Math.min(1, (now - e.waitFrom) / 3000), a = 0.004 + 0.03 * w * w;
+        e.shakeX = (Math.sin(now * 0.061) + Math.sin(now * 0.097)) * a * 0.6;
+        e.packY = Math.sin(now / 260) * 0.03 * w;
+        e.powerGoal = 1.5 + 0.6 * w + 0.12 * Math.sin(now / 190);
+        e.baseY = yCut - 0.2; e.baseZ = 1.05;
+      } else { e.shakeX = 0; e.packY = 0; }
+      pack.rotation.set(e.pitch, e.yaw, e.phase === "opening" ? (e.fromBack ? -1 : 1) * 0.12 * Math.min(1, Math.max(0, -e.bodyY / 7.5)) : 0);
       pack.scale.setScalar(e.scale);
-      // Lumières montantes (modèle).
-      e.power += (e.powerGoal - e.power) * Math.min(1, (e.powerGoal > e.power ? 0.18 : 0.08) * dt);
+      if (cam.zoom !== e.camZoom) { cam.zoom = e.camZoom; cam.updateProjectionMatrix(); }
+      // animLights() de la référence : rayons en éventail + éclats.
+      e.power += (e.powerGoal - e.power) * Math.min(1, (e.powerGoal > e.power ? 0.12 : 0.055) * dt);
+      e.span += (e.spanGoal - e.span) * Math.min(1, 0.18 * dt);
       const t = now / 1000;
+      const noise1 = (tt: number, ph: number) => 0.5 + 0.3 * Math.sin(tt * 2.3 + ph) + 0.2 * Math.sin(tt * 5.9 + ph * 2.7);
+      const X = (f: number) => -W * 0.47 + f * W * 0.94 * e.span;
+      const spread = Math.max(0, e.power - 0.9) * 0.35;
       for (const m of beams) { const u = m.userData; m.visible = e.power > 0.01; if (!m.visible) continue;
-        if (u.col) { m.position.set(u.x + Math.sin(t * 0.7 + u.ph) * 0.08, e.baseY, e.baseZ - 0.7);
-          m.scale.set(u.w * (1 + Math.max(0, e.power - 1) * 0.15),
-            u.h * (0.55 + 0.45 * Math.min(e.power, 1.4)) * (1 + 0.12 * Math.sin(t * 3 + u.ph)), 1);
-          (m.material as THREE.MeshBasicMaterial).opacity =
-            Math.min(1, e.power * u.a * (0.7 + 0.3 * Math.sin(t * 5 + u.ph * 3))); }
-        else { const p = ((t * u.v + u.ph) % 6) / 6;
-          m.position.set(u.x, e.baseY - 0.6 + p * 5.2, e.baseZ - 0.55);
-          m.scale.set(u.w, u.h, 1);
-          (m.material as THREE.MeshBasicMaterial).opacity = Math.min(1, e.power * u.a * Math.sin(Math.PI * p)); } }
+        const x = X(u.f), n = noise1(t, u.ph);
+        m.rotation.z = -x * (0.05 + spread * 0.09) + Math.sin(t * 0.9 + u.ph) * 0.015;
+        if (u.col) { m.position.set(x + Math.sin(t * 0.8 + u.ph) * 0.07, e.baseY, e.baseZ - 0.7);
+          m.scale.set(u.w * (0.7 + 0.5 * n), u.h * (0.35 + 0.65 * Math.min(e.power, 1.5)) * (0.8 + 0.35 * n), 1);
+          (m.material as THREE.MeshBasicMaterial).opacity = Math.min(1, e.power * u.a * (0.45 + 0.75 * n)); }
+        else { const pp = ((t * u.v * (0.7 + 0.3 * e.power) + u.ph) % 6) / 6;
+          m.position.set(x * (1 + pp * spread), e.baseY - 0.5 + pp * 5.4, e.baseZ - 0.55);
+          m.scale.set(u.w, u.h * (1 + pp), 1);
+          (m.material as THREE.MeshBasicMaterial).opacity = Math.min(1, e.power * u.a * Math.sin(Math.PI * pp)); } }
+      for (const m of glints) { const u = m.userData; m.visible = e.power > 0.25; if (!m.visible) continue;
+        const pp = ((t * u.v * 0.55 + u.ph) % 3) / 3, x = X(u.f);
+        m.position.set(x + u.drift * pp * 1.6 + Math.sin(t * 3 + u.ph) * 0.08,
+          e.baseY + pp * (1.6 + u.v), e.baseZ + 0.15);
+        m.rotation.z = -u.drift * 0.6; m.scale.set(u.w, u.h, 1);
+        (m.material as THREE.MeshBasicMaterial).opacity =
+          Math.min(1, e.power) * Math.sin(Math.PI * pp) * Math.max(0, Math.sin(t * 9 + u.ph * 3)); }
+      // Fente lumineuse : suit le doigt pendant la découpe, éclat à l'ouverture.
+      { const cutting = e.phase === "idle" && e.prog > 0;
+        const op = e.phase === "opening" ? Math.max(0, e.power - 0.9) : 0;
+        const wd = cutting ? W * 0.94 * e.prog : W * (0.95 + op * 0.3);
+        const mat = slit.material as THREE.MeshBasicMaterial;
+        mat.opacity = cutting ? 0.95 : Math.min(1, op * 1.1);
+        slit.visible = mat.opacity > 0.01;
+        slit.position.set(cutting ? -W * 0.47 + wd / 2 : 0,
+          yCut - (cutting ? 0 : 0.2) + 0.34 + e.bodyY, 0.24);
+        slit.scale.set(wd * 1.08, cutting ? 0.34 + 0.3 * e.prog : 0.5 + op * 0.75 + 0.08 * Math.sin(now / 70), 1); }
       R.render(scene, cam);
     };
     raf = requestAnimationFrame(frame);
@@ -744,9 +602,26 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
   }, [albumNom, albumId]);
 
   const changerPhase = (p: Phase) => { etat.current.phase = p; setPhase(p); };
-  const lumieres = (on: number, y = etat.current.baseY, z = 0) => {
-    etat.current.powerGoal = on; etat.current.baseY = y; etat.current.baseZ = z;
+  const lumieres = (on: number, y = etat.current.baseY, z = 0, w = 1) => {
+    const e = etat.current;
+    e.powerGoal = on; e.baseY = y; e.baseZ = z;
+    e.spanGoal = on ? w : e.span;
   };
+  // flash() de la référence : bloc #flash, éclat blanc-or.
+  const flash = (o: number, ms = 700) => {
+    const el = flashRef.current; if (!el) return;
+    el.style.transition = "none"; el.style.opacity = String(o);
+    void el.offsetWidth;
+    el.style.transition = `opacity ${ms}ms cubic-bezier(.2,.6,.3,1)`;
+    el.style.opacity = "0";
+  };
+  // attendre() de la référence : tremblement et lumières montantes
+  // pendant que la promesse (serveur + images) se résout.
+  async function attendre<T>(promesse: Promise<T>): Promise<T> {
+    etat.current.waitFrom = performance.now();
+    try { return await promesse; }
+    finally { etat.current.waitFrom = 0; }
+  }
 
   async function selectionner() {
     if (phase !== "home") return;
@@ -754,7 +629,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     navigator.vibrate?.(20); jouer("touche");
     const debut = performance.now();
     const anim = (now: number) => { const t = Math.min(1, (now - debut) / 380);
-      etat.current.scale = SMALL + (1 - SMALL) * over(t);
+      etat.current.scale = SMALL + (0.92 - SMALL) * over(t);
       if (t < 1) requestAnimationFrame(anim); };
     requestAnimationFrame(anim);
     await sleep(380); changerPhase("idle");
@@ -763,76 +638,95 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
   async function ouvrir(passer = false) {
     if (decoupeFaite.current) return;
     decoupeFaite.current = true;
+    setErreur("");
     const e = etat.current;
     e.fromBack = Math.cos(e.yaw) < 0;
-    e.yaw = angleFaceProche(e.yaw); e.pitch = 0; e.vy = 0;
+    const y0 = e.yaw, y1 = angleFaceProche(e.yaw), p0 = e.pitch;
+    e.vy = 0; e.span = e.spanGoal = 1;
     changerPhase("opening");
     const debutOuverture = performance.now();
-    // API seulement maintenant, à la découpe, mais en parallèle de
-    // l'animation : le haut s'envole tout de suite, avec le son de
-    // déchirure au même instant, sans attendre le serveur ni les
-    // images (c'était la cause du décalage son/image).
-    const promesseCartes = cartesDemo ? Promise.resolve(cartesDemo) : onDecoupe();
     arreterSon("grain", 40);
     if (!passer) {
       navigator.vibrate?.([30, 40, 60]); jouer("dechire");
-      // Lumière de découpe contenue : les lumières spéciales ne montent
-      // qu'une fois les cartes connues, et seulement s'il y a une rare.
-      lumieres(0.3, (CUT - 0.5) * H - 0.2, 1.05);
-      const anim = (now: number) => { const t = Math.min(1, (now - debutOuverture) / 620);
-        e.topT = t; if (t < 1 && etat.current.phase === "opening") requestAnimationFrame(anim); };
-      requestAnimationFrame(anim);
+      // open() référence : lumières 1.7, éclat blanc-or, haut qui
+      // s'envole (1300 ms), petit coup de caméra (900 ms).
+      lumieres(1.7, (CUT - 0.5) * H - 0.2, 1.05);
+      flash(0.85, 900);
+      const animTop = (now: number) => { const t = Math.min(1, (now - debutOuverture) / 1300);
+        e.topT = t; if (t < 1 && etat.current.phase === "opening") requestAnimationFrame(animTop); };
+      requestAnimationFrame(animTop);
+      const animCam = (now: number) => { const t = Math.min(1, (now - debutOuverture) / 900);
+        const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+        const k = Math.exp(-4.5 * t) * Math.sin(Math.PI * clamp01(t * 3));
+        e.camZoom = 1 + 0.09 * Math.sin(Math.PI * clamp01(t * 1.6)) * (1 - t * 0.5);
+        e.shakeX = Math.sin(t * 55) * 0.05 * k;
+        if (t < 1) requestAnimationFrame(animCam);
+        else { e.camZoom = 1; e.shakeX = 0; } };
+      requestAnimationFrame(animCam);
+      const animYaw = (now: number) => { const t = Math.min(1, (now - debutOuverture) / 280);
+        e.yaw = y0 + (y1 - y0) * out(t); e.pitch = p0 * (1 - out(t));
+        if (t < 1) requestAnimationFrame(animYaw); };
+      requestAnimationFrame(animYaw);
     }
-    let tirees: CarteTiree[];
+    // Vrai appel serveur à la place de tirage() de la maquette, sous
+    // attendre() : tremblement croissant + lumières pendant l'attente,
+    // images des cartes chargées pendant cette même attente.
+    let triees: CarteTiree[];
     try {
-      tirees = await promesseCartes;
+      triees = await attendre((async () => {
+        const tirees = cartesDemo ? cartesDemo : await onDecoupe();
+        const triees2 = [...tirees].sort((a, b) =>
+          Number(estRare(a)) - Number(estRare(b)) || (a.niveauCarte ?? 1) - (b.niveauCarte ?? 1));
+        await Promise.race([
+          Promise.allSettled(triees2.flatMap(c => [c.photo, logoClub(c.club, c.joueur, c.categorie)])
+            .filter(Boolean).map(src => new Promise<void>(res => {
+              const i = new Image(); i.onload = () => res(); i.onerror = () => res();
+              i.src = src as string;
+            }))),
+          sleep(2500),
+        ]);
+        return triees2;
+      })());
     } catch (err) {
-      decoupeFaite.current = false; e.prog = 0; e.topT = 0; e.bodyY = 0;
+      // Erreur serveur : retour au pack fermé, booster non perdu
+      // (claim libéré / remboursement côté serveur).
+      decoupeFaite.current = false;
+      e.prog = 0; e.topT = 0; e.bodyY = 0; e.camZoom = 1; e.shakeX = 0;
       arreterSon("dechire", 80); lumieres(0);
-      setErreur(err instanceof Error ? err.message : "Ouverture impossible.");
+      const msg = err instanceof Error ? err.message : "Ouverture impossible.";
+      setErreur(`${msg} Ton booster n'est pas perdu : réessaie.`);
       changerPhase("idle"); return;
     }
-    // Tri bas -> haut, rares en dernier dans la file une par une.
-    const triees = [...tirees].sort((a, b) =>
-      Number(estRare(a)) - Number(estRare(b)) || (a.niveauCarte ?? 1) - (b.niveauCarte ?? 1));
-    const rares = triees.map((c, i) => estRare(c) ? i : -1).filter(i => i >= 0);
-    const aDesRares = rares.length > 0;
-    if (!passer && aDesRares) lumieres(1.35, (CUT - 0.5) * H - 0.2, 1.05);
-    else lumieres(0);
-    // Images chargées avant de faire sortir les cartes (plafonné : x10
-    // = 50 cartes, on n'attend pas indéfiniment).
-    await Promise.race([
-      Promise.allSettled(triees.flatMap(c => [c.photo, logoClub(c.club, c.joueur, c.categorie)])
-        .filter(Boolean).map(src => new Promise<void>(res => {
-          const i = new Image(); i.onload = () => res(); i.onerror = () => res(); i.src = src as string;
-        }))),
-      sleep(2500),
-    ]);
     setCartes(triees);
-    // File une par une : toutes les cartes, dans l'ordre trié. Les
-    // non-rares arrivent face visible (appui = suivante), les rares
-    // face cachée (appui = révélation, puis appui = suivante) ; ouvert
-    // par le dos = toutes face cachée, retournement simple sans
-    // tension ni lumières pour les non-rares.
     const fileCartes = triees.map((_, i) => i);
     setFile(fileCartes);
     setMontrees(triees.map(c => !e.fromBack && !estRare(c)));
     setIdx(0);
-    // Durée minimale de la déchirure, déjà écoulée pendant l'appel
-    // serveur : on ne rajoute que ce qui manque, jamais un temps mort.
-    await sleep(Math.max(0, (passer ? 150 : 1050) - (performance.now() - debutOuverture)));
-    if (aDesRares && !passer) lumieres(0.85, -2.6);
-    const debut2 = performance.now();
-    const chute = (now: number) => { const t = Math.min(1, (now - debut2) / 520);
-      e.bodyY = -7 * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-      if (t < 1) requestAnimationFrame(chute); };
-    requestAnimationFrame(chute);
-    await sleep(passer ? 100 : 560);
-    lumieres(0);
     if (passer || fileCartes.length === 0) {
-      arreterSon("dechire", 120); jouer("recap"); changerPhase("summary");
+      arreterSon("dechire", 120); jouer("recap"); lumieres(0);
+      changerPhase("summary"); return;
     }
-    else changerPhase("cards");
+    // Cartes qui montent en paquet pendant que le pack glisse vers le
+    // bas, sans temps d'arrêt : anim 1700 ms de la référence, courbes
+    // expo, chute du pack en d³ à partir de t=0.28.
+    jouer("glisse"); flash(0.6, 800);
+    lumieres(1.9, (CUT - 0.5) * H - 0.2, 1.05);
+    setMontee(true);
+    const debut2 = performance.now();
+    await new Promise<void>(res => {
+      const chute = (now: number) => {
+        const t = Math.min(1, (now - debut2) / 1700);
+        const d = Math.min(1, Math.max(0, (t - 0.28) / 0.72));
+        e.bodyY = -7.5 * d * d * d;
+        if (t > 0.3 && e.powerGoal > 1) lumieres(0.9, -2.5, 0);
+        if (t > 0.72) lumieres(0);
+        if (t < 1) requestAnimationFrame(chute); else res();
+      };
+      requestAnimationFrame(chute);
+    });
+    e.camZoom = 1; e.shakeX = 0; lumieres(0);
+    setMontee(false);
+    changerPhase("cards");
   }
 
   const indexCourant = file[idx];
@@ -895,7 +789,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     return m.set(cle, (m.get(cle) ?? 0) + 1);
   }, new Map<string, number>())].sort((a, b) => b[1] - a[1]);
   const hint = erreur || (phase === "home" ? "Touche le pack"
-    : phase === "idle" ? "Glisse horizontalement sur les pointillés pour l'ouvrir"
+    : phase === "idle" ? "Glisse sur les pointillés"
     : phase === "opening" ? ""
     : phase === "summary" ? `${cartes.length} cartes${nbRares ? ` · ${nbRares} rare${nbRares > 1 ? "s" : ""}` : ""}`
     : carte && !montrees[indexCourant] ? (rare ? `Carte ${idx + 1} / ${file.length} · une rare brille… touche-la` : `Carte ${idx + 1} / ${file.length} · touche pour la retourner`)
@@ -909,7 +803,11 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
   );
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden cc-liquid-modal" role="dialog" aria-label="Ouverture de pack">
+    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-label="Ouverture de pack"
+      style={{ background: "radial-gradient(ellipse 90% 70% at 50% 38%, #171208 0%, #070605 62%, #030202 100%)" }}>
+      {/* Bloc #flash de la maquette, style repris tel quel */}
+      <div ref={flashRef} id="flash" aria-hidden
+        style={{ position: "fixed", inset: 0, pointerEvents: "none", opacity: 0, mixBlendMode: "screen", background: "linear-gradient(to bottom,rgba(255,236,180,.35),rgba(255,250,230,.95) 27%,rgba(255,205,95,.5) 48%,rgba(255,190,60,0) 80%)", zIndex: 5 }} />
       <div ref={boite} className="absolute inset-0 touch-none select-none" style={{ touchAction: "none", WebkitTouchCallout: "none", WebkitUserSelect: "none" }} onContextMenu={ev => ev.preventDefault()}
         onPointerDown={ev => {
           try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch { /* Safari */ }
@@ -942,10 +840,10 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
               if (p > e.prog) {
                 e.prog = p;
                 e.ancreDecoupe = ancreDecoupe(ev.clientX - d.xDecoupe, Math.cos(e.yaw) > 0);
-                lumieres(0.15 + 0.35 * p, (CUT - 0.5) * H);
-                if (performance.now() - dernierGrain.current > 85) {
+                lumieres(0.45 + 0.55 * p, (CUT - 0.5) * H, 0.5, Math.max(0.06, p));
+                if (performance.now() - dernierGrain.current > 55) {
                   dernierGrain.current = performance.now();
-                  jouer("grain", 0.55, 0.9 + p * 0.25);
+                  jouer("grain", 0.6, 0.85 + Math.random() * 0.35);
                 }
                 navigator.vibrate?.(5);
               }
@@ -978,12 +876,19 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           }
           if (phase === "cards") setDragCarte({ x: 0, y: 0 });
         }}>
-        {/* Zone de découpe large et visible, alignée sur les pointillés :
-            le geste horizontal y est reconnu sans viser au pixel. */}
-        {phase === "idle" && (
-          <div ref={zoneDecoupeRef} aria-hidden
-            className="pointer-events-none absolute z-10 h-[72px] border-y-2 border-dashed border-[#f6e27a]/80 bg-[#f6e27a]/10"
-            style={{ display: "none" }} />
+        {/* Cartes qui montent en paquet pendant que le pack glisse */}
+        {phase === "opening" && montee && cartes[0] && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
+            <div className="relative w-[min(72vw,300px)] cc-montee-cartes">
+              <div className="absolute inset-0" style={{ transform: "translateY(14px) scale(.96)", opacity: 0.75 }}>
+                {dosUrl && <img src={dosUrl} alt="" className="w-full rounded-[1.1rem]" draggable={false} />}
+              </div>
+              <div className="relative">
+                {montrees[0] ? rendreCarte(cartes[0])
+                  : dosUrl && <img src={dosUrl} alt="" className="w-full rounded-[1.1rem]" draggable={false} />}
+              </div>
+            </div>
+          </div>
         )}
         {/* Cartes une par une */}
         {phase === "cards" && carte && (
@@ -1016,11 +921,10 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
                     style={{ background: `linear-gradient(${115 + dragCarte.x * 0.4}deg, transparent 30%, rgba(255,170,90,.35) 42%, rgba(255,250,215,.75) 50%, rgba(150,200,255,.3) 58%, transparent 70%)` }} />
                 )}
               </div>
-              {montrees[indexCourant] && (
-                <p className="mt-4 text-center font-display text-xl font-black text-white">
-                  {carte.info?.nomComplet ?? carte.joueur}
-                  {carte.nouveau && <span className="ml-2 rounded-full bg-[#e7c561] px-3 py-0.5 align-middle text-xs font-black uppercase text-[#1c1405]">Nouveau</span>}
-                  {rare && <span className="ml-2 rounded-full px-3 py-0.5 align-middle text-xs font-black uppercase text-[#1c1405]" style={{ background: "linear-gradient(90deg,#ff9d9d,#ffc98a,#fff3a6,#a8e6a1,#9fd8ff,#c9b8ff)" }}>Rare</span>}
+              {montrees[indexCourant] && (carte.nouveau || rare) && (
+                <p className="mt-4 flex justify-center gap-2 text-center">
+                  {carte.nouveau && <span className="rounded-full bg-[#e7c561] px-3 py-0.5 text-xs font-black uppercase text-[#1c1405]">Nouveau</span>}
+                  {rare && <span className="rounded-full px-3 py-0.5 text-xs font-black uppercase text-[#1c1405]" style={{ background: "linear-gradient(90deg,#ff9d9d,#ffc98a,#fff3a6,#a8e6a1,#9fd8ff,#c9b8ff)" }}>Rare</span>}
                 </p>
               )}
             </div>
@@ -1084,15 +988,6 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
             </div>
           </div>
         )}
-        {/* Titre : pack et quantité ouverte */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-          <p className="rounded-full bg-black/45 px-4 py-1.5 text-center font-display text-sm font-black uppercase tracking-wide text-white ring-1 ring-white/20">
-            {albumNom}{quantite > 1 ? ` ×${quantite}` : ""}
-            <span className="ml-2 font-semibold normal-case tracking-normal text-[#f6e27a]">
-              {quantite * 5} cartes
-            </span>
-          </p>
-        </div>
         {/* Barre basse : hint, Passer, Son */}
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <p className="px-4 text-center font-display text-lg font-bold text-white" aria-live="polite">{hint}</p>
@@ -1130,7 +1025,9 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           </div>
         </div>
       </div>
-      <style>{`@keyframes cc-tremble{0%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}`}</style>
+      <style>{`@keyframes cc-tremble{0%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}
+        @keyframes cc-montee{0%{transform:translateY(58vh) scale(.9) rotateX(-16deg);opacity:.4}55%{opacity:1}100%{transform:translateY(0) scale(1.04) rotateX(0deg);opacity:1}}
+        .cc-montee-cartes{animation:cc-montee 1.7s cubic-bezier(.16,1,.3,1) both;perspective:900px}`}</style>
     </div>
   );
 }

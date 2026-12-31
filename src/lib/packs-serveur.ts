@@ -53,15 +53,20 @@ async function stockOffertAncien(db: Db, email: string): Promise<number> {
 
 export async function etatPacks(db: Db, email: string, album?: string) {
   const debutJour = new Date(); debutJour.setHours(0, 0, 0, 0);
-  await db.collection("bonus_packs").updateMany(
-    { email, permanent: { $ne: true }, date: { $lt: debutJour }, consommes: { $exists: false } },
-    [{ $set: { consommes: "$nombre" } }]);
-  const [boosters, offerts, bonusDocs, permanents] = await Promise.all([
+  // Expiration des bonus en parallèle des lectures qu'elle ne touche pas
+  // (quotidiens, ancien stock offert) ; les bonus sont ensuite lus en une
+  // seule requête puis séparés permanent / non permanent en mémoire
+  // (permanent absent = non permanent, comme le filtre $ne: true).
+  const [, boosters, offerts] = await Promise.all([
+    db.collection("bonus_packs").updateMany(
+      { email, permanent: { $ne: true }, date: { $lt: debutJour }, consommes: { $exists: false } },
+      [{ $set: { consommes: "$nombre" } }]),
     boostersParAlbum(db, email),
     stockOffertAncien(db, email),
-    db.collection("bonus_packs").find({ email, permanent: { $ne: true } }).toArray(),
-    db.collection("bonus_packs").find({ email, permanent: true }).toArray(),
   ]);
+  const tousBonus = await db.collection("bonus_packs").find({ email }).toArray();
+  const bonusDocs = tousBonus.filter(d => d.permanent !== true);
+  const permanents = tousBonus.filter(d => d.permanent === true);
   const bonus = bonusDocs.reduce((s, d) => s + Math.max(0, compteur(d.nombre) - compteur(d.consommes)), 0);
   const achetes = permanents.reduce((s, d) => s + Math.max(0, compteur(d.nombre) - compteur(d.consommes)), 0);
   const quotidiens = Object.values(boosters).reduce((s, b) => s + b.restants, 0);
@@ -120,10 +125,23 @@ export async function packsRestants(db: Db, email: string, album?: string) {
   return (await etatPacks(db, email, album)).total;
 }
 
+export type SourcePack = "booster-quotidien" | "offert" | "bonus" | "coins";
+// Détail d'une consommation, pour pouvoir la restaurer exactement si
+// l'ouverture échoue avant toute carte appliquée (booster jamais perdu) :
+// jour du quotidien consommé, ou _id du doc bonus/acheté décrémenté.
+export interface ConsommationPack {
+  source: SourcePack; jour?: string; bonusId?: unknown;
+}
+
 // Consomme un booster de l'album : quotidien d'abord, puis ancien stock
 // offert, bonus de jeux/duels, packs achetés en Coins. Source ou null.
 export async function consommerPack(db: Db, email: string, album?: string):
-  Promise<"booster-quotidien" | "offert" | "bonus" | "coins" | null> {
+  Promise<SourcePack | null> {
+  return (await consommerPackDetail(db, email, album))?.source ?? null;
+}
+
+export async function consommerPackDetail(db: Db, email: string, album?: string):
+  Promise<ConsommationPack | null> {
   if (album && (ALBUMS_BOOSTERS as readonly string[]).includes(album)) {
     const jour = jourParis();
     const filtre = { email, album, saison: SAISON_ACTUELLE, jour };
@@ -141,11 +159,11 @@ export async function consommerPack(db: Db, email: string, album?: string):
       const maj = await db.collection("boosters_quotidiens").updateOne(
         { ...filtre, utilises: { $lt: BOOSTERS.parJourParAlbum } },
         { $inc: { utilises: 1 }, $set: { maj: new Date() } });
-      if (maj.matchedCount > 0) return "booster-quotidien";
+      if (maj.matchedCount > 0) return { source: "booster-quotidien", jour };
       if (docsJour.length === 0) {
         try {
           await db.collection("boosters_quotidiens").insertOne({ ...filtre, utilises: 1, maj: new Date() });
-          return "booster-quotidien";
+          return { source: "booster-quotidien", jour };
         } catch { /* déjà créé par une requête concurrente et épuisé */ }
       }
     }
@@ -154,7 +172,7 @@ export async function consommerPack(db: Db, email: string, album?: string):
   if (etat.offerts > 0) {
     await db.collection("packs_offerts").updateOne({ email },
       { $set: { stock: etat.offerts - 1, prochainPackA: null, maj: new Date() } });
-    return "offert";
+    return { source: "offert" };
   }
   for (const permanent of [false, true]) {
     const docs = await db.collection("bonus_packs")
@@ -162,8 +180,51 @@ export async function consommerPack(db: Db, email: string, album?: string):
     const doc = docs.find(d => (d.nombre ?? 0) - (d.consommes ?? 0) > 0);
     if (doc) {
       await db.collection("bonus_packs").updateOne({ _id: doc._id }, { $inc: { consommes: 1 } });
-      return permanent ? "coins" : "bonus";
+      return { source: permanent ? "coins" : "bonus", bonusId: doc._id };
     }
   }
   return null;
+}
+
+// Restaure exactement une consommation (ouverture interrompue avant
+// toute carte appliquée) : quotidien du jour consommé décrémenté,
+// ancien stock offert réincrémenté, doc bonus/acheté précis
+// décrémenté de ses consommes. Idempotente : le marqueur
+// restaurations_packs (_id = clé de l'ouverture) est réclamé d'abord,
+// comme les clés de transactions ; un second appel avec la même clé ne
+// restaure rien et rend false. Sans clé, la restauration a lieu une
+// fois par appel (l'appelant ne doit appeler qu'une fois).
+export async function restaurerPack(db: Db, email: string,
+  album: string | undefined, consommation: ConsommationPack,
+  cleRestauration?: string): Promise<boolean> {
+  if (cleRestauration) {
+    try {
+      await db.collection("restaurations_packs").insertOne({
+        _id: cleRestauration as never, email, album: album ?? null,
+        source: consommation.source, date: new Date() });
+    } catch { return false; } // déjà restaurée pour cette ouverture
+  }
+  switch (consommation.source) {
+    case "booster-quotidien":
+      await db.collection("boosters_quotidiens").updateOne(
+        { email, album, saison: SAISON_ACTUELLE,
+          jour: consommation.jour ?? jourParis(), utilises: { $gt: 0 } },
+        { $inc: { utilises: -1 }, $set: { maj: new Date() } });
+      break;
+    case "offert":
+      await db.collection("packs_offerts").updateOne({ email },
+        { $inc: { stock: 1 },
+          $setOnInsert: { email, prochainPackA: null },
+          $set: { maj: new Date() } },
+        { upsert: true });
+      break;
+    case "bonus":
+    case "coins":
+      if (consommation.bonusId !== undefined)
+        await db.collection("bonus_packs").updateOne(
+          { _id: consommation.bonusId as never, consommes: { $gt: 0 } },
+          { $inc: { consommes: -1 } });
+      break;
+  }
+  return true;
 }

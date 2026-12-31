@@ -82,13 +82,21 @@ export default function CarteNiveau({ joueur, club, niveau, numero, poste, natio
     !photoSignalee(signalees, club, portrait, carteId)
     ? photoSiVisible(portrait) : undefined;
   // Photo absente, non détourée, ancien club signalé ou licence non
-  // libre : UNE silhouette dorée, la même pour tous les clubs (même
-  // géométrie que le buste photo : tête 170, crâne à 126).
+  // libre : la silhouette joueur de Matteo, la même pour tous.
+  // Silhouette joueur de Matteo (2026-12-31, silhouette-joueur.svg
+  // repris tel quel) : même taille et même position que les vraies
+  // photos, crâne à 126, bas du buste derrière le bandeau du nom.
+  // Remplace partout l'ancien rond doré.
   const silhouette = club === "À découvrir" ? "" :
-    `<g><circle cx="250" cy="211" r="85" fill="#c9a227" opacity="0.92"/>` +
-    `<path d="M82 608c10-150 82-228 168-228s158 78 168 228z" fill="#c9a227" opacity="0.92"/>` +
-    `<circle cx="250" cy="211" r="85" fill="none" stroke="#f6e27a" stroke-width="3" opacity="0.8"/>` +
-    `<path d="M82 608c10-150 82-228 168-228s158 78 168 228" fill="none" stroke="#f6e27a" stroke-width="3" opacity="0.8"/></g>`;
+    `<defs><linearGradient id="sil-c-${uid}" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="#4a3c1c"/><stop offset="1" stop-color="#15110a"/></linearGradient>` +
+    `<linearGradient id="sil-l-${uid}" x1="0" y1="0" x2="1" y2="0">` +
+    `<stop offset="0" stop-color="#8c6415"/><stop offset=".5" stop-color="#f3d577"/>` +
+    `<stop offset="1" stop-color="#8c6415"/></linearGradient></defs>` +
+    `<g transform="translate(-20 70) scale(1.08)" fill="url(#sil-c-${uid})" ` +
+    `stroke="url(#sil-l-${uid})" stroke-width="3" stroke-linejoin="round">` +
+    `<path d="M250 52C203 52 176 85 178 134C178 146 181 157 184 164C175 161 172 172 176 185C179 198 186 206 193 206C199 229 209 246 220 257L218 293C200 306 162 314 125 329C89 344 73 376 64 425L52 500H448L436 425C427 376 411 344 375 329C338 314 300 306 282 293L280 257C291 246 301 229 307 206C314 206 321 198 324 185C328 172 325 161 316 164C319 157 322 146 322 134C324 85 297 52 250 52Z"/>` +
+    `<path fill="none" d="M214 297C222 322 236 336 250 340C264 336 278 322 286 297M128 330C143 372 146 430 138 500M372 330C357 372 354 430 362 500"/></g>`;
   const placement = buste ? placementPhoto(buste) : null;
   const images = buste
     ? placement

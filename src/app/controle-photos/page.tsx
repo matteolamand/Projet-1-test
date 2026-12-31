@@ -19,13 +19,24 @@ import {
 const PAR_PAGE = 60;
 type Filtre = "toutes" | "photo" | "silhouette" | "signalees";
 
+// Silhouette joueur de Matteo (2026-12-31), reprise telle quelle.
 function SilhouetteDoree() {
   return (
-    <svg viewBox="0 0 500 700" className="h-full w-full" role="img"
-      aria-label="Silhouette dorée, pas de photo détourée">
-      <circle cx="250" cy="211" r="85" fill="#c9a227" opacity="0.92" />
-      <path d="M82 608c10-150 82-228 168-228s158 78 168 228z"
-        fill="#c9a227" opacity="0.92" />
+    <svg viewBox="0 0 500 500" className="h-full w-full" role="img"
+      aria-label="Silhouette joueur, pas de photo détourée">
+      <defs>
+        <linearGradient id="sil-c" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a3c1c" /><stop offset="1" stopColor="#15110a" />
+        </linearGradient>
+        <linearGradient id="sil-l" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#8c6415" /><stop offset=".5" stopColor="#f3d577" />
+          <stop offset="1" stopColor="#8c6415" />
+        </linearGradient>
+      </defs>
+      <g fill="url(#sil-c)" stroke="url(#sil-l)" strokeWidth="3" strokeLinejoin="round">
+        <path d="M250 52C203 52 176 85 178 134C178 146 181 157 184 164C175 161 172 172 176 185C179 198 186 206 193 206C199 229 209 246 220 257L218 293C200 306 162 314 125 329C89 344 73 376 64 425L52 500H448L436 425C427 376 411 344 375 329C338 314 300 306 282 293L280 257C291 246 301 229 307 206C314 206 321 198 324 185C328 172 325 161 316 164C319 157 322 146 322 134C324 85 297 52 250 52Z" />
+        <path fill="none" d="M214 297C222 322 236 336 250 340C264 336 278 322 286 297M128 330C143 372 146 430 138 500M372 330C357 372 354 430 362 500" />
+      </g>
     </svg>
   );
 }

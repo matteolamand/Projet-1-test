@@ -1,12 +1,12 @@
-// Designs de pack (Matteo, 2026-12-30) — UN seul système de sachet
-// commun, paramétré par album (dégradés aux couleurs de la compétition,
-// emblème SVG dessiné maison, motif foil, nom en typographie premium),
-// plutôt qu'un modèle séparé par album. Le même design habille le
-// carrousel de l'accueil, la boutique, la page album (SachetPack) et la
-// texture du sachet 3D d'ouverture (OuverturePackModele) : ajouter un
-// album = ajouter une ligne ici, aucun nouveau modèle à maintenir.
-// Aucun logo officiel copié : emblèmes originaux (embleme-pack.ts),
-// drapeaux flag-icons existants, nom de la ligue en toutes lettres.
+// Designs de pack — nouveau pack de Matteo (2026-12-31, pour-muse_4.zip,
+// prompt-muse-nouveau-pack.md) : fond noir à poussière d'or, un seul
+// emblème au centre (losange CC, or plein et lettres noires pour le
+// Premium), nom de l'album écrit UNE fois avec une fine bande de
+// couleurs dessous. Supprimés : écussons des clubs, logo de ligue,
+// sponsors, cercles, lignes, « Card Collector », « 18 clubs… »,
+// « 5 cartes · booster ». Le même design habille le carrousel de
+// l'accueil, la boutique, la page album (SachetPack) et la texture du
+// sachet 3D d'ouverture (OuverturePackModele, art() de source/pack.js).
 export type EmblemePack =
   | "premium" | "etoiles-europe" | "hexagone" | "couronne" | "flamme"
   | "bouclier" | "sprint" | "orbites" | "anneaux" | "globe" | "continent"
@@ -163,3 +163,26 @@ export const SORTIES_ACCUEIL: string[] = [
   "premium", "ligue-des-champions", "ligue-1", "stars-signees", "icones", "coachs",
   "ligue-europa", "coupe-du-monde", "coupe-asie", "coupe-oceanie",
 ];
+
+// Bande de couleurs sous le nom (prompt 2026-12-31) : Ligue 1 bleu,
+// blanc, rouge ; Ligue des champions bleu et or ; autre championnat =
+// couleurs de son pays ; Premium, Icônes, Coachs, Stars signées = or.
+const OR_BANDE = ["#fff1b8", "#e7c25c", "#a9791f", "#e7c25c", "#fff1b8"];
+export const BANDE_PACK: Record<string, string[]> = {
+  "ligue-1": ["#2450a8", "#f2f2f2", "#d0313c"],
+  "ligue-des-champions": ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
+  premium: OR_BANDE, icones: OR_BANDE, coachs: OR_BANDE, "stars-signees": OR_BANDE,
+  "premier-league": ["#1a237e", "#f2f2f2", "#c8102e", "#f2f2f2", "#1a237e"],
+  liga: ["#aa151b", "#f1bf00", "#aa151b"],
+  "serie-a": ["#008c45", "#f4f5f0", "#cd212a"],
+  bundesliga: ["#151515", "#dd0000", "#ffce00"],
+  euro: ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
+  "ligue-europa": ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
+  "ligue-conference": ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
+};
+export const bandePack = (albumId: string): string[] => BANDE_PACK[albumId] ?? OR_BANDE;
+// Nom écrit sur le sachet, une seule fois (référence pack.js : PREMIUM,
+// LIGUE 1, LIGUE DES CHAMPIONS).
+export const nomPack = (albumId: string): string =>
+  albumId === "premium" ? "PREMIUM" : designPack(albumId).nom.toUpperCase();
+export const packPleinOr = (albumId: string): boolean => albumId === "premium";

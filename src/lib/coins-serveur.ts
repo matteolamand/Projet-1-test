@@ -23,10 +23,13 @@ export async function crediterCoins(db: Db, email: string, montant: number,
   source: string, libelle: string, cle?: string) {
   if (montant <= 0) return assurerPortefeuille(db, email);
   // Clé d'idempotence optionnelle (récompenses de duel réconciliées) :
-  // si la transaction existe déjà, le crédit a déjà eu lieu.
-  if (cle && await db.collection("transactions_coins").findOne({ cle }))
-    return assurerPortefeuille(db, email);
-  await assurerPortefeuille(db, email);
+  // si la transaction existe déjà, le crédit a déjà eu lieu. Portefeuille
+  // assuré et clé vérifiée en parallèle (lectures indépendantes) ; si la
+  // clé existe, le solde est relu pour rester postérieur au crédit.
+  const [, deja] = await Promise.all([assurerPortefeuille(db, email),
+    cle ? db.collection("transactions_coins").findOne({ cle },
+      { projection: { cle: 1 } }) : Promise.resolve(null)]);
+  if (deja) return assurerPortefeuille(db, email);
   const r = await db.collection("portefeuilles").findOneAndUpdate(
     { email }, { $inc: { solde: montant } }, { returnDocument: "after" });
   await db.collection("transactions_coins").insertOne({
@@ -40,9 +43,12 @@ export async function crediterCoins(db: Db, email: string, montant: number,
 // porte déjà cette clé, le débit a déjà eu lieu, on rend le solde sans
 // débiter une seconde fois.
 export async function debiterCoins(db: Db, email: string, montant: number, source: string, libelle: string, cle?: string) {
-  await assurerPortefeuille(db, email);
-  if (cle && await db.collection("transactions_coins").findOne({ cle }))
-    return assurerPortefeuille(db, email);
+  // Portefeuille assuré et clé d'idempotence vérifiée en parallèle ;
+  // si la clé existe, le solde est relu pour rester postérieur au débit.
+  const [, deja] = await Promise.all([assurerPortefeuille(db, email),
+    cle ? db.collection("transactions_coins").findOne({ cle },
+      { projection: { cle: 1 } }) : Promise.resolve(null)]);
+  if (deja) return assurerPortefeuille(db, email);
   const r = await db.collection("portefeuilles").findOneAndUpdate(
     { email, solde: { $gte: montant } }, { $inc: { solde: -montant } }, { returnDocument: "after" });
   if (!r) return null;

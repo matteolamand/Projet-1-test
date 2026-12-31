@@ -12,6 +12,7 @@ import { COUTS_AMELIORATION } from "../src/lib/config-jeu.ts";
 function correspond(doc, filtre) {
   return Object.entries(filtre).every(([k, v]) => {
     if (v && typeof v === "object" && !(v instanceof Date)) {
+      if ("$in" in v) return v.$in.includes(doc[k]);
       if ("$gte" in v) return (doc[k] ?? 0) >= v.$gte;
       if ("$lt" in v) return (doc[k] ?? 0) < v.$lt;
       if ("$exists" in v) return (k in doc) === v.$exists;
