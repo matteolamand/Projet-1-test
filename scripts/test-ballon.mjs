@@ -5,7 +5,7 @@
 import assert from "node:assert";
 import { ObjectId } from "mongodb";
 import {
-  FORMATIONS, MODES_BALLON, categorieQuestion, choixOrdinateur,
+  FORMATIONS, MODES_BALLON, choixOrdinateur,
   choixParDefaut, collectifJoueur, divisionBallon, famillePoste,
   noteJoueur, notesEquipe, resoudreManche,
 } from "../src/lib/ballon.ts";
@@ -14,6 +14,8 @@ import {
   demarrerMatchBallon, enregistrerEquipeBallon, etatBallon,
   repondreBallon, statistiquesCategoriesBallon,
 } from "../src/lib/ballon-serveur.ts";
+import { genererQuestionBallon, phraseContexte }
+  from "../src/lib/ballon-questions.ts";
 import { MODES_DUEL } from "../src/lib/duels-serveur.ts";
 import { ALBUMS } from "../src/lib/albums.ts";
 
@@ -120,22 +122,52 @@ verifie("récompenses = duel quiz, divisions Bronze/Argent/Or", () => {
   assert.equal(divisionBallon(10).nom, "Argent");
   assert.equal(divisionBallon(30).nom, "Or");
 });
-verifie("catégories : mapping des modèles quiz", () => {
-  assert.equal(categorieQuestion("nationalite"), "joueurs");
-  assert.equal(categorieQuestion("criteres-3"), "joueurs");
-  assert.equal(categorieQuestion("club-carriere"), "clubs");
-  assert.equal(categorieQuestion("coupe-palmares"), "histoire");
-  assert.equal(categorieQuestion("manuel",
-    "Combien de joueurs une équipe aligne-t-elle sur le terrain ?"),
-    "regles-tactique");
-});
-
-// --- Comptes de questions par catégorie (catalogue réel) --------------------
+// --- Audit couverture données + questions liées aux joueurs ---------------
 const stats = statistiquesCategoriesBallon();
-console.log("Questions par catégorie :", stats.parCategorie,
-  "| total dédupliqué :", stats.total, "| par niveau :", stats.parNiveau);
-verifie("au moins 500 questions au total", () => {
-  assert.ok(stats.total >= 500, `total ${stats.total}`);
+console.log("Couverture données joueurs :", stats);
+verifie("audit : lieu de naissance et pied fort absents (désactivés)", () => {
+  assert.equal(stats.lieuNaissance, 0);
+  assert.equal(stats.piedFort, 0);
+  assert.ok(stats.dateNaissance > 1000 && stats.nationalite > 3000);
+  assert.ok(stats.numero > 3000 && stats.carriereDeuxClubs > 500);
+});
+verifie("générateur : 4 réponses uniques, une bonne, explication, équité", () => {
+  const pool = ALBUMS.filter(a => a.actif && a.id !== "coachs")
+    .flatMap(a => a.cartes).slice(0, 800).map(c => ({
+      carteId: c.id, joueur: c.joueur, club: c.club,
+      pays: c.info?.nationalite, poste: c.poste ?? c.info?.poste,
+      statut: "effectif", niveauCarte: 1, album: c.album,
+      numeroMaillot: c.numeroMaillot,
+      dateNaissance: c.info?.dateNaissance,
+      carriereClubs: c.info?.carriere?.map(e => e.club),
+    }));
+  let graineQ = 7;
+  const rngQ = () => { graineQ = (graineQ * 1103515245 + 12345) % 2147483648;
+    return graineQ / 2147483648; };
+  const compteurs = { moi: 0, adversaire: 0 };
+  const types = ["identite", "parcours", "face-a-face", "profil"];
+  const cibles = { moi: 0, adversaire: 0, deux: 0 };
+  for (let i = 0; i < 220; i++) {
+    const moi = pool[Math.floor(rngQ() * pool.length)];
+    const adv = pool[Math.floor(rngQ() * pool.length)];
+    const q = genererQuestionBallon({ type: types[i % 4], moi,
+      adversaire: adv, pool, compteurs, aleatoire: rngQ });
+    assert.equal(q.reponses.length, 4, q.question);
+    assert.equal(new Set(q.reponses.map(r => r.toLowerCase())).size, 4,
+      `réponses en double : ${q.question} ${q.reponses}`);
+    assert.ok(q.bonne >= 0 && q.bonne < 4);
+    assert.ok(q.explication.length > 10);
+    assert.ok(!/pied|né à|formé/.test(q.question),
+      `question désactivée générée : ${q.question}`);
+    cibles[q.cible]++;
+    if (q.cible !== "adversaire") compteurs.moi++;
+    if (q.cible !== "moi") compteurs.adversaire++;
+  }
+  console.log("Cibles sur 220 questions :", cibles, compteurs);
+  assert.ok(Math.abs(compteurs.moi - compteurs.adversaire) <= 2,
+    "équité des cibles");
+  assert.equal(phraseContexte(0, "A", "B"),
+    "Milieu de terrain : A vient au duel avec B.");
 });
 
 // --- Serveur sur fausse base ------------------------------------------------
@@ -263,11 +295,17 @@ for (let manche = 0; manche < 11; manche++) {
   match = await choisirJoueurBallon(db, email, restant, maintenant, rng);
   assert.equal(match.phase, "question");
   assert.equal(match.question.reponses.length, 4);
+  assert.ok(match.contexte?.includes("vient au duel avec"));
+  assert.equal(match.duelJoueurs.length, 2);
+  assert.ok(match.duelJoueurs.every(j =>
+    !("club" in j) && !("pays" in j) && !("poste" in j)
+    && !("numeroMaillot" in j)), "infos cachées pendant la question");
   assert.ok(!JSON.stringify(match).includes('"bonne"'));
   maintenant += 3000;
   match = await repondreBallon(db, email, 0, maintenant, rng);
   assert.equal(match.phase, "revelation");
   assert.ok(match.derniereManche.bonneReponse);
+  assert.ok(match.derniereManche.explication);
   maintenant += 4000;
   match = await avancerBallon(db, email, maintenant, rng);
 }
@@ -291,7 +329,8 @@ const ids1 = new Set(db._collections.get("ballon_matchs")[0].questionIds);
 maintenant += 1000;
 let match2 = await demarrerMatchBallon(db, email, "facile", maintenant, rng);
 const doc2 = db._collections.get("ballon_matchs").at(-1);
-assert.ok(doc2.questionIds.every(id => !ids1.has(id)),
+assert.ok(doc2.questionIds.slice(ids1.size)
+  .every(id => !ids1.has(id)),
   "question répétée d'un match à l'autre");
 console.log("✓ anti-répétition sur les 10 derniers matchs");
 

@@ -25,13 +25,14 @@ export type FormationId = "4-3-3" | "4-4-2" | "3-5-2" | "4-2-3-1";
 export type Ligne = "gardien" | "defense" | "milieu" | "attaque";
 export type StatutBallon = "effectif" | "confirme" | "star" | "icone" | "legende";
 export type NiveauBallon = "facile" | "intermediaire" | "difficile";
-export type CategorieQuestion = "histoire" | "clubs" | "joueurs" | "regles-tactique";
+export type CategorieQuestion =
+  "identite" | "parcours" | "face-a-face" | "profil";
 
 export const LIBELLES_CATEGORIE: Record<CategorieQuestion, string> = {
-  histoire: "Histoire",
-  clubs: "Clubs",
-  joueurs: "Joueurs",
-  "regles-tactique": "Règles et tactique",
+  identite: "Identité",
+  parcours: "Parcours",
+  "face-a-face": "Face-à-face",
+  profil: "Profil",
 };
 
 export interface PosteFormation {
@@ -107,6 +108,11 @@ export interface JoueurEquipe {
   photo?: string;
   numeroMaillot?: number;
   album: string;
+  // Données sources pour les questions liées aux joueurs
+  // (ballon-questions.ts) ; absentes = question désactivée.
+  dateNaissance?: string;
+  tailleCm?: number;
+  carriereClubs?: string[];
 }
 
 export interface NoteDetail {
@@ -263,48 +269,6 @@ export function divisionBallon(points: number): {
   if (points >= 30) return { nom: "Or", seuilSuivant: null };
   if (points >= 10) return { nom: "Argent", seuilSuivant: 30 };
   return { nom: "Bronze", seuilSuivant: 10 };
-}
-
-// --- Catégories de questions -----------------------------------------------
-// Mapping des modèles du catalogue quiz-serveur vers les 4 catégories
-// affichées. Honnête : le catalogue généré ne contient presque que des
-// questions joueurs/clubs/histoire ; « règles et tactique » ne vient
-// que de quelques questions manuelles (questions.ts) classées par
-// mots-clés ci-dessous. Les comptes réels sont vérifiés par
-// scripts/test-ballon.mjs et affichés dans le rapport.
-const MODELES_CATEGORIE: Record<string, CategorieQuestion> = {
-  nationalite: "joueurs",
-  poste: "joueurs",
-  coequipier: "joueurs",
-  "club-saison": "clubs",
-  "club-carriere": "clubs",
-  "coupe-palmares": "histoire",
-};
-const MOTS_REGLES = [
-  "combien de joueurs", "combien de temps dure", "combien de points vaut",
-  "combien de ligues", "dans quel pays se joue", "hors-jeu", "penalty",
-  "carton", "prolongation", "tirs au but", "remplacements",
-];
-const MOTS_CLUBS = [
-  "quel club", "quel stade", "dans quel stade", "surnommé « les",
-  "pour hymne", "joue au parc", "club français", "club le plus titré",
-  "club écossais", "club a réalisé", "club a enchaîné", "club a gagné son premier",
-  "avec quel club", "théâtre des rêves",
-];
-export function categorieQuestion(modele: string,
-  texte = ""): CategorieQuestion {
-  if (modele.startsWith("criteres-")) return "joueurs";
-  const connue = MODELES_CATEGORIE[modele];
-  if (connue) return connue;
-  // Questions manuelles : classement par mots-clés, défaut histoire
-  // (la plupart portent sur des vainqueurs et des records datés).
-  const t = texte.toLowerCase();
-  if (MOTS_REGLES.some(m => t.includes(m))) return "regles-tactique";
-  if (MOTS_CLUBS.some(m => t.includes(m))) return "clubs";
-  if (/^(qui|quel joueur|quel gardien|quel défenseur|quel entraîneur|contre qui|avec quel|depuis quel)/.test(t)
-    && !t.includes("gagné") && !t.includes("remporté")
-    && !t.includes("vainqueur")) return "joueurs";
-  return "histoire";
 }
 
 export const QUESTIONS_PAR_MATCH = 11;

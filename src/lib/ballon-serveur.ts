@@ -11,7 +11,7 @@ import { ALBUMS } from "./albums";
 import {
   FORMATIONS, MATCHS_RECOMPENSES_PAR_JOUR, MODES_BALLON,
   POINTS_CLASSEMENT, QUESTIONS_PAR_MATCH, SECONDES_CHOIX,
-  SECONDES_QUESTION, SECONDES_REVELATION, categorieQuestion,
+  SECONDES_QUESTION, SECONDES_REVELATION,
   choixOrdinateur, choixParDefaut, divisionBallon, estFormation,
   estNiveauBallon, famillePoste, noteJoueur, notesEquipe, resoudreManche,
   type CategorieQuestion, type FormationId, type JoueurEquipe,
@@ -23,7 +23,8 @@ import { crediterCoins } from "./coins-serveur";
 import { crediterMiniJeu } from "./points-serveur";
 import { jourParis } from "./packs-serveur";
 import { ballonDorJoueur } from "./rarete-sources";
-import { catalogueQuiz, tirerQuestionsQuiz } from "./quiz-serveur";
+import { TYPES_QUESTION, genererQuestionBallon, phraseContexte,
+  type QuestionBallonGeneree } from "./ballon-questions";
 import type { CarteAlbum } from "./cartes-ldc";
 
 export class ErreurBallon extends Error {
@@ -52,6 +53,12 @@ export function statutCarte(carte: CarteAlbum): StatutBallon {
     ? cat : "effectif") as StatutBallon;
 }
 
+// "1,80 m" → 180. Absente ou illisible = undefined (question off).
+function parseTailleCm(taille?: string): number | undefined {
+  const m = taille?.match(/(\d)[,.](\d{2})/);
+  return m ? Number(m[1]) * 100 + Number(m[2]) : undefined;
+}
+
 function joueurDepuisCarte(carte: CarteAlbum,
   niveauCarte: number): JoueurEquipe {
   return {
@@ -60,6 +67,9 @@ function joueurDepuisCarte(carte: CarteAlbum,
     statut: statutCarte(carte), niveauCarte,
     photo: carte.photo, numeroMaillot: carte.numeroMaillot,
     album: carte.album,
+    dateNaissance: carte.info?.dateNaissance,
+    tailleCm: parseTailleCm(carte.info?.taille),
+    carriereClubs: carte.info?.carriere?.map(e => e.club),
   };
 }
 
@@ -130,6 +140,21 @@ export async function enregistrerEquipeBallon(db: Db, email: string,
     carteIds: valide.equipe.map(j => j.carteId) };
 }
 
+// Pool de leurres plausibles pour les questions liées aux joueurs :
+// toutes les cartes des albums actifs (hors Coachs).
+let POOL_QUESTIONS: JoueurEquipe[] | null = null;
+function poolQuestions(): JoueurEquipe[] {
+  if (!POOL_QUESTIONS) {
+    POOL_QUESTIONS = [];
+    for (const album of ALBUMS) {
+      if (!album.actif || album.id === "coachs") continue;
+      for (const carte of album.cartes)
+        POOL_QUESTIONS.push(joueurDepuisCarte(carte, 1));
+    }
+  }
+  return POOL_QUESTIONS;
+}
+
 // --- Équipe de l'ordinateur -------------------------------------------------
 // 11 cartes plausibles des albums actifs (hors album Coachs : ce sont
 // des entraîneurs), même formation que le joueur, notes comparables
@@ -175,16 +200,14 @@ function equipeOrdinateur(formation: FormationId,
 
 // --- Match ------------------------------------------------------------------
 type Phase = "choix" | "question" | "revelation" | "termine";
-interface QuestionMatch {
-  id: string; categorie: CategorieQuestion; question: string;
-  reponses: string[]; bonne: number;
-}
+type QuestionMatch = QuestionBallonGeneree;
 interface MancheHistorique {
   manche: number; categorie: CategorieQuestion;
   indexMoi: number; indexIA: number;
   justeMoi: boolean; justeIA: boolean;
   forceMoi: number; forceIA: number;
-  bonneReponse: string; question: string;
+  bonneReponse: string; question: string; explication?: string;
+  cible?: string; contexte?: string;
   gagnant: "moi" | "adversaire" | null;
   but: "moi" | "adversaire" | null; positionApres: number;
   raison: string;
@@ -193,7 +216,10 @@ interface MatchBallon {
   _id: ObjectId; email: string; niveau: NiveauBallon;
   formation: FormationId; equipe: JoueurEquipe[]; notesMoi: number[];
   equipeIA: JoueurEquipe[]; notesIA: number[];
-  questions: QuestionMatch[]; questionIds: string[];
+  questions?: QuestionMatch[]; questionIds: string[];
+  typesManches?: CategorieQuestion[];
+  questionActuelle?: QuestionMatch | null;
+  compteursQuestions?: { moi: number; adversaire: number };
   manche: number; position: number; butsMoi: number; butsIA: number;
   phase: Phase; debutPhase: number;
   utilisesMoi: number[]; utilisesIA: number[];
@@ -237,7 +263,7 @@ function commencerManche(m: MatchBallon, maintenant: number,
 }
 
 function reveler(m: MatchBallon, maintenant: number) {
-  const q = m.questions[m.manche];
+  const q = m.questionActuelle ?? m.questions![m.manche];
   const indexMoi = m.choixMoi!;
   const indexIA = m.choixIA!;
   const r = resoudreManche({
@@ -251,10 +277,13 @@ function reveler(m: MatchBallon, maintenant: number) {
   if (r.but === "adversaire") m.butsIA++;
   m.position = r.nouvellePosition;
   m.historique.push({
-    manche: m.manche, categorie: q.categorie, indexMoi, indexIA,
+    manche: m.manche, categorie: q.type, indexMoi, indexIA,
     justeMoi: !!m.reponseMoi?.juste, justeIA: !!m.reponseIA?.juste,
     forceMoi: r.forceMoi, forceIA: r.forceAdversaire,
     bonneReponse: q.reponses[q.bonne], question: q.question,
+    explication: q.explication, cible: q.cible,
+    contexte: phraseContexte(m.position,
+      m.equipe[indexMoi].joueur, m.equipeIA[indexIA].joueur),
     gagnant: r.gagnant, but: r.but, positionApres: r.nouvellePosition,
     raison: r.raison,
   });
@@ -380,6 +409,24 @@ function passerQuestion(m: MatchBallon, maintenant: number,
   aleatoire: () => number) {
   m.utilisesMoi.push(m.choixMoi!);
   m.utilisesIA.push(m.choixIA!);
+  // Question générée maintenant, sur les deux joueurs révélés :
+  // type annoncé au début de la manche, cible équilibrée sur le
+  // match (autant mes joueurs que ceux de l'adversaire, les
+  // questions sur les deux comptent pour les deux côtés).
+  m.compteursQuestions ??= { moi: 0, adversaire: 0 };
+  const type = m.typesManches?.[m.manche]
+    ?? TYPES_QUESTION[m.manche % TYPES_QUESTION.length];
+  m.questionActuelle = genererQuestionBallon({
+    type, moi: m.equipe[m.choixMoi!],
+    adversaire: m.equipeIA[m.choixIA!], pool: poolQuestions(),
+    compteurs: m.compteursQuestions,
+    eviterIds: new Set(m.questionIds), aleatoire,
+  });
+  m.questionIds.push(m.questionActuelle.id);
+  if (m.questionActuelle.cible !== "adversaire")
+    m.compteursQuestions.moi++;
+  if (m.questionActuelle.cible !== "moi")
+    m.compteursQuestions.adversaire++;
   m.phase = "question";
   m.debutPhase = maintenant;
   // Réponse de l'ordinateur : juste avec la probabilité du niveau
@@ -394,7 +441,7 @@ function passerQuestion(m: MatchBallon, maintenant: number,
 // Vue client : jamais la bonne réponse, jamais le choix/réponse de
 // l'ordinateur avant la révélation.
 function vueMatch(m: MatchBallon) {
-  const q = m.questions[m.manche];
+  const q = m.questionActuelle ?? m.questions?.[m.manche];
   const dureePhase = m.phase === "choix" ? SECONDES_CHOIX
     : m.phase === "question" ? SECONDES_QUESTION
     : m.phase === "revelation" ? SECONDES_REVELATION : 0;
@@ -406,7 +453,24 @@ function vueMatch(m: MatchBallon) {
     totalManches: QUESTIONS_PAR_MATCH,
     position: m.position, butsMoi: m.butsMoi, butsIA: m.butsIA,
     phase: m.phase, debutPhase: m.debutPhase, dureePhase,
-    categorie: q?.categorie ?? null,
+    categorie: (m.phase === "choix"
+      ? m.typesManches?.[m.manche] : q?.type)
+      ?? TYPES_QUESTION[m.manche % TYPES_QUESTION.length],
+    contexte: m.phase === "question" && m.choixMoi !== null
+      && m.choixIA !== null
+      ? phraseContexte(m.position, m.equipe[m.choixMoi].joueur,
+          m.equipeIA[m.choixIA].joueur) : null,
+    // Pendant la question : nom et photo seulement, drapeau, club,
+    // numéro et poste cachés (sinon la réponse est sur la carte).
+    duelJoueurs: m.phase === "question" && m.choixMoi !== null
+      && m.choixIA !== null ? [
+        { joueur: m.equipe[m.choixMoi].joueur,
+          photo: m.equipe[m.choixMoi].photo ?? null,
+          note: m.notesMoi[m.choixMoi] },
+        { joueur: m.equipeIA[m.choixIA].joueur,
+          photo: m.equipeIA[m.choixIA].photo ?? null,
+          note: m.notesIA[m.choixIA] },
+      ] : null,
     utilisesMoi: m.utilisesMoi, utilisesIA: m.utilisesIA,
     choixMoi: m.phase === "choix" ? null : m.choixMoi,
     question: m.phase === "question" && q
@@ -439,22 +503,29 @@ export async function demarrerMatchBallon(db: Db, email: string,
   const notesMoi = notesEquipe(formation, equipe).map(n => n.note);
   const equipeIA = equipeOrdinateur(formation, equipe, notesMoi, aleatoire);
   const notesIA = notesEquipe(formation, equipeIA).map(n => n.note);
-  // Anti-répétition : aucune question des 10 derniers matchs du joueur.
+  // Anti-répétition : aucune question des 10 derniers matchs du
+  // joueur (identifiants des questions générées), ni dans le match.
   const recents = await collMatchs(db).find({ email })
     .sort({ creeLe: -1 }).limit(10).toArray();
   const historiqueIds = recents.flatMap(d =>
     (d.questionIds as string[] | undefined) ?? []);
-  const tirees = tirerQuestionsQuiz(niveau, historiqueIds,
-    QUESTIONS_PAR_MATCH, aleatoire);
-  if (tirees.length < QUESTIONS_PAR_MATCH)
-    throw new ErreurBallon("Pas assez de questions disponibles.");
+  // Types annoncés en rotation mélangée : chaque type revient
+  // 2 à 3 fois sur les 11 manches.
+  const typesManches: CategorieQuestion[] = [];
+  while (typesManches.length < QUESTIONS_PAR_MATCH) {
+    const cycle = [...TYPES_QUESTION];
+    for (let i = cycle.length - 1; i > 0; i--) {
+      const j = Math.floor(aleatoire() * (i + 1));
+      [cycle[i], cycle[j]] = [cycle[j], cycle[i]];
+    }
+    typesManches.push(...cycle);
+  }
   const m = {
     email, niveau, formation, equipe, notesMoi, equipeIA, notesIA,
-    questions: tirees.map(q => ({
-      id: q.id, categorie: categorieQuestion(q.modele, q.question),
-      question: q.question, reponses: q.reponses, bonne: q.bonne,
-    })),
-    questionIds: tirees.map(q => q.id),
+    typesManches: typesManches.slice(0, QUESTIONS_PAR_MATCH),
+    questionActuelle: null,
+    compteursQuestions: { moi: 0, adversaire: 0 },
+    questionIds: [...historiqueIds],
     manche: 0, position: 0, butsMoi: 0, butsIA: 0,
     phase: "choix", debutPhase: maintenant,
     utilisesMoi: [], utilisesIA: [],
@@ -492,7 +563,7 @@ export async function repondreBallon(db: Db, email: string,
   await avancerSiExpire(db, m, maintenant, aleatoire);
   if (m.phase !== "question")
     throw new ErreurBallon("Ce n'est pas le moment de répondre.", 409);
-  const q = m.questions[m.manche];
+  const q = m.questionActuelle ?? m.questions![m.manche];
   const index = typeof choix === "number" ? choix : -1;
   m.reponseMoi = {
     choix: index,
@@ -594,23 +665,25 @@ export async function etatBallon(db: Db, email: string,
   };
 }
 
-// Comptes réels du catalogue par catégorie affichée (dédupliqués par
-// identifiant, les 3 niveaux confondus) — pour le rapport et les tests,
-// pas pour l'API (construction du catalogue complet).
+// Audit de couverture des données joueurs (rapport + tests) :
+// pour chaque donnée, combien de cartes des albums actifs la
+// portent. Lieu de naissance et pied fort : absents des sources,
+// questions désactivées (voir ballon-questions.ts).
 export function statistiquesCategoriesBallon() {
-  const catalogue = catalogueQuiz();
-  const vus = new Set<string>();
-  const parCategorie: Record<CategorieQuestion, number> = {
-    histoire: 0, clubs: 0, joueurs: 0, "regles-tactique": 0,
+  const cartes = ALBUMS.filter(a => a.actif).flatMap(a => a.cartes);
+  const compte = (fn: (c: CarteAlbum) => boolean) =>
+    cartes.filter(fn).length;
+  return {
+    total: cartes.length,
+    dateNaissance: compte(c => !!c.info?.dateNaissance),
+    lieuNaissance: 0,
+    taille: compte(c => !!parseTailleCm(c.info?.taille)),
+    piedFort: 0,
+    carriere: compte(c => (c.info?.carriere?.length ?? 0) > 0),
+    carriereDeuxClubs: compte(c => (c.info?.carriere?.length ?? 0) >= 2),
+    nationalite: compte(c => !!c.info?.nationalite),
+    poste: compte(c => !!(c.poste ?? c.info?.poste)),
+    numero: compte(c => !!c.numeroMaillot),
+    club: compte(c => !!c.club),
   };
-  const parNiveau: Record<string, number> = {};
-  for (const [niveau, questions] of Object.entries(catalogue)) {
-    parNiveau[niveau] = questions.length;
-    for (const q of questions) {
-      if (vus.has(q.id)) continue;
-      vus.add(q.id);
-      parCategorie[categorieQuestion(q.modele, q.question)]++;
-    }
-  }
-  return { total: vus.size, parCategorie, parNiveau };
 }

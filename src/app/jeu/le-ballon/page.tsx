@@ -6,8 +6,12 @@ import FeuilleInfo from "@/components/FeuilleInfo";
 import IconeJeu from "@/components/IconesJeu";
 import CarteNiveau from "@/components/CarteNiveau";
 import {
+  genererQuestionBallon, phraseContexte,
+  type QuestionBallonGeneree,
+} from "@/lib/ballon-questions";
+import {
   FORMATIONS, LIBELLES_CATEGORIE, LIBELLES_POSITION, LIBELLES_STATUT,
-  MODES_BALLON, categorieQuestion, choixOrdinateur, choixParDefaut,
+  MODES_BALLON, choixOrdinateur, choixParDefaut,
   divisionBallon, famillePoste, noteJoueur, notesEquipe, resoudreManche,
   type CategorieQuestion, type FormationId, type JoueurEquipe,
   type NiveauBallon,
@@ -24,7 +28,8 @@ interface MancheVue {
   indexMoi: number; indexIA: number;
   justeMoi: boolean; justeIA: boolean;
   forceMoi: number; forceIA: number;
-  bonneReponse: string; question: string;
+  bonneReponse: string; question: string; explication?: string;
+  contexte?: string;
   gagnant: "moi" | "adversaire" | null;
   but: "moi" | "adversaire" | null; positionApres: number; raison: string;
 }
@@ -39,6 +44,9 @@ interface MatchVue {
   categorie: CategorieQuestion | null;
   utilisesMoi: number[]; utilisesIA: number[];
   choixMoi: number | null;
+  contexte?: string | null;
+  duelJoueurs?: { joueur: string; photo: string | null;
+    note: number }[] | null;
   question: { question: string; reponses: string[] } | null;
   derniereManche: MancheVue | null; historique: MancheVue[];
   statut: string; resultat: "victoire" | "nul" | "defaite" | null;
@@ -218,10 +226,11 @@ export default function LeBallon() {
               hors poste autorisé mais <strong>-10</strong>). Note = base du statut
               (Effectif 68, Confirmé 76, Star 84, Icône 90, Légende 92)
               + niveau de ta carte - 1, + collectif (même club ou même pays, max +3).</p>
-            <p>À chaque question : catégorie affichée, tu choisis en secret un joueur
+            <p>À chaque question : type affiché (Identité, Parcours, Face-à-face, Profil), tu choisis en secret un joueur
               en <strong>8 s</strong> (chaque joueur ne sert qu&apos;une fois ; sans choix,
-              le moins fort restant est pris), puis même question pour les deux,
-              <strong> 15 s</strong>. Force = note + 15 si la réponse est juste.
+              le moins fort restant est pris), les deux joueurs sont révélés,
+              puis même question pour les deux, portant sur ces deux joueurs,
+              <strong> 15 s</strong> (nom et photo seulement pendant la question). Force = note + 15 si la réponse est juste.
               Le gagnant avance le ballon d&apos;une position ; deux avances depuis
               le milieu = <strong>BUT</strong>. Égalité de force : la réponse juste la
               plus rapide gagne. Si aucune réponse n&apos;est juste, le ballon ne bouge pas.</p>
@@ -574,9 +583,9 @@ function Match({ match, maintenant, onChoisir, onRepondre, onAbandonner, onRejou
       </div>
       <p className="mt-2 text-center text-sm text-muted">
         {match.phase === "termine" ? "Match terminé"
-          : `Question ${match.manche + 1}/${match.totalManches} · ${MODES_BALLON[match.niveau].nom}`}
+          : `Duel ${match.manche + 1}/${match.totalManches} · ${MODES_BALLON[match.niveau].nom}`}
         {match.categorie && match.phase !== "termine"
-          ? <> · Catégorie : <strong className="text-primary-bright">
+          ? <> · Type : <strong className="text-primary-bright">
               {LIBELLES_CATEGORIE[match.categorie]}</strong></>
           : null}
       </p>
@@ -615,19 +624,31 @@ function Match({ match, maintenant, onChoisir, onRepondre, onAbandonner, onRejou
 
       {match.phase === "question" && match.question && (
         <div className="cc-bloc mt-4 rounded-[1.5rem] bg-surface p-4 ring-1 ring-white/10">
-          <div className="flex items-start gap-3">
-            {match.choixMoi !== null && (
-              <span className="w-16 shrink-0">
-                <MiniCarte joueur={match.equipe[match.choixMoi]} />
-                <span className="mt-1 block text-center text-xs font-bold">
-                  Note {match.notesMoi[match.choixMoi]}
-                </span>
-              </span>
-            )}
-            <h2 className="flex-1 font-display text-xl font-black leading-snug">
-              {match.question.question}
-            </h2>
-          </div>
+          {match.contexte && (
+            <p className="text-center font-display font-bold text-primary-bright">
+              {match.contexte}
+            </p>
+          )}
+          {match.duelJoueurs && (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {match.duelJoueurs.map((j, i) => (
+                <div key={i} className="rounded-2xl bg-black/40 p-3 text-center ring-1 ring-white/10">
+                  {j.photo
+                    ? // eslint-disable-next-line @next/next/no-img-element
+                      <img src={j.photo} alt={j.joueur}
+                        className="mx-auto h-28 w-auto object-contain" />
+                    : <div className="mx-auto flex h-28 items-center justify-center text-4xl text-primary/60">?</div>}
+                  <p className="mt-1 truncate font-display font-black">{j.joueur}</p>
+                  <p className="text-xs text-muted">
+                    {i === 0 ? "Ton joueur" : "Adversaire"} · Note {j.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+          <h2 className="mt-3 text-center font-display text-xl font-black leading-snug">
+            {match.question.question}
+          </h2>
           <Chrono match={match} maintenant={maintenant} />
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {match.question.reponses.map((r, i) => (
@@ -676,6 +697,7 @@ function Match({ match, maintenant, onChoisir, onRepondre, onAbandonner, onRejou
           <p className="mt-3 text-center text-sm text-muted">
             {derniere.question}<br />
             Bonne réponse : <strong className="text-foreground">{derniere.bonneReponse}</strong>
+            {derniere.explication && <><br />{derniere.explication}</>}
             {" · "}
             {derniere.raison === "aucune-juste"
               ? "Aucune réponse juste : le ballon ne bouge pas."
@@ -741,10 +763,40 @@ function Match({ match, maintenant, onChoisir, onRepondre, onAbandonner, onRejou
 // Aucun appel serveur, aucune récompense : sert à montrer le jeu.
 interface DemoInterne {
   vue: MatchVue;
-  questions: { categorie: CategorieQuestion; question: string;
-    reponses: string[]; bonne: number }[];
+  types: CategorieQuestion[];
+  questionActuelle: QuestionBallonGeneree | null;
+  compteurs: { moi: number; adversaire: number };
   choixIA: number; reponseIA: { juste: boolean; tempsMs: number } | null;
 }
+// Données sources démo (dates, tailles, parcours, numéros réels
+// connus) pour générer les mêmes questions liées aux joueurs.
+const DEMO_INFOS: Record<string, Partial<JoueurEquipe>> = {
+  "Chevalier": { dateNaissance: "2002-11-07", tailleCm: 187, numeroMaillot: 30, carriereClubs: ["Lille", "Valenciennes", "Lille"] },
+  "Hakimi": { dateNaissance: "1998-11-04", tailleCm: 180, numeroMaillot: 2, carriereClubs: ["Real Madrid", "Dortmund", "Inter", "Paris Saint-Germain"] },
+  "Marquinhos": { dateNaissance: "1994-05-14", tailleCm: 183, numeroMaillot: 5, carriereClubs: ["Corinthians", "Roma", "Paris Saint-Germain"] },
+  "Saliba": { dateNaissance: "2001-03-24", tailleCm: 192, numeroMaillot: 2, carriereClubs: ["Saint-Étienne", "Arsenal"] },
+  "Nuno Mendes": { dateNaissance: "2002-06-19", tailleCm: 176, numeroMaillot: 25, carriereClubs: ["Sporting CP", "Paris Saint-Germain"] },
+  "Vitinha": { dateNaissance: "2000-02-13", tailleCm: 172, numeroMaillot: 17, carriereClubs: ["Porto", "Wolverhampton", "Porto", "Paris Saint-Germain"] },
+  "Pedri": { dateNaissance: "2002-11-25", tailleCm: 174, numeroMaillot: 8, carriereClubs: ["Las Palmas", "FC Barcelone"] },
+  "Bellingham": { dateNaissance: "2003-06-29", tailleCm: 186, numeroMaillot: 5, carriereClubs: ["Birmingham City", "Dortmund", "Real Madrid"] },
+  "Dembélé": { dateNaissance: "1997-05-15", tailleCm: 178, numeroMaillot: 10, carriereClubs: ["Rennes", "Dortmund", "FC Barcelone", "Paris Saint-Germain"] },
+  "Mbappé": { dateNaissance: "1998-12-20", tailleCm: 178, numeroMaillot: 9, carriereClubs: ["Monaco", "Paris Saint-Germain", "Real Madrid"] },
+  "Lamine Yamal": { dateNaissance: "2007-07-13", tailleCm: 180, numeroMaillot: 19, carriereClubs: ["FC Barcelone"] },
+  "Kvaratskhelia": { dateNaissance: "2001-02-12", tailleCm: 183, numeroMaillot: 7, carriereClubs: ["Dinamo Tbilissi", "Naples", "Paris Saint-Germain"] },
+  "Rodri": { dateNaissance: "1996-06-22", tailleCm: 191, numeroMaillot: 16, carriereClubs: ["Villarreal", "Atlético de Madrid", "Manchester City"] },
+  "Donnarumma": { dateNaissance: "1999-02-25", tailleCm: 196, numeroMaillot: 99, carriereClubs: ["Milan", "Paris Saint-Germain", "Manchester City"] },
+  "Courtois": { dateNaissance: "1992-05-11", tailleCm: 199, numeroMaillot: 1, carriereClubs: ["Genk", "Chelsea", "Atlético de Madrid", "Chelsea", "Real Madrid"] },
+  "Alexander-Arnold": { dateNaissance: "1998-10-07", tailleCm: 175, numeroMaillot: 12, carriereClubs: ["Liverpool", "Real Madrid"] },
+  "Van Dijk": { dateNaissance: "1991-07-08", tailleCm: 193, numeroMaillot: 4, carriereClubs: ["Groningen", "Celtic", "Southampton", "Liverpool"] },
+  "Rüdiger": { dateNaissance: "1993-03-03", tailleCm: 190, numeroMaillot: 22, carriereClubs: ["Dortmund", "Stuttgart", "Roma", "Chelsea", "Real Madrid"] },
+  "Davies": { dateNaissance: "2000-11-02", tailleCm: 185, numeroMaillot: 19, carriereClubs: ["Vancouver", "Bayern Munich"] },
+  "Valverde": { dateNaissance: "1998-07-22", tailleCm: 182, numeroMaillot: 8, carriereClubs: ["Peñarol", "Real Madrid"] },
+  "Musiala": { dateNaissance: "2003-02-26", tailleCm: 184, numeroMaillot: 10, carriereClubs: ["Bayern Munich"] },
+  "Wirtz": { dateNaissance: "2003-05-03", tailleCm: 176, numeroMaillot: 7, carriereClubs: ["Bayer Leverkusen", "Liverpool"] },
+  "Salah": { dateNaissance: "1992-06-15", tailleCm: 175, numeroMaillot: 11, carriereClubs: ["Al Mokawloon", "Bâle", "Chelsea", "Fiorentina", "Roma", "Liverpool"] },
+  "Haaland": { dateNaissance: "2000-07-21", tailleCm: 195, numeroMaillot: 9, carriereClubs: ["Molde", "RB Salzbourg", "Dortmund", "Manchester City"] },
+  "Kane": { dateNaissance: "1993-07-28", tailleCm: 188, numeroMaillot: 9, carriereClubs: ["Tottenham", "Bayern Munich"] },
+};
 const DEMO_MOI: JoueurEquipe[] = [
   ["Chevalier", "Lille", "Gardien", "confirme", 3, "France"],
   ["Hakimi", "Paris Saint-Germain", "Défenseur", "icone", 5, "Maroc"],
@@ -764,6 +816,7 @@ const DEMO_MOI: JoueurEquipe[] = [
   carteId: `demo-moi-${i}`, joueur: joueur as string, club: club as string,
   poste: poste as string, statut: statut as JoueurEquipe["statut"],
   niveauCarte: niveauCarte as number, pays: pays as string, album: "demo",
+  ...DEMO_INFOS[joueur as string],
 }));
 const DEMO_IA: JoueurEquipe[] = [
   ["Courtois", "Real Madrid", "Gardien", "star", 4, "Belgique"],
@@ -781,21 +834,8 @@ const DEMO_IA: JoueurEquipe[] = [
   carteId: `demo-ia-${i}`, joueur: joueur as string, club: club as string,
   poste: poste as string, statut: statut as JoueurEquipe["statut"],
   niveauCarte: niveauCarte as number, pays: pays as string, album: "demo",
+  ...DEMO_INFOS[joueur as string],
 }));
-const DEMO_QUESTIONS = [
-  ["Quel club a remporté le plus de Ligues des champions ?", ["Real Madrid", "AC Milan", "Liverpool", "Bayern Munich"], 0],
-  ["Combien de joueurs une équipe aligne-t-elle sur le terrain ?", ["10", "11", "12", "9"], 1],
-  ["Qui est le meilleur buteur de l'histoire de l'équipe de France ?", ["Thierry Henry", "Olivier Giroud", "Kylian Mbappé", "Michel Platini"], 2],
-  ["Quel pays a remporté le plus de Coupes du Monde ?", ["Allemagne", "Argentine", "Brésil", "Italie"], 2],
-  ["Quel club joue au Parc des Princes ?", ["Marseille", "Lyon", "Paris Saint-Germain", "Lille"], 2],
-  ["Qui a gagné le Ballon d'Or 2026 ?", ["Kylian Mbappé", "Lamine Yamal", "Harry Kane", "Rodri"], 2],
-  ["Combien de temps dure un match de football réglementaire ?", ["80 minutes", "90 minutes", "100 minutes", "120 minutes"], 1],
-  ["Quel club est surnommé « les Reds » ?", ["Arsenal", "Manchester United", "Liverpool", "Chelsea"], 2],
-  ["En quelle année la France a-t-elle gagné sa première Coupe du Monde ?", ["1982", "1998", "2006", "2018"], 1],
-  ["Qui a gagné la Ligue des champions 2026 ?", ["Arsenal", "Paris Saint-Germain", "Real Madrid", "Bayern Munich"], 1],
-  ["Combien de points vaut une victoire en championnat ?", ["2", "3", "4", "1"], 1],
-] as [string, string[], number][];
-
 function etatDemo(): EtatVue {
   return { connecte: true, collection: DEMO_MOI, formation: "4-3-3",
     equipeEnregistree: DEMO_MOI.slice(0, 11).map(j => j.carteId),
@@ -811,17 +851,18 @@ function creerDemo(formation: FormationId, equipe: JoueurEquipe[],
   niveau: NiveauBallon): DemoInterne {
   const notesMoi = notesEquipe(formation, equipe).map(n => n.note);
   const notesIA = notesEquipe(formation, DEMO_IA).map(n => n.note);
-  const questions = DEMO_QUESTIONS.map(([question, reponses, bonne]) => ({
-    categorie: categorieQuestion("manuel", question), question, reponses, bonne,
-  }));
+  const types: CategorieQuestion[] = ["identite", "parcours",
+    "face-a-face", "profil", "identite", "parcours", "face-a-face",
+    "profil", "identite", "parcours", "face-a-face"];
   const interne: DemoInterne = {
-    questions, choixIA: 0, reponseIA: null,
+    types, questionActuelle: null,
+    compteurs: { moi: 0, adversaire: 0 }, choixIA: 0, reponseIA: null,
     vue: {
       id: "demo", niveau, formation, equipe, notesMoi,
       equipeIA: DEMO_IA, notesIA, manche: 0, totalManches: 11,
       position: 0, butsMoi: 0, butsIA: 0, phase: "choix",
       debutPhase: Date.now(), dureePhase: 8,
-      categorie: questions[0].categorie, utilisesMoi: [], utilisesIA: [],
+      categorie: types[0], utilisesMoi: [], utilisesIA: [],
       choixMoi: null, question: null, derniereManche: null, historique: [],
       statut: "en-cours", resultat: null, pointsClassement: null,
       recompenses: null,
@@ -834,7 +875,8 @@ function commencerMancheDemo(d: DemoInterne) {
   const v = d.vue;
   v.phase = "choix"; v.debutPhase = Date.now(); v.dureePhase = 8;
   v.choixMoi = null; v.question = null;
-  v.categorie = d.questions[v.manche].categorie;
+  v.categorie = d.types[v.manche];
+  v.contexte = null; v.duelJoueurs = null;
   const restants = v.equipeIA.map((_, i) => i)
     .filter(i => !v.utilisesIA.includes(i));
   d.choixIA = choixOrdinateur(v.notesIA, restants, v.position, v.manche);
@@ -845,14 +887,31 @@ function passerQuestionDemo(d: DemoInterne) {
   v.utilisesMoi.push(v.choixMoi!);
   v.utilisesIA.push(d.choixIA);
   v.phase = "question"; v.debutPhase = Date.now(); v.dureePhase = 15;
-  const q = d.questions[v.manche];
+  const q = genererQuestionBallon({
+    type: d.types[v.manche], moi: v.equipe[v.choixMoi!],
+    adversaire: v.equipeIA[d.choixIA],
+    pool: [...DEMO_MOI, ...DEMO_IA], compteurs: d.compteurs });
+  d.questionActuelle = q;
+  if (q.cible !== "adversaire") d.compteurs.moi++;
+  if (q.cible !== "moi") d.compteurs.adversaire++;
+  v.categorie = q.type;
+  v.contexte = phraseContexte(v.position,
+    v.equipe[v.choixMoi!].joueur, v.equipeIA[d.choixIA].joueur);
+  v.duelJoueurs = [
+    { joueur: v.equipe[v.choixMoi!].joueur,
+      photo: v.equipe[v.choixMoi!].photo ?? null,
+      note: v.notesMoi[v.choixMoi!] },
+    { joueur: v.equipeIA[d.choixIA].joueur,
+      photo: v.equipeIA[d.choixIA].photo ?? null,
+      note: v.notesIA[d.choixIA] },
+  ];
   v.question = { question: q.question, reponses: q.reponses };
   d.reponseIA = { juste: Math.random() < MODES_BALLON[v.niveau].probaJusteIA,
     tempsMs: Math.round(2000 + Math.random() * 10000) };
 }
 function revelerDemo(d: DemoInterne, justeMoi: boolean, tempsMs: number | null) {
   const v = d.vue;
-  const q = d.questions[v.manche];
+  const q = d.questionActuelle!;
   const r = resoudreManche({ position: v.position,
     noteMoi: v.notesMoi[v.choixMoi!], noteAdversaire: v.notesIA[d.choixIA],
     justeMoi, justeAdversaire: !!d.reponseIA?.juste,
@@ -860,10 +919,11 @@ function revelerDemo(d: DemoInterne, justeMoi: boolean, tempsMs: number | null) 
   if (r.but === "moi") v.butsMoi++;
   if (r.but === "adversaire") v.butsIA++;
   v.position = r.nouvellePosition;
-  const manche: MancheVue = { manche: v.manche, categorie: q.categorie,
+  const manche: MancheVue = { manche: v.manche, categorie: q.type,
     indexMoi: v.choixMoi!, indexIA: d.choixIA, justeMoi,
     justeIA: !!d.reponseIA?.juste, forceMoi: r.forceMoi, forceIA: r.forceAdversaire,
     bonneReponse: q.reponses[q.bonne], question: q.question,
+    explication: q.explication, contexte: v.contexte ?? undefined,
     gagnant: r.gagnant, but: r.but, positionApres: r.nouvellePosition,
     raison: r.raison };
   v.historique = [...v.historique, manche];
@@ -879,7 +939,7 @@ function choisirDemo(ref: React.RefObject<DemoInterne | null>, index: number) {
 }
 function repondreDemo(ref: React.RefObject<DemoInterne | null>, choix: number) {
   const d = ref.current!;
-  const q = d.questions[d.vue.manche];
+  const q = d.questionActuelle!;
   revelerDemo(d, choix === q.bonne, Date.now() - d.vue.debutPhase);
   return { ...d.vue };
 }
