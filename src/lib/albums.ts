@@ -6,6 +6,7 @@ import { NUMEROS_MAILLOT } from "./numeros-maillot";
 import { CARTES_LIGUE1_AUTRES } from "./cartes-ligue1";
 import { CATEGORIES_OVERRIDES, ICONES_TIRAGE, SAISON_ACTUELLE } from "./config-jeu";
 import { CORRECTIONS_PHOTOS } from "./photos-audit";
+import { PHOTOS_COLLECTE } from "./photos-collecte";
 import { appliquerPlancherBallon } from "./rarete-sources";
 
 // Audit photos point 6 : photo douteuse avérée corrigée ou retirée
@@ -25,7 +26,11 @@ function appliquerAuditPhotos<T extends CarteAlbum>(cartes: T[]): T[] {
     const corrigee = correction
       ? { ...c, photo: correction.photo ?? undefined }
       : c;
-    const photo = estPhotoDetoureeUrl(corrigee.photo) ? corrigee.photo : undefined;
+    // Collecte 2026-12-31 : cutout au bon club, CC Yes, maillot
+    // contrôlé visuellement — prime sur l'ancienne photo écartée.
+    const collectee = PHOTOS_COLLECTE[c.id];
+    const photo = estPhotoDetoureeUrl(collectee) ? collectee
+      : estPhotoDetoureeUrl(corrigee.photo) ? corrigee.photo : undefined;
     return { ...corrigee, photo, photoAction: undefined,
       photoType: undefined, photoContain: !!photo };
   });

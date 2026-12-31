@@ -7,12 +7,13 @@
 // photos vérifiées, strCreativeCommons Yes 63, No 8,
 // inconnu 1242, auteur connu 62.
 import { PHOTOS } from "./config-jeu";
+import { LICENCES_COLLECTE } from "./photos-collecte";
 export interface LicencePhoto {
   joueur: string; club?: string; source: string;
   creativeCommons: string | null; auteur?: string; licence?: string;
   attribution?: string; fiche?: string; note?: string; verifiee: boolean;
 }
-export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
+const LICENCES_BASE: Record<string, LicencePhoto> = {
  "https://r2.thesportsdb.com/images/media/player/cutout/01fcb61762288142.png": {
   "joueur": "Alessandro Buongiorno",
   "club": "Naples",
@@ -10694,6 +10695,10 @@ export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
   "fiche": "https://commons.wikimedia.org/wiki/File:Kenan_Y%C4%B1ld%C4%B1z_in_the_international_match_(March_2025)_(cropped).jpg",
   "verifiee": false
  }
+};
+// Collecte 2026-12-31 : 120 cutout CC Yes vérifiées (photos-collecte.ts).
+export const LICENCES_PHOTOS: Record<string, LicencePhoto> = {
+  ...LICENCES_BASE, ...LICENCES_COLLECTE,
 };
 /** Réglage (config-jeu.ts) : masquer les photos sans licence vérifiée.
  *  Par défaut désactivé (photos visibles) ; passer à true pour ne garder
