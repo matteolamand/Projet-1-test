@@ -164,18 +164,21 @@ export const SORTIES_ACCUEIL: string[] = [
   "ligue-europa", "coupe-du-monde", "coupe-asie", "coupe-oceanie",
 ];
 
-// Bande de couleurs sous le nom (prompt 2026-12-31) : Ligue 1 bleu,
-// blanc, rouge ; Ligue des champions bleu et or ; autre championnat =
-// couleurs de son pays ; Premium, Icônes, Coachs, Stars signées = or.
+// Bande de couleurs sous le nom : valeurs exactes d'ALBUMS dans
+// source/pack.js v5 (pour-muse_5.zip, 2026-12-31). Ligue 1 et Premium
+// inchangés ; les autres albums ont leur bande propre.
 const OR_BANDE = ["#fff1b8", "#e7c25c", "#a9791f", "#e7c25c", "#fff1b8"];
 export const BANDE_PACK: Record<string, string[]> = {
   "ligue-1": ["#2450a8", "#f2f2f2", "#d0313c"],
   "ligue-des-champions": ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
-  premium: OR_BANDE, icones: OR_BANDE, coachs: OR_BANDE, "stars-signees": OR_BANDE,
-  "premier-league": ["#1a237e", "#f2f2f2", "#c8102e", "#f2f2f2", "#1a237e"],
-  liga: ["#aa151b", "#f1bf00", "#aa151b"],
-  "serie-a": ["#008c45", "#f4f5f0", "#cd212a"],
-  bundesliga: ["#151515", "#dd0000", "#ffce00"],
+  premium: OR_BANDE,
+  icones: ["#fff1b8", "#e7c25c", "#fff1b8"],
+  coachs: ["#e9efe6", "#e7c25c", "#e9efe6"],
+  "stars-signees": ["#fff1b8", "#e7c25c", "#fff1b8"],
+  "premier-league": ["#00c2d1", "#ffffff", "#eb2a8c"],
+  liga: ["#c60b1e", "#ffc400", "#c60b1e"],
+  "serie-a": ["#009246", "#ffffff", "#ce2b37"],
+  bundesliga: ["#111111", "#dd0000", "#ffce00"],
   euro: ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
   "ligue-europa": ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
   "ligue-conference": ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
@@ -186,3 +189,39 @@ export const bandePack = (albumId: string): string[] => BANDE_PACK[albumId] ?? O
 export const nomPack = (albumId: string): string =>
   albumId === "premium" ? "PREMIUM" : designPack(albumId).nom.toUpperCase();
 export const packPleinOr = (albumId: string): boolean => albumId === "premium";
+
+// Un design par album (v5, pour-muse_5.zip : ALBUMS, orner, art de
+// source/pack.js + fonds-albums/*.jpg). Ligue 1 et Premium inchangés
+// (poussière d'or, métal or). Aucun logo officiel de compétition ou
+// de club. Les fonds JPG sont embarqués en SVG texte (même route que
+// fond-or.svg, le push GitHub n'accepte que du texte UTF-8), réduits
+// à 768 px de large qualité 74 sans dégradation visible sur téléphone.
+// Correspondances du modèle : ldc, stars, pl, seriea, bundes.
+export interface FondPack {
+  src: string; // fond plein cadre du sachet (DOM et texture 3D)
+  metal: "or" | "argent"; // losange, nom, sertissages
+  orne?: "etoiles" | "laurier"; // ornement propre à l'album (orner)
+  clair?: boolean; // fond clair : pas de voile sombre, plaque sous le nom
+}
+export const FOND_PACK: Record<string, FondPack> = {
+  // Nuit bleue, projecteurs, arc d'étoiles, métal argent.
+  "ligue-des-champions": { src: "/pack-modele/fond-ligue-des-champions.svg", metal: "argent", orne: "etoiles" },
+  // Marbre ivoire veiné d'or, couronne de laurier.
+  icones: { src: "/pack-modele/fond-icones.svg", metal: "or", orne: "laurier", clair: true },
+  // Tableau tactique à la craie.
+  coachs: { src: "/pack-modele/fond-coachs.svg", metal: "or" },
+  // Cuir noir et paraphes dorés.
+  "stars-signees": { src: "/pack-modele/fond-stars-signees.svg", metal: "or" },
+  // Violet à facettes, métal argent.
+  "premier-league": { src: "/pack-modele/fond-premier-league.svg", metal: "argent" },
+  // Rouge à rayons de soleil.
+  liga: { src: "/pack-modele/fond-liga.svg", metal: "or" },
+  // Marbre azur, métal argent.
+  "serie-a": { src: "/pack-modele/fond-serie-a.svg", metal: "argent" },
+  // Noir à bandes rouges, métal argent.
+  bundesliga: { src: "/pack-modele/fond-bundesliga.svg", metal: "argent" },
+};
+export const fondPack = (albumId: string): FondPack | null => FOND_PACK[albumId] ?? null;
+// Nom découpé comme art() v5 : LIGUE DES / CHAMPIONS sur deux lignes.
+export const lignesNomPack = (albumId: string): string[] =>
+  albumId === "ligue-des-champions" ? ["LIGUE DES", "CHAMPIONS"] : [nomPack(albumId)];

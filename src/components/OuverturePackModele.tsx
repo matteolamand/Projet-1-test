@@ -5,7 +5,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import CarteAlbum from "@/components/CarteAlbum";
 import type { InfoJoueur } from "@/lib/infos-joueurs";import { logoClub } from "@/lib/logos-clubs";
 import { SONS_PACK_B64 } from "@/lib/sons-pack-data";
-import { bandePack, designPack, nomPack, packPleinOr } from "@/lib/designs-pack";
+import { bandePack, designPack, fondPack, lignesNomPack, packPleinOr } from "@/lib/designs-pack";
 import { angleFaceProche, ancreDecoupe, modeGestePack, progressionDecoupe, SEUIL_DECOUPE,
   type LigneDecoupe } from "@/lib/gestes-pack";
 
@@ -293,6 +293,16 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
         .forEach((col, i, a) => q.addColorStop(i / (a.length - 1), col));
       return q;
     };
+    // Métal argent (v5 : Ligue des champions, Premier League, Serie A,
+    // Bundesliga) — argentGrad/metalGrad de source/pack.js.
+    const argentGrad = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number) => {
+      const q = g.createLinearGradient(x0, y0, x1, y1);
+      ["#5d6674", "#f4f7fb", "#8a93a3", "#ffffff", "#6f7888", "#dfe5ee", "#4d5563"]
+        .forEach((col, i, a) => q.addColorStop(i / (a.length - 1), col));
+      return q;
+    };
+    const metalGrad = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number) =>
+      (fondPack(albumId)?.metal === "argent" ? argentGrad : goldGrad)(g, x0, y0, x1, y1);
     let annule = false;
     const pack = new THREE.Group(), body = new THREE.Group(), top = new THREE.Group();
     scene.add(pack); pack.add(body, top);
@@ -371,13 +381,44 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
     });
     void (async () => {
       const dust = await chargerImg("/pack-modele/fond-or.svg");
+      // Fond propre à l'album (v5, fonds-albums) ; Ligue 1 et Premium
+      // gardent la poussière d'or. En cas d'échec de chargement, repli
+      // sur la poussière d'or plutôt qu'un pack vide.
+      const fond = fondPack(albumId);
+      const bg = fond ? await chargerImg(fond.src).catch(() => null) : null;
       if (annule) return;
       setDosUrl(dosCarteUrl(dust));
-      // art() de source/pack.js, intégré tel quel : fond noir à
-      // poussière d'or, losange CC central, nom de l'album UNE fois
-      // (face seulement) + fine bande de couleurs, sertissages or
-      // crantés. Dos : poussière d'or et soudure, aucun nom répété.
-      const nom = nomPack(albumId), bande = bandePack(albumId), plein = packPleinOr(albumId);
+      // art() de source/pack.js v5, intégré tel quel : fond de l'album
+      // (ou poussière d'or), losange CC central au métal de l'album,
+      // ornement étoiles/laurier, nom de l'album UNE fois (face
+      // seulement) + fine bande de couleurs, sertissages crantés au
+      // même métal. Dos : même fond et soudure, aucun nom répété.
+      const lignes = lignesNomPack(albumId), bande = bandePack(albumId), plein = packPleinOr(albumId);
+      // orner() de source/pack.js : arc d'étoiles ou couronne de laurier.
+      const orner = (g: CanvasRenderingContext2D, cx: number, cy: number,
+        metal: string | CanvasGradient, col: boolean) => {
+        g.save(); g.fillStyle = metal; g.strokeStyle = metal;
+        if (col) { g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 18; g.shadowOffsetY = 8; }
+        const etoile = (x: number, y: number, r: number) => { g.beginPath();
+          for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * 0.42 : r;
+            if (i) g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
+            else g.moveTo(x + Math.cos(a) * k, y + Math.sin(a) * k); }
+          g.closePath(); g.fill(); };
+        if (fond?.orne === "etoiles")
+          for (let i = -3; i <= 3; i++) etoile(cx + i * 105, cy - 590 + i * i * 17, 44 - Math.abs(i) * 5);
+        if (fond?.orne === "laurier") for (const sd of [-1, 1]) {
+          const P = (a: number): [number, number] => [cx + sd * Math.sin(a) * 430, cy + Math.cos(a) * 510];
+          g.lineWidth = 8; g.beginPath();
+          for (let i = 0; i <= 40; i++) { const [x, y] = P(0.22 + i / 40 * 2.35);
+            if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+          g.stroke();
+          for (let i = 0; i < 14; i++) { const a = 0.3 + i * 0.155, [x, y] = P(a), [x2, y2] = P(a + 0.05);
+            const t = Math.atan2(y2 - y, x2 - x);
+            for (const d of [-1, 1]) { const r = t + d * 0.62, L = 46 - i * 1.2;
+              g.beginPath(); g.ellipse(x + Math.cos(r) * L, y + Math.sin(r) * L, L, L * 0.34, r, 0, 7); g.fill(); } }
+        }
+        g.restore();
+      };
       const art = (front: boolean, kind: string) => {
         const [c, g] = cv(TW, TH); const col = kind === "color";
         g.fillStyle = col ? "#0d0c0a" : kind === "mr" ? "rgb(0,120,150)" : "#808080";
@@ -392,16 +433,25 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           if (kind === "mr") g.strokeStyle = `rgba(0,${70 + rnd() * 110},150,.5)`;
           g.lineWidth = 1 + rnd(); g.beginPath(); g.moveTo(x, y);
           g.lineTo(x + 2, y + 40 + rnd() * 130); g.stroke(); }
-        const gold = col ? goldGrad(g, 0, 200, TW, 1500) : kind === "mr" ? "rgb(0,62,255)" : "#c4c4c4";
-        // motif poussière d'or
-        if (col) { const k = Math.max(TW / dust.width, TH / dust.height); g.save();
+        const gold = col ? metalGrad(g, 0, 200, TW, 1500) : kind === "mr" ? "rgb(0,62,255)" : "#c4c4c4";
+        if (fond?.clair && kind === "mr") { g.fillStyle = "rgb(0,135,45)"; g.fillRect(0, 0, TW, TH); }
+        // motif : fond de l'album plein cadre (v5, dos en miroir),
+        // sinon poussière d'or
+        if (bg) {
+          if (col) { g.save(); if (!front) { g.translate(TW, 0); g.scale(-1, 1); }
+            g.drawImage(bg, 0, 0, TW, TH); g.restore(); }
+          else if (kind === "bump") { g.globalAlpha = fond?.clair ? 0.08 : 0.3;
+            try { g.filter = "grayscale(1)"; } catch { /* Safari */ }
+            g.drawImage(bg, 0, 0, TW, TH); g.globalAlpha = 1; g.filter = "none"; }
+        } else if (col) { const k = Math.max(TW / dust.width, TH / dust.height); g.save();
           if (!front) { g.translate(TW, 0); g.scale(-1, 1); }
           g.drawImage(dust, (TW - dust.width * k) / 2, (TH - dust.height * k) / 2,
             dust.width * k, dust.height * k); g.restore(); }
         else if (kind === "bump") { g.globalAlpha = 0.35;
           try { g.filter = "grayscale(1)"; } catch { /* Safari */ }
           g.drawImage(dust, 0, 0, TW, TH); g.globalAlpha = 1; g.filter = "none"; }
-        if (col) { const q = g.createLinearGradient(0, TH * 0.2, 0, TH * 0.75);
+        // voile sombre pour détacher l'emblème, sauf fond clair (Icônes)
+        if (col && !fond?.clair) { const q = g.createLinearGradient(0, TH * 0.2, 0, TH * 0.75);
           q.addColorStop(0, "rgba(5,4,3,0)"); q.addColorStop(0.5, "rgba(5,4,3,.55)");
           q.addColorStop(1, "rgba(5,4,3,0)"); g.fillStyle = q; g.fillRect(0, 0, TW, TH); }
         if (front) {
@@ -409,6 +459,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           const dia = (a: number, b: number) => { g.beginPath(); g.moveTo(cx, cy - b);
             g.lineTo(cx + a, cy); g.lineTo(cx, cy + b); g.lineTo(cx - a, cy); g.closePath(); };
           const creux = col ? "#0a0806" : kind === "mr" ? "rgb(0,95,200)" : "#6a6a6a";
+          if (fond?.orne) orner(g, cx, cy, gold, col);
           if (col) { g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 60; g.shadowOffsetY = 24; }
           dia(355, 455); g.fillStyle = gold; g.fill(); g.shadowColor = "transparent";
           dia(322, 416); g.fillStyle = plein ? gold : creux; g.fill();
@@ -420,19 +471,27 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
             if (col) { g.shadowColor = "rgba(0,0,0,.85)"; g.shadowBlur = 22; g.shadowOffsetY = 12; }
             g.fillStyle = plein ? creux : gold; g.fillText("C", cx + x, cy + y);
             g.shadowColor = "transparent"; g.lineWidth = 4;
-            g.strokeStyle = col ? "#fff0b8" : kind === "bump" ? "#fff" : "rgb(0,60,255)";
+            g.strokeStyle = col ? (fond?.metal === "argent" ? "#ffffff" : "#fff0b8")
+              : kind === "bump" ? "#fff" : "rgb(0,60,255)";
             g.strokeText("C", cx + x, cy + y);
           }
           const y = TH * 0.77;
-          if (col) { const q = g.createLinearGradient(0, y - 100, 0, y + 120);
+          // Fond clair (Icônes) : plaque sombre bordée du métal ;
+          // sinon dégradé sombre, plus haut pour les deux lignes LDC.
+          if (col && fond?.clair) { g.fillStyle = "rgba(14,11,6,.94)"; g.beginPath();
+            g.roundRect(70, y - 82, TW - 140, 184, 26); g.fill();
+            g.strokeStyle = gold; g.lineWidth = 6; g.stroke(); }
+          else if (col) { const haut = lignes.length > 1 ? 205 : 100;
+            const q = g.createLinearGradient(0, y - haut, 0, y + 120);
             q.addColorStop(0, "rgba(5,4,3,0)"); q.addColorStop(0.25, "rgba(5,4,3,.92)");
             q.addColorStop(0.75, "rgba(5,4,3,.92)"); q.addColorStop(1, "rgba(5,4,3,0)");
-            g.fillStyle = q; g.fillRect(0, y - 100, TW, 220); }
+            g.fillStyle = q; g.fillRect(0, y - haut, TW, haut + 120); }
           let px = 96;
           try { (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "10px"; } catch { /* Safari */ }
           do { g.font = `700 ${px}px "Times New Roman", "Liberation Serif", serif`; px -= 2; }
-          while (g.measureText(nom).width > TW * 0.84 && px > 20);
-          g.fillStyle = gold; g.fillText(nom, cx + 5, y);
+          while (lignes.some(l => g.measureText(l).width > TW * 0.8) && px > 20);
+          g.fillStyle = gold;
+          lignes.forEach((l, i) => g.fillText(l, cx + 5, y - (lignes.length - 1 - i) * 104));
           try { (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px"; } catch { /* Safari */ }
           const bw = 360, n = bande.length;
           bande.forEach((k2, i) => {
@@ -441,7 +500,7 @@ export default function OuverturePackModele({ albumNom, albumId = "ligue-des-cha
           });
         }
         for (const [y0, y1] of [[0, TH * 0.085], [TH * 0.915, TH]] as const) {
-          g.fillStyle = col ? goldGrad(g, 0, y0, TW, y1) : gold; g.fillRect(0, y0, TW, y1 - y0);
+          g.fillStyle = col ? metalGrad(g, 0, y0, TW, y1) : gold; g.fillRect(0, y0, TW, y1 - y0);
           for (let x = 0; x < TW; x += 20) {
             g.fillStyle = col ? "rgba(40,25,0,.45)" : kind === "bump" ? "#202020" : "rgb(0,110,255)";
             g.fillRect(x, y0, 9, y1 - y0);
