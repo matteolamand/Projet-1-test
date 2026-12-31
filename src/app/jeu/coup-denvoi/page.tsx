@@ -8,7 +8,7 @@ import CarteNiveau from "@/components/CarteNiveau";
 import {
   COMPOSITION_DECK, LIBELLES_POSTE_CODE, STATUTS_COUP, ZONES_COUP,
   bilanCoup, conditionVisible, coutCoup, joueOrdinateurCoup, mainDepart,
-  maxCartesZone, melanger, noteCoup, puissanceBase, puissancesCoup,
+  maxCartesZone, melanger, puissanceBase, puissancesCoup,
   CONDITIONS_COUP, type CarteCoup, type PosteCode,
 } from "@/lib/coup-denvoi";
 
@@ -53,6 +53,8 @@ export default function CoupDenvoi() {
   const [poses, setPoses] = useState<Pose[]>([]);
   const [erreur, setErreur] = useState("");
   const [occupe, setOccupe] = useState(false);
+  const [masquees, setMasquees] = useState<string[]>([]);
+  const [texteRevelation, setTexteRevelation] = useState("");
   const demoRef = useRef<DemoInterne | null>(null);
 
   const charger = useCallback(async () => {
@@ -82,6 +84,12 @@ export default function CoupDenvoi() {
       if (d.match && !d.match.fini) setMatch(d.match);
     } catch { setErreur("Impossible de charger le jeu."); }
   }, []);
+  useEffect(() => {
+    if (!match) return;
+    const avant = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = avant; };
+  }, [match]);
   useEffect(() => {
     const t = setTimeout(() => { void charger(); }, 0);
     return () => clearTimeout(t);
@@ -146,19 +154,40 @@ export default function CoupDenvoi() {
   }
 
   async function valider() {
-    if (!match) return;
+    if (!match || occupe) return;
     setErreur(""); setOccupe(true);
+    const avantAdv = new Set(match.zones.flatMap(z =>
+      z.adversaire.map(x => x.carte.carteId)));
     try {
-      if (demo) setMatch(validerDemo(demoRef, poses));
+      let suivant: MatchVue;
+      if (demo) suivant = validerDemo(demoRef, poses);
       else {
         const d = await action("valider", {
           poses: poses.map(p => ({ carteId: p.carte.carteId, zone: p.zone })),
         });
-        setMatch(d.match);
+        suivant = d.match;
       }
+      const nouvellesAdv = suivant.zones.flatMap(z => z.adversaire
+        .filter(x => !avantAdv.has(x.carte.carteId))
+        .map(x => ({ carte: x.carte, zone: z.zone })));
       setPoses([]); setCarteSel(null);
+      setMasquees(nouvellesAdv.map(x => x.carte.carteId));
+      setMatch(suivant);
+      setTexteRevelation("Révélation…");
+      await new Promise(r => setTimeout(r, 500));
+      for (const x of nouvellesAdv) {
+        setTexteRevelation(`L'adversaire pose ${x.carte.joueur} en ${
+          ZONES_COUP[x.zone].toLowerCase()}`);
+        setMasquees(m => m.filter(id => id !== x.carte.carteId));
+        await new Promise(r => setTimeout(r, 800));
+      }
+      if (!nouvellesAdv.length) {
+        setTexteRevelation("L'adversaire passe");
+        await new Promise(r => setTimeout(r, 700));
+      }
+      setTexteRevelation("");
     } catch (e) { setErreur(e instanceof Error ? e.message : "Erreur."); }
-    finally { setOccupe(false); }
+    finally { setOccupe(false); setMasquees([]); setTexteRevelation(""); }
   }
   async function toutDonner() {
     setErreur(""); setOccupe(true);
@@ -187,11 +216,44 @@ export default function CoupDenvoi() {
     demoRef.current = null; setMatch(null); setPoses([]);
   }
 
+  const carteChoisie = mainVisible.find(c => c.carteId === carteSel) ?? null;
+  const peutJouer = mainVisible.some(c => coutCoup(c) <= energieRestante
+    && match?.zones.some((z, i) => z.moi.length
+      + poses.filter(p => p.zone === i).length < z.max));
+  const consigne = !match ? "" : match.fini ? "Coup de sifflet final"
+    : texteRevelation ? texteRevelation
+    : carteChoisie ? `② Touche une zone pour poser ${carteChoisie.joueur}`
+    : peutJouer ? `① Choisis une carte · ⚡ ${energieRestante} énergie`
+    : poses.length ? "③ Appuie sur « Fin du tour »"
+    : `Aucune carte assez peu chère : passe ce tour (⚡ ${energieRestante})`;
+  function puissancesAffichees(zone: number) {
+    const z = match!.zones[zone];
+    const condition = z.condition
+      ? CONDITIONS_COUP.find(c => c.nom === z.condition!.nom) ?? null : null;
+    const miennes = [...z.moi.map(x => x.carte),
+      ...poses.filter(p => p.zone === zone).map(p => p.carte)];
+    const adverses = z.adversaire.map(x => x.carte)
+      .filter(c => !masquees.includes(c.carteId));
+    return { condition, miennes, adverses,
+      valeurs: puissancesCoup(miennes, adverses, zone, condition) };
+  }
+  function gainZone(zone: number) {
+    if (!carteChoisie) return null;
+    const { condition, miennes, adverses, valeurs } =
+      puissancesAffichees(zone);
+    const [avec] = puissancesCoup([...miennes, carteChoisie], adverses,
+      zone, condition);
+    return avec.reduce((a, b) => a + b, 0)
+      - valeurs[0].reduce((a, b) => a + b, 0);
+  }
+
   return (
     <>
-      <Nav />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-3 pb-28 pt-4 sm:px-6 lg:pb-10">
-        <div className="flex items-start justify-between gap-3 px-1">
+      {!match && <Nav />}
+      <main className={match
+        ? "mx-auto flex h-[100dvh] w-full max-w-[760px] flex-col overflow-hidden px-2 pb-2 pt-2"
+        : "mx-auto w-full max-w-4xl flex-1 px-3 pb-28 pt-4 sm:px-6 lg:pb-10"}>
+        {!match && (<div className="flex items-start justify-between gap-3 px-1">
           <div>
             <p className="font-label text-xs uppercase tracking-[0.3em] text-primary">
               Mini-jeu{demo ? " · démo locale" : " · entraînement"}
@@ -228,7 +290,7 @@ export default function CoupDenvoi() {
               passe de 2 à 4 points, l&apos;adversaire accepte ou abandonne.
               Aucun argent réel ni mise de cartes.</p>
           </FeuilleInfo>
-        </div>
+        </div>)}
 
         {erreur && (
           <p className="mt-4 rounded-2xl bg-red-500/15 p-3 text-sm text-red-200 ring-1 ring-red-400/40">
@@ -337,68 +399,109 @@ export default function CoupDenvoi() {
         )}
 
         {match && (
-          <section className="mt-4" id="coup-match">
-            <div className="verre flex items-center justify-between gap-2 rounded-full px-4 py-2.5 text-sm">
-              <span className="font-bold">Tour {match.tour}/6</span>
-              <span className="font-display font-black text-primary-bright">
-                ⚡ {energieRestante}/{match.tour}
+          <section className="flex min-h-0 flex-1 flex-col gap-1.5" id="coup-match">
+            <header className="flex shrink-0 items-center justify-between gap-2 px-1">
+              <span className="font-display text-[15px] font-black text-primary-bright">
+                Coup d&apos;envoi
               </span>
-              <span className="font-bold">Mise {match.mise} pts</span>
-              <span className="hidden font-bold sm:inline">
-                Total {match.totalPoints} pts
+              <span className="flex items-center gap-1" aria-label={`Tour ${match.tour} sur 6`}>
+                {[1, 2, 3, 4, 5, 6].map(t => (
+                  <i key={t} className={`h-[5px] w-3.5 rounded-full ${
+                    t <= match.tour ? "bg-primary" : "bg-white/15"}`} />
+                ))}
               </span>
-            </div>
-            <p className="mt-2 text-center text-sm text-muted">
-              Zones gagnées : <strong className="text-primary-bright">
-                {match.zonesGagneesMoi} – {match.zonesGagneesAdversaire}
-              </strong> · puissance {match.totalMoi} – {match.totalAdversaire}
-              {" "}· main adverse {match.mainAdversaire} cartes
+              <span className="flex items-center gap-2 text-xs font-bold">
+                {match.totalPoints} pts
+                {!match.fini && (
+                  <button onClick={abandonner} aria-label="Abandonner la partie"
+                    className="flex h-7 w-7 items-center justify-center rounded-full ring-1 ring-white/20">
+                    ✕
+                  </button>
+                )}
+              </span>
+            </header>
+            <p className="shrink-0 rounded-[10px] bg-primary/15 px-2 py-[7px] text-center text-sm font-bold ring-1 ring-primary/35">
+              {consigne}
             </p>
-            {match.message && !match.fini && (
-              <p className="mt-2 rounded-2xl bg-primary/15 p-3 text-center text-sm font-bold text-primary-bright ring-1 ring-primary/40">
+            {match.message && !match.fini && !texteRevelation && (
+              <p className="shrink-0 truncate text-center text-xs font-bold text-primary-bright">
                 {match.message}
               </p>
             )}
 
-            <div className="mt-3 space-y-2.5">
-              {[2, 1, 0].map(zone => {
+            <div className="grid min-h-0 flex-1 grid-cols-3 gap-1.5">
+              {[0, 1, 2].map(zone => {
                 const z = match.zones[zone];
-                const peutPoser = !!carteSel && !match.fini
-                  && z.moi.length + poses.filter(p => p.zone === zone).length
-                    < z.max;
+                const { adverses, valeurs } = puissancesAffichees(zone);
+                const totalMoi = valeurs[0].reduce((a, b) => a + b, 0);
+                const totalAdv = valeurs[1].reduce((a, b) => a + b, 0);
+                const posesZone = poses.filter(p => p.zone === zone);
+                const libre = z.moi.length + posesZone.length < z.max;
+                const peutPoser = !!carteChoisie && libre && !match.fini && !occupe;
+                const gain = peutPoser ? gainZone(zone) : null;
+                const bonPoste = carteChoisie
+                  && BONNE_POSTE[carteChoisie.posteCode] === zone;
                 return (
-                  <section key={zone} onClick={() => toucherZone(zone)}
-                    className={`cc-bloc cursor-pointer rounded-[1.25rem] bg-surface p-2.5 ring-1 transition ${
-                      peutPoser ? "ring-primary" : "ring-white/10"}`}>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h2 className="font-label text-xs uppercase tracking-[0.25em] text-primary">
-                        {ZONES_COUP[zone]}
-                      </h2>
-                      <span className="text-xs font-bold text-muted">
-                        {z.condition
-                          ? `${z.condition.nom} · ${z.condition.description}`
-                          : "Condition révélée plus tard"}
-                      </span>
+                  <section key={zone} onClick={() => !occupe && toucherZone(zone)}
+                    className={`flex min-h-0 flex-col overflow-hidden rounded-[14px] bg-white/[0.04] p-[5px] text-center ring-1 transition ${
+                      peutPoser ? "cursor-pointer ring-2 ring-primary shadow-[inset_0_0_14px_rgba(231,194,92,0.4)]"
+                        : "ring-white/10"}`}
+                    style={{ borderTop: `4px solid ${COULEURS_ZONE[zone]}` }}>
+                    <h2 className="text-xs font-black uppercase tracking-wider"
+                      style={{ color: COULEURS_ZONE[zone] }}>
+                      {ZONES_COUP[zone]}
+                    </h2>
+                    <p className="h-[26px] overflow-hidden text-[10px] leading-[13px] text-muted">
+                      {z.condition
+                        ? <><strong className="text-cream">{z.condition.nom}</strong>
+                            {" · "}{z.condition.description}</>
+                        : "Condition mystère"}
+                    </p>
+                    <div className="flex min-h-0 flex-1 flex-col justify-end gap-[3px] overflow-hidden">
+                      {adverses.map((carte, j) => (
+                        <ChipCoup key={carte.carteId} carte={carte}
+                          puissance={valeurs[1][j]}
+                          nouvelle={match.dernieresPoses.includes(carte.carteId)} />
+                      ))}
                     </div>
-                    <RangeeZone cartes={z.adversaire}
-                      nouvelles={match.dernieresPoses} />
-                    <div className="my-1 flex items-center justify-center gap-3 font-display text-lg font-black">
-                      <span className={z.totalAdversaire > z.totalMoi
-                        ? "text-primary-bright" : "text-muted"}>
-                        {z.totalAdversaire}
-                      </span>
-                      <span className="text-primary">
-                        <IconeJeu nom="ballon" taille={18} />
-                      </span>
-                      <span className={z.totalMoi > z.totalAdversaire
-                        ? "text-primary-bright" : "text-muted"}>
-                        {z.totalMoi}
-                      </span>
+                    <div className="my-[5px] shrink-0 border-y border-white/10 py-[3px] font-display text-xl font-black leading-[1.15]">
+                      <div className={totalAdv > totalMoi ? "text-primary-bright" : ""}>
+                        <small className="text-[10px] font-semibold text-muted">ADV </small>
+                        {totalAdv}
+                      </div>
+                      <div className={totalMoi > totalAdv ? "text-primary-bright" : ""}>
+                        <small className="text-[10px] font-semibold text-muted">TOI </small>
+                        {totalMoi}
+                      </div>
                     </div>
-                    <RangeeZone cartes={z.moi}
-                      nouvelles={match.dernieresPoses}
-                      enAttente={poses.filter(p => p.zone === zone)
-                        .map(p => p.carte)} />
+                    <div className="flex min-h-0 flex-1 flex-col gap-[3px] overflow-hidden">
+                      {z.moi.map(({ carte }, j) => (
+                        <ChipCoup key={carte.carteId} carte={carte}
+                          puissance={valeurs[0][j]}
+                          nouvelle={match.dernieresPoses.includes(carte.carteId)} />
+                      ))}
+                      {posesZone.map((pose, j) => (
+                        <ChipCoup key={pose.carte.carteId} carte={pose.carte}
+                          puissance={valeurs[0][z.moi.length + j]} enAttente
+                          onReprendre={() => {
+                            if (occupe) return;
+                            setPoses(poses.filter(p => p !== pose));
+                          }} />
+                      ))}
+                      {Array.from({ length: Math.max(0,
+                        z.max - z.moi.length - posesZone.length) }).map((_, j) => (
+                        <div key={`libre-${j}`} aria-hidden
+                          className="min-h-[22px] flex-[0_1_30px] rounded-[7px] border border-dashed border-white/15" />
+                      ))}
+                    </div>
+                    {gain !== null && (
+                      <div className={`mt-[3px] shrink-0 rounded-lg px-0.5 py-1.5 text-xs font-black ${
+                        bonPoste ? "bg-primary text-black"
+                          : "bg-[#5b2a22] text-[#ffd9cf]"}`}>
+                        Poser ici : +{gain}
+                        {!bonPoste && <><br />mauvais poste</>}
+                      </div>
+                    )}
                   </section>
                 );
               })}
@@ -406,97 +509,95 @@ export default function CoupDenvoi() {
 
             {!match.fini && (
               <>
-                <p className="mt-3 text-center text-sm text-muted">
-                  {carteSel ? "Touche une zone pour poser la carte"
-                    : poses.length
-                      ? "Touche la zone pour reprendre, ou valide"
-                      : "Choisis une carte (⚡ coût, puissance en or)"}
-                  {" "}· deck {match.deckRestant} cartes
-                </p>
-                <div className="mt-2 flex gap-2 overflow-x-auto pb-2">
+                <div className="flex shrink-0 gap-[5px] overflow-x-auto px-0.5 py-1 [justify-content:safe_center]">
                   {mainVisible.map(carte => {
-                    const tropChere = coutCoup(carte) > energieRestante;
+                    const jouable = coutCoup(carte) <= energieRestante
+                      && match.zones.some((z, i) => z.moi.length
+                        + poses.filter(p => p.zone === i).length < z.max);
                     return (
-                      <button key={carte.carteId} disabled={tropChere}
+                      <button key={carte.carteId} disabled={!jouable || occupe}
                         onClick={() => setCarteSel(
                           carteSel === carte.carteId ? null : carte.carteId)}
-                        className={`w-[76px] shrink-0 rounded-2xl p-1 ring-1 transition ${
+                        className={`relative h-[88px] w-[78px] shrink-0 rounded-[10px] bg-gradient-to-br from-[#2b2411] to-[#0c0b0e] p-1 text-center ring-2 transition ${
                           carteSel === carte.carteId
-                            ? "-translate-y-1 ring-2 ring-primary"
-                            : "ring-white/10"} ${tropChere ? "opacity-40" : ""}`}>
-                        <MiniCarte carte={carte} />
-                        <span className="mt-0.5 block truncate text-[11px] font-bold">
+                            ? "-translate-y-[3px] ring-primary shadow-[0_0_18px_rgba(201,151,34,0.8)]"
+                            : "ring-white/15"} ${!jouable ? "opacity-35" : ""}`}
+                        style={{ borderColor: COULEURS_STATUT[carte.statut] }}>
+                        <span className="absolute left-[3px] top-[3px] flex h-[19px] w-[19px] items-center justify-center rounded-full bg-[#2e7fc0] text-xs font-black text-white">
+                          {coutCoup(carte)}
+                        </span>
+                        <span className="absolute right-[5px] top-[3px] text-[19px] font-black leading-none text-primary-bright">
+                          {puissanceBase(carte)}
+                        </span>
+                        <span className="mt-[25px] block truncate text-xs font-bold">
                           {carte.joueur}
                         </span>
-                        <span className="block text-[11px]">
-                          <span className="font-black text-sky-300">
-                            ⚡{coutCoup(carte)}
-                          </span>{" "}
-                          <span className="font-black text-primary-bright">
-                            {puissanceBase(carte)}
-                          </span>{" "}
-                          <span className="text-muted">
-                            {STATUTS_COUP[carte.statut].libelle} · {noteCoup(carte)}
-                          </span>
+                        <span className="mt-0.5 block text-[10px] font-black"
+                          style={{ color: COULEURS_ZONE[BONNE_POSTE[carte.posteCode]] }}>
+                          {LIBELLES_POSTE_CODE[carte.posteCode]}
+                        </span>
+                        <span className="block truncate text-[10px] text-muted">
+                          {carte.pays}
                         </span>
                       </button>
                     );
                   })}
                   {!mainVisible.length && (
                     <p className="py-6 text-sm text-muted">
-                      Main vide : valide pour passer au tour suivant.
+                      Main vide : finis le tour.
                     </p>
                   )}
                 </div>
-                <div className="mt-2 flex gap-2">
-                  <button disabled={match.donne || match.tour < 3 || occupe
-                      || match.propositionIA}
+                <footer className="flex shrink-0 gap-2">
+                  <button disabled={match.donne || match.tour < 3
+                      || occupe || match.propositionIA}
                     onClick={toutDonner}
-                    className="cc-bouton min-h-12 flex-1 rounded-full px-4 py-3 font-bold ring-1 ring-primary/60 disabled:opacity-40">
-                    {match.mise > 2 ? `Mise : ${match.mise} pts` : "Tout donner"}
+                    className="cc-bouton min-h-11 flex-[0.55] rounded-full px-3 py-3 text-sm font-bold ring-1 ring-primary/60 disabled:opacity-40">
+                    {match.mise > 2 ? `Enjeu : ${match.mise} pts` : "Tout donner ×2"}
                   </button>
                   <button disabled={occupe || match.propositionIA}
                     onClick={valider}
-                    className="cc-bouton min-h-12 flex-1 rounded-full bg-primary px-4 py-3 font-display text-lg font-black text-black disabled:opacity-40">
-                    Valider
+                    className={`cc-bouton min-h-11 flex-1 rounded-full px-4 py-3 text-sm font-black disabled:opacity-40 ${
+                      poses.length || !peutJouer
+                        ? "bg-primary text-black"
+                        : "ring-1 ring-primary/50"}`}>
+                    {poses.length ? "Fin du tour ▶" : "Passer le tour ▶"}
                   </button>
-                </div>
-                <button onClick={abandonner}
-                  className="mx-auto mt-3 block min-h-11 px-4 text-sm font-bold text-muted underline">
-                  Abandonner la partie
-                </button>
+                </footer>
               </>
             )}
 
             {match.fini && (
-              <section className="cc-bloc mt-4 rounded-[1.5rem] bg-surface p-6 text-center ring-1 ring-primary/40">
-                <h2 className="font-display text-3xl font-black text-primary-bright">
-                  {match.resultat === "victoire" ? "Victoire !"
-                    : match.resultat === "defaite" ? "Défaite"
-                    : match.resultat === "nul" ? "Match nul"
-                    : match.resultat === "adversaire-abandonne"
-                      ? "Il abandonne !" : "Abandon"}
-                </h2>
-                <p className="mt-2 text-muted">{match.message}</p>
-                <p className="mt-1 font-bold">
-                  {(match.gain ?? 0) > 0 ? "+" : ""}{match.gain} points
-                  {" "}· total {match.totalPoints} pts
-                </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <button onClick={jouer} disabled={occupe}
-                    className="cc-bouton min-h-11 rounded-full bg-primary px-5 py-3 font-black text-black disabled:opacity-40">
-                    Revanche
-                  </button>
-                  <button onClick={modifierDeck}
-                    className="cc-bouton min-h-11 rounded-full px-5 py-3 font-bold ring-1 ring-primary/50">
-                    Modifier le deck
-                  </button>
-                  <Link href="/"
-                    className="cc-bouton min-h-11 rounded-full px-5 py-3 font-bold ring-1 ring-white/20">
-                    🏠 Accueil
-                  </Link>
-                </div>
-              </section>
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5">
+                <section className="w-full max-w-sm rounded-[1.5rem] bg-surface p-6 text-center ring-1 ring-primary/50">
+                  <h2 className="font-display text-3xl font-black text-primary-bright">
+                    {match.resultat === "victoire" ? "Victoire !"
+                      : match.resultat === "defaite" ? "Défaite"
+                      : match.resultat === "nul" ? "Match nul"
+                      : match.resultat === "adversaire-abandonne"
+                        ? "Il abandonne !" : "Abandon"}
+                  </h2>
+                  <p className="mt-2 text-muted">{match.message}</p>
+                  <p className="mt-1 font-bold">
+                    {(match.gain ?? 0) > 0 ? "+" : ""}{match.gain} points
+                    {" "}· total {match.totalPoints} pts
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <button onClick={jouer} disabled={occupe}
+                      className="cc-bouton min-h-11 rounded-full bg-primary px-5 py-3 font-black text-black disabled:opacity-40">
+                      Revanche
+                    </button>
+                    <button onClick={modifierDeck}
+                      className="cc-bouton min-h-11 rounded-full px-5 py-3 font-bold ring-1 ring-primary/50">
+                      Modifier le deck
+                    </button>
+                    <Link href="/"
+                      className="cc-bouton min-h-11 rounded-full px-5 py-3 font-bold ring-1 ring-white/20">
+                      🏠 Accueil
+                    </Link>
+                  </div>
+                </section>
+              </div>
             )}
           </section>
         )}
@@ -530,38 +631,45 @@ export default function CoupDenvoi() {
   );
 }
 
-function RangeeZone({ cartes, nouvelles, enAttente = [] }: {
-  cartes: { carte: CarteCoup; puissance: number }[];
-  nouvelles: string[]; enAttente?: CarteCoup[];
+const COULEURS_ZONE = ["#5aa9ff", "#5fd38a", "#ff7a5c"];
+const COULEURS_STATUT: Record<CarteCoup["statut"], string> = {
+  effectif: "#8d7b5a", confirme: "#c9ced8", star: "#e7c25c",
+  icone: "#b277ff", legende: "#ff5d73",
+};
+const BONNE_POSTE: Record<PosteCode, number> = { G: 0, D: 0, M: 1, A: 2 };
+const ABREVIATIONS: Record<PosteCode, string> = {
+  G: "GB", D: "DÉF", M: "MIL", A: "ATT",
+};
+function ChipCoup({ carte, puissance, nouvelle = false, enAttente = false,
+  onReprendre }: {
+  carte: CarteCoup; puissance: number; nouvelle?: boolean;
+  enAttente?: boolean; onReprendre?: () => void;
 }) {
-  return (
-    <div className="grid min-h-[86px] grid-cols-4 gap-1.5">
-      {cartes.map(({ carte, puissance }) => (
-        <div key={carte.carteId}
-          className={`rounded-xl p-0.5 ring-1 ring-white/10 ${
-            nouvelles.includes(carte.carteId) ? "cc-apparition" : ""}`}>
-          <MiniCarte carte={carte} />
-          <span className="block truncate text-center text-[10px] font-bold">
-            {carte.joueur}
-          </span>
-          <span className="block text-center text-[11px] font-black text-primary-bright">
-            {puissance}
-          </span>
-        </div>
-      ))}
-      {enAttente.map(carte => (
-        <div key={carte.carteId}
-          className="rounded-xl p-0.5 opacity-75 ring-1 ring-dashed ring-primary">
-          <MiniCarte carte={carte} />
-          <span className="block truncate text-center text-[10px] font-bold">
-            {carte.joueur}
-          </span>
-          <span className="block text-center text-[11px] font-black text-muted">
-            cachée
-          </span>
-        </div>
-      ))}
-    </div>
+  const contenu = (
+    <>
+      <em className="text-[9px] font-black not-italic"
+        style={{ color: COULEURS_ZONE[BONNE_POSTE[carte.posteCode]] }}>
+        {ABREVIATIONS[carte.posteCode]}
+      </em>
+      <b className="min-w-0 flex-1 truncate text-left text-[11px]">
+        {carte.joueur}
+      </b>
+      <u className="text-sm font-black text-primary-bright no-underline">
+        {puissance}
+      </u>
+    </>
+  );
+  const classes = `flex min-h-[22px] flex-[0_1_30px] items-center gap-1 overflow-hidden whitespace-nowrap rounded-[7px] bg-[#171309] px-[5px] ${
+    nouvelle ? "cc-apparition" : ""}`;
+  const style = { border: `1.5px ${enAttente ? "dashed" : "solid"} ${
+    COULEURS_STATUT[carte.statut]}` };
+  return enAttente ? (
+    <button type="button" onClick={e => { e.stopPropagation(); onReprendre?.(); }}
+      aria-label={`Reprendre ${carte.joueur}`} className={classes} style={style}>
+      {contenu}
+    </button>
+  ) : (
+    <div className={classes} style={style}>{contenu}</div>
   );
 }
 
