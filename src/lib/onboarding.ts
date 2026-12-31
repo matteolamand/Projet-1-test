@@ -3,7 +3,7 @@ import { LOGOS_CLUBS } from "./logos-clubs";
 
 // Onboarding validé : club de cœur (logos) et nationalité (drapeaux)
 // demandés dès la première inscription, modifiables ensuite au profil.
-export const CLUBS_COEUR = Object.keys(LOGOS_CLUBS).slice(0, 54)
+export const CLUBS_COEUR = Object.keys(LOGOS_CLUBS)
   // Proxy même origine déjà utilisé pour les packs : les badges
   // TheSportsDB chargent de façon fiable dans le choix du club.
   .map(nom => ({ nom,

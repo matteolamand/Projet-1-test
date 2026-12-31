@@ -4,6 +4,7 @@ import { INFOS_JOUEURS } from "./infos-joueurs";
 import { CARTES_COACHS, CARTES_EFFECTIFS, CARTES_ICONES } from "./cartes-speciales";
 import { NUMEROS_MAILLOT } from "./numeros-maillot";
 import { CARTES_LIGUE1_AUTRES } from "./cartes-ligue1";
+import { CARTES_BUNDESLIGA, CARTES_LIGA, CARTES_PREMIER_LEAGUE, CARTES_SERIE_A } from "./cartes-championnats";
 import { CATEGORIES_OVERRIDES, ICONES_TIRAGE, SAISON_ACTUELLE } from "./config-jeu";
 import { CORRECTIONS_PHOTOS } from "./photos-audit";
 import { PHOTOS_COLLECTE } from "./photos-collecte";
@@ -158,20 +159,41 @@ function classerCategories(cartes: CarteAlbum[], albumId: string): CarteAlbum[] 
 }
 const CARTES_LDC_CLASSEES = classerCategories(CARTES_LDC, "ligue-des-champions");
 const CARTES_L1 = classerCategories(CARTES_L1_BRUTES, "ligue-1");
+// Albums championnats (Matteo 2026-12-31, prompt-muse-championnats.md) :
+// Premier League 20 clubs, Liga 20, Serie A 20, Bundesliga 18, saison
+// 2025-2026 comme les albums existants, effectifs Wikipedia EN
+// (cartes-championnats.ts). Photo détourée réutilisée seulement si le
+// joueur est déjà connu de l'album LDC DANS LE MÊME CLUB (maillot du
+// club de la carte) ; sinon silhouette honnête en attendant la collecte
+// TheSportsDB. Identifiants propres par album : une carte championnat
+// ne compte ni en LDC ni en Ligue 1.
+function preparerChampionnat(brutes: CarteAlbum[], albumId: string): CarteAlbum[] {
+  const enrichies = appliquerAuditPhotos(brutes.map(c => {
+    const connu = parNomComplet.get(normaliserNom(c.info?.nomComplet ?? c.joueur));
+    return connu?.photo && connu.club === c.club
+      ? { ...c, photo: connu.photo, photoContain: connu.photoContain,
+          info: { ...connu.info, ...c.info } } : c;
+  })).map((c, i) => ({ ...c, numero: i + 1 }));
+  return classerCategories(enrichies, albumId);
+}
+const CARTES_PL = preparerChampionnat(CARTES_PREMIER_LEAGUE, "premier-league");
+const CARTES_LIGA_CLASSEES = preparerChampionnat(CARTES_LIGA, "liga");
+const CARTES_SERIE_A_CLASSEES = preparerChampionnat(CARTES_SERIE_A, "serie-a");
+const CARTES_BUNDES_CLASSEES = preparerChampionnat(CARTES_BUNDESLIGA, "bundesliga");
 
 export interface Album { id: string; nom: string; icone: string; actif: boolean; cartes: CarteAlbum[]; saison?: string; boosters?: boolean }
 export const ALBUMS: Album[] = [
   { id: "ligue-des-champions", nom: "Ligue des champions", icone: "🏆", actif: true, cartes: CARTES_LDC_CLASSEES, saison: SAISON_ACTUELLE, boosters: true },
   { id: "ligue-1", nom: "Ligue 1", icone: "🇫🇷", actif: true, cartes: CARTES_L1, saison: SAISON_ACTUELLE, boosters: true },
+  { id: "premier-league", nom: "Premier League", icone: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", actif: true, cartes: CARTES_PL, saison: SAISON_ACTUELLE, boosters: true },
+  { id: "liga", nom: "Liga", icone: "🇪🇸", actif: true, cartes: CARTES_LIGA_CLASSEES, saison: SAISON_ACTUELLE, boosters: true },
+  { id: "serie-a", nom: "Serie A", icone: "🇮🇹", actif: true, cartes: CARTES_SERIE_A_CLASSEES, saison: SAISON_ACTUELLE, boosters: true },
+  { id: "bundesliga", nom: "Bundesliga", icone: "🇩🇪", actif: true, cartes: CARTES_BUNDES_CLASSEES, saison: SAISON_ACTUELLE, boosters: true },
   { id: "icones", nom: "Icônes", icone: "★", actif: true, cartes: appliquerAuditPhotos(CARTES_ICONES).map(c => ({ ...c, ...(NUMEROS_MAILLOT[c.id] !== undefined ? { numeroMaillot: NUMEROS_MAILLOT[c.id] } : {}) })) },
   { id: "coachs", nom: "Coachs", icone: "🧠", actif: true, cartes: appliquerAuditPhotos(CARTES_COACHS) },
   { id: "stars-signees", nom: "Stars signées", icone: "✍️", actif: true, cartes: CARTES_STARS },
   { id: "ligue-europa", nom: "Ligue Europa", icone: "🟠", actif: false, cartes: [] },
   { id: "ligue-conference", nom: "Ligue Conférence", icone: "🟢", actif: false, cartes: [] },
-  { id: "premier-league", nom: "Premier League", icone: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", actif: false, cartes: [] },
-  { id: "liga", nom: "Liga", icone: "🇪🇸", actif: false, cartes: [] },
-  { id: "serie-a", nom: "Serie A", icone: "🇮🇹", actif: false, cartes: [] },
-  { id: "bundesliga", nom: "Bundesliga", icone: "🇩🇪", actif: false, cartes: [] },
   { id: "euro", nom: "Euro à venir", icone: "🇪🇺", actif: false, cartes: [] },
   { id: "coupe-du-monde", nom: "Coupe du Monde à venir", icone: "🌍", actif: false, cartes: [] },
   { id: "can", nom: "CAN", icone: "🌍", actif: false, cartes: [] },

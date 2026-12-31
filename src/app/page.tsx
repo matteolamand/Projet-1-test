@@ -26,6 +26,7 @@ interface Packs {
 
 const NOMS_ALBUMS_BOOSTERS: Record<string, string> = {
   "ligue-des-champions": "Ligue des champions", "ligue-1": "Ligue 1",
+  "premier-league": "Premier League", "liga": "Liga", "serie-a": "Serie A", "bundesliga": "Bundesliga",
 };
 
 export default function Home() {

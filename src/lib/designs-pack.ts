@@ -94,22 +94,22 @@ export const DESIGNS_PACK: DesignPack[] = [
     accroche: "Le championnat d'Angleterre",
     fond1: "#34105e", fond2: "#12041f", accent: "#ff2e7e", accent2: "#04d8e8",
     eclat: "rgba(255,46,126,0.36)",
-    motif: "diagonale", embleme: "couronne", statut: "bientot" },
+    motif: "diagonale", embleme: "couronne", statut: "disponible" },
   { albumId: "liga", nom: "Liga", lignes: ["Liga"],
     accroche: "Le championnat d'Espagne",
     fond1: "#4d0d0d", fond2: "#180404", accent: "#ff5a3c", accent2: "#ffb03c",
     eclat: "rgba(255,90,60,0.4)",
-    motif: "diagonale", embleme: "flamme", statut: "bientot" },
+    motif: "diagonale", embleme: "flamme", statut: "disponible" },
   { albumId: "serie-a", nom: "Serie A", lignes: ["Serie A"],
     accroche: "Le championnat d'Italie",
     fond1: "#07264f", fond2: "#03101f", accent: "#2e9bff", accent2: "#37d67a",
     eclat: "rgba(46,155,255,0.4)",
-    motif: "rayures", embleme: "bouclier", statut: "bientot" },
+    motif: "rayures", embleme: "bouclier", statut: "disponible" },
   { albumId: "bundesliga", nom: "Bundesliga", lignes: ["Bundesliga"],
     accroche: "Le championnat d'Allemagne",
     fond1: "#38060a", fond2: "#140203", accent: "#ff3355", accent2: "#f6e27a",
     eclat: "rgba(255,51,85,0.36)",
-    motif: "diagonale", embleme: "sprint", statut: "bientot" },
+    motif: "diagonale", embleme: "sprint", statut: "disponible" },
   { albumId: "euro", nom: "Euro", lignes: ["Euro"],
     accroche: "Le championnat d'Europe des nations",
     fond1: "#0a2a5e", fond2: "#040f24", accent: "#ffd23c", accent2: "#35c4ff",
@@ -160,13 +160,15 @@ export const designPack = (albumId: string): DesignPack =>
 // (visible sans glisser), puis les packs d'album ouverts, puis les
 // albums annoncés — ordre éditorial, modifiable ici.
 export const SORTIES_ACCUEIL: string[] = [
-  "premium", "ligue-des-champions", "ligue-1", "stars-signees", "icones", "coachs",
+  "premium", "ligue-des-champions", "ligue-1", "premier-league", "liga", "serie-a", "bundesliga", "stars-signees", "icones", "coachs",
   "ligue-europa", "coupe-du-monde", "coupe-asie", "coupe-oceanie",
 ];
 
 // Bande de couleurs sous le nom : valeurs exactes d'ALBUMS dans
-// source/pack.js v5 (pour-muse_5.zip, 2026-12-31). Ligue 1 et Premium
-// inchangés ; les autres albums ont leur bande propre.
+// source/pack.js v5 (pour-muse_5.zip, 2026-12-31), complétées en v6
+// (pour-muse_6_0_7dzn.zip, ALBUMS lignes 19-28) pour les albums
+// « Bientôt » — euro/europa/conference corrigées (copie LDC en v5).
+// Ligue 1 et Premium inchangés ; les autres albums ont leur bande propre.
 const OR_BANDE = ["#fff1b8", "#e7c25c", "#a9791f", "#e7c25c", "#fff1b8"];
 export const BANDE_PACK: Record<string, string[]> = {
   "ligue-1": ["#2450a8", "#f2f2f2", "#d0313c"],
@@ -179,9 +181,16 @@ export const BANDE_PACK: Record<string, string[]> = {
   liga: ["#c60b1e", "#ffc400", "#c60b1e"],
   "serie-a": ["#009246", "#ffffff", "#ce2b37"],
   bundesliga: ["#111111", "#dd0000", "#ffce00"],
-  euro: ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
-  "ligue-europa": ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
-  "ligue-conference": ["#123a8c", "#2f62c9", "#e7c25c", "#2f62c9", "#123a8c"],
+  "ligue-europa": ["#ff7a00", "#ffffff", "#ff7a00"],
+  "ligue-conference": ["#00b866", "#ffffff", "#00b866"],
+  euro: ["#eb284b", "#ffcd00", "#00b9eb"],
+  "coupe-du-monde": ["#fff1b8", "#e7c25c", "#fff1b8"],
+  can: ["#14783c", "#e8aa28", "#b21e14"],
+  "copa-america": ["#3ca0dc", "#ffffff", "#ffcd46"],
+  "coupe-asie": ["#e7c25c", "#ffffff", "#e7c25c"],
+  "coupe-oceanie": ["#00c8c8", "#ffffff", "#00c8c8"],
+  stades: ["#1c8c46", "#ffffff", "#1c8c46"],
+  "ballon-dor": ["#fff1b8", "#e7c25c", "#fff1b8"],
 };
 export const bandePack = (albumId: string): string[] => BANDE_PACK[albumId] ?? OR_BANDE;
 // Nom écrit sur le sachet, une seule fois (référence pack.js : PREMIUM,
@@ -191,12 +200,16 @@ export const nomPack = (albumId: string): string =>
 export const packPleinOr = (albumId: string): boolean => albumId === "premium";
 
 // Un design par album (v5, pour-muse_5.zip : ALBUMS, orner, art de
-// source/pack.js + fonds-albums/*.jpg). Ligue 1 et Premium inchangés
-// (poussière d'or, métal or). Aucun logo officiel de compétition ou
-// de club. Les fonds JPG sont embarqués en SVG texte (même route que
-// fond-or.svg, le push GitHub n'accepte que du texte UTF-8), réduits
-// à 768 px de large qualité 74 sans dégradation visible sur téléphone.
-// Correspondances du modèle : ldc, stars, pl, seriea, bundes.
+// source/pack.js + fonds-albums/*.jpg ; v6, pour-muse_6_0_7dzn.zip :
+// les dix albums « Bientôt », ALBUMS lignes 19-28, metal "gold" = or).
+// Ligue 1 et Premium inchangés (poussière d'or, métal or). Aucun logo
+// officiel de compétition ou de club. Les fonds JPG sont embarqués en
+// SVG texte (même route que fond-or.svg, le push GitHub n'accepte que
+// du texte UTF-8), réduits à 768 px de large qualité 74 sans
+// dégradation visible sur téléphone.
+// Correspondances du modèle : ldc, stars, pl, seriea, bundes (v5) ;
+// europa, conference, euro, monde, can, copa, asie, oceanie, stades,
+// ballon (v6).
 export interface FondPack {
   src: string; // fond plein cadre du sachet (DOM et texture 3D)
   metal: "or" | "argent"; // losange, nom, sertissages
@@ -220,8 +233,31 @@ export const FOND_PACK: Record<string, FondPack> = {
   "serie-a": { src: "/pack-modele/fond-serie-a.svg", metal: "argent" },
   // Noir à bandes rouges, métal argent.
   bundesliga: { src: "/pack-modele/fond-bundesliga.svg", metal: "argent" },
+  // --- v6 : albums « Bientôt » (fonds-albums/*.jpg du modèle) ---
+  // Orange nuit, métal or.
+  "ligue-europa": { src: "/pack-modele/fond-ligue-europa.svg", metal: "or" },
+  // Vert alvéolé, métal argent.
+  "ligue-conference": { src: "/pack-modele/fond-ligue-conference.svg", metal: "argent" },
+  // Bleu nuit et ruban arc-en-ciel, métal argent.
+  euro: { src: "/pack-modele/fond-euro.svg", metal: "argent" },
+  // Globe filaire sur bleu nuit, métal or.
+  "coupe-du-monde": { src: "/pack-modele/fond-coupe-du-monde.svg", metal: "or" },
+  // Dégradé or/rouge, métal or.
+  can: { src: "/pack-modele/fond-can.svg", metal: "or" },
+  // Ciel et soleil levant, métal argent.
+  "copa-america": { src: "/pack-modele/fond-copa-america.svg", metal: "argent" },
+  // Rouge à vagues seigaiha, métal or.
+  "coupe-asie": { src: "/pack-modele/fond-coupe-asie.svg", metal: "or" },
+  // Lagune turquoise à vagues, métal argent.
+  "coupe-oceanie": { src: "/pack-modele/fond-coupe-oceanie.svg", metal: "argent" },
+  // Projecteurs et pelouse, métal argent.
+  stades: { src: "/pack-modele/fond-stades.svg", metal: "argent" },
+  // Rayons d'or, métal or.
+  "ballon-dor": { src: "/pack-modele/fond-ballon-dor.svg", metal: "or" },
 };
 export const fondPack = (albumId: string): FondPack | null => FOND_PACK[albumId] ?? null;
-// Nom découpé comme art() v5 : LIGUE DES / CHAMPIONS sur deux lignes.
+// Nom découpé comme art() v5/v6 : LIGUE DES / CHAMPIONS sur deux
+// lignes, tous les autres noms sur une ligne (police réduite jusqu'à
+// tenir, y compris LIGUE CONFÉRENCE et COUPE D'OCÉANIE).
 export const lignesNomPack = (albumId: string): string[] =>
   albumId === "ligue-des-champions" ? ["LIGUE DES", "CHAMPIONS"] : [nomPack(albumId)];
