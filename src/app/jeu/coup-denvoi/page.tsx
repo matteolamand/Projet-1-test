@@ -5,6 +5,7 @@ import Nav from "@/components/Nav";
 import FeuilleInfo from "@/components/FeuilleInfo";
 import IconeJeu from "@/components/IconesJeu";
 import CarteNiveau from "@/components/CarteNiveau";
+import { NIVEAUX_CARTES } from "@/lib/config-jeu";
 import {
   COMPOSITION_DECK, LIBELLES_POSTE_CODE, STATUTS_COUP, ZONES_COUP,
   bilanCoup, conditionVisible, coutCoup, joueOrdinateurCoup, mainDepart,
@@ -55,6 +56,8 @@ export default function CoupDenvoi() {
   const [occupe, setOccupe] = useState(false);
   const [masquees, setMasquees] = useState<string[]>([]);
   const [texteRevelation, setTexteRevelation] = useState("");
+  const [guide, setGuide] = useState(false);
+  const [conditionOuverte, setConditionOuverte] = useState<number | null>(null);
   const demoRef = useRef<DemoInterne | null>(null);
 
   const charger = useCallback(async () => {
@@ -68,9 +71,8 @@ export default function CoupDenvoi() {
           .map(id => d.collection.find(c => c.carteId === id)!)
           .filter(Boolean);
         demoRef.current = creerDemo(deck);
-        // Un premier tour joué pour montrer la révélation en capture.
-        validerDemo(demoRef, []);
         setMatch(demoRef.current.vue);
+        setGuide(true);
       }
       return;
     }
@@ -128,8 +130,13 @@ export default function CoupDenvoi() {
         setMatch(d.match);
       }
       setPoses([]); setCarteSel(null);
+      setGuide(localStorage.getItem("coup-denvoi-guide-vu") !== "1");
     } catch (e) { setErreur(e instanceof Error ? e.message : "Erreur."); }
     finally { setOccupe(false); }
+  }
+  function fermerGuide() {
+    localStorage.setItem("coup-denvoi-guide-vu", "1");
+    setGuide(false);
   }
 
   const energieRestante = match
@@ -186,6 +193,7 @@ export default function CoupDenvoi() {
         await new Promise(r => setTimeout(r, 700));
       }
       setTexteRevelation("");
+      if (guide) fermerGuide();
     } catch (e) { setErreur(e instanceof Error ? e.message : "Erreur."); }
     finally { setOccupe(false); setMasquees([]); setTexteRevelation(""); }
   }
@@ -222,10 +230,12 @@ export default function CoupDenvoi() {
       + poses.filter(p => p.zone === i).length < z.max));
   const consigne = !match ? "" : match.fini ? "Coup de sifflet final"
     : texteRevelation ? texteRevelation
-    : carteChoisie ? `② Touche une zone pour poser ${carteChoisie.joueur}`
-    : peutJouer ? `① Choisis une carte · ⚡ ${energieRestante} énergie`
-    : poses.length ? "③ Appuie sur « Fin du tour »"
-    : `Aucune carte assez peu chère : passe ce tour (⚡ ${energieRestante})`;
+    : carteChoisie
+      ? `Pose ${carteChoisie.joueur} : touche la zone conseillée ★`
+    : peutJouer
+      ? `À toi : choisis une carte à poser · il te reste ⚡ ${energieRestante}`
+    : poses.length ? "Bien joué : termine le tour pour révéler ses cartes"
+    : `Aucune carte payable avec ⚡ ${energieRestante} : passe ce tour`;
   function puissancesAffichees(zone: number) {
     const z = match!.zones[zone];
     const condition = z.condition
@@ -246,6 +256,35 @@ export default function CoupDenvoi() {
     return avec.reduce((a, b) => a + b, 0)
       - valeurs[0].reduce((a, b) => a + b, 0);
   }
+  // Analyse lisible de chaque zone pour la carte choisie : gain,
+  // score avant → après, et zone conseillée (plus gros gain, bon
+  // poste en départage). Aucune règle nouvelle, juste l'explication.
+  const analyses = match && carteChoisie ? [0, 1, 2].map(zone => {
+    const z = match.zones[zone];
+    const { valeurs } = puissancesAffichees(zone);
+    const avant = valeurs[0].reduce((a, b) => a + b, 0);
+    const adversaire = valeurs[1].reduce((a, b) => a + b, 0);
+    const gain = gainZone(zone) ?? 0;
+    const libre = z.moi.length
+      + poses.filter(p => p.zone === zone).length < z.max;
+    return { zone, gain, avant, apres: avant + gain, adversaire, libre,
+      bonPoste: BONNE_POSTE[carteChoisie.posteCode] === zone };
+  }) : [];
+  const zoneConseillee = analyses.filter(a => a.libre)
+    .sort((a, b) => b.gain - a.gain
+      || Number(b.bonPoste) - Number(a.bonPoste))[0]?.zone ?? null;
+  function raisonConseil(a: typeof analyses[number]) {
+    if (!carteChoisie) return "";
+    if (a.apres > a.adversaire && a.avant <= a.adversaire)
+      return "tu passes devant ici";
+    if (a.bonPoste && a.gain > puissanceBase(carteChoisie))
+      return "son poste + bonus";
+    if (a.bonPoste) return "c'est son poste";
+    if (a.gain > puissanceBase(carteChoisie)) return "bonus de zone";
+    return "plus gros gain ici";
+  }
+  const etapeGuide = !guide || !match || match.fini ? 0
+    : carteChoisie ? 2 : poses.length ? 3 : 1;
 
   return (
     <>
@@ -265,8 +304,10 @@ export default function CoupDenvoi() {
               Coup d&apos;envoi
             </h1>
             <p className="mt-1.5 text-muted">
-              6 tours, 3 zones à gagner : pose tes cartes cachées,
-              l&apos;ordinateur révèle en même temps.
+              Le but est simple : <strong className="text-cream">gagne
+              2 zones sur 3</strong> (défense, milieu, attaque).
+              À chaque tour, pose des cartes pour faire monter ton score
+              dans une zone, puis l&apos;ordinateur révèle les siennes.
             </p>
           </div>
           <FeuilleInfo titre="Règles de « Coup d'envoi »"
@@ -276,16 +317,24 @@ export default function CoupDenvoi() {
               <strong> 6 tours</strong>, 3 zones (défense, milieu, attaque),
               il faut en gagner <strong>2</strong> ; à égalité de zones,
               le total de puissance départage.</p>
-            <p>Énergie égale au numéro du tour, non reportée.
-              Coût / puissance : Effectif 1/2, Confirmé 2/4, Star 4/8,
-              Icône 5/11, Légende 6/14, bonus de niveau +0 à +3.
-              Les deux joueurs posent en même temps, cartes cachées,
-              puis révélation. 4 cartes maximum par joueur et par zone.</p>
-            <p>Mauvais poste <strong>-3</strong>, collectif +1 par coéquipier
-              du même club ou pays dans la zone (max +3), gardien +4 en
-              défense, milieu +1 aux autres, deux défenseurs +2,
-              attaquant +3 si sa zone est menée. Une condition de match
-              par zone, révélée tour par tour.</p>
+            <p>À chaque tour, tu reçois autant d&apos;énergie ⚡ que le
+              numéro du tour (tour 1 = ⚡1, tour 2 = ⚡2…), sans report.
+              Chaque carte affiche son <strong>coût ⚡</strong> et sa
+              <strong> force 💪</strong> : Effectif ⚡1/💪2, Confirmé
+              ⚡2/💪4, Star ⚡4/💪8, Icône ⚡5/💪11, Légende ⚡6/💪14.
+              Le niveau de la carte (★ Bronze à Holographique) ajoute
+              un bonus de force de +0 à +3. Les deux joueurs posent en
+              même temps, cartes cachées, puis révélation.
+              4 cartes maximum par joueur et par zone.</p>
+            <p>Pose chaque joueur à son poste : ailleurs, il perd
+              <strong> 3 de force</strong>. Bonus possibles : +1 par
+              coéquipier du même club ou pays dans la zone (max +3),
+              gardien +4 en défense, milieu +1 aux autres, deux
+              défenseurs +2, attaquant +3 si sa zone est menée.
+              Chaque zone a aussi un bonus de match, révélé tour par
+              tour et expliqué en touchant son nom. La zone marquée
+              <strong> ★ Conseillée</strong> est celle qui rapporte le
+              plus à la carte choisie.</p>
             <p><strong>« Tout donner »</strong> dès le tour 3 : la partie
               passe de 2 à 4 points, l&apos;adversaire accepte ou abandonne.
               Aucun argent réel ni mise de cartes.</p>
@@ -316,6 +365,37 @@ export default function CoupDenvoi() {
                 Démo locale
               </Link>
             </div>
+          </section>
+        )}
+
+        {etat?.connecte && !match && (
+          <section className="mt-5 rounded-[1.5rem] bg-surface p-4 ring-1 ring-primary/30">
+            <h2 className="font-display text-lg font-black">
+              Comment lire une carte ?
+            </h2>
+            <div className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+              <p className="rounded-2xl bg-black/30 p-3">
+                <strong className="text-sky-300">⚡ Coût</strong><br />
+                L&apos;énergie à payer pour poser la carte.
+                Tour 1 = ⚡1, tour 2 = ⚡2…
+              </p>
+              <p className="rounded-2xl bg-black/30 p-3">
+                <strong className="text-primary-bright">💪 Force</strong><br />
+                Les points ajoutés au score de la zone.
+                Plus c&apos;est haut, mieux c&apos;est.
+              </p>
+              <p className="rounded-2xl bg-black/30 p-3">
+                <strong className="text-amber-200">★ Niveau</strong><br />
+                Bronze, Argent, Or… Un niveau élevé donne
+                un petit bonus de force.
+              </p>
+            </div>
+            <p className="mt-3 text-sm text-muted">
+              Astuce : pose chaque joueur <strong className="text-cream">
+              à son poste</strong> (un milieu au milieu). Ailleurs,
+              il perd 3 points de force. Pendant la partie, la zone
+              conseillée sera marquée d&apos;une étoile ★.
+            </p>
           </section>
         )}
 
@@ -361,14 +441,22 @@ export default function CoupDenvoi() {
                           {poste}
                         </span>
                       )}
-                      <span className="mt-1 block truncate text-[11px] font-bold">
+                      <span className="mt-1 block truncate text-xs font-bold">
                         {deck[i]?.joueur ?? "Choisir"}
                       </span>
-                      {deck[i] && (
-                        <span className="block text-[11px] text-primary-bright">
-                          ⚡{coutCoup(deck[i])} · puissance {puissanceBase(deck[i])}
+                      {deck[i] && (<>
+                        <span className="block text-[11px] font-bold">
+                          <span className="text-sky-300">
+                            ⚡{coutCoup(deck[i])} coût</span>
+                          {" · "}
+                          <span className="text-primary-bright">
+                            💪{puissanceBase(deck[i])} force</span>
                         </span>
-                      )}
+                        <span className="block truncate text-[11px] text-amber-200">
+                          {STATUTS_COUP[deck[i].statut].libelle} · ★
+                          {deck[i].niveauCarte} {nomNiveau(deck[i])}
+                        </span>
+                      </>)}
                     </button>
                   ))}
                 </div>
@@ -411,7 +499,13 @@ export default function CoupDenvoi() {
                 ))}
               </span>
               <span className="flex items-center gap-2 text-xs font-bold">
-                {match.totalPoints} pts
+                <span className="hidden sm:inline">{match.totalPoints} pts</span>
+                {!match.fini && (
+                  <button onClick={() => setGuide(true)}
+                    className="min-h-7 rounded-full px-2.5 py-1 ring-1 ring-primary/50">
+                    Guide
+                  </button>
+                )}
                 {!match.fini && (
                   <button onClick={abandonner} aria-label="Abandonner la partie"
                     className="flex h-7 w-7 items-center justify-center rounded-full ring-1 ring-white/20">
@@ -421,9 +515,52 @@ export default function CoupDenvoi() {
               </span>
             </header>
             <p className="shrink-0 rounded-[10px] bg-primary/15 px-2 py-[7px] text-center text-sm font-bold ring-1 ring-primary/35">
-              {consigne}
+              Tour {match.tour}/6 · {consigne}
             </p>
-            {match.message && !match.fini && !texteRevelation && (
+            {etapeGuide > 0 && (
+              <div className="flex shrink-0 items-start gap-2 rounded-[10px] bg-sky-400/15 px-2.5 py-2 text-[13px] leading-snug ring-1 ring-sky-300/40">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-300 font-black text-black">
+                  {etapeGuide}
+                </span>
+                <p className="min-w-0 flex-1">
+                  {etapeGuide === 1 && (<>
+                    <strong>Première partie, je te guide.</strong>{" "}
+                    Touche une carte en bas. ⚡ = énergie à payer,
+                    💪 = force ajoutée à une zone. Ce tour-ci,
+                    tu as ⚡{match.tour}.
+                  </>)}
+                  {etapeGuide === 2 && carteChoisie && (<>
+                    <strong>{carteChoisie.joueur}</strong> coûte
+                    ⚡{coutCoup(carteChoisie)} et apporte environ
+                    💪{puissanceBase(carteChoisie)}. Touche la zone
+                    marquée <strong>★ Conseillée</strong> : tu y verras
+                    ton score avant → après.
+                  </>)}
+                  {etapeGuide === 3 && (<>
+                    <strong>Carte posée !</strong> Tu peux encore poser
+                    avec l&apos;énergie restante, reprendre la carte en
+                    la touchant, ou terminer le tour pour révéler
+                    les cartes de l&apos;ordinateur.
+                  </>)}
+                </p>
+                <button onClick={fermerGuide}
+                  className="shrink-0 rounded-full px-2 py-1 text-xs font-bold ring-1 ring-white/30">
+                  Passer
+                </button>
+              </div>
+            )}
+            {conditionOuverte !== null
+              && match.zones[conditionOuverte].condition && (
+              <p className="shrink-0 rounded-[10px] bg-white/[0.06] px-2.5 py-2 text-center text-[13px] ring-1 ring-white/15">
+                <strong>{ZONES_COUP[conditionOuverte]} ·{" "}
+                {match.zones[conditionOuverte].condition!.nom} :</strong>{" "}
+                {descriptionSimple(
+                  match.zones[conditionOuverte].condition!.nom,
+                  match.zones[conditionOuverte].condition!.description)}
+              </p>
+            )}
+            {match.message && !match.fini && !texteRevelation
+              && etapeGuide === 0 && (
               <p className="shrink-0 truncate text-center text-xs font-bold text-primary-bright">
                 {match.message}
               </p>
@@ -438,25 +575,37 @@ export default function CoupDenvoi() {
                 const posesZone = poses.filter(p => p.zone === zone);
                 const libre = z.moi.length + posesZone.length < z.max;
                 const peutPoser = !!carteChoisie && libre && !match.fini && !occupe;
-                const gain = peutPoser ? gainZone(zone) : null;
+                const analyse = analyses.find(a => a.zone === zone);
+                const gain = peutPoser ? analyse?.gain ?? null : null;
                 const bonPoste = carteChoisie
                   && BONNE_POSTE[carteChoisie.posteCode] === zone;
+                const conseillee = peutPoser && zone === zoneConseillee;
                 return (
                   <section key={zone} onClick={() => !occupe && toucherZone(zone)}
                     className={`flex min-h-0 flex-col overflow-hidden rounded-[14px] bg-white/[0.04] p-[5px] text-center ring-1 transition ${
-                      peutPoser ? "cursor-pointer ring-2 ring-primary shadow-[inset_0_0_14px_rgba(231,194,92,0.4)]"
-                        : "ring-white/10"}`}
+                      conseillee
+                        ? "cursor-pointer bg-emerald-400/10 ring-[3px] ring-emerald-300 shadow-[inset_0_0_18px_rgba(52,211,153,0.45)]"
+                        : peutPoser
+                          ? "cursor-pointer ring-2 ring-primary shadow-[inset_0_0_14px_rgba(231,194,92,0.4)]"
+                          : "ring-white/10"}`}
                     style={{ borderTop: `4px solid ${COULEURS_ZONE[zone]}` }}>
-                    <h2 className="text-xs font-black uppercase tracking-wider"
+                    <h2 className="text-[13px] font-black uppercase"
                       style={{ color: COULEURS_ZONE[zone] }}>
-                      {ZONES_COUP[zone]}
+                      {ICONES_ZONE[zone]} {ZONES_COUP[zone]}
                     </h2>
-                    <p className="h-[26px] overflow-hidden text-[10px] leading-[13px] text-muted">
-                      {z.condition
-                        ? <><strong className="text-cream">{z.condition.nom}</strong>
-                            {" · "}{z.condition.description}</>
-                        : "Condition mystère"}
-                    </p>
+                    {z.condition ? (
+                      <button type="button"
+                        onClick={e => { e.stopPropagation();
+                          setConditionOuverte(conditionOuverte === zone
+                            ? null : zone); }}
+                        className="mx-auto mt-0.5 min-h-6 max-w-full rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10.5px] font-bold leading-tight text-cream ring-1 ring-white/15">
+                        {z.condition.nom} ⓘ
+                      </button>
+                    ) : (
+                      <p className="mt-0.5 flex min-h-6 items-center justify-center text-[11px] text-muted">
+                        Bonus révélé plus tard
+                      </p>
+                    )}
                     <div className="flex min-h-0 flex-1 flex-col justify-end gap-[3px] overflow-hidden">
                       {adverses.map((carte, j) => (
                         <ChipCoup key={carte.carteId} carte={carte}
@@ -464,14 +613,17 @@ export default function CoupDenvoi() {
                           nouvelle={match.dernieresPoses.includes(carte.carteId)} />
                       ))}
                     </div>
-                    <div className="my-[5px] shrink-0 border-y border-white/10 py-[3px] font-display text-xl font-black leading-[1.15]">
+                    <div className="my-[5px] shrink-0 border-y border-white/10 py-[3px] font-display text-[22px] font-black leading-[1.15]"
+                      aria-label={`Score ${ZONES_COUP[zone]} : lui ${totalAdv}, toi ${totalMoi}`}>
                       <div className={totalAdv > totalMoi ? "text-primary-bright" : ""}>
-                        <small className="text-[10px] font-semibold text-muted">ADV </small>
+                        <small className="text-[11px] font-bold text-muted">Lui </small>
                         {totalAdv}
+                        {totalAdv > totalMoi && <small className="text-[11px]"> 👑</small>}
                       </div>
                       <div className={totalMoi > totalAdv ? "text-primary-bright" : ""}>
-                        <small className="text-[10px] font-semibold text-muted">TOI </small>
+                        <small className="text-[11px] font-bold text-muted">Toi </small>
                         {totalMoi}
+                        {totalMoi > totalAdv && <small className="text-[11px]"> 👑</small>}
                       </div>
                     </div>
                     <div className="flex min-h-0 flex-1 flex-col gap-[3px] overflow-hidden">
@@ -494,12 +646,24 @@ export default function CoupDenvoi() {
                           className="min-h-[22px] flex-[0_1_30px] rounded-[7px] border border-dashed border-white/15" />
                       ))}
                     </div>
-                    {gain !== null && (
-                      <div className={`mt-[3px] shrink-0 rounded-lg px-0.5 py-1.5 text-xs font-black ${
-                        bonPoste ? "bg-primary text-black"
+                    {gain !== null && analyse && (
+                      <div className={`mt-[3px] shrink-0 rounded-lg px-1 py-1.5 text-xs font-black leading-tight ${
+                        conseillee ? "bg-emerald-300 text-black"
+                          : bonPoste ? "bg-primary text-black"
                           : "bg-[#5b2a22] text-[#ffd9cf]"}`}>
-                        Poser ici : +{gain}
-                        {!bonPoste && <><br />mauvais poste</>}
+                        {conseillee ? "★ Conseillée" : "Poser ici"} : +{gain}
+                        <span className="block text-[11px] font-bold">
+                          Toi {analyse.avant} → {analyse.apres}
+                          {" · "}Lui {analyse.adversaire}
+                        </span>
+                        <span className="block text-[11px] font-bold">
+                          {conseillee ? raisonConseil(analyse)
+                            : !bonPoste ? "mauvais poste : −3"
+                            : analyse.apres > analyse.adversaire
+                              ? "tu passes devant"
+                              : analyse.apres === analyse.adversaire
+                                ? "égalité ici" : "encore derrière"}
+                        </span>
                       </div>
                     )}
                   </section>
@@ -518,27 +682,43 @@ export default function CoupDenvoi() {
                       <button key={carte.carteId} disabled={!jouable || occupe}
                         onClick={() => setCarteSel(
                           carteSel === carte.carteId ? null : carte.carteId)}
-                        className={`relative h-[88px] w-[78px] shrink-0 rounded-[10px] bg-gradient-to-br from-[#2b2411] to-[#0c0b0e] p-1 text-center ring-2 transition ${
+                        aria-label={`${carte.joueur}, ${LIBELLES_POSTE_CODE[carte.posteCode]}, ${STATUTS_COUP[carte.statut].libelle}, niveau ${nomNiveau(carte)}, coût ${coutCoup(carte)} énergie, force ${puissanceBase(carte)}${jouable ? "" : ", pas assez d'énergie"}`}
+                        className={`relative h-[140px] w-[96px] shrink-0 rounded-[12px] bg-gradient-to-br from-[#2b2411] to-[#0c0b0e] p-1.5 text-center ring-2 transition ${
                           carteSel === carte.carteId
                             ? "-translate-y-[3px] ring-primary shadow-[0_0_18px_rgba(201,151,34,0.8)]"
-                            : "ring-white/15"} ${!jouable ? "opacity-35" : ""}`}
+                            : "ring-white/15"} ${!jouable ? "opacity-45" : ""}`}
                         style={{ borderColor: COULEURS_STATUT[carte.statut] }}>
-                        <span className="absolute left-[3px] top-[3px] flex h-[19px] w-[19px] items-center justify-center rounded-full bg-[#2e7fc0] text-xs font-black text-white">
-                          {coutCoup(carte)}
+                        <span className="flex items-center justify-between gap-1">
+                          <span className="rounded-full bg-[#2e7fc0] px-1.5 py-0.5 text-[11px] font-black text-white">
+                            ⚡{coutCoup(carte)} coût
+                          </span>
+                          <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[11px] font-black text-primary-bright ring-1 ring-primary/40">
+                            💪{puissanceBase(carte)}
+                          </span>
                         </span>
-                        <span className="absolute right-[5px] top-[3px] text-[19px] font-black leading-none text-primary-bright">
-                          {puissanceBase(carte)}
-                        </span>
-                        <span className="mt-[25px] block truncate text-xs font-bold">
+                        <span className="mt-1.5 block truncate text-[13px] font-black leading-tight">
                           {carte.joueur}
                         </span>
-                        <span className="mt-0.5 block text-[10px] font-black"
+                        <span className="mt-0.5 block text-[11px] font-black"
                           style={{ color: COULEURS_ZONE[BONNE_POSTE[carte.posteCode]] }}>
+                          {ICONES_ZONE[BONNE_POSTE[carte.posteCode]]}{" "}
                           {LIBELLES_POSTE_CODE[carte.posteCode]}
                         </span>
-                        <span className="block truncate text-[10px] text-muted">
-                          {carte.pays}
+                        <span className="block truncate text-[11px] font-bold text-cream">
+                          {STATUTS_COUP[carte.statut].libelle}
                         </span>
+                        <span className="block text-[10px] leading-tight tracking-[-1px] text-amber-200"
+                          title={`Niveau ${carte.niveauCarte} sur 8`}>
+                          {"★".repeat(Math.min(8, carte.niveauCarte))}
+                        </span>
+                        <span className="block truncate text-[11px] font-bold text-amber-200">
+                          {nomNiveau(carte)}
+                        </span>
+                        {!jouable && (
+                          <span className="block text-[10px] font-bold text-red-200">
+                            trop chère ce tour
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -552,8 +732,14 @@ export default function CoupDenvoi() {
                   <button disabled={match.donne || match.tour < 3
                       || occupe || match.propositionIA}
                     onClick={toutDonner}
-                    className="cc-bouton min-h-11 flex-[0.55] rounded-full px-3 py-3 text-sm font-bold ring-1 ring-primary/60 disabled:opacity-40">
-                    {match.mise > 2 ? `Enjeu : ${match.mise} pts` : "Tout donner ×2"}
+                    title={match.tour < 3
+                      ? "Disponible à partir du tour 3 : la partie vaudra 4 points au lieu de 2"
+                      : "Doubler l'enjeu : la partie vaudra 4 points au lieu de 2"}
+                    className="cc-bouton min-h-11 flex-[0.55] rounded-full px-3 py-2 text-sm font-bold ring-1 ring-primary/60 disabled:opacity-40">
+                    {match.mise > 2 ? `Enjeu : ${match.mise} pts`
+                      : <>Tout donner<span className="block text-[11px] font-semibold">
+                          {match.tour < 3 ? "dès le tour 3" : "enjeu 2 → 4 pts"}
+                        </span></>}
                   </button>
                   <button disabled={occupe || match.propositionIA}
                     onClick={valider}
@@ -561,7 +747,10 @@ export default function CoupDenvoi() {
                       poses.length || !peutJouer
                         ? "bg-primary text-black"
                         : "ring-1 ring-primary/50"}`}>
-                    {poses.length ? "Fin du tour ▶" : "Passer le tour ▶"}
+                    {poses.length
+                      ? `Terminer le tour (${poses.length} carte${poses.length > 1 ? "s" : ""} posée${poses.length > 1 ? "s" : ""}) ▶`
+                      : peutJouer ? "Passer sans poser ▶"
+                      : "Passer le tour ▶"}
                   </button>
                 </footer>
               </>
@@ -632,6 +821,22 @@ export default function CoupDenvoi() {
 }
 
 const COULEURS_ZONE = ["#5aa9ff", "#5fd38a", "#ff7a5c"];
+const ICONES_ZONE = ["🛡️", "⚽", "🎯"];
+const nomNiveau = (carte: CarteCoup) =>
+  NIVEAUX_CARTES[Math.max(1, Math.min(8, carte.niveauCarte)) - 1].nom;
+// Conditions expliquées en français simple (mêmes effets, libellés
+// pédagogiques seulement).
+const DESCRIPTIONS_SIMPLES: Record<string, string> = {
+  "Derby": "si tu poses ici deux joueurs du même pays, chacun gagne +3 de force.",
+  "Pluie": "les attaquants posés ici perdent 2 de force.",
+  "Soir européen": "les Stars, Icônes et Légendes posées ici gagnent +3 de force.",
+  "Jeunes pousses": "les joueurs Effectif posés ici gagnent +3 de force.",
+  "Terrain lourd": "3 cartes maximum par joueur dans cette zone.",
+  "Public en feu": "la première carte posée ici gagne +4 de force.",
+  "Jeu de couloirs": "les milieux posés ici gagnent +3 de force.",
+};
+const descriptionSimple = (nom: string, repli: string) =>
+  DESCRIPTIONS_SIMPLES[nom] ?? repli;
 const COULEURS_STATUT: Record<CarteCoup["statut"], string> = {
   effectif: "#8d7b5a", confirme: "#c9ced8", star: "#e7c25c",
   icone: "#b277ff", legende: "#ff5d73",
@@ -647,19 +852,24 @@ function ChipCoup({ carte, puissance, nouvelle = false, enAttente = false,
 }) {
   const contenu = (
     <>
-      <em className="text-[9px] font-black not-italic"
+      <em className="text-[10px] font-black not-italic"
+        title={`${LIBELLES_POSTE_CODE[carte.posteCode]} · ${STATUTS_COUP[carte.statut].libelle} · niveau ${nomNiveau(carte)}`}
         style={{ color: COULEURS_ZONE[BONNE_POSTE[carte.posteCode]] }}>
         {ABREVIATIONS[carte.posteCode]}
       </em>
-      <b className="min-w-0 flex-1 truncate text-left text-[11px]">
+      <b className="min-w-0 flex-1 truncate text-left text-xs">
         {carte.joueur}
+        <span className="block truncate text-[10px] font-bold text-amber-200">
+          ★{carte.niveauCarte} {nomNiveau(carte)}
+        </span>
       </b>
-      <u className="text-sm font-black text-primary-bright no-underline">
+      <u className="text-base font-black text-primary-bright no-underline"
+        title="Force dans cette zone">
         {puissance}
       </u>
     </>
   );
-  const classes = `flex min-h-[22px] flex-[0_1_30px] items-center gap-1 overflow-hidden whitespace-nowrap rounded-[7px] bg-[#171309] px-[5px] ${
+  const classes = `flex min-h-[32px] flex-[0_1_38px] items-center gap-1 overflow-hidden whitespace-nowrap rounded-[7px] bg-[#171309] px-[5px] py-0.5 ${
     nouvelle ? "cc-apparition" : ""}`;
   const style = { border: `1.5px ${enAttente ? "dashed" : "solid"} ${
     COULEURS_STATUT[carte.statut]}` };
@@ -717,14 +927,18 @@ function ChoixCarte({ collection, poste, selection, recherche,
               <span className="block truncate font-bold">{carte.joueur}</span>
               <span className="block truncate text-xs text-muted">
                 {carte.club} · {STATUTS_COUP[carte.statut].libelle}
-                {" "}· niveau {carte.niveauCarte}
                 {selection.includes(carte.carteId) ? " · dans le deck" : ""}
               </span>
+              <span className="block truncate text-xs text-amber-200">
+                {"★".repeat(Math.min(8, carte.niveauCarte))}{" "}
+                Niveau {carte.niveauCarte} · {nomNiveau(carte)}
+              </span>
             </span>
-            <span className="text-right text-xs font-black">
-              <span className="block text-sky-300">⚡{coutCoup(carte)}</span>
+            <span className="shrink-0 text-right text-xs font-black">
+              <span className="block text-sky-300">
+                ⚡{coutCoup(carte)} coût</span>
               <span className="block text-primary-bright">
-                {puissanceBase(carte)}
+                💪{puissanceBase(carte)} force
               </span>
             </span>
           </button>
