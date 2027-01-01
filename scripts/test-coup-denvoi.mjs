@@ -1,93 +1,123 @@
-// Tests « Coup d'envoi » entraînement : règles pures du prototype
-// + serveur sur fausse base en mémoire. Lancer :
-// npx -y jiti scripts/test-coup-denvoi.mjs
+// Tests « Coup d'envoi » nouveau concept (Matteo 2027-01-01) :
+// collectif FC, 8 temps, énergie, remplaçants, questions, actions,
+// serveur sur fausse base. Lancer : npx -y jiti scripts/test-coup-denvoi.mjs
 import assert from "node:assert";
 import { ObjectId } from "mongodb";
 import {
-  COMPOSITION_DECK, CONDITIONS_COUP, bilanCoup, conditionParId,
-  coutCoup, joueOrdinateurCoup, mainDepart, puissanceBase,
-  puissancesCoup, versCarteCoup,
+  ACTIONS_COUP, choisirAvantageCoup, choisirTactiqueCoup,
+  collectifCarte, collectifTotal, coutCoup, creerMatchCoup,
+  divisionValeur, forceBase, jouerTempsCoup, liensEquipe,
+  repondreQuestionCoup, suggererEquipe, valeurEquipe, vueMatchCoup,
 } from "../src/lib/coup-denvoi.ts";
 import {
-  demarrerMatchCoup, enregistrerDeckCoup, etatCoup,
-  repondrePropositionCoup, toutDonnerCoup, validerTourCoup,
+  demarrerMatchCoup, enregistrerEquipeCoup, etatCoup, etatDemoCoup,
+  repondreCoup, tactiqueCoup, validerTempsCoup, avantageCoup,
 } from "../src/lib/coup-denvoi-serveur.ts";
-import { ALBUMS } from "../src/lib/albums.ts";
-import { joueurDepuisCarte } from "../src/lib/ballon-serveur.ts";
 
 let ok = 0;
 const verifie = (nom, fn) => { fn(); ok++; console.log("✓", nom); };
-const carte = (posteCode, statut, niveauCarte = 1, club = "A",
-  pays = "France", id = Math.random().toString()) => ({
-  carteId: id, joueur: id, club, pays, posteCode, statut, niveauCarte,
-  album: "demo",
+let graine = 42;
+const rng = () => { graine = (graine * 1103515245 + 12345) % 2147483648;
+  return graine / 2147483648; };
+const demo = etatDemoCoup();
+
+verifie("démo : 11+8 vraies cartes, photos présentes", () => {
+  assert.equal(demo.equipe.titulaires.length, 11);
+  assert.equal(demo.equipe.remplacants.length, 8);
+  const photos = [...demo.equipe.titulaires, ...demo.equipe.remplacants]
+    .filter(c => c.photo).length;
+  assert.ok(photos >= 14, `photos=${photos}`);
+  assert.equal(demo.equipe.leaders.length, 3);
+});
+verifie("coût/force du concept", () => {
+  assert.deepEqual(["effectif", "confirme", "star", "icone", "legende"]
+    .map(s => [coutCoup({ statut: s }), forceBase({ statut: s })]),
+    [[1, 3], [2, 5], [4, 8], [5, 10], [6, 12]]);
+  assert.equal(divisionValeur(44), "Découverte");
+  assert.equal(divisionValeur(60), "Diamant");
+});
+verifie("collectif FC : seuils, losanges, traits voisins", () => {
+  const total = collectifTotal(demo.equipe);
+  assert.ok(total >= 20 && total <= 33, `collectif=${total}`);
+  const saliba = demo.equipe.titulaires[2];
+  const d = collectifCarte(demo.equipe, saliba, 2);
+  assert.equal(d.club.compteur, 1);
+  assert.ok(d.pays.points >= 2);
+  assert.ok(d.losanges >= 2);
+  assert.ok(d.conseil.length > 0);
+  const liens = liensEquipe(demo.equipe);
+  assert.ok(liens.length >= 12);
+  assert.ok(liens.some(l => l.score === 3), "un trait vert vif");
+  console.log(`  collectif démo ${total}/33, valeur ${valeurEquipe(demo.equipe)}`);
+});
+verifie("suggestion d'équipe depuis la collection démo", () => {
+  const s = suggererEquipe(demo.collection, "4-4-2");
+  assert.equal(s.titulaires.length, 11);
+  assert.equal(s.remplacants.length, 8);
+  assert.equal(new Set([...s.titulaires, ...s.remplacants]
+    .map(c => c.joueur.toLowerCase())).size, 19);
 });
 
-verifie("coût/puissance du prompt + bonus niveau +0 à +3", () => {
-  assert.deepEqual(["effectif", "confirme", "star", "icone", "legende"]
-    .map(s => [coutCoup(carte("M", s)), puissanceBase(carte("M", s))]),
-    [[1, 2], [2, 4], [4, 8], [5, 11], [6, 14]]);
-  assert.equal(puissanceBase(carte("M", "effectif", 8)), 5);
-  assert.equal(puissanceBase(carte("M", "legende", 7)), 17);
+let etat = creerMatchCoup(demo.equipe, demo.adversaire, rng);
+verifie("départ : temps 1, main 4, énergie 2, prochaine visible", () => {
+  const vue = vueMatchCoup(etat, 0);
+  assert.equal(vue.temps, 1);
+  assert.equal(vue.main.length, 4);
+  assert.equal(vue.energie, 2);
+  assert.ok(vue.prochaine);
+  assert.equal(vue.banc.length, 8);
 });
-verifie("mauvais poste -3, collectif max +3, pouvoirs de poste", () => {
-  const g = carte("G", "confirme", 1, "A", "France", "g");
-  const d1 = carte("D", "effectif", 1, "A", "France", "d1");
-  const d2 = carte("D", "effectif", 1, "B", "Espagne", "d2");
-  const [a] = puissancesCoup([g, d1, d2], [], 0, null);
-  // g: 4 + collectif 1 (d1) + gardien 4 = 9
-  // d1: 2 + collectif 1 + charnière 2 = 5 ; d2: 2 + charnière 2 = 4
-  assert.deepEqual(a, [9, 5, 4]);
-  const att = carte("A", "star", 1, "A", "France", "att");
-  const [b] = puissancesCoup([att], [], 0, null);
-  assert.equal(b[0], 8 - 3); // mauvais poste, zone non menée
+let questions = 0, avantages = 0;
+for (let garde = 0; garde < 40 && !etat.fini; garde++) {
+  if (etat.phase === "question") {
+    questions++;
+    etat.question.justeIa = false;
+    repondreQuestionCoup(etat, etat.question.generee.bonne,
+      etat.question.debut + 2000, rng);
+    assert.equal(etat.phase, "avantage");
+    assert.equal(etat.choixAvantage.renforcer.length, 3);
+    assert.equal(etat.choixAvantage.gener.length, 2);
+    choisirAvantageCoup(etat, avantages % 2 ? "gener" : "renforcer",
+      (avantages % 2 ? etat.choixAvantage.gener
+        : etat.choixAvantage.renforcer)[0]);
+    avantages++;
+    assert.equal(etat.phase, "pose");
+    assert.ok(etat.moi.actions.length >= 1);
+  } else if (etat.phase === "tactique") {
+    choisirTactiqueCoup(etat, "couloirs", demo.collection, rng);
+    assert.equal(etat.temps, 5);
+  } else if (etat.phase === "pose") {
+    const abordable = etat.moi.main.find(c => coutCoup(c) <= etat.moi.energie);
+    const entreeBancId = etat.temps === 3 && etat.moi.banc.length
+      ? etat.moi.banc[0].carteId : null;
+    const zoneLibre = [0, 1, 2].find(z =>
+      etat.zonesMoi[z].length < 4) ?? 1;
+    jouerTempsCoup(etat, {
+      poses: abordable ? [{ carteId: abordable.carteId, zone: zoneLibre }] : [],
+      entreeBancId,
+    }, demo.collection, rng);
+  }
+}
+verifie("partie complète : 8 temps, 3 questions, buts, résultat", () => {
+  assert.equal(etat.fini, true);
+  assert.equal(questions, 3);
+  assert.equal(avantages, 3);
+  assert.ok(["victoire", "nul", "defaite"].includes(etat.resultat));
+  assert.ok(etat.butsMoi + etat.butsIa <= 6);
+  assert.ok(etat.moi.entreesBanc >= 1);
+  console.log(`  score ${etat.butsMoi}-${etat.butsIa}, ${etat.resultat}`);
 });
-verifie("milieu +1 aux autres, attaquant +3 si zone menée", () => {
-  const m = carte("M", "effectif", 1, "A", "France", "m");
-  const a1 = carte("A", "effectif", 1, "B", "Espagne", "a1");
-  const adv = carte("A", "star", 1, "C", "Italie", "adv");
-  const [a, b] = puissancesCoup([m, a1], [adv], 2, null);
-  // m: 2-3 mauvais poste +1 (pas d'autre milieu) -> 0, puis pas attaquant
-  // a1: 2 +1 milieu = 3, zone menée (3<8) +3 = 6 ; adv: 8
-  assert.deepEqual(a, [0, 6]); assert.deepEqual(b, [8]);
+verifie("18 cartes action, 9 renforcer + 9 gêner", () => {
+  assert.equal(ACTIONS_COUP.length, 18);
+  assert.equal(ACTIONS_COUP.filter(a => a.cote === "renforcer").length, 9);
+  assert.equal(ACTIONS_COUP.filter(a => a.cote === "gener").length, 9);
 });
-verifie("conditions du prototype", () => {
-  assert.equal(CONDITIONS_COUP.length, 7);
-  const derby = conditionParId("derby");
-  const x = carte("M", "effectif", 1, "A", "France", "x");
-  const y = carte("M", "effectif", 1, "B", "France", "y");
-  const [a] = puissancesCoup([x, y], [], 1, derby);
-  assert.equal(a[0], 2 + 1 + 1 + 3); // collectif + milieu + derby
-  assert.equal(conditionParId("terrain-lourd").max, 3);
-  const pluie = conditionParId("pluie");
-  const [p] = puissancesCoup([carte("A", "star", 1, "A", "F", "p")], [], 2, pluie);
-  assert.equal(p[0], 6);
-});
-verifie("bilan : 2 zones, égalité départagée par la puissance", () => {
-  const fort = [carte("M", "legende", 8, "A", "F", "f")];
-  const faible = [carte("M", "effectif", 1, "B", "E", "w")];
-  let b = bilanCoup([fort, faible, []], [faible, fort, []], [], 7);
-  assert.equal(b.zonesMoi, 1); assert.equal(b.zonesAdversaire, 1);
-  assert.equal(b.resultat, -1); // zones égales, puissance adverse supérieure
-  b = bilanCoup([fort, [], []], [faible, [], []], [], 7);
-  assert.equal(b.resultat, 1);
-});
-verifie("main de départ : 4 cartes dont une coût 1", () => {
-  const deck = COMPOSITION_DECK.map((p, i) =>
-    carte(p, i === 5 ? "effectif" : "star", 1, "A", "F", `c${i}`));
-  const { main, deck: reste } = mainDepart(deck);
-  assert.equal(main.length, 4); assert.equal(reste.length, 7);
-  assert.ok(main.some(c => coutCoup(c) === 1));
-});
-verifie("ordinateur : énergie du tour et max par zone respectés", () => {
-  const mainIA = COMPOSITION_DECK.map((p, i) =>
-    carte(p, "effectif", 1, "A", "F", `ia${i}`));
-  const zonesIA = [[], [], []];
-  const poses = joueOrdinateurCoup({ tour: 3, mainIA, zonesIA,
-    zonesMoi: [[], [], []], conditions: ["terrain-lourd", null, null],
-    aleatoire: () => 0.5 });
-  assert.ok(poses.reduce((s, p) => s + coutCoup(p.carte), 0) <= 3);
-  assert.ok(zonesIA[0].length <= 3);
+verifie("énergie insuffisante refusée", () => {
+  const e = creerMatchCoup(demo.equipe, demo.adversaire, rng);
+  const chere = e.moi.main.find(c => coutCoup(c) > 2);
+  if (chere) assert.throws(() => jouerTempsCoup(e, {
+    poses: [{ carteId: chere.carteId, zone: 1 }],
+  }, demo.collection, rng), /Énergie/);
 });
 
 // --- Serveur sur fausse base ----------------------------------------------
@@ -97,11 +127,9 @@ function fausseDb() {
     if (!collections.has(nom)) collections.set(nom, []);
     const docs = collections.get(nom);
     const correspond = (doc, filtre) => Object.entries(filtre)
-      .every(([cle, cond]) => {
-        if (cond && typeof cond === "object" && "$ne" in cond)
-          return doc[cle] !== cond.$ne;
-        return String(doc[cle]) === String(cond);
-      });
+      .every(([cle, cond]) => cond && typeof cond === "object" && "$ne" in cond
+        ? doc[cle] !== cond.$ne
+        : String(doc[cle]) === String(cond));
     return {
       docs,
       find: (filtre = {}) => ({
@@ -130,80 +158,59 @@ function fausseDb() {
   };
   return { collection: coll, _collections: collections };
 }
-
-// Collection réelle : une carte par slot de la composition.
-const pool = ALBUMS.filter(a => a.actif && a.id !== "coachs")
-  .flatMap(a => a.cartes)
-  .map(c => versCarteCoup(joueurDepuisCarte(c, 1))).filter(Boolean);
-const deckIds = [];
-{
-  const utilises = new Set();
-  for (const poste of COMPOSITION_DECK) {
-    const c = pool.find(x => x.posteCode === poste
-      && !utilises.has(x.carteId) && x.statut === "effectif")
-      ?? pool.find(x => x.posteCode === poste && !utilises.has(x.carteId));
-    utilises.add(c.carteId); deckIds.push(c.carteId);
+const db = fausseDb();
+for (const carte of demo.collection)
+  await db.collection("exemplaires").insertOne({
+    _id: new ObjectId(), email: "test@example.fr", carteId: carte.carteId,
+    nombre: 3, saison: "2025-2026",
+  });
+await db.collection("exemplaires").insertOne({
+  _id: new ObjectId(), email: "test@example.fr",
+  carteId: "coach-paris-saint-germain", nombre: 1, saison: "2025-2026",
+});
+const etatServeur = await etatCoup(db, "test@example.fr");
+verifie("serveur : collection réelle, suggestion 11+8, coach", () => {
+  assert.ok(etatServeur.collection.length >= 38);
+  assert.equal(etatServeur.equipe.titulaires.length, 11);
+  assert.equal(etatServeur.equipe.remplacants.length, 8);
+  assert.ok(etatServeur.coachs.length >= 1);
+});
+await enregistrerEquipeCoup(db, "test@example.fr", {
+  formation: "4-3-3",
+  titulaireIds: demo.equipe.titulaires.map(c => c.carteId),
+  remplacantIds: demo.equipe.remplacants.map(c => c.carteId),
+  leaders: demo.equipe.leaders,
+  coachId: "coach-paris-saint-germain", coachChoix: "championnat",
+});
+let match = await demarrerMatchCoup(db, "test@example.fr", rng);
+verifie("serveur : match démarré, secrets adverses masqués", () => {
+  assert.equal(match.temps, 1);
+  assert.equal(match.main.length, 4);
+  assert.equal(match.mainAdversaire, 4);
+  assert.equal(match.prochaineAdversaire, null);
+  assert.equal(match.question, null);
+});
+for (let garde = 0; garde < 40 && !match.fini; garde++) {
+  if (match.phase === "question") {
+    match = await repondreCoup(db, "test@example.fr", 0, rng);
+    if (match.phase === "avantage")
+      match = await avantageCoup(db, "test@example.fr", "renforcer",
+        match.choixAvantage.renforcer[0].id);
+  } else if (match.phase === "tactique") {
+    match = await tactiqueCoup(db, "test@example.fr", "bloc-bas", rng);
+  } else {
+    const abordable = match.main.find(c => coutCoup(c) <= match.energie);
+    const zoneLibre = [0, 1, 2].find(z =>
+      match.zones[z].moi.length < 4) ?? 1;
+    match = await validerTempsCoup(db, "test@example.fr", {
+      poses: abordable ? [{ carteId: abordable.carteId, zone: zoneLibre }] : [],
+    }, rng);
   }
 }
-const db = fausseDb();
-for (const carteId of deckIds)
-  await db.collection("exemplaires").insertOne({
-    _id: new ObjectId(), email: "test@example.fr", carteId,
-    nombre: 1, saison: "2025-2026",
-  });
-
-const etat = await etatCoup(db, "test@example.fr");
-verifie("état : collection et suggestion 1G 3D 4M 3A", () => {
-  assert.equal(etat.collection.length, 11);
-  assert.equal(etat.suggestion.length, 11);
-});
-await assert.rejects(
-  enregistrerDeckCoup(db, "test@example.fr", [...deckIds].reverse()),
-  /1 gardien/);
-console.log("✓ deck mauvaise composition refusé"); ok++;
-await enregistrerDeckCoup(db, "test@example.fr", deckIds);
-
-let graine = 42;
-const rng = () => { graine = (graine * 1103515245 + 12345) % 2147483648;
-  return graine / 2147483648; };
-let match = await demarrerMatchCoup(db, "test@example.fr", rng);
-verifie("départ : tour 1, main 4, conditions cachées sauf défense", () => {
-  assert.equal(match.tour, 1);
-  assert.equal(match.main.length, 4);
-  assert.ok(match.zones[0].condition);
-  assert.equal(match.zones[1].condition, null);
-  assert.equal(match.zones[2].condition, null);
-  assert.equal(match.mainAdversaire, 4);
-});
-await assert.rejects(toutDonnerCoup(db, "test@example.fr", rng),
-  /pas disponible/);
-console.log("✓ Tout donner refusé avant le tour 3"); ok++;
-await assert.rejects(validerTourCoup(db, "test@example.fr",
-  match.main.slice(0, 2).map(c => ({ carteId: c.carteId, zone: 0 })), rng),
-  /Énergie|Zone pleine/);
-console.log("✓ pose au-delà de l'énergie refusée"); ok++;
-
-// Partie complète : je pose une carte abordable par tour si possible.
-for (let tour = 1; tour <= 6 && !match.fini; tour++) {
-  if (match.propositionIA)
-    match = await repondrePropositionCoup(db, "test@example.fr", true);
-  const abordable = match.main.find(c => coutCoup(c) <= match.tour);
-  const poses = abordable
-    ? [{ carteId: abordable.carteId,
-        zone: { G: 0, D: 0, M: 1, A: 2 }[abordable.posteCode] }]
-    : [];
-  match = await validerTourCoup(db, "test@example.fr", poses, rng);
-}
-verifie("partie complète en 6 tours, résultat et points", () => {
-  assert.equal(match.fini, true);
-  assert.ok(["victoire", "nul", "defaite"].includes(match.resultat));
-  assert.ok(Math.abs(match.gain) <= 4);
-  assert.ok(match.totalPoints >= 0);
-});
+assert.equal(match.fini, true);
 const etat2 = await etatCoup(db, "test@example.fr");
-verifie("points comptés une fois, plus de partie en cours", () => {
-  assert.equal(etat2.totalPoints, match.totalPoints);
-  assert.equal(etat2.match, null);
-});
+assert.equal(etat2.totalPoints, match.totalPoints);
+assert.equal(etat2.match, null);
+console.log("✓ serveur : partie complète, points idempotents"); ok++;
 
-console.log(`\n${ok} vérifications Coup d'envoi OK`);
+console.log(`\n${ok} vérifications Coup d'envoi nouveau concept OK`);

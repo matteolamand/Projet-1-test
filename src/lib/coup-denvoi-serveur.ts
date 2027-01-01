@@ -1,19 +1,20 @@
-// « Coup d'envoi » côté serveur — étape 1 : entraînement contre
-// l'ordinateur. Le serveur fait foi : deck validé contre la
-// collection réelle (1G 3D 4M 3A), main/deck de l'ordinateur et
-// conditions non révélées jamais envoyés au client, pose simultanée
-// (l'ordinateur joue sans voir les cartes posées ce tour), points
-// idempotents. Aucun argent réel ni mise de cartes ; les points de
-// partie (2, ou 4 après « Tout donner ») alimentent un total
-// d'entraînement, le classement viendra avec l'étape en ligne.
+// « Coup d'envoi » nouveau concept côté serveur — entraînement
+// contre l'ordinateur. Le serveur fait foi : équipe 11+8 validée
+// contre la collection réelle, main/pioche/banc/actions de
+// l'ordinateur et bonne réponse des questions jamais envoyés avant
+// la révélation, poses simultanées (l'ordinateur décide sans voir
+// les poses du temps), points d'entraînement idempotents.
 import { ObjectId, type Db } from "mongodb";
 import { ALBUMS } from "./albums";
+import { FORMATIONS, estFormation, famillePoste } from "./ballon";
 import { collectionBallon, joueurDepuisCarte } from "./ballon-serveur";
 import {
-  COMPOSITION_DECK, CONDITIONS_COUP, bilanCoup, conditionVisible,
-  coutCoup, joueOrdinateurCoup, mainDepart, maxCartesZone, melanger,
-  puissanceBase, puissancesCoup, versCarteCoup,
-  type CarteCoup, type PosteCode,
+  COMPOSITION_BANC, choisirAvantageCoup, choisirTactiqueCoup,
+  coutCoup, creerMatchCoup, divisionValeur, jouerTempsCoup,
+  nomNormalise, posteCodeDe, preparerEquipe, repondreQuestionCoup,
+  suggererEquipe, valeurEquipe, vueMatchCoup,
+  type CarteCoup, type CoachCoup, type EquipeCoup,
+  type MatchCoupEtat, type PosteCode,
 } from "./coup-denvoi";
 
 export class ErreurCoup extends Error {
@@ -23,337 +24,378 @@ export class ErreurCoup extends Error {
   }
 }
 
-const collDecks = (db: Db) => db.collection("coup_denvoi_decks");
-const collMatchs = (db: Db) => db.collection("coup_denvoi_matchs");
+const collEquipes = (db: Db) => db.collection("coup_denvoi_equipes_v2");
+const collMatchs = (db: Db) => db.collection("coup_denvoi_matchs_v2");
 const collPoints = (db: Db) => db.collection("coup_denvoi_points");
+
+// Championnat d'une carte : album championnat direct, sinon club
+// retrouvé dans un album championnat (LDC, Stars, Icônes, Coachs),
+// sinon « Autre championnat » propre au club (même club = même
+// championnat, jamais inventé).
+const CHAMPIONNATS: Record<string, string> = {
+  "ligue-1": "Ligue 1", "premier-league": "Premier League",
+  "liga": "Liga", "serie-a": "Serie A", "bundesliga": "Bundesliga",
+};
+const CHAMPIONNAT_PAR_CLUB = new Map<string, string>();
+for (const album of ALBUMS) {
+  const championnat = CHAMPIONNATS[album.id];
+  if (!championnat) continue;
+  for (const carte of album.cartes)
+    if (!CHAMPIONNAT_PAR_CLUB.has(carte.club))
+      CHAMPIONNAT_PAR_CLUB.set(carte.club, championnat);
+}
+export const championnatDe = (album: string, club: string) =>
+  CHAMPIONNATS[album] ?? CHAMPIONNAT_PAR_CLUB.get(club)
+  ?? `Championnat de ${club}`;
 
 export async function collectionCoup(db: Db, email: string) {
   const joueurs = await collectionBallon(db, email);
-  return joueurs.map(versCarteCoup).filter(Boolean) as CarteCoup[];
-}
-
-function compterPostes(collection: CarteCoup[]) {
-  const compte: Record<PosteCode, number> = { G: 0, D: 0, M: 0, A: 0 };
-  for (const c of collection) compte[c.posteCode]++;
-  return compte;
-}
-
-// Suggestion de deck : par poste, les cartes au meilleur rapport
-// puissance/coût (jouables tôt), niveau en départage. Modifiable.
-export function suggererDeck(collection: CarteCoup[]): string[] {
-  const restants = [...collection];
-  const ids: string[] = [];
-  for (const poste of COMPOSITION_DECK) {
-    const candidats = restants.filter(c => c.posteCode === poste)
-      .sort((a, b) =>
-        (puissanceBase(b) / coutCoup(b) - puissanceBase(a) / coutCoup(a))
-        || puissanceBase(b) - puissanceBase(a));
-    if (!candidats.length) break;
-    ids.push(candidats[0].carteId);
-    restants.splice(restants.indexOf(candidats[0]), 1);
+  const cartes: CarteCoup[] = [];
+  const coachs: CoachCoup[] = [];
+  for (const j of joueurs) {
+    if (j.album === "coachs") {
+      coachs.push({ carteId: j.carteId, joueur: j.joueur, club: j.club,
+        pays: j.pays, photo: j.photo, album: j.album,
+        championnat: championnatDe(j.album, j.club) });
+      continue;
+    }
+    const posteCode = posteCodeDe(j);
+    if (posteCode) cartes.push({ ...j, posteCode,
+      championnat: championnatDe(j.album, j.club) });
   }
-  return ids;
+  return { cartes, coachs };
 }
 
-async function validerDeck(db: Db, email: string, carteIds: unknown) {
-  if (!Array.isArray(carteIds) || carteIds.length !== 11
-    || carteIds.some(c => typeof c !== "string")
-    || new Set(carteIds).size !== 11)
-    throw new ErreurCoup("Il faut 11 cartes différentes dans le deck.");
-  const collection = await collectionCoup(db, email);
+interface EquipeEnregistree {
+  formation: string; titulaireIds: string[]; remplacantIds: string[];
+  leaders: string[]; coachId?: string | null;
+  coachChoix?: "pays" | "championnat";
+}
+function equipeDepuisIds(collection: CarteCoup[], coachs: CoachCoup[],
+  brute: EquipeEnregistree): EquipeCoup {
+  if (!estFormation(brute.formation))
+    throw new ErreurCoup("Formation inconnue.");
+  if (!Array.isArray(brute.titulaireIds) || brute.titulaireIds.length !== 11
+    || !Array.isArray(brute.remplacantIds)
+    || brute.remplacantIds.length !== 8)
+    throw new ErreurCoup("Il faut 11 titulaires et 8 remplaçants.");
   const parId = new Map(collection.map(c => [c.carteId, c]));
-  const deck = carteIds.map(id => parId.get(id as string));
-  if (deck.some(c => !c))
-    throw new ErreurCoup("Une carte du deck n'est plus dans ta collection.");
-  const cartes = deck as CarteCoup[];
-  cartes.forEach((c, i) => {
-    if (c.posteCode !== COMPOSITION_DECK[i])
+  const titulaires = brute.titulaireIds.map(id => parId.get(id));
+  const remplacants = brute.remplacantIds.map(id => parId.get(id));
+  if (titulaires.some(c => !c) || remplacants.some(c => !c))
+    throw new ErreurCoup("Une carte de l'équipe n'est plus dans ta collection.");
+  const tous = [...titulaires, ...remplacants] as CarteCoup[];
+  if (new Set(tous.map(c => c.carteId)).size !== 19
+    || new Set(tous.map(c => nomNormalise(c.joueur))).size !== 19)
+    throw new ErreurCoup("Un même joueur ne peut apparaître qu'une fois dans les 19.");
+  // Banc : 1 gardien, 2 défenseurs, 2 milieux, 2 attaquants, 1 joker.
+  (remplacants as CarteCoup[]).forEach((c, i) => {
+    const attendu = COMPOSITION_BANC[i];
+    if (attendu !== "J" && c.posteCode !== attendu)
       throw new ErreurCoup(
-        "Deck : 1 gardien, 3 défenseurs, 4 milieux, 3 attaquants.");
+        "Banc : 1 gardien, 2 défenseurs, 2 milieux, 2 attaquants, 1 joker.");
   });
-  return cartes;
+  const leaders = Array.isArray(brute.leaders) ? brute.leaders : [];
+  if (leaders.length !== 3
+    || leaders.some(id => !tous.some(c => c.carteId === id)))
+    throw new ErreurCoup("Choisis 3 leaders parmi tes 19 joueurs.");
+  const coach = brute.coachId
+    ? coachs.find(c => c.carteId === brute.coachId) ?? null : null;
+  if (brute.coachId && !coach)
+    throw new ErreurCoup("Ce coach n'est plus dans ta collection.");
+  return preparerEquipe({
+    formation: brute.formation,
+    titulaires: titulaires as CarteCoup[],
+    remplacants: remplacants as CarteCoup[],
+    leaders, coach,
+    coachChoix: brute.coachChoix === "pays" ? "pays" : "championnat",
+  });
 }
+const idsEquipe = (e: EquipeCoup): EquipeEnregistree => ({
+  formation: e.formation,
+  titulaireIds: e.titulaires.map(c => c.carteId),
+  remplacantIds: e.remplacants.map(c => c.carteId),
+  leaders: e.leaders, coachId: e.coach?.carteId ?? null,
+  coachChoix: e.coachChoix,
+});
 
-export async function enregistrerDeckCoup(db: Db, email: string,
-  carteIds: unknown) {
-  const deck = await validerDeck(db, email, carteIds);
-  await collDecks(db).updateOne({ email },
-    { $set: { email, carteIds: deck.map(c => c.carteId), maj: new Date() } },
+export async function enregistrerEquipeCoup(db: Db, email: string,
+  brute: EquipeEnregistree) {
+  const { cartes, coachs } = await collectionCoup(db, email);
+  const equipe = equipeDepuisIds(cartes, coachs, brute);
+  await collEquipes(db).updateOne({ email },
+    { $set: { email, ...idsEquipe(equipe), maj: new Date() } },
     { upsert: true });
-  return { carteIds: deck.map(c => c.carteId) };
+  return { equipe, valeur: valeurEquipe(equipe),
+    division: divisionValeur(valeurEquipe(equipe)) };
 }
 
-// Deck de l'ordinateur : même composition, statut et niveau
-// comparables poste par poste, cartes des albums actifs (hors
-// Coachs), aucun nom déjà dans le deck du joueur.
-function deckOrdinateur(deckJoueur: CarteCoup[],
-  aleatoire: () => number): CarteCoup[] {
-  const nomsJoueur = new Set(deckJoueur.map(c => c.joueur.toLowerCase()));
-  const pool: CarteCoup[] = [];
-  const vus = new Set<string>();
-  for (const album of ALBUMS) {
-    if (!album.actif || album.id === "coachs") continue;
-    for (const carte of album.cartes) {
-      const cle = carte.joueur.toLowerCase();
-      if (vus.has(cle) || nomsJoueur.has(cle)) continue;
-      const c = versCarteCoup(joueurDepuisCarte(carte, 1));
-      if (!c) continue;
-      vus.add(cle); pool.push(c);
+// Pool catalogue (questions + équipe ordinateur), noms distincts.
+let POOL: CarteCoup[] | null = null;
+function poolCatalogue(): CarteCoup[] {
+  if (!POOL) {
+    POOL = [];
+    const vus = new Set<string>();
+    for (const album of ALBUMS) {
+      if (!album.actif || album.id === "coachs") continue;
+      for (const carte of album.cartes) {
+        const j = joueurDepuisCarte(carte, 1);
+        const posteCode = posteCodeDe(j);
+        const cle = nomNormalise(j.joueur);
+        if (!posteCode || vus.has(cle)) continue;
+        vus.add(cle);
+        POOL.push({ ...j, posteCode,
+          championnat: championnatDe(j.album, j.club) });
+      }
     }
   }
+  return POOL;
+}
+
+// Équipe de l'ordinateur : même formation et banc, valeur proche,
+// statut comparable poste par poste, aucun nom de l'équipe du joueur.
+function equipeOrdinateur(equipeJoueur: EquipeCoup,
+  aleatoire: () => number): EquipeCoup {
+  const noms = new Set([...equipeJoueur.titulaires,
+    ...equipeJoueur.remplacants].map(c => nomNormalise(c.joueur)));
+  const pool = poolCatalogue().filter(c => !noms.has(nomNormalise(c.joueur)));
   const utilises = new Set<string>();
-  return deckJoueur.map(modele => {
+  const choisir = (modele: CarteCoup, poste: PosteCode | "J") => {
     let meilleur: CarteCoup | null = null, meilleurScore = Infinity;
     for (const candidat of pool) {
       if (utilises.has(candidat.carteId)) continue;
-      if (candidat.posteCode !== modele.posteCode) continue;
+      if (poste !== "J" && candidat.posteCode !== poste) continue;
       const score = Math.abs(coutCoup(candidat) - coutCoup(modele)) * 10
-        + aleatoire() * 4;
+        + aleatoire() * 5;
       if (score < meilleurScore) { meilleurScore = score; meilleur = candidat; }
     }
     if (!meilleur) meilleur = pool.find(c => !utilises.has(c.carteId))!;
     utilises.add(meilleur.carteId);
     return { ...meilleur, niveauCarte: modele.niveauCarte };
-  });
-}
-
-interface JoueurMatch {
-  deck: CarteCoup[]; main: CarteCoup[]; zones: CarteCoup[][];
-}
-interface MatchCoup {
-  _id: ObjectId; email: string; tour: number;
-  moi: JoueurMatch; ia: JoueurMatch;
-  conditions: string[]; mise: number;
-  donne: boolean; iaDonne: boolean;
-  propositionIA: boolean; fini: boolean;
-  resultat: "victoire" | "nul" | "defaite" | "abandon" | "adversaire-abandonne" | null;
-  gain: number | null; message: string | null;
-  dernieresPoses: string[]; cree: Date; maj: Date;
-}
-
-function vueMatch(m: MatchCoup, totalPoints: number) {
-  const bilan = bilanCoup(m.moi.zones, m.ia.zones, m.conditions, m.tour);
-  const zones = [0, 1, 2].map(i => {
-    const condition = conditionVisible(m.conditions, i, m.tour);
-    const [a, b] = puissancesCoup(m.moi.zones[i], m.ia.zones[i], i, condition);
-    return {
-      zone: i,
-      condition: condition
-        ? { nom: condition.nom, description: condition.description,
-            max: condition.max ?? 4 }
-        : null,
-      max: maxCartesZone(m.conditions, i, m.tour),
-      moi: m.moi.zones[i].map((c, j) => ({ carte: c, puissance: a[j] })),
-      adversaire: m.ia.zones[i].map((c, j) => ({ carte: c, puissance: b[j] })),
-      totalMoi: bilan.totauxZones[i].moi,
-      totalAdversaire: bilan.totauxZones[i].adversaire,
-    };
-  });
-  return {
-    id: String(m._id), tour: Math.min(m.tour, 6), energie: m.tour,
-    mise: m.mise, donne: m.donne, propositionIA: m.propositionIA,
-    fini: m.fini, resultat: m.resultat, gain: m.gain, message: m.message,
-    main: m.moi.main, deckRestant: m.moi.deck.length,
-    mainAdversaire: m.ia.main.length, zones,
-    zonesGagneesMoi: bilan.zonesMoi,
-    zonesGagneesAdversaire: bilan.zonesAdversaire,
-    totalMoi: bilan.totalMoi, totalAdversaire: bilan.totalAdversaire,
-    dernieresPoses: m.dernieresPoses, totalPoints,
   };
+  const titulaires = equipeJoueur.titulaires.map((modele, i) => {
+    const ligne = FORMATIONS[equipeJoueur.formation][i].ligne;
+    const poste = ({ gardien: "G", defense: "D", milieu: "M",
+      attaque: "A" } as const)[ligne];
+    return choisir(modele, poste);
+  });
+  const remplacants = equipeJoueur.remplacants.map((modele, i) =>
+    choisir(modele, COMPOSITION_BANC[i]));
+  const leaders = [...titulaires, ...remplacants]
+    .sort((a, b) => b.niveauCarte - a.niveauCarte)
+    .slice(0, 3).map(c => c.carteId);
+  return preparerEquipe({ formation: equipeJoueur.formation,
+    titulaires, remplacants, leaders, coach: null,
+    coachChoix: "championnat" });
 }
 
+interface MatchDoc extends MatchCoupEtat {
+  _id: ObjectId; email: string; cree: Date; maj: Date;
+  pointsComptes?: boolean;
+}
 async function totalPoints(db: Db, email: string) {
   const doc = await collPoints(db).findOne({ email });
   return Math.max(0, doc?.points ?? 0);
 }
-
-async function terminer(db: Db, m: MatchCoup, gain: number,
-  resultat: NonNullable<MatchCoup["resultat"]>, message: string) {
-  if (m.fini) return;
-  m.fini = true; m.gain = gain; m.resultat = resultat; m.message = message;
-  m.propositionIA = false; m.maj = new Date();
-  await collMatchs(db).updateOne({ _id: m._id, fini: { $ne: true } },
-    { $set: { fini: true, gain, resultat, message, propositionIA: false,
-        tour: m.tour, moi: m.moi, ia: m.ia, mise: m.mise,
-        donne: m.donne, iaDonne: m.iaDonne,
-        dernieresPoses: m.dernieresPoses, maj: m.maj } });
-  // Total d'entraînement, jamais négatif, une seule fois par match.
-  const deja = await collPoints(db).findOne(
-    { email: m.email, matchsComptes: String(m._id) });
-  if (!deja) {
-    const actuel = await totalPoints(db, m.email);
-    await collPoints(db).updateOne({ email: m.email },
-      { $set: { email: m.email, points: Math.max(0, actuel + gain) },
-        $addToSet: { matchsComptes: String(m._id) } },
-      { upsert: true });
+async function matchEnCours(db: Db, email: string) {
+  return await collMatchs(db).findOne({ email, fini: { $ne: true } },
+    { sort: { cree: -1 } }) as MatchDoc | null;
+}
+async function sauvegarder(db: Db, m: MatchDoc) {
+  m.maj = new Date();
+  const { _id, ...reste } = m;
+  await collMatchs(db).updateOne({ _id }, { $set: reste });
+  if (m.fini && !m.pointsComptes) {
+    const deja = await collPoints(db).findOne(
+      { email: m.email, matchsComptes: String(m._id) });
+    if (!deja) {
+      const actuel = await totalPoints(db, m.email);
+      await collPoints(db).updateOne({ email: m.email },
+        { $set: { email: m.email,
+            points: Math.max(0, actuel + (m.gain ?? 0)) },
+          $addToSet: { matchsComptes: String(m._id) } },
+        { upsert: true });
+    }
+    m.pointsComptes = true;
+    await collMatchs(db).updateOne({ _id },
+      { $set: { pointsComptes: true } });
   }
 }
-
-async function matchEnCours(db: Db, email: string) {
-  return await collMatchs(db).findOne(
-    { email, fini: { $ne: true } },
-    { sort: { cree: -1 } }) as MatchCoup | null;
-}
-async function dernierMatch(db: Db, email: string) {
-  return await collMatchs(db).findOne({ email },
-    { sort: { cree: -1 } }) as MatchCoup | null;
+async function vue(db: Db, email: string, m: MatchDoc) {
+  return { ...vueMatchCoup(m, await totalPoints(db, email)),
+    id: String(m._id) };
 }
 
 export async function etatCoup(db: Db, email: string) {
-  const [collection, sauvegarde, points, match] = await Promise.all([
+  const [{ cartes, coachs }, sauvegarde, points, match] = await Promise.all([
     collectionCoup(db, email),
-    collDecks(db).findOne({ email }),
+    collEquipes(db).findOne({ email }),
     totalPoints(db, email),
     matchEnCours(db, email),
   ]);
-  const ids = new Set(collection.map(c => c.carteId));
-  const deckEnregistre = Array.isArray(sauvegarde?.carteIds)
-    && sauvegarde.carteIds.length === 11
-    && sauvegarde.carteIds.every((id: string) => ids.has(id))
-    ? sauvegarde.carteIds as string[] : null;
+  let equipe: EquipeCoup | null = null;
+  if (sauvegarde) {
+    try {
+      equipe = equipeDepuisIds(cartes, coachs,
+        sauvegarde as unknown as EquipeEnregistree);
+    } catch { equipe = null; }
+  }
+  const suggestion = suggererEquipe(cartes, equipe?.formation ?? "4-3-3");
   return {
-    connecte: true, collection, comptePostes: compterPostes(collection),
-    deckEnregistre, suggestion: suggererDeck(collection),
+    connecte: true, demo: false, collection: cartes, coachs,
+    equipe: equipe ?? suggestion,
+    equipeEnregistree: !!equipe,
+    suggestion: suggestion ? idsEquipe(suggestion) : null,
     totalPoints: points,
-    match: match ? vueMatch(match, points) : null,
+    match: match ? await vue(db, email, match) : null,
   };
 }
 
 export async function demarrerMatchCoup(db: Db, email: string,
   aleatoire: () => number = Math.random) {
-  const sauvegarde = await collDecks(db).findOne({ email });
-  const deckJoueur = await validerDeck(db, email, sauvegarde?.carteIds);
-  const conditions = melanger(CONDITIONS_COUP, aleatoire)
-    .slice(0, 3).map(c => c.id);
-  const moi = mainDepart(melanger(deckJoueur, aleatoire));
-  const ia = mainDepart(melanger(deckOrdinateur(deckJoueur, aleatoire),
-    aleatoire));
-  const match: MatchCoup = {
-    _id: new ObjectId(), email, tour: 1,
-    moi: { deck: moi.deck, main: moi.main, zones: [[], [], []] },
-    ia: { deck: ia.deck, main: ia.main, zones: [[], [], []] },
-    conditions, mise: 2, donne: false, iaDonne: false,
-    propositionIA: false, fini: false, resultat: null, gain: null,
-    message: null, dernieresPoses: [], cree: new Date(), maj: new Date(),
-  };
+  const sauvegarde = await collEquipes(db).findOne({ email });
+  if (!sauvegarde)
+    throw new ErreurCoup("Compose d'abord ton équipe de 19 joueurs.");
+  const { cartes, coachs } = await collectionCoup(db, email);
+  const equipe = equipeDepuisIds(cartes, coachs,
+    sauvegarde as unknown as EquipeEnregistree);
+  const etat = creerMatchCoup(equipe,
+    equipeOrdinateur(equipe, aleatoire), aleatoire);
+  const match: MatchDoc = { ...etat, _id: new ObjectId(), email,
+    cree: new Date(), maj: new Date() };
   await collMatchs(db).insertOne(match as never);
-  return vueMatch(match, await totalPoints(db, email));
+  return vue(db, email, match);
 }
 
-async function sauvegarder(db: Db, m: MatchCoup) {
-  m.maj = new Date();
-  await collMatchs(db).updateOne({ _id: m._id },
-    { $set: { tour: m.tour, moi: m.moi, ia: m.ia, mise: m.mise,
-        donne: m.donne, iaDonne: m.iaDonne,
-        propositionIA: m.propositionIA, fini: m.fini,
-        resultat: m.resultat, gain: m.gain, message: m.message,
-        dernieresPoses: m.dernieresPoses, maj: m.maj } });
-}
-
-export async function validerTourCoup(db: Db, email: string,
-  posesBrutes: unknown, aleatoire: () => number = Math.random) {
+async function agir(db: Db, email: string,
+  action: (m: MatchDoc) => void) {
   const m = await matchEnCours(db, email);
   if (!m) throw new ErreurCoup("Aucune partie en cours.");
-  if (m.propositionIA)
-    throw new ErreurCoup("Réponds d'abord au « Tout donner » adverse.");
-  if (!Array.isArray(posesBrutes))
-    throw new ErreurCoup("Poses invalides.");
-  const poses: { carte: CarteCoup; zone: number }[] = [];
-  const vus = new Set<string>();
-  let energie = 0;
-  for (const p of posesBrutes as { carteId?: unknown; zone?: unknown }[]) {
-    const carte = m.moi.main.find(c => c.carteId === p?.carteId);
-    const zone = p?.zone;
-    if (!carte || vus.has(carte.carteId)
-      || typeof zone !== "number" || ![0, 1, 2].includes(zone))
-      throw new ErreurCoup("Pose invalide.");
-    vus.add(carte.carteId); energie += coutCoup(carte);
-    poses.push({ carte, zone });
-  }
-  if (energie > m.tour)
-    throw new ErreurCoup(`Énergie insuffisante : ${energie} pour ${m.tour}.`);
-  for (let i = 0; i < 3; i++) {
-    const ajoute = poses.filter(p => p.zone === i).length;
-    if (m.moi.zones[i].length + ajoute
-      > maxCartesZone(m.conditions, i, m.tour))
-      throw new ErreurCoup("Zone pleine (4 cartes maximum, 3 si Terrain lourd).");
-  }
-  // L'ordinateur joue avant que les cartes du joueur soient posées :
-  // il ne voit pas la pose de ce tour (prototype valide()).
-  const posesIA = joueOrdinateurCoup({ tour: m.tour, mainIA: m.ia.main,
-    zonesIA: m.ia.zones, zonesMoi: m.moi.zones,
-    conditions: m.conditions, aleatoire });
-  for (const { carte, zone } of poses) {
-    m.moi.zones[zone].push(carte);
-    m.moi.main.splice(m.moi.main.indexOf(carte), 1);
-  }
-  m.dernieresPoses = [...poses, ...posesIA].map(p => p.carte.carteId);
-  if (m.tour === 6) {
-    const b = bilanCoup(m.moi.zones, m.ia.zones, m.conditions, 7);
-    await terminer(db, m, b.resultat * m.mise,
-      b.resultat > 0 ? "victoire" : b.resultat < 0 ? "defaite" : "nul",
-      `Zones : ${b.zonesMoi} - ${b.zonesAdversaire} · puissance `
-      + `${b.totalMoi} - ${b.totalAdversaire}`);
-    return vueMatch(m, await totalPoints(db, email));
-  }
-  m.tour++;
-  for (const p of [m.moi, m.ia])
-    if (p.deck.length && p.main.length < 7) p.main.push(p.deck.shift()!);
-  const b = bilanCoup(m.moi.zones, m.ia.zones, m.conditions, m.tour);
-  if (!m.iaDonne && !m.donne && m.tour >= 4 && b.resultat < 0
-    && b.zonesAdversaire >= 2 && aleatoire() < 0.6) {
-    m.iaDonne = true; m.propositionIA = true;
+  try { action(m); } catch (e) {
+    throw new ErreurCoup(e instanceof Error ? e.message : "Action impossible.");
   }
   await sauvegarder(db, m);
-  return vueMatch(m, await totalPoints(db, email));
+  return vue(db, email, m);
 }
-
-// « Tout donner » du joueur (tour 3+, une fois) : l'ordinateur suit
-// ou abandonne selon le bilan courant, probabilités du prototype.
-export async function toutDonnerCoup(db: Db, email: string,
-  aleatoire: () => number = Math.random) {
-  const m = await matchEnCours(db, email);
-  if (!m) throw new ErreurCoup("Aucune partie en cours.");
-  if (m.donne || m.tour < 3 || m.propositionIA)
-    throw new ErreurCoup("« Tout donner » n'est pas disponible.");
-  m.donne = true;
-  const b = bilanCoup(m.moi.zones, m.ia.zones, m.conditions, m.tour);
-  if ((b.resultat > 0 && aleatoire() < 0.65)
-    || (b.resultat === 0 && aleatoire() < 0.25)) {
-    await terminer(db, m, m.mise, "adversaire-abandonne",
-      "Ton adversaire ne suit pas.");
-  } else {
-    m.mise = 4;
-    m.message = "Il suit ! La partie vaut maintenant 4 points.";
-    await sauvegarder(db, m);
-  }
-  return vueMatch(m, await totalPoints(db, email));
-}
-
-// Réponse au « Tout donner » de l'ordinateur : accepter (mise 4) ou
-// abandonner (-2 points), prototype valide().
-export async function repondrePropositionCoup(db: Db, email: string,
-  accepter: unknown) {
-  const m = await matchEnCours(db, email);
-  if (!m || !m.propositionIA)
-    throw new ErreurCoup("Aucune proposition en attente.");
-  m.propositionIA = false;
-  if (accepter === true) {
-    m.mise = 4; m.message = "Tu suis : la partie vaut 4 points.";
-    await sauvegarder(db, m);
-  } else {
-    await terminer(db, m, -2, "abandon", "Tu limites la casse.");
-  }
-  return vueMatch(m, await totalPoints(db, email));
-}
-
+export const repondreCoup = (db: Db, email: string, choix: unknown,
+  aleatoire: () => number = Math.random) =>
+  agir(db, email, m => repondreQuestionCoup(m,
+    typeof choix === "number" ? choix : null, Date.now(), aleatoire));
+export const avantageCoup = (db: Db, email: string, mode: unknown,
+  defId: unknown) => agir(db, email, m => {
+    if (mode !== "renforcer" && mode !== "gener")
+      throw new ErreurCoup("Choisis renforcer ou gêner.");
+    choisirAvantageCoup(m, mode, String(defId ?? ""));
+  });
+export const validerTempsCoup = (db: Db, email: string, corps: {
+  poses?: unknown; action?: unknown; entreeBancId?: unknown;
+}, aleatoire: () => number = Math.random) => agir(db, email, m => {
+  if (!Array.isArray(corps.poses)) throw new ErreurCoup("Poses invalides.");
+  jouerTempsCoup(m, {
+    poses: corps.poses as { carteId: string; zone: number }[],
+    action: (corps.action ?? null) as
+      { uid: string; cible: object } | null,
+    entreeBancId: typeof corps.entreeBancId === "string"
+      ? corps.entreeBancId : null,
+  }, poolCatalogue(), aleatoire);
+});
+export const tactiqueCoup = (db: Db, email: string, tactique: unknown,
+  aleatoire: () => number = Math.random) =>
+  agir(db, email, m => choisirTactiqueCoup(m, String(tactique ?? ""),
+    poolCatalogue(), aleatoire));
 export async function abandonnerCoup(db: Db, email: string) {
   const m = await matchEnCours(db, email);
-  if (m) await terminer(db, m, -m.mise, "abandon", "Partie abandonnée.");
+  if (m) {
+    m.fini = true; m.phase = "termine"; m.resultat = "defaite";
+    m.gain = 0; m.message = "Partie abandonnée.";
+    await sauvegarder(db, m);
+  }
   return { ok: true };
 }
 
-export async function dernierMatchCoup(db: Db, email: string) {
-  const m = await dernierMatch(db, email);
-  return m ? vueMatch(m, await totalPoints(db, email)) : null;
+// --- Démo locale : vraies cartes du catalogue, équipe de la maquette
+// validée par Matteo (15 photos détourées sur 19, silhouettes sinon).
+const DEMO_MOI = [
+  "sa-ac-milan-mike-maignan", "ldc-fc-barcelone-kounde",
+  "pl-arsenal-william-saliba", "liga-fc-barcelone-pau-cubarsi",
+  "l1-paris-saint-germain-nuno-mendes",
+  "ldc-real-madrid-bellingham",
+  "liga-real-madrid-aurelien-tchouameni",
+  "l1-paris-saint-germain-vitinha",
+  "liga-fc-barcelone-lamine-yamal", "liga-real-madrid-kylian-mbappe",
+  "l1-paris-saint-germain-dembele",
+];
+const DEMO_BANC = [
+  "l1-paris-saint-germain-lucas-chevalier",
+  "bundes-bayern-munich-dayot-upamecano", "ldc-arsenal-gabriel",
+  "liga-fc-barcelone-pedri", "pl-arsenal-declan-rice",
+  "pl-manchester-city-erling-haaland", "ldc-real-madrid-vinicius-junior",
+  "bundes-bayern-munich-jamal-musiala",
+];
+// Adversaire démo de même statut poste par poste que l'équipe démo
+// (simulation d'équilibre : sinon l'ordinateur écrase le joueur).
+const DEMO_ADVERSE = [
+  "pl-manchester-city-gianluigi-donnarumma",
+  "pl-manchester-city-ruben-dias", "liga-real-madrid-dani-carvajal",
+  "ldc-paris-saint-germain-marquinhos", "ldc-liverpool-van-dijk",
+  "ldc-manchester-city-rodri", "ldc-bayern-munich-kimmich",
+  "pl-liverpool-florian-wirtz", "pl-liverpool-mohamed-salah",
+  "sa-inter-milan-lautaro-martinez", "pl-arsenal-bukayo-saka",
+];
+const DEMO_BANC_ADVERSE = [
+  "liga-real-madrid-thibaut-courtois", "l1-paris-saint-germain-hakimi",
+  "ldc-real-madrid-rudiger", "sa-naples-kevin-de-bruyne",
+  "liga-real-madrid-federico-valverde", "liga-fc-barcelone-raphinha",
+  "bundes-bayern-munich-harry-kane", "pl-arsenal-martin-odegaard",
+];
+const NIVEAUX_DEMO = [6, 5, 6, 5, 4, 6, 5, 7, 7, 8, 7,
+  5, 5, 5, 6, 6, 7, 6, 6];
+function carteCatalogue(id: string, niveau: number): CarteCoup {
+  for (const album of ALBUMS) {
+    const carte = album.cartes.find(c => c.id === id);
+    if (carte) {
+      const j = joueurDepuisCarte(carte, niveau);
+      return { ...j, posteCode: posteCodeDe(j) ?? "M",
+        championnat: championnatDe(j.album, j.club) };
+    }
+  }
+  throw new Error(`Carte démo introuvable : ${id}`);
 }
+export function etatDemoCoup() {
+  const titulaires = DEMO_MOI.map((id, i) =>
+    carteCatalogue(id, NIVEAUX_DEMO[i]));
+  const remplacants = DEMO_BANC.map((id, i) =>
+    carteCatalogue(id, NIVEAUX_DEMO[11 + i]));
+  const adversaire = preparerEquipe({
+    formation: "4-3-3",
+    titulaires: DEMO_ADVERSE.map((id, i) =>
+      carteCatalogue(id, NIVEAUX_DEMO[i])),
+    remplacants: DEMO_BANC_ADVERSE.map((id, i) =>
+      carteCatalogue(id, NIVEAUX_DEMO[11 + i])),
+    leaders: [DEMO_ADVERSE[9], DEMO_ADVERSE[8], DEMO_ADVERSE[3]],
+    coach: null, coachChoix: "championnat",
+  });
+  const coachCarte = ALBUMS.find(a => a.id === "coachs")?.cartes
+    .find(c => c.id === "coach-paris-saint-germain");
+  const coach: CoachCoup | null = coachCarte ? {
+    carteId: coachCarte.id, joueur: coachCarte.joueur,
+    club: coachCarte.club, pays: coachCarte.info?.nationalite,
+    photo: coachCarte.photo, album: "coachs",
+    championnat: championnatDe("coachs", coachCarte.club),
+  } : null;
+  const equipe = preparerEquipe({
+    formation: "4-3-3", titulaires, remplacants,
+    leaders: [DEMO_MOI[9], DEMO_MOI[8], DEMO_MOI[5]],
+    coach, coachChoix: "championnat",
+  });
+  const collection = [...titulaires, ...remplacants,
+    ...adversaire.titulaires, ...adversaire.remplacants];
+  return {
+    connecte: true, demo: true, collection,
+    coachs: coach ? [coach] : [],
+    equipe, equipeEnregistree: true,
+    adversaire, suggestion: idsEquipe(equipe),
+    totalPoints: 0, match: null,
+  };
+}
+export { famillePoste };

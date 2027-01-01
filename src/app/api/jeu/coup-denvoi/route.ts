@@ -2,14 +2,19 @@ import { NextResponse } from "next/server";
 import { emailSession } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import {
-  ErreurCoup, abandonnerCoup, demarrerMatchCoup, enregistrerDeckCoup,
-  etatCoup, repondrePropositionCoup, toutDonnerCoup, validerTourCoup,
+  ErreurCoup, abandonnerCoup, avantageCoup, demarrerMatchCoup,
+  enregistrerEquipeCoup, etatCoup, etatDemoCoup, repondreCoup,
+  tactiqueCoup, validerTempsCoup,
 } from "@/lib/coup-denvoi-serveur";
 
-// « Coup d'envoi » entraînement ordinateur : le serveur fait foi,
-// la main de l'ordinateur et les conditions non révélées ne partent
-// jamais vers le client (voir coup-denvoi-serveur.ts).
-export async function GET() {
+// « Coup d'envoi » nouveau concept, entraînement ordinateur : le
+// serveur fait foi, main/pioche/actions de l'ordinateur et bonne
+// réponse des questions ne partent jamais vers le client avant la
+// révélation (voir coup-denvoi-serveur.ts). ?demo=1 : vraies cartes
+// du catalogue, partie locale fictive sans compte.
+export async function GET(req: Request) {
+  if (new URL(req.url).searchParams.get("demo") === "1")
+    return NextResponse.json(etatDemoCoup());
   const email = await emailSession();
   const db = await getDb();
   if (!email || !db) return NextResponse.json({ connecte: false });
@@ -26,26 +31,31 @@ export async function POST(req: Request) {
       { erreur: "Connecte-toi pour jouer à « Coup d'envoi »." },
       { status: 401 });
   const corps = await req.json().catch(() => ({})) as {
-    action?: string; carteIds?: unknown; poses?: unknown;
-    accepter?: unknown;
+    action?: string; equipe?: never; choix?: unknown; mode?: unknown;
+    defId?: unknown; poses?: unknown; actionPosee?: unknown;
+    entreeBancId?: unknown; tactique?: unknown;
   };
   try {
     switch (corps.action) {
-      case "deck":
-        return NextResponse.json(
-          await enregistrerDeckCoup(db, email, corps.carteIds));
+      case "equipe":
+        return NextResponse.json(await enregistrerEquipeCoup(
+          db, email, corps.equipe as never));
       case "demarrer":
         return NextResponse.json(
           { match: await demarrerMatchCoup(db, email) });
+      case "repondre":
+        return NextResponse.json(
+          { match: await repondreCoup(db, email, corps.choix) });
+      case "avantage":
+        return NextResponse.json({ match: await avantageCoup(
+          db, email, corps.mode, corps.defId) });
       case "valider":
-        return NextResponse.json(
-          { match: await validerTourCoup(db, email, corps.poses) });
-      case "tout-donner":
-        return NextResponse.json(
-          { match: await toutDonnerCoup(db, email) });
-      case "proposition":
-        return NextResponse.json({ match: await repondrePropositionCoup(
-          db, email, corps.accepter) });
+        return NextResponse.json({ match: await validerTempsCoup(
+          db, email, { poses: corps.poses, action: corps.actionPosee,
+            entreeBancId: corps.entreeBancId }) });
+      case "tactique":
+        return NextResponse.json({ match: await tactiqueCoup(
+          db, email, corps.tactique) });
       case "abandonner":
         return NextResponse.json(await abandonnerCoup(db, email));
       default:
